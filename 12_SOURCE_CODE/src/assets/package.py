@@ -16,7 +16,7 @@ STAMP = (2026, 12, 22, 0, 0, 0)
 EDITIONS = {"lite": "LITE", "basic": "BASIC", "pro": "PROFESSIONAL", "ultimate": "ULTIMATE"}
 SKIP_DIRS = {"__pycache__", "build", ".ruff_cache", ".pytest_cache"}
 SKIP_FILES = {"-.png"}
-MASTER = "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER"
+MASTER = "OPTIVANCE_BUSINESS_CONTROL_PRO_V6_PLATINUM_COMMERCIAL_MASTER"
 
 
 def sha(path):
@@ -76,7 +76,7 @@ def copy(src, dstdir, name=None):
     shutil.copyfile(src, os.path.join(dstdir, name or os.path.basename(src)))
 
 
-README = """# Business Control Pro {name} (V5)
+README = """# Business Control Pro {name} (V6)
 
 ## Deutsch
 1. ZIP vollständig entpacken.
@@ -100,7 +100,7 @@ Calculations were verified with LibreOffice; a test in Microsoft Excel is still 
 
 def customer(root, work, tier):
     name = EDITIONS[tier]
-    d = os.path.join(work, f"OPTIVANCE_{name}_V5")
+    d = os.path.join(work, f"OPTIVANCE_{name}_V6")
     industry = False
     for lang, folder in (("de", "Deutsch"), ("en", "English")):
         files = sorted(glob.glob(os.path.join(root, "out_xlsx", f"bcp_{tier}_{lang}_*.xlsx")))
@@ -172,11 +172,22 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         for tier, name in EDITIONS.items():
             d = customer(root, work, tier)
-            target = os.path.join(out, f"OPTIVANCE_{name}_V5.zip")
+            target = os.path.join(out, f"OPTIVANCE_{name}_V6.zip")
             mkzip(d, target, os.path.basename(d))
             print(os.path.basename(target), "files", verify(target), "bytes", os.path.getsize(target))
             customers.append(target)
     m = master(root, customers)
+    for name, folders in (("OPTIVANCE_PAYHIP_UPLOAD_READY_V6", ("01_PAYHIP_CUSTOMER_PACKAGES", "02_PAYHIP_UPLOAD_READY")),
+                          ("OPTIVANCE_MARKETING_COMPLETE_V6", ("03_PRODUCT_IMAGES", "04_PRODUCT_VIDEOS", "05_BRANDING",
+                                                               "06_PRODUCT_DESCRIPTIONS", "07_MARKETING_AND_SEO"))):
+        with tempfile.TemporaryDirectory() as work:
+            for folder in folders:
+                if os.path.isdir(os.path.join(m, folder)):
+                    shutil.copytree(os.path.join(m, folder), os.path.join(work, folder))
+            sums(work)
+            extra = os.path.join(out, name + ".zip")
+            mkzip(work, extra, name)
+            print(os.path.basename(extra), "files", verify(extra), "bytes", os.path.getsize(extra))
     target = os.path.join(out, MASTER + ".zip")
     mkzip(m, target, MASTER)
     print(os.path.basename(target), "files", verify(target), "bytes", os.path.getsize(target), "sha256", sha(target))

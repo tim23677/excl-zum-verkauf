@@ -1,4 +1,4 @@
-"""Optivance Business Control Pro V5 - product videos built only from our own screenshots.
+"""Optivance Business Control Pro V6 - product videos built only from our own screenshots.
 
 Usage: python3 -I videos.py IMG_DIR OUT_DIR
 No foreign media, no music, no voice: silent videos with burned-in captions (DE or EN)

@@ -1,4 +1,4 @@
-"""Optivance Business Control Pro V5 - text documents and Pinterest graphics.
+"""Optivance Business Control Pro V6 - text documents and Pinterest graphics.
 
 Usage: python3 -I docs_gen.py IMG_DIR OUT_DIR FACTS_JSON [XLSX_DIR]
 Everything written here is a DRAFT for the seller to review. No company data,
@@ -185,7 +185,7 @@ FAQ = [
     ("Welche Datumsformate kann der Bankimport lesen?", "Der Import-Assistent erkennt TT.MM.JJJJ, JJJJ-MM-TT, JJJJMMTT und MM/TT/JJJJ. Ist Tag oder Monat nicht erkennbar, wählen Sie selbst.", "Which date formats can the bank import read?", "The Import Assistant detects DD.MM.YYYY, YYYY-MM-DD, YYYYMMDD and MM/DD/YYYY. If day and month cannot be told apart, you choose."),
     ("Welches Dezimaltrennzeichen wird unterstützt?", "Komma oder Punkt. Der Assistent erkennt es; im Schnellimport stellen Sie es im Blatt Bankimport ein.", "Which decimal separator is supported?", "Comma or period. The assistant detects it; for the quick import you set it on the Bank Import sheet."),
     ("Warum steht in einer Zeile „Fehler“?", "Datum oder Betrag sind nicht lesbar oder außerhalb des gültigen Bereichs. Format und Trennzeichen prüfen; Fehlerzeilen nicht übernehmen.", "Why does a row say “Error”?", "Date or amount is unreadable or out of range. Check format and separator; do not take over error rows."),
-    ("Was sind „mögliche Duplikate“?", "Zeilen mit gleichem Datum, Betrag und Text. Prüfen Sie, ob es echte Doppelbuchungen sind.", "What are “possible duplicates”?", "Rows with the same date, amount and text. Check whether they are real double entries."),
+    ("Was sind „mögliche Duplikate“?", "Zeilen mit gleichem Datum, Betrag und Text (oder gleicher Transaktionsnummer). Sie werden erst nach Ihrer Freigabe übernommen.", "What are “possible duplicates”?", "Rows with the same date, amount and text (or the same transaction ID). They are transferred only after you approve them."),
     ("Was passiert mit Inhalten, die mit = + - @ beginnen?", "Die Eingabespalten sind als Text formatiert und solche Inhalte werden im Status gekennzeichnet. Fügen Sie Daten als Werte ein.", "What happens with content starting with = + - @?", "Input columns are formatted as text and such content is flagged in the status. Paste data as values."),
     ("Wie viele Zeilen kann ich importieren?", "Mit dem Import-Assistenten wurden bis 500.000 Zeilen mit LibreOffice geprüft; empfohlen sind bis 100.000 je Arbeitsmappe. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Excel: nicht getestet.", "How many rows can I import?", "With the Import Assistant up to 500,000 rows were checked in LibreOffice; up to 100,000 per workbook are recommended. The quick import on the Bank Import sheet is meant for about 1,000 rows. Excel: not tested."),
     ("Verbindet sich die Datei mit meiner Bank?", "Nein. Es gibt keine Bankanbindung.", "Does the file connect to my bank?", "No. There is no bank connection."),
@@ -255,7 +255,21 @@ def support(out):
 CHANGELOG = """
 # Changelog
 
-## 5.0.0 (Release Candidate)
+## 6.0.0 (Release Candidate)
+
+Behoben (Import-Assistent):
+- Nicht geschlossene Anführungszeichen führen nicht mehr Buchungen zusammen: Abbruch mit Zeilennummer oder Fehlerzeile.
+- Fremdwährungen im Betragsfeld („100 USD“) werden nicht mehr als Euro gelesen.
+- Widersprüchliche Vorzeichen werden nicht mehr stillschweigend umgedreht.
+- Mögliche Dubletten sind standardmäßig nicht mehr im Export.
+- Ungültige Steuersätze (z. B. -100 %) erzeugen keine gültigen Zeilen.
+- Gemischte Datumsformate sperren die Übernahme; Zeilennummern sind echte Dateizeilen.
+- Textexport hat jetzt wie das Blatt 10 Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
+
+Neu:
+- Mehrere Dateien, Importregister, Importprofile, Freigaben und Korrekturen mit Änderungsprotokoll, Suche, Fehlerliste, Saldenabstimmung, Kurse, Fortschritt und Abbruch, strengere Content-Security-Policy.
+
+## 5.0.0
 
 Neu:
 - Import-Assistent: eigenständige Offline-HTML-Datei (DE/EN) mit Erkennung von Kodierung, Trennzeichen, Datums- und Zahlenformat, Spaltenzuordnung, Duplikaten, Stornos, Fehlerprotokoll, Kategorieregeln und Schutz vor CSV-Formeln.
@@ -435,7 +449,7 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
 # Offene Punkte
 
 1. **Microsoft Excel nicht getestet.** Alle Ergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen mit Strg+V aus dem Import-Assistenten in Excel ist ungetestet.
-2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand.
+2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand. Zwischenablage, Ziehen-und-Ablegen und das Laden von Profilen sind nicht automatisch getestet.
 3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
 4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
 5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
@@ -446,16 +460,16 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
 10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
 11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
 12. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.\n"
-      "13. **Nicht umgesetzt:** abweichende Geschäftsjahre, Buchungen in Fremdwährung, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
+      "13. **Nicht umgesetzt:** Einrichtungsassistent, abweichende Geschäftsjahre, mehrere Konten in der Arbeitsmappe, Fremdwährungsbuchführung in der Arbeitsmappe (der Assistent rechnet nur mit eingegebenen Kursen um), Überarbeitung des Mappen-Designs, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
 """)
     w(os.path.join(out, "00_EXECUTIVE_SUMMARY", "README_START_HERE.md"), """
-# Optivance Business Control Pro V5 – Verkäuferpaket (Release Candidate)
+# Optivance Business Control Pro V6 – Verkäuferpaket (Release Candidate)
 
 Kunden erhalten nur die vier ZIPs aus `01_PAYHIP_CUSTOMER_PACKAGES`.
 
 Reihenfolge: 1) `16_OPEN_ITEMS`, 2) Excel-Test aus `17_EXCEL_COMPATIBILITY_TESTS`, 3) `09_LEGAL_DRAFTS` prüfen lassen, 4) Platzhalter ersetzen, 5) `02_PAYHIP_UPLOAD_READY/PAYHIP_UPLOAD_GUIDE.md`.
 
-Abschlussbericht: `00_EXECUTIVE_SUMMARY/FINAL_REPORT.md`. Es wurde **nichts** auf einer Verkaufsplattform veröffentlicht.
+Abschlussbericht: `00_EXECUTIVE_SUMMARY/FINAL_REPORT_V6.md`. Es wurde **nichts** auf einer Verkaufsplattform veröffentlicht.
 """)
 
 

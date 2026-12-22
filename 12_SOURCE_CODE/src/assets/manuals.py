@@ -1,4 +1,4 @@
-"""Optivance Business Control Pro V5 - PDF manuals (DE+EN) and brand handbook.
+"""Optivance Business Control Pro V6 - PDF manuals (DE+EN) and brand handbook.
 
 Usage: python3 -I manuals.py SHEETS_JSON BRAND_DIR OUT_DIR
 Creates manual_{basic,pro,ultimate}_{de,en}.pdf, quickstart_{de,en}.pdf and
@@ -51,7 +51,7 @@ ST = {
 }
 
 EDN = {"lite": "Lite", "basic": "Basic", "pro": "Professional", "ultimate": "Ultimate"}
-VERSION = "5.0.0"
+VERSION = "6.0.0"
 SLOGAN = "Smart Tools. Better Business."
 SUPPORT_DE = "[Support-Kontakt: vom Anbieter vor Veröffentlichung einzutragen]"
 SUPPORT_EN = "[Support contact: to be entered by the seller before publication]"
@@ -351,13 +351,17 @@ def manual(ed, lg, sheets, logo, outdir):
         st = ["Die Datei „Optivance_Import_Assistent.html“ aus dem Ordner „Deutsch“ per Doppelklick im Browser öffnen. Sie arbeitet ohne Internet.",
               "CSV Ihrer Bank wählen. Trennzeichen, Datums- und Zahlenformat werden erkannt; prüfen Sie die Anzeige und ordnen Sie bei Bedarf die Spalten selbst zu (auch eine eigene Soll/Haben-Kennzeichenspalte). Ist Tag oder Monat nicht erkennbar, ist die Übernahme gesperrt, bis Sie das Datumsformat wählen.",
               "Kategorieregeln eintragen oder aus dem Blatt „Kategorieregeln“ hineinkopieren (eine Regel je Zeile) und „Datei verarbeiten“ wählen.",
-              "Ergebnis prüfen: Zeilen mit „Prüfen“ oder „Fehler“ ansehen. Fehlerzeilen werden nie übernommen.",
+              "Ergebnis prüfen: Zeilen mit „Prüfen“ oder „Fehler“ ansehen; „korrigieren“ ändert Datum oder Betrag einer Zeile und wird protokolliert. Fehlerzeilen werden nie übernommen.",
+              "Mögliche Dubletten werden nicht übernommen, bis Sie sie einzeln oder gesammelt freigeben. „Register speichern“ und beim nächsten Import wieder laden, damit dieselben Buchungen nicht doppelt ankommen. Das Register enthält Buchungsdaten.",
+              "Optional Anfangs- und Endsaldo eintragen: Der Assistent zeigt, ob die geprüften Buchungen dazu passen. Fremdwährungen werden nur mit einem von Ihnen eingetragenen Kurs umgerechnet.",
               "„Für Blatt Bankdaten kopieren“, vorher das Zahlenformat Ihrer Excel-Version wählen, dann in der Arbeitsmappe die erste freie Zelle der Spalte Datum markieren und mit Strg+V als Werte einfügen.",
               "Blatt „Bankauswertung“ zeigt Monats- und Kategoriesummen; „Unternehmensgesundheit“ zeigt Kennzahlen und Warnhinweise mit anpassbaren Schwellen."] if de else [
               "Open “Optivance_Import_Assistant.html” from the folder “English” in your browser. It works without internet.",
               "Choose your bank's CSV. Delimiter, date and number format are detected; check them and map columns yourself if needed (including a separate debit/credit marker column). If day and month cannot be told apart, transfer stays locked until you choose the date format.",
               "Enter category rules or copy them from the sheet “Category Rules” (one rule per line) and choose “Process file”.",
-              "Check the result: look at rows marked “Review” or “Error”. Error rows are never transferred.",
+              "Check the result: look at rows marked “Review” or “Error”; “correct” changes date or amount of a row and is logged. Error rows are never transferred.",
+              "Possible duplicates are not transferred until you approve them one by one or together. Use “Save register” and load it at the next import so the same transactions do not arrive twice. The register contains transaction data.",
+              "Optionally enter opening and closing balance: the assistant shows whether the checked transactions match. Foreign currencies are converted only with a rate you enter.",
               "Choose the number format of your Excel, then “Copy for sheet Bank Data”, select the first empty cell of column Date in the workbook and paste with Ctrl+V.",
               "“Bank Analysis” shows totals by month and category; “Company Health” shows key figures and warnings with adjustable thresholds."]
         for i, t in enumerate(st, 1):

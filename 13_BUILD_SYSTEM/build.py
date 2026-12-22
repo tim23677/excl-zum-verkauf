@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One command release build for Business Control Pro V5.
+"""One command release build for Business Control Pro V6.
 
 Usage: python3 13_BUILD_SYSTEM/build.py [--skip-media] [--skip-regression] [--from STEP | --only STEP]
 Steps: deps, workbooks, verify, tests, security, assets, docs, package, publish.
@@ -24,9 +24,7 @@ BSRC = os.path.join(ROOT, "src")
 XLSX = os.path.join(ROOT, "out_xlsx")
 PY = sys.executable
 STEPS = ["deps", "workbooks", "verify", "tests", "security", "assets", "docs", "package", "publish"]
-GIT_LIMIT = 95 * 1024 * 1024
-PART = 90 * 1024 * 1024
-REPORTS = ["00_EXECUTIVE_SUMMARY", "10_QUALITY_ASSURANCE/v5", "14_CHANGELOG", "15_RELEASE_CHECKLIST", "16_OPEN_ITEMS",
+REPORTS = ["00_EXECUTIVE_SUMMARY", "10_QUALITY_ASSURANCE/v6", "14_CHANGELOG", "15_RELEASE_CHECKLIST", "16_OPEN_ITEMS",
            "17_EXCEL_COMPATIBILITY_TESTS", "18_PERFORMANCE_BENCHMARKS", "19_SECURITY_AUDIT", "20_ARCHITECTURE_DOCUMENTATION",
            "21_USER_TESTING", "23_HIGH_PERFORMANCE_EDITION"]
 MEDIA_DIRS = ["02_PAYHIP_UPLOAD_READY/payhip_ready", "03_PRODUCT_IMAGES", "04_PRODUCT_VIDEOS", "07_MARKETING_AND_SEO/pinterest"]
@@ -69,7 +67,7 @@ def deps():
         if not shutil.which(tool):
             sys.exit(f"BUILD ABORTED: missing tool {tool}")
     sbom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
-            "metadata": {"component": {"type": "application", "name": "optivance-business-control-pro", "version": "5.0.0"},
+            "metadata": {"component": {"type": "application", "name": "optivance-business-control-pro", "version": "6.0.0"},
                          "properties": [{"name": "note", "value": "Build-time dependencies only. Customer files contain no third-party libraries."}]},
             "components": components}
     with open(qa("sbom.cdx.json"), "w", encoding="utf-8") as fh:
@@ -101,10 +99,10 @@ def verify():
 def tests(regression):
     t = os.path.join(SRC, "tests")
     run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_reference_import.py", "test_engine_differential.py",
-         "test_v5_workbook.py", "test_assistant_browser.py"], cwd=t, log=qa("pytest_v5.txt"))
+         "test_v6_regressions.py", "test_v5_workbook.py", "test_assistant_browser.py"], cwd=t, log=qa("pytest_v5.txt"))
     run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_release.py"], cwd=t, env={"BCP_XLSX": XLSX}, log=qa("pytest_release.txt"))
     if regression:
-        run([PY, os.path.join(BSRC, "generator", "tests_run.py"), "--out", qa("test_results_v5.json")], cwd=BSRC, log=qa("regression_scenarios.log"))
+        run([PY, os.path.join(BSRC, "generator", "tests_run.py"), "--out", qa("test_results_v6.json")], cwd=BSRC, log=qa("regression_scenarios.log"))
 
 
 def security():
@@ -174,24 +172,6 @@ def package():
             os.remove(target)
 
 
-def split(path, folder):
-    """Write a file above the git size limit as numbered parts."""
-    name = os.path.basename(path)
-    for old in glob.glob(os.path.join(folder, name + ".part*")):
-        os.remove(old)
-    parts = []
-    with open(path, "rb") as fh:
-        while block := fh.read(PART):
-            parts.append(f"{name}.part{len(parts) + 1:02d}")
-            with open(os.path.join(folder, parts[-1]), "wb") as out:
-                out.write(block)
-    with open(os.path.join(folder, "ZUSAMMENSETZEN.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"# {name} zusammensetzen\n\nDie Datei ist zu groß für Git und liegt in {len(parts)} Teilen vor.\n\n"
-                 f"Linux/macOS: `cat {name}.part* > {name}`\n\nWindows (Eingabeaufforderung): `copy /b {'+'.join(parts)} {name}`\n\n"
-                 f"SHA-256 der ganzen Datei: `{sha(path)}`\n")
-    return parts
-
-
 def sha(path):
     with open(path, "rb") as fh:
         return hashlib.file_digest(fh, "sha256").hexdigest()
@@ -199,39 +179,18 @@ def sha(path):
 
 def publish():
     master = os.path.join(ROOT, "master")
-    # stale generated media (older numbering) must not stay next to the new files
-    for folder in MEDIA_DIRS:
-        for base, _, files in os.walk(os.path.join(REPO, folder)):
-            for f in files:
-                path = os.path.join(base, f)
-                if f.lower().endswith((".png", ".jpg", ".mp4", ".srt")) and not os.path.exists(os.path.join(master, os.path.relpath(path, REPO))):
-                    os.remove(path)
-    old = os.path.join(REPO, "01_PAYHIP_CUSTOMER_PACKAGES")
-    for z in glob.glob(os.path.join(old, "*_V4.zip")):
-        os.makedirs(os.path.join(old, "V4_archiv"), exist_ok=True)
-        os.replace(z, os.path.join(old, "V4_archiv", os.path.basename(z)))
     for d in sorted(os.listdir(master)):
         # generated files overwrite same-named files; hand-written files in these folders stay
-        if os.path.isdir(os.path.join(master, d)) and d != "12_SOURCE_CODE":
+        if os.path.isdir(os.path.join(master, d)) and d not in ("12_SOURCE_CODE", "01_PAYHIP_CUSTOMER_PACKAGES", *[m.split("/")[0] for m in MEDIA_DIRS]):
             shutil.copytree(os.path.join(master, d), os.path.join(REPO, d), dirs_exist_ok=True)
-    entries = []
-    for z in sorted(glob.glob(os.path.join(ROOT, "release", "*.zip"))):
-        name, size = os.path.basename(z), os.path.getsize(z)
-        in_repo = size < GIT_LIMIT
-        if in_repo:
-            folder = "22_RELEASE_MANIFEST" if "COMMERCIAL" in name else "01_PAYHIP_CUSTOMER_PACKAGES"
-            os.makedirs(os.path.join(REPO, folder), exist_ok=True)
-            shutil.copyfile(z, os.path.join(REPO, folder, name))
-        entry = {"file": name, "bytes": size, "sha256": sha(z), "in_git": True}
-        if not in_repo:
-            os.makedirs(os.path.join(REPO, "22_RELEASE_MANIFEST"), exist_ok=True)
-            entry["parts"] = split(z, os.path.join(REPO, "22_RELEASE_MANIFEST"))
-        entries.append(entry)
+    # The repository is public: paid packages stay in ./build/release and are only listed with their checksums.
+    entries = [{"file": os.path.basename(z), "bytes": os.path.getsize(z), "sha256": sha(z), "in_git": False}
+               for z in sorted(glob.glob(os.path.join(ROOT, "release", "*.zip")))]
     out = os.path.join(REPO, "22_RELEASE_MANIFEST")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "RELEASE_MANIFEST.json"), "w", encoding="utf-8") as fh:
-        json.dump({"version": "5.0.0", "built_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "artifacts": entries}, fh, indent=1)
-    q = os.path.join(REPO, "10_QUALITY_ASSURANCE", "v5")
+        json.dump({"version": "6.0.0", "built_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "artifacts": entries}, fh, indent=1)
+    q = os.path.join(REPO, "10_QUALITY_ASSURANCE", "v6")
     os.makedirs(q, exist_ok=True)
     for f in sorted(glob.glob(os.path.join(ROOT, "qa", "*"))):
         shutil.copyfile(f, os.path.join(q, os.path.basename(f)))
@@ -244,7 +203,7 @@ def publish():
     with open(os.path.join(REPO, "SHA256SUMS.txt"), "w", encoding="utf-8") as fh:
         fh.write("".join(f"{sha(os.path.join(REPO, r))}  {r}\n" for r in sorted(tracked) if r != "SHA256SUMS.txt"))
     for e in entries:
-        print(e["file"], e["bytes"], f"in {len(e['parts'])} parts" if "parts" in e else "in git")
+        print(e["file"], e["bytes"], e["sha256"])
 
 
 def main():

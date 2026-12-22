@@ -155,7 +155,7 @@ def profile_svg(s=1000):
 def social_svg(kind, lang, w, h):
     heads = {
         "tip": ("Tipp des Tages" if lang == "de" else "Tip of the day", "Offene Forderungen im Blick behalten" if lang == "de" else "Keep an eye on open receivables"),
-        "feature": ("Neu in V5" if lang == "de" else "New in V5", "Offline-Import-Assistent" if lang == "de" else "Offline Import Assistant"),
+        "feature": ("Neu in V6" if lang == "de" else "New in V6", "Offline-Import-Assistent" if lang == "de" else "Offline Import Assistant"),
         "quote": ("Smart Tools." if lang == "de" else "Smart Tools.", "Better Business."),
     }
     a, b = heads[kind]

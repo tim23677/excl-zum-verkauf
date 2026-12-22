@@ -55,7 +55,7 @@ def build_bank_data(b):
         ws.write_string(row, 7, review if r.get("note") or not r.get("cat") else ok)
         if r.get("note"):
             ws.write_string(row, 8, r["note"])
-    ws.autofilter(FIRST - 2, 0, FIRST - 2 + max(len(rows), 1), len(head) - 1)
+    ws.autofilter(FIRST - 2, 0, FIRST - 2 + MAXROWS, len(head) - 1)  # whole paste area
     ws.freeze_panes(FIRST - 1, 0)
     b.page(ws, landscape=True, repeat=(FIRST - 2, FIRST - 2))
 
