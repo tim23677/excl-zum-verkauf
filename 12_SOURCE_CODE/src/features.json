@@ -1,0 +1,342 @@
+{
+ "schema": 1,
+ "prices_eur": {
+  "lite": 0,
+  "basic": 14.99,
+  "pro": 39.99,
+  "ultimate": 79.99
+ },
+ "team_licence_eur": null,
+ "areas": [
+  {
+   "de": "Erfassen",
+   "en": "Recording",
+   "features": [
+    {
+     "id": "ledger",
+     "from": "lite",
+     "de": "Einnahmen und Ausgaben mit Kategorien und Steuersätzen",
+     "en": "Income and expenses with categories and tax rates",
+     "sheets": [
+      "inc",
+      "exp"
+     ]
+    },
+    {
+     "id": "start",
+     "from": "lite",
+     "de": "Startseite mit fünf Schritten und Fortschritt",
+     "en": "Start page with five steps and progress",
+     "sheets": [
+      "start"
+     ]
+    },
+    {
+     "id": "dq",
+     "from": "lite",
+     "de": "Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist",
+     "en": "Data quality: continuous checks with what to do",
+     "sheets": [
+      "dq"
+     ]
+    },
+    {
+     "id": "fy",
+     "from": "lite",
+     "de": "Abweichendes Geschäftsjahr (Beginn in jedem Monat)",
+     "en": "Fiscal year starting in any month",
+     "sheets": [
+      "set"
+     ]
+    },
+    {
+     "id": "masters",
+     "from": "pro",
+     "de": "Kunden- und Lieferantenstamm mit Zahlungszielen",
+     "en": "Customers and suppliers with payment terms",
+     "sheets": [
+      "cust",
+      "supp"
+     ]
+    },
+    {
+     "id": "invoices",
+     "from": "pro",
+     "de": "Rechnungen, Gutschriften, Zahlungen, Teilzahlungen und Skonto",
+     "en": "Invoices, credit notes, payments, partial payments and cash discount",
+     "sheets": [
+      "inv",
+      "pay"
+     ]
+    },
+    {
+     "id": "cash",
+     "from": "pro",
+     "de": "Geldbewegungen ohne Ergebniswirkung (privat, Darlehen, Steuern, Umbuchung)",
+     "en": "Cash movements without effect on the result (private, loans, taxes, transfers)",
+     "sheets": [
+      "cashm"
+     ]
+    }
+   ]
+  },
+  {
+   "de": "Auswerten",
+   "en": "Analysing",
+   "features": [
+    {
+     "id": "dash",
+     "from": "lite",
+     "de": "Dashboard der Edition",
+     "en": "Dashboard of the edition",
+     "sheets": [
+      "dash"
+     ]
+    },
+    {
+     "id": "ana",
+     "from": "lite",
+     "de": "Auswertung nach Monat, Jahr und Kategorie",
+     "en": "Analysis by month, year and category",
+     "sheets": [
+      "ana"
+     ]
+    },
+    {
+     "id": "yc",
+     "from": "basic",
+     "de": "Jahresvergleich mit dem Vorjahr",
+     "en": "Comparison with the prior year",
+     "sheets": [
+      "yc"
+     ]
+    },
+    {
+     "id": "open",
+     "from": "pro",
+     "de": "Offene Forderungen und Verbindlichkeiten mit Altersstruktur",
+     "en": "Open receivables and payables with aging",
+     "sheets": [
+      "rec",
+      "pab"
+     ]
+    },
+    {
+     "id": "liq",
+     "from": "pro",
+     "de": "Liquiditätsübersicht zum Stichtag",
+     "en": "Liquidity overview at the as-of date",
+     "sheets": [
+      "liq"
+     ]
+    },
+    {
+     "id": "health",
+     "from": "pro",
+     "de": "Unternehmensgesundheit mit zehn einstellbaren Frühwarnungen",
+     "en": "Company health with ten adjustable early warnings",
+     "sheets": [
+      "health"
+     ]
+    },
+    {
+     "id": "reports",
+     "from": "pro",
+     "de": "Managementbericht und Monatsabschluss zum Drucken",
+     "en": "Management report and month-end report for printing",
+     "sheets": [
+      "rep",
+      "close"
+     ]
+    },
+    {
+     "id": "kpi",
+     "from": "ultimate",
+     "de": "Erweiterte Kennzahlen, Ziele und E-Commerce-Gewinnrechner",
+     "en": "Extended KPIs, goals and e-commerce profit calculator",
+     "sheets": [
+      "kpi",
+      "goal",
+      "ecom"
+     ]
+    }
+   ]
+  },
+  {
+   "de": "Bank",
+   "en": "Bank",
+   "features": [
+    {
+     "id": "assistant",
+     "from": "pro",
+     "de": "Import-Assistent: Offline-Programm im Browser für CSV, CAMT.053, MT940 und OFX",
+     "en": "Import Assistant: offline program in the browser for CSV, CAMT.053, MT940 and OFX",
+     "sheets": [
+      "bdata"
+     ]
+    },
+    {
+     "id": "match",
+     "from": "pro",
+     "de": "Zuordnung zu Rechnungen, Belegen und Kategorien nach festen, erklärten Regeln",
+     "en": "Matching to invoices, bills and categories by fixed, explained rules",
+     "sheets": [
+      "rules"
+     ]
+    },
+    {
+     "id": "takeover",
+     "from": "pro",
+     "de": "Übernahme in eine Kopie der Mappe mit Kontrollsummen und Schutz vor Doppelbuchung",
+     "en": "Takeover into a copy of the workbook with control totals and protection against double posting",
+     "sheets": [
+      "bdata"
+     ]
+    },
+    {
+     "id": "recon",
+     "from": "pro",
+     "de": "Bankauswertung mit Abgleich von Bankdaten und Buchungen",
+     "en": "Bank analysis with reconciliation of bank data and entries",
+     "sheets": [
+      "brep"
+     ]
+    },
+    {
+     "id": "quick",
+     "from": "pro",
+     "de": "Schnellimport per Formeln für kleine Dateien",
+     "en": "Formula quick import for small files",
+     "sheets": [
+      "bank"
+     ]
+    }
+   ]
+  },
+  {
+   "de": "Planen und steuern",
+   "en": "Planning and control",
+   "features": [
+    {
+     "id": "budget1",
+     "from": "basic",
+     "de": "Budget je Kategorie, Fixkosten, wiederkehrende Posten, Sparziele",
+     "en": "Budget per category, fixed costs, recurring items, savings goals",
+     "sheets": [
+      "bbud",
+      "fix",
+      "rcur",
+      "sgoal"
+     ]
+    },
+    {
+     "id": "budget2",
+     "from": "pro",
+     "de": "Budget je Kategorie und Monat mit Abweichungen",
+     "en": "Budget per category and month with variances",
+     "sheets": [
+      "bud"
+     ]
+    },
+    {
+     "id": "tax",
+     "from": "pro",
+     "de": "Steuerübersicht und Steuerrücklage als Planungshilfe",
+     "en": "Tax overview and tax reserve as a planning aid",
+     "sheets": [
+      "tax",
+      "res"
+     ]
+    },
+    {
+     "id": "dunning",
+     "from": "pro",
+     "de": "Mahnübersicht mit Textentwürfen, Angebots- und Rechnungsvorlage",
+     "en": "Dunning overview with text drafts, quote and invoice template",
+     "sheets": [
+      "dun",
+      "quote"
+     ]
+    },
+    {
+     "id": "projects",
+     "from": "ultimate",
+     "de": "Projekte, Artikel, Lager und Preiskalkulation",
+     "en": "Projects, items, stock and pricing",
+     "sheets": [
+      "proj",
+      "item",
+      "move",
+      "calc"
+     ]
+    },
+    {
+     "id": "scenario",
+     "from": "ultimate",
+     "de": "Break-even, Szenarien, 12-Monats-Prognose und Stresstest",
+     "en": "Break-even, scenarios, 12-month outlook and stress test",
+     "sheets": [
+      "be",
+      "scen",
+      "fc",
+      "stress"
+     ]
+    },
+    {
+     "id": "calculators",
+     "from": "ultimate",
+     "de": "Darlehen, Personalkosten, Investition, Abos, Fremdwährung",
+     "en": "Loans, staff cost, investment, subscriptions, foreign currency",
+     "sheets": [
+      "loan",
+      "pers",
+      "invest",
+      "subs",
+      "fx"
+     ]
+    }
+   ]
+  },
+  {
+   "de": "Lieferumfang",
+   "en": "Delivery",
+   "features": [
+    {
+     "id": "files",
+     "from": "lite",
+     "de": "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
+     "en": "Workbooks in German and English, blank and with invented demo data",
+     "sheets": []
+    },
+    {
+     "id": "quickstart",
+     "from": "lite",
+     "de": "Schnellstart (PDF, Deutsch und Englisch)",
+     "en": "Quick start (PDF, German and English)",
+     "sheets": []
+    },
+    {
+     "id": "manual",
+     "from": "basic",
+     "de": "Handbuch (PDF, Deutsch und Englisch)",
+     "en": "Manual (PDF, German and English)",
+     "sheets": []
+    },
+    {
+     "id": "industry",
+     "from": "basic",
+     "de": "Fünf Branchen-Demos je Sprache",
+     "en": "Five industry demos per language",
+     "sheets": []
+    },
+    {
+     "id": "move",
+     "from": "lite",
+     "de": "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen",
+     "en": "Data move from V5 and smaller editions, backup check",
+     "sheets": []
+    }
+   ]
+  }
+ ]
+}

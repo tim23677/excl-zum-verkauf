@@ -2,14 +2,15 @@
 
 No IFERROR: every division is guarded explicitly, so real errors stay visible.
 """
+from v4 import sheet_head
+
 import config as C
 import fw
 from core import cash_in, cash_out, expenses, revenue
-from v4 import sheet_head
 
 
 def box(b, **kw):
-    base = dict(border=1, border_color=C.MID, bg_color=C.LIGHT)
+    base = {"border": 1, "border_color": C.MID, "bg_color": C.LIGHT}
     base.update(kw)
     return b.f(**base)
 
@@ -81,7 +82,8 @@ def build_health(b):
     for j, h in enumerate([L("Frühwarnsystem", "Early-warning system"), L("Grenzwert", "Threshold"), "Status", L("Was tun?", "What to do?"), L("Rang", "Rank"), L("Kurztext", "Short text")]):
         ws.write(r, j, h, F["th"])
     warn, ok = L("WARNUNG", "WARNING"), "OK"
-    out = lambda key: "'{}'!{}".format(*b.out[key])
+    def out(key):
+        return "'{}'!{}".format(*b.out[key])
     c3, cy3 = expenses(b, s3, e3), expenses(b, "(EOMONTH(BC_AsOf,-16)+1)", "EOMONTH(BC_AsOf,-13)")
     warnings = [  # key, label, threshold, number format, condition, advice, short text; order = priority on the dashboard
         ("w_cover", L("Bestand deckt Fälligkeiten der nächsten 30 Tage weniger als (Faktor)", "Cash covers payables due in 30 days less than (factor)"), 1.0, "0.0",
@@ -124,7 +126,7 @@ def build_health(b):
     ws.conditional_format(f"C{first}:C{last}", {"type": "cell", "criteria": "==", "value": f'"{ok}"', "format": F["grn"]})
     sn = b.sref("health")
     b.health_ranges = tuple(f"{sn}!${c}${first}:${c}${last}" for c in ("F", "E", "D"))
-    b.page(ws, landscape=True, area=(0, 0, last, 5))
+    b.page(ws, landscape=True, area=(0, 0, last, 3))      # rank and short text only feed the dashboard
     b.protect(ws)
 
 

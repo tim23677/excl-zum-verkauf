@@ -4,12 +4,13 @@ subscription manager and foreign-currency converter.
 Rules (same as the other V4 modules): native tables, no macros, no volatile functions beyond the existing as-of name,
 no TEXT() date codes, every output registered in b.out so that tests compare it with reference_v4.compute_ult.
 Planning aids only: all rates are inputs (assumptions); nothing here posts to the ledger."""
+from ultimate import inputs_fmt, labelled
+from v4 import iv_months, iv_names, lst_dv, reg_rows, sheet_head
+
 import config as C
 import fw
 from core import msg
 from fw import HDR, Col, Table
-from ultimate import inputs_fmt, labelled
-from v4 import iv_months, iv_names, lst_dv, reg_rows, sheet_head
 
 
 def W(b, key, default=None):
@@ -251,11 +252,11 @@ def build_invest(b):
                     "Kapitalwert, interner Zinsfuß und Amortisation für bis zu 10 Jahre. Die Zahlungsströme sind Ihre Annahmen – keine Prognose.",
                     "Net present value, internal rate of return and payback for up to 10 years. The cash flows are your assumptions – not a forecast.", 7)
     money, pct, num, intf, date = _fmts(b)
-    I = W(b, "invest", {})
+    given = W(b, "invest", {})
     nd = b.L("n. d.", "n/a")
     ws.merge_range(3, 0, 3, 2, b.L("Eingaben (Annahmen)", "Inputs (assumptions)"), b.F["sec"])
-    labelled(b, ws, 4, b.L("Anfangsauszahlung (Jahr 0)", "Initial outlay (year 0)"), I.get("outlay"), inputs_fmt(b, fw.MONEY))
-    labelled(b, ws, 5, b.L("Kalkulationszins p. a. (Annahme)", "Discount rate p.a. (assumption)"), I.get("rate"), inputs_fmt(b, "0.00%"))
+    labelled(b, ws, 4, b.L("Anfangsauszahlung (Jahr 0)", "Initial outlay (year 0)"), given.get("outlay"), inputs_fmt(b, fw.MONEY))
+    labelled(b, ws, 5, b.L("Kalkulationszins p. a. (Annahme)", "Discount rate p.a. (assumption)"), given.get("rate"), inputs_fmt(b, "0.00%"))
     _dv_num(ws, 4, 0, 1e12, b)
     _dv_num(ws, 5, 0, 1, b)
     hdr = [b.L("Jahr", "Year"), b.L("Zahlungssaldo", "Net cash flow"), b.L("Barwert", "Present value"), b.L("Kumuliert", "Cumulative"),
@@ -263,7 +264,7 @@ def build_invest(b):
     ws.set_row(7, 30)
     for j, h in enumerate(hdr):
         ws.write(7, j, h, b.F["th_calc" if j >= 2 else "th"])
-    cfs = I.get("cashflows", [])
+    cfs = given.get("cashflows", [])
     inp = inputs_fmt(b, fw.MONEY)
     for y in range(11):
         x = 9 + y                      # excel row
@@ -334,7 +335,7 @@ def build_stress(b):
     labelled(b, ws, 6, b.L("Fixe Auszahlungen je Monat", "Fixed payments per month"), S.get("fixed"), inputs_fmt(b, fw.MONEY))
     labelled(b, ws, 7, b.L("Variable Auszahlungen in % vom Umsatz", "Variable payments as % of revenue"), S.get("var"), inputs_fmt(b, "0.0%"))
     labelled(b, ws, 8, b.L("Mindestreserve (Ziel)", "Minimum cash reserve (target)"), S.get("reserve"), inputs_fmt(b, fw.MONEY))
-    for r, (lo, hi) in zip(range(4, 9), ((-1e12, 1e12), (0, 1e12), (0, 1e12), (0, 1), (0, 1e12))):
+    for r, (lo, hi) in zip(range(4, 9), ((-1e12, 1e12), (0, 1e12), (0, 1e12), (0, 1), (0, 1e12)), strict=False):
         _dv_num(ws, r, lo, hi, b)
     # helper row with month numbers (numeric) and header row
     hr, hh = 10, 11

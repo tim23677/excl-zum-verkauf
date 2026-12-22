@@ -9,12 +9,12 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import config as C
-import fw
 import v4_labels
 import v6
 
 import build as B
+import config as C
+import fw
 
 SCHEMA_VERSION = 6
 WORDS = ("yes", "no", "t_inv", "t_cn", "p_pay", "p_ref", "p_disc")

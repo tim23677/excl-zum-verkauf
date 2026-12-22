@@ -2,7 +2,15 @@
 Usage: python3 lobench.py FILE.xlsx SHEET CELL   (SHEET/CELL = input cell changed for the incremental step). Prints JSON.
 The workbook is copied into the private temp profile first, so a killed run cannot leave a lock file next to it.
 peak_rss_mb is the summed RSS of all LibreOffice processes (shared pages counted once per process)."""
-import json, os, shutil, subprocess, sys, tempfile, threading, time, uuid
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
 
 import psutil
 import uno

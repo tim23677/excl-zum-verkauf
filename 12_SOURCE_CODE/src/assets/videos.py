@@ -1,28 +1,35 @@
-"""Optivance Business Control Pro V5 - product videos built only from our own screenshots.
+"""Product videos built only from our own product images and real screen captures of the assistant.
 
-Usage: python3 -I videos.py IMG_DIR OUT_DIR
-No foreign media, no music, no voice: silent videos with burned-in captions (DE or EN)
-and SRT files for both languages. 1280x720, 25 fps, H.264.
+Usage: python3 -I videos.py IMG_DIR OUT_DIR XLSX_DIR ASSISTANT_DIR [NAME ...]
+Silent videos, 1280x720, 25 fps, H.264, captions burned in, SRT files and narration scripts in German and English. No foreign media, no music, no voice.
 """
 import glob
 import json
 import os
-import subprocess
+import shutil
+import subprocess  # nosec B404 - fixed argument lists, no shell
 import sys
 import tempfile
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import shots as SH  # noqa: E402
+
+import product as PR  # noqa: E402 - needs the path above
+
 W, H, FPS = 1280, 720, 25
 FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
-NAVY = (11, 37, 69)
-EMERALD = (14, 159, 110)
+NAVY, EMERALD = (11, 37, 69), (14, 159, 110)
+NOTE = {"de": "Echte Aufnahmen des Produkts · erfundene Demodaten", "en": "Real captures of the product · invented demo data"}
 
-# key -> {lang: [caption1, caption2]}
+# product image -> captions (first one is used in short videos)
 CAP = {
-    "bankanalysis": {"de": ["Bankdaten nach Monat und Kategorie", "Summen aus Ihren eigenen Daten"], "en": ["Bank data by month and category", "Totals from your own data"]},
+    "bankanalysis": {"de": ["Bank und Buchungen im Abgleich.", "Ziel ist die Differenz 0,00."], "en": ["Bank and entries reconciled.", "The goal is a difference of 0.00."]},
     "health": {"de": ["Unternehmensgesundheit auf einer Seite", "Warnschwellen passen Sie selbst an"], "en": ["Company health on one page", "You set the warning thresholds"]},
-    "assistant": {"de": ["Bankexport offline prüfen", "Fehler und Duplikate sichtbar"], "en": ["Check bank exports offline", "Errors and duplicates visible"]},
+    "assistant": {"de": ["Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.", "Jeder Vorschlag nennt seinen Grund."], "en": ["Check statements offline: invoices, discounts, duplicates.", "Every proposal states its reason."]},
+    "takeover": {"de": ["Erst die Vorschau, dann die Übernahme.", "Ihre Originaldatei bleibt unverändert."], "en": ["First the preview, then the takeover.", "Your original file stays unchanged."]},
     "hero": {"de": ["Business Control Pro: Controlling in Excel, makrofrei und lokal.", "Smart Tools. Better Business."],
              "en": ["Business Control Pro: controlling in Excel, macro-free and local.", "Smart Tools. Better Business."]},
     "dashboard": {"de": ["Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.", "Alle Werte sind Formeln und rechnen automatisch."],
@@ -43,8 +50,6 @@ CAP = {
                     "en": ["Receivables with aging and per customer.", "As-of date from the settings."]},
     "dunning": {"de": ["Mahnübersicht mit Textentwürfen.", "Es wird nichts automatisch versendet."],
                 "en": ["Dunning overview with text drafts.", "Nothing is sent automatically."]},
-    "bank": {"de": ["Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.", "Ohne Makros, ohne Bankverbindung."],
-             "en": ["Bank import via CSV: check, categorise, flag duplicates.", "No macros, no bank connection."]},
     "report": {"de": ["Druckfertiger Managementbericht.", "Aus Ihren Daten, ohne Handarbeit."],
                "en": ["Print-ready management report.", "From your data, no manual work."]},
     "quote": {"de": ["Angebots- und Rechnungsvorlage zum Ausfüllen.", "Pflichtangaben tragen Sie selbst ein."],
@@ -74,139 +79,198 @@ CAP = {
     "closing": {"de": ["Monatsabschluss-Bericht mit Checkliste.", "Intern, kein Abschluss im steuerlichen Sinn."],
                 "en": ["Month-end report with checklist.", "Internal, not an accounting close in the tax sense."]},
 }
-FOCUS = [(0.5, 0.5), (0.15, 0.25), (0.85, 0.6), (0.3, 0.8), (0.7, 0.2)]
-
-
-def font(sz):
-    return ImageFont.truetype(FB, sz)
-
-
-def wrap(draw, text, fnt, maxw):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        t = (cur + " " + w).strip()
-        if draw.textlength(t, font=fnt) <= maxw:
-            cur = t
-        else:
-            lines.append(cur)
-            cur = w
-    lines.append(cur)
-    return lines
-
-
-NOTE = {"de": "Echte Screenshots des Produkts · fiktive Demodaten",
-        "en": "Real screenshots of the product · fictional demo data"}
-
-
-def caption_png(text, path, lg="de"):
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    f = font(30)
-    lines = wrap(d, text, f, W - 140)
-    bh = 28 + 40 * len(lines) + 26
-    top = H - bh
-    d.rectangle([0, top, W, H], fill=NAVY + (240,))
-    d.rectangle([0, top, 8, H], fill=EMERALD + (255,))
-    y = top + 14
-    for ln in lines:
-        d.text((44, y), ln, font=f, fill=(255, 255, 255, 255))
-        y += 40
-    d.text((44, H - 30), NOTE[lg], font=font(15), fill=(170, 190, 215, 255))
-    im.save(path)
 
 
 def srt_time(t):
     ms = int(round(t * 1000))
-    return "%02d:%02d:%02d,%03d" % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError(r.stderr[-1500:])
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode:
+        raise RuntimeError(res.stderr[-1500:])
 
 
-def scenes_for(imgdir, ed, lg):
-    files = sorted(glob.glob(os.path.join(imgdir, f"{ed}_{lg}_*.png")))
-    out = []
-    for f in files:
-        stem = os.path.basename(f)[:-4]          # e.g. ultimate_de_03_dunning
-        key = stem.split("_", 3)[3]              # -> "dunning" ("00_hero" for hero)
-        key = key.split("_", 1)[-1] if key[:2].isdigit() else key
-        out.append((key, f))
+def frame(image, text, lang, path):
+    """One finished picture: product image above, caption bar below. Nothing of the image is covered."""
+    im = Image.new("RGB", (W, H), NAVY)
+    src = Image.open(image).convert("RGB")
+    k = min(W / src.width, 612 / src.height)
+    small = src.resize((round(src.width * k), round(src.height * k)), Image.LANCZOS)
+    im.paste(small, ((W - small.width) // 2, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 612, W, H], fill=NAVY)
+    d.rectangle([0, 612, 8, H], fill=EMERALD)
+    size = 30
+    while d.textlength(text, font=ImageFont.truetype(FB, size)) > W - 90:
+        size -= 1
+    d.text((44, 628), text, font=ImageFont.truetype(FB, size), fill="white")
+    d.text((44, 686), NOTE[lang], font=ImageFont.truetype(FB, 16), fill=(170, 190, 215))
+    im.save(path)
+
+
+def render(timeline, lang, outdir, name):
+    """timeline: [(image, caption, seconds)] -> MP4 with short fades, SRT and the plain caption list."""
+    start, cues = 0.0, []
+    with tempfile.TemporaryDirectory() as tmp:
+        args, filters = [], []
+        for i, (image, text, sec) in enumerate(timeline):
+            png = os.path.join(tmp, f"{i:03d}.png")
+            frame(image, text, lang, png)
+            args += ["-loop", "1", "-t", f"{sec:.2f}", "-r", str(FPS), "-i", png]
+            filters.append(f"[{i}:v]fade=t=in:st=0:d=0.3,fade=t=out:st={sec - 0.25:.2f}:d=0.25,setsar=1[v{i}]")
+            cues.append((start, start + sec, text))
+            start += sec
+        graph = ";".join(filters) + ";" + "".join(f"[v{i}]" for i in range(len(timeline))) + f"concat=n={len(timeline)}:v=1:a=0,format=yuv420p[o]"
+        run(["ffmpeg", "-y", "-loglevel", "error", *args, "-filter_complex", graph, "-map", "[o]", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage",
+             "-crf", "21", "-movflags", "+faststart", "-fflags", "+bitexact", "-flags:v", "+bitexact", os.path.join(outdir, f"{name}_{lang}.mp4")])
+    with open(os.path.join(outdir, f"{name}_{lang}.srt"), "w", encoding="utf-8") as fh:
+        fh.writelines(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{text}\n\n" for i, (a, b, text) in enumerate(cues, 1))
+    print(f"{name}_{lang}", round(start, 1), "s", flush=True)
+    return {"name": f"{name}_{lang}", "seconds": round(start, 1), "script": [t for _, _, t in cues]}
+
+
+# ---------------------------------------------------------------- videos from product images
+def from_images(imgdir, edition, lang, seconds, captions, limit=None):
+    scenes = []
+    for f in sorted(glob.glob(os.path.join(imgdir, f"{edition}_{lang}_*.png"))):
+        key = os.path.basename(f)[:-4].split("_", 3)[3]
+        if key in CAP:
+            scenes.append((key, f))
+    scenes = [s for s in scenes if s[0] == "hero"] + [s for s in scenes if s[0] != "hero"]
+    parts = [(f, text) for key, f in scenes[:limit] for text in CAP[key][lang][:captions]]
+    each = max(seconds / len(parts), 2.5)
+    return [(f, text, each) for f, text in parts]
+
+
+# ---------------------------------------------------------------- tutorials from real screen captures
+def capture(xlsx_dir, assistant_dir, lang, tmp):
+    """Drives the shipped assistant with the demo workbook and returns name -> picture of every step."""
+    from playwright.sync_api import sync_playwright
+    pics = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        ctx = browser.new_context(viewport={"width": 1280, "height": 612}, device_scale_factor=1.5, accept_downloads=True, locale="de-DE" if lang == "de" else "en-US")
+        page = ctx.new_page()
+        page.on("dialog", lambda d: d.accept())
+
+        def snap(key, selector=None):
+            page.wait_for_timeout(350)
+            if selector:
+                page.locator(selector).first.evaluate("e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 14)")
+                page.wait_for_timeout(150)
+            pics[key] = os.path.join(tmp, f"{lang}_{key}.png")
+            page.screenshot(path=pics[key])
+        page.goto(Path(assistant_dir, PR.ASSISTANT[lang]).resolve().as_uri())
+        snap("open")
+        page.set_input_files("#fileBook", os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"))
+        page.wait_for_selector("#dropBook.set")
+        snap("linked")
+        statement = os.path.join(tmp, "Kontoauszug_2026-09.csv" if lang == "de" else "Statement_2026-09.csv")
+        with open(statement, "w", encoding="utf-8") as fh:
+            fh.write(SH.demo_statement(page, lang))
+        page.set_input_files("#fileBank", statement)
+        page.wait_for_selector("#rows tbody tr")
+        snap("files", "#files")
+        snap("rows", "#rows")
+        page.select_option("#fTake", "2")
+        snap("decide", "#kpis")
+        select = page.query_selector("#rows td:last-child select:has(option[value='2'])")
+        select.select_option("0")
+        page.wait_for_timeout(300)
+        page.click("#clear")
+        snap("plan", "#plan")
+        with page.expect_download() as dl:
+            page.click("#takeover")
+        new = os.path.join(tmp, f"new_{lang}.xlsx")
+        dl.value.save_as(new)
+        page.wait_for_selector("#done .good")
+        snap("done", "#plan")
+        page.click("#tab-move")
+        page.evaluate("scrollTo(0, 0)")
+        snap("move")
+        page.set_input_files("#fileOld", os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"))
+        page.set_input_files("#fileNew", os.path.join(xlsx_dir, f"bcp_ultimate_{lang}_blank.xlsx"))
+        page.wait_for_selector("#migrate:not([disabled])")
+        snap("move_ready")
+        with page.expect_download():
+            page.click("#migrate")
+        page.wait_for_selector("#moveOut table")
+        snap("move_log", "#moveOut")
+        page.click("#tab-check")
+        page.set_input_files("#fileA", os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"))
+        page.wait_for_selector("#checkOut table")
+        page.set_input_files("#fileB", new)
+        page.wait_for_timeout(1200)
+        snap("check", "#checkOut")
+        browser.close()
+    return pics
+
+
+def sheet_pictures(xlsx_dir, lang, tmp):
+    """Start page, settings, ledger, data quality and dashboard of the Professional demo."""
+    pdf = SH.render_pdf(os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"), tmp)
+    titles, out = SH.page_titles(pdf), {}
+    for key, de, en in (("start", "Business Control Pro", "Business Control Pro"), ("settings", "Einstellungen", "Settings"), ("income", "Einnahmen", "Income"), ("quality", "Datenqualität", "Data Quality"), ("dashboard", "Dashboard", "Dashboard"), ("recon", "Bankauswertung", "Bank Analysis")):
+        page = SH.find_page(titles, de if lang == "de" else en)
+        out[key] = os.path.join(tmp, f"{lang}_sheet_{key}.png")
+        SH.crop_content(SH.raster(pdf, page, 150), 0.62).save(out[key])
     return out
 
 
-def build(imgdir, outdir, ed, total, per_scene_caps, name):
-    """One video per language. per_scene_caps: 1 or 2 captions per scene."""
-    for lg in ("de", "en"):
-        sc = scenes_for(imgdir, ed, lg)
-        hero = [s for s in sc if s[0] == "hero"]
-        rest = [s for s in sc if s[0] != "hero" and s[0] in CAP]  # skips mockup/contents/comparison images
-        if total <= 20:
-            rest = rest[:4]
-        scenes = hero + rest
-        hero_share = 4.0 if total <= 20 else (5.0 if total <= 90 else 8.0)
-        if len(scenes) == 1:
-            hero_share = total
-        each = (total - hero_share) / max(1, len(scenes) - 1) if len(scenes) > 1 else total
-        tl = []  # (start, end, caption)
-        t = 0.0
-        with tempfile.TemporaryDirectory() as td:
-            clips = []
-            seg_i = 0
-            for si, (key, f) in enumerate(scenes):
-                dur = hero_share if si == 0 else each
-                ncap = per_scene_caps
-                if si == 0:
-                    ncap = 2 if total > 20 else 1
-                caps = CAP[key][lg][:ncap]
-                seg = dur / len(caps)
-                for ci, cap in enumerate(caps):
-                    cp = os.path.join(td, f"cap{seg_i}.png")
-                    caption_png(cap, cp, lg)
-                    frames = max(1, int(round(seg * FPS)))
-                    fx, fy = FOCUS[seg_i % len(FOCUS)]
-                    zexpr = "min(1+0.0006*on,1.10)"
-                    zp = (f"scale=1920:1080,zoompan=z='{zexpr}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*{fy}'"
-                          f":d={frames}:s={W}x{H}:fps={FPS}")
-                    fade = ""
-                    if ci == 0:
-                        fade += ",fade=t=in:st=0:d=0.4"
-                    if ci == len(caps) - 1:
-                        fade += f",fade=t=out:st={max(0.0, seg - 0.4):.2f}:d=0.4"
-                    out = os.path.join(td, f"seg{seg_i}.mp4")
-                    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", f, "-loop", "1", "-i", cp,
-                         "-filter_complex", f"[0:v]{zp}[v];[v][1:v]overlay=0:0:format=auto{fade},format=yuv420p[o]",
-                         "-map", "[o]", "-t", f"{seg:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast",
-                         "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out])
-                    clips.append(out)
-                    tl.append((t, t + seg, cap))
-                    t += seg
-                    seg_i += 1
-            lst = os.path.join(td, "list.txt")
-            with open(lst, "w", encoding="utf-8") as fh:
-                fh.write("\n".join(f"file '{c}'" for c in clips))
-            final = os.path.join(outdir, f"{name}_{lg}.mp4")
-            run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
-                 "-movflags", "+faststart", final])
-        with open(os.path.join(outdir, f"{name}_{lg}.srt"), "w", encoding="utf-8") as fh:
-            for i, (a, b, cap) in enumerate(tl, 1):
-                fh.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{cap}\n\n")
-        print(final, round(t, 1), "s")
+TUTORIALS = {
+    "setup_tutorial": [("start", "Die Startseite zeigt fünf Schritte und was schon erledigt ist.", "The start page shows five steps and what is already done."),
+                       ("settings", "Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.", "Step 1: company, reporting year and opening balance in the yellow cells."),
+                       ("settings", "Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.", "Fiscal year does not start in January? Enter the first month."),
+                       ("income", "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.", "Step 2: record entries directly below the last row."),
+                       ("income", "Graue Spalten rechnen selbst. Bitte nicht überschreiben.", "Grey columns calculate themselves. Please do not overwrite them."),
+                       ("quality", "Schritt 3: Datenqualität ansehen und Hinweise abarbeiten.", "Step 3: open Data Quality and work through the hints."),
+                       ("dashboard", "Fertig: Das Dashboard zeigt Ergebnis, Kasse und offene Posten.", "Done: the dashboard shows result, cash and open items."),
+                       ("dashboard", "Zum Schluss eine Sicherungskopie mit Datum im Namen speichern.", "Finally, save a backup copy with the date in its name.")],
+    "bank_import_tutorial": [("open", "Den Import-Assistenten per Doppelklick öffnen. Er arbeitet offline.", "Open the Import Assistant with a double click. It works offline."),
+                             ("linked", "Arbeitsmappe ablegen: Rechnungen, Kategorien und Regeln sind bekannt.", "Drop the workbook: invoices, categories and rules are known."),
+                             ("files", "Kontoauszug ablegen. Format und Trennzeichen werden erkannt.", "Drop the bank statement. Format and delimiter are detected."),
+                             ("rows", "Jede Zeile zeigt Vorschlag und Grund, hier mit Skonto und Teilzahlung.", "Every row shows proposal and reason, here with discount and partial payment."),
+                             ("decide", "Mögliche Dublette: Hier entscheiden Sie.", "Possible duplicate: here you decide."),
+                             ("plan", "Die Vorschau nennt Ziel, Anzahl und Summe.", "The preview states target, count and total."),
+                             ("done", "Eine neue Mappe entsteht. Die Kontrollsummen stimmen überein.", "A new workbook is created. The control totals match."),
+                             ("recon", "In der Mappe zeigt die Bankauswertung den Abgleich.", "In the workbook, the bank analysis shows the reconciliation.")],
+    "upgrade_tutorial": [("move", "Umzug von V5 oder in eine größere Edition: Reiter „Umzug auf V6“.", "Moving from V5 or to a larger edition: tab “Move to V6”."),
+                         ("move_ready", "Bisherige Mappe und leere neue Mappe ablegen.", "Drop the current workbook and the empty new one."),
+                         ("move_log", "Das Protokoll nennt gelesene und übertragene Zeilen je Blatt.", "The log states rows read and transferred per sheet."),
+                         ("move_log", "Was kein Gegenstück hat, wird aufgeführt und nicht verschwiegen.", "Anything without a counterpart is listed, not hidden."),
+                         ("check", "Unter „Sicherung prüfen“ zwei Mappen vergleichen.", "Use “Check backup” to compare two workbooks.")],
+}
 
 
 def main():
-    imgdir, outdir = sys.argv[1], sys.argv[2]
+    imgdir, outdir, xlsx, assistant = sys.argv[1:5]
+    only = set(sys.argv[5:])
     os.makedirs(outdir, exist_ok=True)
-    plan = [("ultimate", 20, 1, "ultimate_20s"), ("pro", 20, 1, "professional_20s"), ("basic", 20, 1, "basic_20s"),
-            ("lite", 20, 1, "lite_20s"), ("ultimate", 90, 1, "ultimate_90s"), ("ultimate", 240, 2, "ultimate_4min")]
-    if len(sys.argv) > 3:
-        plan = [p for p in plan if p[3] in sys.argv[3:]]
-    for ed, total, ncap, name in plan:
-        build(imgdir, outdir, ed, total, ncap, name)
-    json.dump({"fps": FPS, "size": [W, H], "audio": "none (silent, captions burned in; SRT DE/EN provided)",
-               "media": "own screenshots and own graphics only"}, open(os.path.join(outdir, "video_info.json"), "w"), indent=1)
+    plan = {"lite_trailer": ("lite", 18, 1, 5), "basic_trailer": ("basic", 18, 1, 5), "professional_trailer": ("pro", 20, 1, 6), "ultimate_trailer": ("ultimate", 20, 1, 6),
+            "professional_overview": ("pro", 45, 1, None), "ultimate_overview": ("ultimate", 90, 1, None), "ultimate_tutorial": ("ultimate", 200, 2, None)}
+    done = []
+    for lang in ("de", "en"):
+        for name, (edition, seconds, captions, limit) in plan.items():
+            if not only or name in only:
+                done.append(render(from_images(imgdir, edition, lang, seconds, captions, limit), lang, outdir, name))
+        if not only or only & set(TUTORIALS):
+            tmp = tempfile.mkdtemp(prefix="video_")
+            try:
+                pics = {**sheet_pictures(xlsx, lang, tmp), **capture(xlsx, assistant, lang, tmp)}
+                for name, steps in TUTORIALS.items():
+                    if not only or name in only:
+                        done.append(render([(pics[k], de if lang == "de" else en, max(5.0, len(de) / 13)) for k, de, en in steps], lang, outdir, name))
+            finally:
+                shutil.rmtree(tmp)
+    with open(os.path.join(outdir, "video_info.json"), "w", encoding="utf-8") as fh:
+        json.dump({"version": PR.VERSION, "fps": FPS, "size": [W, H], "audio": None, "media": "own product images and own screen captures only", "videos": done}, fh, ensure_ascii=False, indent=1)
+    lines = ["# Sprecherskripte / Narration scripts", "", "Alle Videos sind ohne Ton. Diese Texte entsprechen den Untertiteln und eignen sich als Sprecherskript. / All videos are silent. These texts match the subtitles and can be used as a narration script.", ""]
+    for v in done:
+        lines += [f"## {v['name']} ({v['seconds']} s)", "", *(f"{i}. {t}" for i, t in enumerate(v["script"], 1)), ""]
+    with open(os.path.join(outdir, "VIDEO_SCRIPTS.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
 
 
 if __name__ == "__main__":

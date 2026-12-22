@@ -1,0 +1,15 @@
+{
+ "_hinweis": "Zentrale Stelle für alle Anbieterangaben. Leere Werte erscheinen in Dokumenten als markierte Lücke. Nach dem Ausfüllen: python3 13_BUILD_SYSTEM/build.py --from docs",
+ "name": {"value": "", "required": true, "label_de": "Anbietername", "label_en": "Seller name"},
+ "legal_form": {"value": "", "required": true, "label_de": "Rechtsform", "label_en": "Legal form"},
+ "address": {"value": "", "required": true, "label_de": "Ladungsfähige Anschrift", "label_en": "Postal address"},
+ "email": {"value": "", "required": true, "label_de": "Support-E-Mail", "label_en": "Support e-mail"},
+ "phone": {"value": "", "required": false, "label_de": "Telefon", "label_en": "Phone"},
+ "vat_id": {"value": "", "required": false, "label_de": "USt-IdNr. oder Hinweis Kleinunternehmer", "label_en": "VAT ID or small-business note"},
+ "register": {"value": "", "required": false, "label_de": "Handelsregister", "label_en": "Company register"},
+ "shop_url": {"value": "", "required": true, "label_de": "Shop-Adresse", "label_en": "Shop address"},
+ "refund_policy": {"value": "", "required": true, "label_de": "Widerrufs- und Erstattungsregelung (rechtlich geprüft)", "label_en": "Withdrawal and refund policy (legally reviewed)"},
+ "update_policy": {"value": "", "required": true, "label_de": "Update-Regelung", "label_en": "Update policy"},
+ "law": {"value": "", "required": true, "label_de": "Anwendbares Recht und Gerichtsstand", "label_en": "Governing law and jurisdiction"},
+ "excel_test": {"value": "", "required": true, "label_de": "Ergebnis des Tests in Microsoft Excel", "label_en": "Result of the Microsoft Excel test"}
+}

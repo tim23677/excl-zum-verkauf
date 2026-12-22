@@ -35,12 +35,12 @@ def browser():
 @pytest.fixture(scope="module")
 def files(tmp_path_factory):
     d = tmp_path_factory.mktemp("assistant")
-    de, en = build_assistant.build(str(d))
+    de, en = build_assistant.build(str(d))[:2]
     (d / "bank.csv").write_bytes(CSV.encode("cp1252"))
     big = ["Buchungstag;Betrag;Buchungstext;Verwendungszweck"]
     big += [f"{1 + i % 28:02d}.03.2026;{'-' if i % 3 else ''}{i % 900 + 1},{i % 100:02d};Kunde {i % 500};RE-{i}" for i in range(400_000)]
     (d / "big.csv").write_text("\n".join(big), encoding="utf-8")
-    return {"de": de, "en": en, "dir": d}
+    return {"de": de, "en": en, "tools": d / build_assistant.TOOLS["de"], "dir": d}
 
 
 class Page:
@@ -308,3 +308,9 @@ def test_language_switch(make, files):
     p.idle()
     text = p.page.inner_text("body")
     assert "Review transactions" in text and "Umsätze" not in text
+
+
+def test_reduced_page_for_small_editions(make, files):
+    p = make(files["tools"])
+    assert not p.page.is_visible("#tab-import") and p.page.is_visible("#p-move")
+    assert "Umzug und Sicherung" in p.page.title() and p.log == []

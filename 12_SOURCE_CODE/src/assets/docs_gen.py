@@ -1,23 +1,26 @@
-"""Optivance Business Control Pro V5 - text documents and Pinterest graphics.
+"""Text documents for seller and customers, Payhip product folders and Pinterest graphics.
 
-Usage: python3 -I docs_gen.py IMG_DIR OUT_DIR FACTS_JSON [XLSX_DIR]
-Everything written here is a DRAFT for the seller to review. No company data,
-addresses, tax numbers, reviews, discounts or scarcity claims are invented.
-Market figures are copied from search results retrieved on RETRIEVED.
+Usage: python3 -I docs_gen.py IMG_DIR OUT_DIR XLSX_DIR
+Everything is a DRAFT for the seller to review. No company data, reviews, discounts or scarcity claims are invented; missing seller data
+comes from seller_config.json as a marked gap. Market figures are copied from search results retrieved on RETRIEVED.
 """
 import csv
-import json
 import os
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import extras_gen as EX  # noqa: E402 - needs the path above
+import manual_text as T  # noqa: E402
+
+import product as PR  # noqa: E402
+
 RETRIEVED = "2026-12-21"
-PRICES_CHECKED = "2026-12-22"
 FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 NAVY, EMERALD = (11, 37, 69), (14, 159, 110)
-SELLER = "[ANBIETER: vom Verkäufer einzutragen]"
 
 
 def w(path, text):
@@ -76,7 +79,7 @@ FREE = [
 ]
 
 
-def market(out, facts):
+def market(out):
     rows = [["Nr", "Plattform", "Produkt (Titel laut Fundstelle)", "Preis laut Fundstelle", "URL der Trefferseite", "Abruf"]]
     for i, (p, t, pr, u) in enumerate(MARKET, 1):
         rows.append([i, p, t, pr, u, RETRIEVED])
@@ -115,122 +118,63 @@ def market(out, facts):
 
 
 # ------------------------------------------------------------------ descriptions
-DESC = {
-    "lite": ("Business Control Pro Lite (kostenlos)", "Business Control Pro Lite (free)",
-             ["Einfaches Dashboard, Einnahmen, Ausgaben, Monats- und Jahresübersicht", "Einfache Kategorien, Datenqualität, Einstellungen", "Leere Version, Demo-Version, Schnellstart", "Makrofrei, lokal, ohne Internetverbindung"],
-             ["Simple dashboard, income, expenses, monthly and annual overview", "Simple categories, data quality, settings", "Blank version, demo version, quick start", "Macro-free, local, no internet connection"], "Kostenlos", "Free"),
-    "basic": ("Business Control Pro Basic", "Business Control Pro Basic",
-              ["Alles aus Lite", "Jahresübersicht und Jahresvergleich", "Erweiterte Kategorien und Steuersätze", "Budgetplanung, Spar- und Unternehmensziele", "Fixkostenverwaltung, wiederkehrende Posten mit 12-Monats-Vorschau", "Handbuch (PDF, DE+EN)"],
-              ["Everything in Lite", "Annual overview and year comparison", "Extended categories and tax rates", "Budget planning, savings and company goals", "Fixed-cost management, recurring items with a 12-month preview", "Manual (PDF, DE+EN)"], "14,99 EUR", "EUR 14.99"),
-    "pro": ("Business Control Pro Professional", "Business Control Pro Professional",
-            ["Alles aus Basic", "Kunden, Lieferanten, Rechnungen, Zahlungen", "Forderungen und Verbindlichkeiten mit Altersstruktur", "Mahnübersicht mit Textentwürfen (nichts wird versendet)", "Offline-Import-Assistent für CSV-Bankexporte (im Browser) mit Formaterkennung, Duplikat- und Fehlerprotokoll und Kategorieregeln", "Blätter Bankdaten, Bankauswertung und Unternehmensgesundheit", "Schnellimport per Formeln für kleine Dateien", "Liquiditäts- und Steuerübersicht, Steuerrücklage (Planungshilfe), Monatsabschluss, Angebots-/Rechnungsvorlage", "Handbuch (PDF, DE+EN)"],
-            ["Everything in Basic", "Customers, suppliers, invoices, payments", "Receivables and payables with aging", "Dunning overview with text drafts (nothing is sent)", "Offline Import Assistant for CSV bank exports (in the browser) with format detection, duplicate and error log and category rules", "Sheets Bank Data, Bank Analysis and Company Health", "Formula-based quick import for small files", "Liquidity and tax overview, tax reserve (planning aid), month-end report, quote/invoice template", "Manual (PDF, DE+EN)"], "39,99 EUR", "EUR 39.99"),
-    "ultimate": ("Business Control Pro Ultimate", "Business Control Pro Ultimate",
-                 ["Alles aus Professional", "Projektcontrolling, Artikel und Lagerbewegungen, Kalkulation", "Break-even, Szenarien, 12-Monats-Liquiditätsprognose, Stresstest", "Kennzahlen, Ziele, E-Commerce-Controlling, Fremdwährungsrechner", "Darlehens-, Personalkosten- und Investitionsrechner", "Abo-Verwaltung als Erinnerung", "Fünf Branchen-Demos mit fiktiven Daten, Handbuch (PDF, DE+EN)"],
-                 ["Everything in Professional", "Project controlling, items and stock movements, pricing", "Break-even, scenarios, 12-month liquidity outlook, stress test", "KPIs, goals, e-commerce controlling, foreign-currency calculator", "Loan, staff-cost and investment calculators", "Subscription manager as a reminder", "Five industry demos with fictional data, manual (PDF, DE+EN)"], "79,99 EUR", "EUR 79.99"),
+INTRO = {
+    "lite": ("Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimit.", "Income, expenses and surplus at a glance. Free and without a time limit."),
+    "basic": ("Für alle, die nicht nur erfassen, sondern planen: Budget, Fixkosten, Ziele und der Vergleich mit dem Vorjahr.", "For those who plan as well as record: budget, fixed costs, goals and comparison with the prior year."),
+    "pro": ("Rechnungen, offene Posten und Kontoauszug in einem Ablauf: Der Import-Assistent ordnet Bankumsätze zu, die Mappe zeigt, ob Bank und Buchungen übereinstimmen.",
+            "Invoices, open items and bank statement in one flow: the Import Assistant assigns bank transactions, the workbook shows whether bank and entries agree."),
+    "ultimate": ("Alles aus Professional, dazu Projekte, Lager, Preiskalkulation, Prognose, Szenarien und Rechner für größere Entscheidungen.",
+                 "Everything in Professional plus projects, stock, pricing, outlook, scenarios and calculators for larger decisions."),
 }
-COMMON_DE = ("Wichtig: Controlling- und Planungswerkzeug, keine Buchhaltungssoftware; keine Steuer-, Rechts- oder Anlageberatung. Prognosen, Szenarien und Rechner beruhen auf Ihren Annahmen. "
-             "Es werden keine Rechnungen oder Mahnungen versendet und nichts automatisch gebucht. Alle Screenshots und Demodaten sind fiktiv. "
-             "Technik: .xlsx, makrofrei, keine externen Verknüpfungen, keine Netzwerkverbindung. Berechnung und Prüfung der Ergebnisse mit LibreOffice; Test in Microsoft Excel: [Status vor Veröffentlichung eintragen].")
-COMMON_EN = ("Important: a controlling and planning tool, not accounting software; no tax, legal or investment advice. Forecasts, scenarios and calculators rest on your assumptions. "
-             "No invoices or reminders are sent and nothing is posted automatically. All screenshots and demo data are fictional. "
-             "Technical: .xlsx, macro-free, no external links, no network connection. Results calculated and verified with LibreOffice; test in Microsoft Excel: [enter status before publication].")
+
+
+def common(lang):
+    excel = PR.SELLER["excel_test"]["value"]
+    if lang == "de":
+        return ("Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. "
+                "Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.",
+                f"Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: {excel or 'noch nicht durchgeführt'}. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.")
+    return ("A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. "
+            "Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.",
+            f"Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: {excel or 'not carried out yet'}. Google Sheets, Excel Online and Apple Numbers are not supported.")
+
+
+def description(tier, lang):
+    de, ix = lang == "de", 0 if lang == "de" else 1
+    below = PR.TIERS[PR.TIERS.index(tier) - 1] if tier != "lite" else None
+    points = PR.features(tier, lang, only_new=bool(below))
+    if below:
+        points.insert(0, (f"Alles aus {PR.NAMES[below]}" if de else f"Everything in {PR.NAMES[below]}"))
+    scope, tech = common(lang)
+    return "\n".join([f"# {PR.PRODUCT} {PR.NAMES[tier]}", "", ("Preisvorschlag: " if de else "Proposed price: ") + PR.price(tier, lang), "", INTRO[tier][ix], "", "## " + ("Das bekommen Sie" if de else "What you get"), "",
+                      *(f"- {p}" for p in points), "", "## " + ("Technik" if de else "Technical"), "", tech, "", "## " + ("Gut zu wissen" if de else "Good to know"), "", scope, "", "Support: " + PR.seller("email", lang)])
 
 
 def descriptions(out):
     d = os.path.join(out, "06_PRODUCT_DESCRIPTIONS")
-    for ed, (tde, ten, bde, ben, pde, pen) in DESC.items():
-        for lg, t, b, p, c in (("de", tde, bde, pde, COMMON_DE), ("en", ten, ben, pen, COMMON_EN)):
-            txt = [f"# {t}", "", ("Preis (Vorschlag): " if lg == "de" else "Price (proposal): ") + p, "",
-                   ("Für Selbständige, Freelancer und kleine Unternehmen, die Einnahmen, Ausgaben und Controlling in Excel selbst im Griff haben wollen: übersichtlich, lokal und ohne Abo." if lg == "de"
-                    else "For freelancers, the self-employed and small businesses who want to manage income, expenses and controlling in Excel themselves: clear, local and without a subscription."), "",
-                   ("## Das ist enthalten" if lg == "de" else "## What is included"), ""] + [f"- {x}" for x in b] + ["",
-                   ("## Lieferumfang" if lg == "de" else "## Delivery"), "",
-                   ("- Arbeitsmappen Deutsch und Englisch, jeweils leer und mit fiktiven Demodaten" if lg == "de" else "- Workbooks in German and English, each blank and with fictional demo data"),
-                   ("- Schnellstart (PDF)" if lg == "de" else "- Quick start guide (PDF)"), "", c, "",
-                   ("Support: " + SELLER if lg == "de" else "Support: [seller to enter]"), "",
-                   "Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`."]
-            w(os.path.join(d, f"description_{ed}_{lg}.md"), "\n".join(txt))
-    seo = ["# SEO-Angaben je Edition (Entwurf)", "", "Die Schlüsselwörter sind Kandidaten aus der Produktlogik. Suchvolumen wurden **nicht gemessen**; es werden keine Zahlen behauptet.", "",
-           "| Edition | Titel | Kandidaten |", "|---|---|---|",
-           "| Lite | Business Control Pro Lite – Einnahmen/Ausgaben Excel Vorlage kostenlos | Excel Vorlage Einnahmen Ausgaben, kostenlose Excel Vorlage Selbständige |",
-           "| Basic | Business Control Pro Basic – Budget, Fixkosten, Jahresvergleich (Excel) | Budgetplanung Excel, Fixkosten Excel, Jahresvergleich Excel |",
-           "| Professional | Business Control Pro Professional – Rechnungen, Forderungen, Bankimport | Rechnungsverwaltung Excel, offene Posten Excel, Mahnübersicht Excel, Bankimport CSV Excel |",
-           "| Ultimate | Business Control Pro Ultimate – Controlling, Prognose, Szenarien (Excel) | Liquiditätsplanung Excel, Break-even Excel, Controlling Excel Vorlage, Stresstest Liquidität |", "",
-           "English: small business bookkeeping spreadsheet, invoice tracker Excel, cash flow forecast Excel, freelancer finance dashboard Excel, bank CSV import Excel.", "",
-           "Hinweis: Keine Behauptungen wie „GoBD-konform“, „steuerlich geprüft“ oder „von Steuerberatern empfohlen“ verwenden; es gibt dafür keine Grundlage."]
+    for tier in PR.TIERS:
+        for lang in ("de", "en"):
+            w(os.path.join(d, f"description_{tier}_{lang}.md"), description(tier, lang))
+    seo = ["# SEO-Angaben je Edition (Entwurf)", "", "Kandidaten aus der Produktlogik. Suchvolumen wurden **nicht gemessen**.", "", "| Edition | Titel DE | Titel EN | Suchbegriffe |", "|---|---|---|---|"]
+    seo += [f"| {PR.NAMES[t]} | {SEO[t][0]} | {SEO[t][1]} | {SEO[t][2]} |" for t in PR.TIERS]
+    seo += ["", "Nicht verwenden: „GoBD-konform“, „steuerlich geprüft“, „von Steuerberatern empfohlen“. Dafür gibt es keine Grundlage."]
     w(os.path.join(out, "07_MARKETING_AND_SEO", "seo_keywords_and_titles.md"), "\n".join(seo))
 
 
+SEO = {
+    "lite": ("Einnahmen und Ausgaben in Excel – kostenlose Vorlage", "Income and expenses in Excel – free template", "Excel Vorlage Einnahmen Ausgaben, income expense tracker Excel"),
+    "basic": ("Budget, Fixkosten, Jahresvergleich – Excel-Vorlage", "Budget, fixed costs, year comparison – Excel template", "Budgetplanung Excel, Fixkosten Excel, small business budget Excel"),
+    "pro": ("Rechnungen, offene Posten, Bankabgleich – Excel", "Invoices, receivables, bank reconciliation – Excel", "offene Posten Excel, Kontoauszug CAMT Excel, bank reconciliation Excel"),
+    "ultimate": ("Controlling mit Projekten, Lager und Prognose – Excel", "Controlling with projects, stock and outlook – Excel", "Controlling Excel Vorlage, Liquiditätsplanung Excel, cash flow forecast Excel"),
+}
+
 # ------------------------------------------------------------------ support
-FAQ = [
-    ("Welche Excel-Versionen werden unterstützt?", "Die Dateien sind .xlsx und für aktuelle Desktop-Versionen von Microsoft Excel vorgesehen. Test in Excel: [Status vor Veröffentlichung eintragen].",
-     "Which Excel versions are supported?", "The files are .xlsx and intended for current desktop versions of Microsoft Excel. Test in Excel: [enter status before publication]."),
-    ("Läuft es in Google Sheets, Excel Online oder Numbers?", "Das wurde nicht getestet und wird nicht unterstützt.", "Does it work in Google Sheets, Excel Online or Numbers?", "This was not tested and is not supported."),
-    ("Muss ich Makros aktivieren?", "Nein. Die Dateien enthalten keine Makros.", "Do I need to enable macros?", "No. The files contain no macros."),
-    ("Brauche ich eine Internetverbindung?", "Nein. Es gibt keine Netzwerkverbindungen und keine externen Verknüpfungen.", "Do I need an internet connection?", "No. There are no network connections and no external links."),
-    ("Werden Daten an Server gesendet?", "Nein. Die Daten bleiben in Ihrer Datei; der Import-Assistent blockiert Netzwerkverbindungen per Sicherheitsregel.", "Is data sent to any server?", "No. All data stays in your file."),
-    ("Welche Datei soll ich öffnen: blank oder demo?", "„blank“ ist leer für Ihre Daten. „demo“ enthält erfundene Beispieldaten zum Ausprobieren. Dateien mit „industry“ sind Branchen-Demos.", "Which file should I open: blank or demo?", "“blank” is empty for your data. “demo” contains invented sample data. Files with “industry” are industry demos."),
-    ("Wie trage ich Firmenname und Währung ein?", "Blatt „Einstellungen“, gelbe Felder. Der Währungscode ändert keine Beträge.", "How do I enter company name and currency?", "Sheet “Settings”, yellow cells. The currency code does not convert amounts."),
-    ("Rechnet die Datei Währungen um?", "Nein. In der Ultimate-Edition gibt es einen Fremdwährungsrechner; Kurse tragen Sie selbst ein, es wird nichts gebucht.", "Does the file convert currencies?", "No. The Ultimate edition has a foreign-currency calculator; you enter rates yourself and nothing is posted."),
-    ("Wie füge ich Kategorien hinzu?", "Im Blatt „Einstellungen“ unter die letzte Zeile der Liste schreiben. Die Auswahllisten übernehmen den Eintrag.", "How do I add categories?", "On the “Settings” sheet, type below the last row of the list. The drop-downs pick it up."),
-    ("Wie ändere ich Steuersätze?", "Die Steuersätze sind eine Liste in den Einstellungen und Ihre eigenen Eingaben. Sie sind keine Steuerberatung.", "How do I change tax rates?", "Tax rates are a list on the Settings sheet and your own inputs. They are not tax advice."),
-    ("Wie füge ich Zeilen hinzu?", "Direkt unter der letzten Tabellenzeile schreiben. Excel erweitert Tabellen in der Regel automatisch; in Excel nicht getestet.", "How do I add rows?", "Type directly below the last table row. Excel normally extends tables automatically; not tested in Excel."),
-    ("Ich habe eine Formelspalte überschrieben. Was nun?", "Die Spalte „Prüfung“ meldet Auffälligkeiten. Kopieren Sie die Formel aus der Zeile darüber in die Zelle.", "I overwrote a formula column. What now?", "The “Check” column reports issues. Copy the formula from the row above into the cell."),
-    ("Ein Blatt ist geschützt. Wie hebe ich das auf?", "Unter Überprüfen → Blattschutz aufheben. Der Schutz soll versehentliches Überschreiben verhindern. Änderungen an Formeln auf eigene Verantwortung.", "A sheet is protected. How do I unprotect it?", "Review → Unprotect Sheet. The protection is meant to prevent accidental overwriting. Changing formulas is at your own risk."),
-    ("Das Dashboard zeigt keine Werte.", "Prüfen Sie, ob Sie die leere Version nutzen (dann ist noch nichts erfasst), sowie Berichtsjahr und Stichtag in den Einstellungen.", "The dashboard shows no values.", "Check whether you are using the blank version (nothing recorded yet), and the reporting year and as-of date on the Settings sheet."),
-    ("Was ist der Stichtag?", "Das Datum, bis zu dem offene Posten, Liquidität und „Ist bis Stichtag“-Werte gerechnet werden. Siehe Hinweis im Blatt Einstellungen.", "What is the as-of date?", "The date up to which open items, liquidity and “actual to as-of date” values are calculated. See the note on the Settings sheet."),
-    ("Was ist der Unterschied zwischen „Gesamtes Jahr“ und „Ist bis Stichtag“?", "„Gesamtes Jahr“ enthält alle Buchungen des Berichtsjahres, „Ist bis Stichtag“ nur Buchungen bis zum Stichtag.", "What is the difference between “Full year” and “Actual to as-of date”?", "“Full year” contains all entries of the reporting year, “Actual to as-of date” only entries up to the as-of date."),
-    ("Wie funktioniert der Bankimport?", "Import-Assistent (HTML-Datei) öffnen, CSV wählen, prüfen und in das Blatt Bankdaten einfügen. Für kleine Dateien geht auch der Schnellimport im Blatt Bankimport. Nichts wird automatisch gebucht.", "How does the bank import work?", "Open the Import Assistant (HTML file), choose the CSV, check it and paste into the sheet Bank Data. For small files the quick import on the Bank Import sheet also works. Nothing is posted automatically."),
-    ("Welche Datumsformate kann der Bankimport lesen?", "Der Import-Assistent erkennt TT.MM.JJJJ, JJJJ-MM-TT, JJJJMMTT und MM/TT/JJJJ. Ist Tag oder Monat nicht erkennbar, wählen Sie selbst.", "Which date formats can the bank import read?", "The Import Assistant detects DD.MM.YYYY, YYYY-MM-DD, YYYYMMDD and MM/DD/YYYY. If day and month cannot be told apart, you choose."),
-    ("Welches Dezimaltrennzeichen wird unterstützt?", "Komma oder Punkt. Der Assistent erkennt es; im Schnellimport stellen Sie es im Blatt Bankimport ein.", "Which decimal separator is supported?", "Comma or period. The assistant detects it; for the quick import you set it on the Bank Import sheet."),
-    ("Warum steht in einer Zeile „Fehler“?", "Datum oder Betrag sind nicht lesbar oder außerhalb des gültigen Bereichs. Format und Trennzeichen prüfen; Fehlerzeilen nicht übernehmen.", "Why does a row say “Error”?", "Date or amount is unreadable or out of range. Check format and separator; do not take over error rows."),
-    ("Was sind „mögliche Duplikate“?", "Zeilen mit gleichem Datum, Betrag und Text. Prüfen Sie, ob es echte Doppelbuchungen sind.", "What are “possible duplicates”?", "Rows with the same date, amount and text. Check whether they are real double entries."),
-    ("Was passiert mit Inhalten, die mit = + - @ beginnen?", "Die Eingabespalten sind als Text formatiert und solche Inhalte werden im Status gekennzeichnet. Fügen Sie Daten als Werte ein.", "What happens with content starting with = + - @?", "Input columns are formatted as text and such content is flagged in the status. Paste data as values."),
-    ("Wie viele Zeilen kann ich importieren?", "Mit dem Import-Assistenten wurden bis 500.000 Zeilen mit LibreOffice geprüft; empfohlen sind bis 100.000 je Arbeitsmappe. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Excel: nicht getestet.", "How many rows can I import?", "With the Import Assistant up to 500,000 rows were checked in LibreOffice; up to 100,000 per workbook are recommended. The quick import on the Bank Import sheet is meant for about 1,000 rows. Excel: not tested."),
-    ("Verbindet sich die Datei mit meiner Bank?", "Nein. Es gibt keine Bankanbindung.", "Does the file connect to my bank?", "No. There is no bank connection."),
-    ("Wie lege ich Kategorieregeln an?", "Blatt „Kategorieregeln“: Stichwort, Geltungsbereich und Kategorie eintragen. Die oberste passende Regel gewinnt. Die Zeichen ? * ~ sind im Stichwort nicht erlaubt.", "How do I create category rules?", "Sheet “Category Rules”: enter keyword, scope and category. The topmost matching rule wins. The characters ? * ~ are not allowed in the keyword."),
-    ("Versendet die Datei Mahnungen?", "Nein. Die Mahnübersicht enthält Textentwürfe. Sie prüfen und versenden selbst.", "Does the file send reminders?", "No. The dunning overview contains text drafts. You check and send them yourself."),
-    ("Berechnet die Datei Mahngebühren und Zinsen?", "Nein. Gebühren und Zinsen prüfen und tragen Sie selbst ein.", "Does the file calculate dunning fees and interest?", "No. You check and enter fees and interest yourself."),
-    ("Kann ich Rechnungen mit der Vorlage versenden?", "Die Vorlage ist ein Entwurf zum Drucken. Nichts wird gebucht oder versendet. Pflichtangaben (Anschrift, Steuernummer, Leistungsdatum …) prüfen und ergänzen Sie selbst.", "Can I send invoices with the template?", "The template is a print draft. Nothing is posted or sent. You check and add mandatory details (address, tax ID, service date …) yourself."),
-    ("Ist das eine Buchhaltungssoftware? Ist es GoBD-konform?", "Nein, es ist ein Controlling-Werkzeug. Wir geben keine Zusicherung zur Ordnungsmäßigkeit oder GoBD-Konformität.", "Is this accounting software? Is it compliant with bookkeeping regulations?", "No, it is a controlling tool. We give no assurance of regulatory compliance."),
-    ("Ersetzt das den Steuerberater?", "Nein. Es gibt keine Steuer- oder Rechtsberatung.", "Does it replace my tax advisor?", "No. There is no tax or legal advice."),
-    ("Ist die Steuerrücklage verbindlich?", "Nein. Es ist eine Planungshilfe auf Basis eines von Ihnen gewählten Satzes, keine Steuerberechnung.", "Is the tax reserve binding?", "No. It is a planning aid based on a rate you choose, not a tax calculation."),
-    ("Wie verlässlich ist die Liquiditätsprognose?", "Sie beruht auf Durchschnittswerten der Vergangenheit und Ihren Faktoren. Das sind Annahmen, keine Vorhersage.", "How reliable is the liquidity outlook?", "It is based on past averages and your factors. These are assumptions, not a prediction."),
-    ("Wie sichere ich meine Daten?", "Vor größeren Importen und zum Jahreswechsel eine Kopie mit Datum im Dateinamen speichern, an einem zweiten Ort aufbewahren.", "How do I back up my data?", "Save a copy with the date in the file name before larger imports and at year-end; keep it in a second place."),
-    ("Wie gehe ich ins neue Jahr?", "Archivkopie anlegen, dann Berichtsjahr und Stichtag in den Einstellungen anpassen oder mit der leeren Version neu beginnen. Siehe Handbuch, Abschnitt Jahreswechsel.", "How do I move to the new year?", "Create an archive copy, then adjust reporting year and as-of date on the Settings sheet or start fresh with the blank version. See the manual, section Year-end."),
-    ("Wie wechsle ich von Basic auf Professional?", "Daten nach Spaltenname aus den Eingabespalten kopieren und als Werte einfügen; Formelspalten nicht überschreiben. Siehe Handbuch, Abschnitt Upgrade.", "How do I move from Basic to Professional?", "Copy the input columns by column name and paste as values; do not overwrite formula columns. See the manual, section Upgrade."),
-    ("Kann ich mehrere Unternehmen verwalten?", "Verwenden Sie je Unternehmen eine eigene Kopie der leeren Version. Lizenzfragen regeln die Lizenzbedingungen.", "Can I manage several businesses?", "Use a separate copy of the blank version per business. Licence questions are covered by the licence terms."),
-    ("Darf ich Layout und Farben ändern?", "Ja, nach Aufheben des Blattschutzes. Formeln und Spaltenstruktur sollten unverändert bleiben, sonst kann die Auswertung falsch werden.", "May I change layout and colours?", "Yes, after unprotecting the sheet. Keep formulas and column structure unchanged, otherwise results may become wrong."),
-    ("Warum zeigt die englische Datei USD?", "Die englische Arbeitsmappe verwendet USD als Anzeigeformat. Es findet keine Umrechnung statt.", "Why does the English file show USD?", "The English workbook uses USD as its display format. No conversion takes place."),
-    ("Die Berechnung ist langsam.", "Große Importe in Etappen laden; im Zweifel die Berechnung auf manuell stellen und mit F9 neu berechnen.", "Calculation is slow.", "Load large imports in stages; if needed set calculation to manual and recalculate with F9."),
-    ("Zahlen werden als Text angezeigt.", "Als Werte einfügen und das Dezimaltrennzeichen prüfen.", "Numbers appear as text.", "Paste as values and check the decimal separator."),
-    ("Ich sehe #NAME? oder #WERT!.", "Datei in einem unterstützten Programm öffnen und die automatische Berechnung aktivieren. Bleibt der Fehler, schicken Sie Dateiname, Programm und Version an den Support.", "I see #NAME? or #VALUE!.", "Open the file in a supported application and turn on automatic calculation. If it persists send file name, application and version to support."),
-    ("Was sind die Branchen-Demos?", "Fünf Dateien mit erfundenen Daten für Freelancer, E-Commerce, Agenturen, Dienstleister und Handelsunternehmen. Sie zeigen typische Nutzung.", "What are the industry demos?", "Five files with invented data for freelancers, e-commerce, agencies, service businesses and trading companies. They show typical use."),
-    ("Bekomme ich Updates?", "[Update-Regelung vom Verkäufer festzulegen und hier einzutragen]", "Do I get updates?", "[Update policy to be defined and entered by the seller]"),
-    ("Kann ich das Produkt zurückgeben?", "[Widerrufs-/Erstattungsregelung vom Verkäufer nach rechtlicher Prüfung eintragen]", "Can I return the product?", "[Seller to enter withdrawal/refund policy after legal review]"),
-    ("Wo bekomme ich Hilfe?", "Handbuch, Schnellstart und Blatt „Datenqualität“ zuerst; danach Support: [Kontakt vom Verkäufer].", "Where do I get help?", "Manual, quick start and the Data Quality sheet first; then support: [contact from seller]."),
-]
-DIAG = [
-    ("Zellen zeigen #NAME?", "Programm/Version prüfen; Datei nicht in Vorschau-Viewern öffnen", "In unterstütztem Programm öffnen, Neuberechnung Strg+Alt+F9"),
-    ("Dashboard leer", "Blank-Version? Berichtsjahr/Stichtag", "Daten erfassen oder Demo-Datei verwenden; Einstellungen prüfen"),
-    ("Kategorie fehlt in Auswahl", "Liste in Einstellungen", "Kategorie unter letzte Listenzeile ergänzen"),
-    ("Prüfung meldet Auffälligkeit", "Spalte „Prüfung“ filtern", "Hinweistext lesen und Zeile korrigieren"),
-    ("Datenqualität zeigt Summe > 0", "Blatt „Datenqualität“ je Zeile", "Zum genannten Blatt wechseln und filtern"),
-    ("Bankimport: alle Zeilen Fehler", "Im Assistenten Datumsformat, Zahlenformat und Spaltenzuordnung prüfen", "Format oder Spalten selbst wählen"),
-    ("Bankimport: Betrag oder Vorzeichen falsch", "Zahlenformat; Soll/Haben-Spalte in der Zuordnung", "Zahlenformat wählen, Kennzeichen-Spalte zuordnen"),
-    ("Keine Kategorie vorgeschlagen", "Kommt das Stichwort im Text vor?", "Regel ergänzen; keine ? * ~ im Stichwort"),
-    ("Summen weichen vom Kontoauszug ab", "Fehlerzeilen, Duplikate, Zeilen vor dem Anfangsdatum", "Status filtern; Anfangsbestand/-datum prüfen"),
-    ("Datei sehr groß/langsam", "Importzeilen, Dateigröße", "In Etappen importieren; Archivkopie je Jahr"),
-    ("Formelspalte überschrieben", "Spalte „Prüfung“", "Formel von oben kopieren oder frische Kopie nutzen"),
-    ("Datei lässt sich nicht öffnen", "Download vollständig? ZIP entpackt?", "Erneut herunterladen; Prüfsummen in SHA256SUMS vergleichen"),
-]
 CANNED = [
     ("Begrüßung / Greeting", "Hallo [Name], danke für Ihre Nachricht zu Business Control Pro. Welche Edition und welche Datei (Dateiname) nutzen Sie, und mit welchem Programm und welcher Version öffnen Sie sie?\n\nHello [name], thank you for your message about Business Control Pro. Which edition and file (file name) are you using, and which application and version do you open it with?"),
-    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status eintragen].\n\nThe files are intended for Microsoft Excel (.xlsx). Excel test status: [enter status]."),
+    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Excel test status: [status from seller_config.json]."),
     ("Keine Steuerberatung / No tax advice", "Business Control Pro ist ein Controlling-Werkzeug und gibt keine Steuer- oder Rechtsberatung. Bitte klären Sie steuerliche Fragen mit Ihrer Steuerberatung.\n\nBusiness Control Pro is a controlling tool and gives no tax or legal advice. Please clarify tax questions with your tax advisor."),
     ("Fehlerbericht anfordern / Request bug details", "Bitte senden Sie: Dateiname, Programm und Version, Betriebssystem, Blattname, Zelladresse, was Sie erwartet haben und was angezeigt wird. Bitte keine echten Kundendaten.\n\nPlease send: file name, application and version, operating system, sheet name, cell address, what you expected and what is shown. Please no real customer data."),
-    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankzeilen je Arbeitsmappe im Blatt Bankdaten (Import-Assistent). Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Excel nicht getestet.\n\nWe recommend up to 100,000 bank rows per workbook in the sheet Bank Data (Import Assistant). The quick import on the Bank Import sheet is meant for about 1,000 rows. Not tested in Excel."),
+    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht.\n\nWe recommend up to 100,000 bank rows per workbook in the sheet Bank Data (Import Assistant). The quick import on the Bank Import sheet is meant for about 1,000 rows. Not tested in Excel."),
     ("Überschriebene Formeln / Overwritten formulas", "Kopieren Sie die Formel aus der Zeile darüber in die betroffene Zelle oder nutzen Sie eine frische Kopie der leeren Version und übernehmen Sie Ihre Daten als Werte.\n\nCopy the formula from the row above into the affected cell, or use a fresh copy of the blank version and move your data in as values."),
     ("Widerruf/Erstattung / Refund", "[Antworttext nach Festlegung der Widerrufs- und Erstattungsregelung durch den Verkäufer einsetzen]"),
     ("Feature-Wunsch / Feature request", "Danke für den Vorschlag. Wir notieren ihn für künftige Versionen; eine Zusage zu Terminen können wir nicht geben.\n\nThank you for the suggestion. We note it for future versions; we cannot promise dates."),
@@ -239,47 +183,34 @@ CANNED = [
 
 def support(out):
     d = os.path.join(out, "08_CUSTOMER_SUPPORT")
-    for lg, ix in (("de", 0), ("en", 2)):
-        lines = ["# FAQ" if lg == "en" else "# Häufige Fragen (FAQ)", ""]
-        for i, f in enumerate(FAQ, 1):
-            lines += [f"**{i}. {f[ix]}**", "", f[ix + 1], ""]
-        w(os.path.join(d, f"faq_{lg}.md"), "\n".join(lines))
-    w(os.path.join(d, "canned_replies.md"), "# Antwortvorlagen / Canned replies\n\nPlatzhalter in eckigen Klammern vor Gebrauch ersetzen.\n\n" + "\n\n".join(f"## {t}\n\n{b}" for t, b in CANNED))
-    rows = "\n".join(f"| {a} | {b} | {c} |" for a, b, c in DIAG)
-    w(os.path.join(d, "error_diagnosis.md"), "# Fehlerdiagnose\n\n| Symptom | Prüfen | Maßnahme |\n|---|---|---|\n" + rows)
-    w(os.path.join(d, "recovery_guide.md"), "# Wiederherstellung\n\n1. Letzte Sicherungskopie (Datum im Dateinamen) öffnen.\n2. Fehlende Buchungen nachtragen oder als Werte aus der beschädigten Datei kopieren (nur Eingabespalten).\n3. Überschriebene Formelspalten: Formel aus der Zeile darüber kopieren.\n4. Alternativ frische Kopie der leeren Version verwenden und Daten nach Spaltenname übernehmen.\n5. Blatt „Datenqualität“ prüfen und Summen mit der Quelle (Kontoauszug) abgleichen.\n\n# Recovery (English)\n\n1. Open the most recent backup copy (date in the file name).\n2. Re-enter missing entries or copy them as values from the damaged file (input columns only).\n3. Overwritten formula columns: copy the formula from the row above.\n4. Or use a fresh copy of the blank version and move data over by column name.\n5. Review the Data Quality sheet and reconcile totals with the source (bank statement).")
-    w(os.path.join(d, "upgrade_guide.md"), "# Upgrade-Anleitung\n\nSiehe Handbuch, Abschnitt „Upgrade und Wechsel zwischen Editionen“. Kurzfassung: nur Eingabespalten nach Spaltenname als Werte übernehmen; Listen und Grunddaten aus den Einstellungen übernehmen; Summen vergleichen; Datenqualität prüfen.\n\nUpgrade guide: see the manual, section “Upgrade and moving between editions”. In short: copy only input columns by column name as values; carry over lists and basic data; compare totals; check data quality.")
-    w(os.path.join(out, "14_CHANGELOG", "CHANGELOG.md"), CHANGELOG)
+    for lang, ix in (("de", 0), ("en", 1)):
+        lines = ["# " + ("Häufige Fragen" if lang == "de" else "Frequent questions"), ""]
+        for i, (tier, *texts) in enumerate(T.FAQ, 1):
+            q, a = texts[2 * ix:2 * ix + 2]
+            lines += [f"**{i}. {q}**" + ("" if tier == "lite" else f" ({'ab' if lang == 'de' else 'from'} {PR.NAMES[tier]})"), "", a, ""]
+        w(os.path.join(d, f"faq_{lang}.md"), "\n".join(lines))
+        head = ("# Fehlersuche\n\n| Problem | Lösung | ab Edition |" if lang == "de" else "# Troubleshooting\n\n| Problem | Solution | from edition |") + "\n|---|---|---|\n"
+        w(os.path.join(d, f"troubleshooting_{lang}.md"), head + "\n".join("| " + " | ".join(x[1 + 2 * ix:3 + 2 * ix]) + f" | {PR.NAMES[x[0]]} |" for x in T.DIAGNOSIS))
+    w(os.path.join(d, "canned_replies.md"), "# Antwortvorlagen / Canned replies\n\nAngaben in eckigen Klammern vor Gebrauch ersetzen.\n\n" + "\n\n".join(f"## {t}\n\n{b}" for t, b in CANNED))
+    w(os.path.join(d, "local_diagnosis.md"), """
+# Diagnose ohne Kundendaten
 
+1. Kunde öffnet den Import-Assistenten und klickt unten auf „Diagnosebericht (ohne Finanzdaten)“.
+2. Die JSON-Datei enthält Produktversion, Browserkennung, Format, Trennzeichen, Spaltenrollen sowie die Anzahl der Zeilen und Meldungen je Datei. Sie enthält keine Namen, Texte, Beträge, Kontonummern oder Dateinamen; ein Test prüft das bei jedem Build.
+3. Bei Fragen zur Arbeitsmappe: Reiter „Sicherung prüfen“ nennt Edition, Version, Prüfsumme und überschriebene Formelzellen. Bitte nur diese Angaben anfordern, nie die Mappe selbst.
 
-CHANGELOG = """
-# Changelog
+Bitte Kunden, Beispieldaten zu erfinden, statt echte Kontoauszüge zu senden.
+""")
 
-## 5.0.0 (Release Candidate)
-
-Neu:
-- Import-Assistent: eigenständige Offline-HTML-Datei (DE/EN) mit Erkennung von Kodierung, Trennzeichen, Datums- und Zahlenformat, Spaltenzuordnung, Duplikaten, Stornos, Fehlerprotokoll, Kategorieregeln und Schutz vor CSV-Formeln.
-- Blätter „Bankdaten“ (nur Werte), „Bankauswertung“ und „Unternehmensgesundheit“ (Professional und Ultimate).
-- Überarbeitete Startseite mit Schritten und Navigation.
-- Reproduzierbarer Leistungsvergleich V4/V5 (18_PERFORMANCE_BENCHMARKS).
-
-Geändert:
-- Der formelbasierte Bankimport bleibt als Schnellimport für kleine Dateien erhalten.
-
-Bekannte Grenzen: siehe 16_OPEN_ITEMS (u. a. Microsoft Excel nicht getestet).
-
-## 4.0.0
-Vier Editionen, Bankimport per Formeln, Mahnübersicht, Controlling-Blätter, Branchen-Demos. Unverändert im Git-Tag `v4.0.0-final`.
-"""
 
 # ------------------------------------------------------------------ legal
-LEGAL_BANNER = "ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung von einer fachkundigen Person prüfen lassen. Platzhalter in eckigen Klammern sind vom Verkäufer auszufüllen; es wurden keine Firmendaten erfunden.\n"
+LEGAL_BANNER = EX.BANNER
 
 
 def legal(out):
     d = os.path.join(out, "09_LEGAL_DRAFTS")
     w(os.path.join(d, "license_terms_draft_de.md"), f"# Lizenzbedingungen (Entwurf)\n\n{LEGAL_BANNER}\n"
-      "**Anbieter:** [Firmenname, Rechtsform, Anschrift, Kontakt, Steuer-/USt-Angaben – vom Verkäufer einzutragen]\n\n"
+      f"**Anbieter:** {PR.seller('name')}, {PR.seller('legal_form')}, {PR.seller('address')}, {PR.seller('email')}\n\n"
       "1. **Gegenstand.** Business Control Pro ist eine Sammlung von Excel-Arbeitsmappen (.xlsx) und Dokumenten in der erworbenen Edition (Lite, Basic, Professional oder Ultimate).\n"
       "2. **Einzelplatz-Lizenz.** Der Erwerb berechtigt [eine natürliche Person bzw. ein Unternehmen – vom Verkäufer festzulegen] zur Nutzung für eigene geschäftliche oder private Zwecke auf [Anzahl] Geräten.\n"
       "3. **Nicht gestattet.** Weitergabe, Weiterverkauf, Verleih, Veröffentlichung oder Bereitstellung der Dateien (auch geändert) an Dritte; Entfernen von Urheber- oder Markenhinweisen. [Ausnahmen vom Verkäufer festzulegen]\n"
@@ -290,7 +221,7 @@ def legal(out):
       "8. **Updates und Support.** [Regelung festlegen]\n"
       "9. **Anwendbares Recht, Gerichtsstand.** [festlegen]\n")
     w(os.path.join(d, "license_terms_draft_en.md"), f"# Licence terms (draft)\n\n{LEGAL_BANNER}\n"
-      "**Provider:** [company name, legal form, address, contact, tax details – to be entered by the seller]\n\n"
+      f"**Provider:** {PR.seller('name', 'en')}, {PR.seller('legal_form', 'en')}, {PR.seller('address', 'en')}, {PR.seller('email', 'en')}\n\n"
       "1. **Subject.** Business Control Pro is a set of Excel workbooks (.xlsx) and documents in the purchased edition (Lite, Basic, Professional or Ultimate).\n"
       "2. **Single licence.** The purchase entitles [one natural person / one company – seller to define] to use the files for their own business or private purposes on [number] devices.\n"
       "3. **Not permitted.** Passing on, reselling, lending, publishing or making the files (also modified) available to third parties; removing copyright or trademark notices. [exceptions to be defined by the seller]\n"
@@ -312,28 +243,62 @@ def legal(out):
 
 
 # ------------------------------------------------------------------ marketing, upload, checklists
-def marketing(out, facts):
+def edition_matrix(lang):
+    """Markdown table from features.json; the workbook generator and this table are compared by a test."""
+    de = lang == "de"
+    lines = ["| " + ("Funktion" if de else "Feature") + " | " + " | ".join(PR.NAMES[t] for t in PR.TIERS) + " |", "|---|:-:|:-:|:-:|:-:|"]
+    for area in PR.MATRIX["areas"]:
+        lines.append(f"| **{area[lang]}** | | | | |")
+        for f in area["features"]:
+            level = PR.TIERS.index(f["from"])
+            lines.append(f"| {f[lang]} | " + " | ".join("✓" if i >= level else "–" for i in range(4)) + " |")
+    lines.append("| " + ("Preisvorschlag" if de else "Proposed price") + " | " + " | ".join(PR.price(t, lang) for t in PR.TIERS) + " |")
+    return "\n".join(lines)
+
+
+def marketing(out):
     d = os.path.join(out, "07_MARKETING_AND_SEO")
-    w(os.path.join(d, "marketing_plan_90_days.md"), "# 90-Tage-Plan (Entwurf)\n\nStart erst nach der Verkaufsfreigabe (Excel-Test, Rechtstexte, Anbieterdaten). Es gibt keine Erfahrungswerte; Ziele nach Woche 4 anhand eigener Zahlen festlegen.\n\n"
-      "| Zeitraum | Aufgaben | Messen |\n|---|---|---|\n"
-      "| Tag 1–14 | Payhip-Seiten anlegen, Testkauf, Lite als Lead-Magnet, 5 Pins je Woche | Aufrufe, Lite-Downloads |\n"
-      "| Tag 15–30 | 2 Kurzvideos je Woche, 3 Beiträge je Woche, erste Nutzerfragen ins FAQ | Klickrate, Supportfragen |\n"
-      "| Tag 31–60 | Suchbegriffe prüfen, Titel und Bilder einzeln testen, Upgrade-Mail an Lite-Nutzer mit Einwilligung | Kaufquote je Seite, Erstattungen |\n"
-      "| Tag 61–90 | Gut laufende Inhalte ausbauen, Branchen-Beispiele bewerben, Preise anhand echter Verkäufe überprüfen | Umsatz je Kanal, Upgrade-Quote |\n")
-    w(os.path.join(d, "marketing_plan.md"), "# Marketingpaket (Entwurf)\n\nPrinzipien: ehrlich, ohne erfundene Bewertungen, Rabatte oder Verknappung; Screenshots sind echte Renderings (LibreOffice) mit fiktiven Daten.\n\n"
-      "## Kanäle\n- Payhip-Produktseiten (Bilder, siehe 03_PRODUCT_IMAGES)\n- Pinterest: 20 Pins (1000×1500) im Ordner `pinterest/`, Texte in `pinterest_pin_texts.md`\n- Kurzvideos (20 s) für Social Media, 90 s und 4 min für Produktseite/YouTube\n- Lite (kostenlos) als Einstieg mit Hinweis auf Upgrades\n\n"
-      "## Aussagen, die verwendet werden dürfen\nMakrofrei · lokal · ohne Abo · DE+EN · Demo- und Leerversion · Handbuch (bezahlte Editionen) · Rechner mit Ihren Annahmen.\n\n"
-      "## Aussagen, die NICHT verwendet werden dürfen\nGoBD-konform, steuerlich geprüft, „automatisch Mahnungen senden“, „Excel-kompatibel“ ohne Testnachweis, Bewertungen/Verkaufszahlen, „nur noch X verfügbar“, Rabattaktionen ohne echten früheren Preis.\n\n"
-      "## Content-Ideen\nKurze Tipps pro Blatt (Datenqualität, Bankimport, Break-even), Jahreswechsel-Checkliste, Vergleich Lite/Basic/Pro/Ultimate.\n")
-    w(os.path.join(d, "edition_comparison.md"), "# Editionsvergleich\n\n| Funktion | Lite | Basic | Professional | Ultimate |\n|---|---|---|---|---|\n"
-      "| Dashboard, Einnahmen, Ausgaben, Auswertung | ✓ | ✓ | ✓ | ✓ |\n| Jahresvergleich, Budget, Ziele, Fixkosten, Wiederkehrend | – | ✓ | ✓ | ✓ |\n"
-      "| Kunden, Lieferanten, Rechnungen, Zahlungen, Forderungen, Verbindlichkeiten, Mahnübersicht | – | – | ✓ | ✓ |\n| Import-Assistent, Bankdaten, Bankauswertung, Unternehmensgesundheit | – | – | ✓ | ✓ |\n| Schnellimport (CSV), Kategorieregeln | – | – | ✓ | ✓ |\n| Liquidität, Steuerübersicht, Steuerrücklage, Monatsabschluss, Angebot/Rechnung, Bericht | – | – | ✓ | ✓ |\n"
-      "| Projekte, Artikel/Lager, Kalkulation, Break-even, Szenarien, Prognose, Stresstest, Kennzahlen, E-Commerce, Darlehen, Personal, Investition, Abos, Fremdwährung | – | – | – | ✓ |\n| Preis (Vorschlag) | kostenlos | 14,99 EUR | 39,99 EUR | 79,99 EUR |\n")
-    w(os.path.join(out, "02_PAYHIP_UPLOAD_READY", "PAYHIP_UPLOAD_GUIDE.md"), "# Payhip-Upload-Anleitung (für den Verkäufer)\n\n**Nichts wurde zu Payhip hochgeladen oder veröffentlicht. Alle Schritte führt der Verkäufer selbst aus.**\n\n"
-      "Quelle für die Bildvorgaben: Payhip-Hilfe, Artikel 231 (Produktbilder): maßgeblich ist das Seitenverhältnis; ein einheitliches Format verwenden; das erste Bild ist die Vorschau; Alt-Texte sind eintragbar. Aktuelle Vorgaben vor dem Upload erneut prüfen.\n\n"
-      "## Ablauf je Produkt\n1. In Payhip ein neues digitales Produkt anlegen (Name; Preis nach eigener Entscheidung, Vorschlag in `11_MARKET_RESEARCH`).\n2. Datei hochladen: das jeweilige Kunden-ZIP aus `01_PAYHIP_CUSTOMER_PACKAGES`.\n3. Bilder aus `03_PRODUCT_IMAGES` in der Reihenfolge der Dateinamen hochladen; Alt-Texte aus `alt_texts.csv`.\n4. Beschreibung aus `06_PRODUCT_DESCRIPTIONS` einfügen; Platzhalter in eckigen Klammern ersetzen (Excel-Teststatus, Support).\n5. Videos aus `04_PRODUCT_VIDEOS` (MP4) auf einer Plattform deiner Wahl hosten und verlinken; Untertitel (SRT) beilegen.\n6. Rechtstexte erst nach Prüfung einbinden (`09_LEGAL_DRAFTS`).\n7. Testkauf selbst durchführen und das ZIP entpacken.\n8. Erst dann veröffentlichen.\n\n"
-      "## Gate vor Veröffentlichung\nSiehe `15_RELEASE_CHECKLIST/RELEASE_CHECKLIST.md`.\n")
-    w(os.path.join(out, "02_PAYHIP_UPLOAD_READY", "seller_folders.md"), "# Verkäuferordner\n\nJe Produkt ein Ordner unter `payhip_ready/<edition>/` mit Beschreibung DE/EN und Bildern; das Kunden-ZIP liegt in `01_PAYHIP_CUSTOMER_PACKAGES`.\n")
+    w(os.path.join(d, "marketing_plan.md"), """
+# Marketing in Kürze (Entwurf)
+
+Start erst nach der Verkaufsfreigabe (Excel-Test, Rechtstexte, Anbieterdaten). Nichts wurde veröffentlicht.
+
+**Kernaussage:** „Kontoauszug prüfen, bestätigen, abgeglichen – und Ihre Daten bleiben auf Ihrem Rechner.“ Sie gilt für Professional und Ultimate.
+
+**Reihenfolge:** Lite kostenlos anbieten, Professional als Hauptprodukt zeigen, Basic und Ultimate als Einordnung daneben.
+
+| Kanal | Material |
+|---|---|
+| Payhip-Seiten | `02_PAYHIP_UPLOAD_READY/payhip_ready/` |
+| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer 20 s je Edition |
+| Pinterest | 20 Pins in `pinterest/`, Texte in `pinterest_pin_texts.md` |
+| Beiträge | `social_posts_30.md` |
+
+**Erlaubte Aussagen:** makrofrei, lokal, ohne Abo, Deutsch und Englisch, feste erklärte Regeln, Kontrollsummen.
+
+**Nicht erlaubt:** GoBD-konform, steuerlich geprüft, KI, „Excel-getestet“ ohne Nachweis, erfundene Bewertungen, Streichpreise ohne echten früheren Preis, künstliche Verknappung.
+
+**90 Tage:** Tag 1–14 Testkauf und Lite veröffentlichen. Tag 15–45 zwei Videos und drei Beiträge je Woche, Fragen in die FAQ übernehmen. Tag 46–90 schwache Titel und Bilder einzeln ersetzen, Preise erst nach echten Verkäufen prüfen. Zielwerte legen Sie nach vier Wochen mit eigenen Zahlen fest.
+""")
+    w(os.path.join(d, "edition_comparison.md"), "# Editionsvergleich\n\nErzeugt aus `12_SOURCE_CODE/src/features.json`.\n\n" + edition_matrix("de") + "\n\n# Edition comparison\n\n" + edition_matrix("en"))
+    w(os.path.join(out, "02_PAYHIP_UPLOAD_READY", "PAYHIP_UPLOAD_GUIDE.md"), f"""
+# Payhip-Upload-Anleitung
+
+**Nichts wurde hochgeladen oder veröffentlicht.** Alle Schritte führen Sie selbst aus.
+
+Vorher: `15_RELEASE_CHECKLIST/RELEASE_CHECKLIST.md` abarbeiten und `12_SOURCE_CODE/src/seller_config.json` ausfüllen, dann neu bauen.
+
+Je Edition liegt unter `payhip_ready/<edition>/` alles bereit:
+
+1. Neues digitales Produkt anlegen. Name und Preis stehen in `product_sheet.md` (auch maschinenlesbar in `product.json`).
+2. Kunden-ZIP aus dem Ordner hochladen und die SHA-256-Prüfsumme mit `product.json` vergleichen.
+3. Beschreibung aus `description_de.md` oder `description_en.md` einfügen.
+4. `cover.png` als erstes Bild, danach die Bilder aus `images/` in Reihenfolge; Alt-Texte aus `alt_texts.csv`.
+5. Video verlinken oder hochladen, falls Ihr Tarif das erlaubt. Bildvorgaben von Payhip vor dem Upload prüfen.
+6. Rechtstexte und Widerrufsfunktion prüfen, Testkauf durchführen, ZIP entpacken, erst dann veröffentlichen.
+
+Reihenfolge der Produkte: {", ".join(PR.NAMES[t] for t in PR.TIERS)}.
+""")
 
 
 PINS = [("dashboard", {"de": "Alle Kennzahlen auf einen Blick", "en": "All your KPIs at a glance"}),
@@ -405,57 +370,36 @@ def pins(imgdir, out):
     return n
 
 
-def checklists(out, facts):
-    f = facts
+def checklists(out):
+    gaps = ", ".join(PR.SELLER[k]["label_de"] for k in PR.missing_seller_data())
+    excel = PR.SELLER["excel_test"]["value"]
     w(os.path.join(out, "15_RELEASE_CHECKLIST", "RELEASE_CHECKLIST.md"), f"""
-# Release-Checkliste (Gates)
+# Release-Checkliste {PR.VERSION}
 
-Status: **RELEASE CANDIDATE** – nicht RELEASE READY, solange ein Gate offen ist.
+Status: **{"bereit zur Entscheidung" if not PR.missing_seller_data() else "RELEASE CANDIDATE – noch nicht verkaufsfertig"}**
 
-| Gate | Status |
-|---|---|
-| V4-Funktionen je Edition | siehe 10_QUALITY_ASSURANCE/SOLL_IST |
-| Automatisierte Tests | {f.get('tests_total', 'n/a')} |
-| Mutationstest | {f.get('mutation', 'n/a')} |
-| Lasttests Bankimport | {f.get('load', 'n/a')} |
-| Sicherheits- und Codeprüfungen | {f.get('security', 'n/a')} |
-| Handbücher DE/EN visuell geprüft | erfüllt (Stichproben, Selbstprüfung) |
-| Produktbilder aus echten Renderings | erfüllt |
-| Videos mit Untertiteln | erfüllt (ohne Ton) |
-| **Test in Microsoft Excel (alle Plattformen)** | **OFFEN – NICHT GETESTET** |
-| **Rechtsprüfung der Texte (Lizenz, Widerruf, Datenschutz)** | **OFFEN** |
-| **Anbieterdaten (Name, Anschrift, Support, Steuern)** | **OFFEN** |
-| Preisentscheidung inkl. Business-Team-Lizenz | OFFEN (Verkäufer) |
-| Marken-/Namensrecherche | OFFEN |
-| Testkauf und ZIP-Entpacktest bei Payhip | OFFEN (Verkäufer) |
-
-Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
+| Punkt | Nachweis | Status |
+|---|---|---|
+| Automatische Tests und Sicherheitsprüfungen | `10_QUALITY_ASSURANCE/v6/build_summary.json` | bei jedem Build geprüft |
+| Pakete entpackt und gegen Prüfsummen verglichen | `22_RELEASE_MANIFEST/RELEASE_MANIFEST.json` | bei jedem Build geprüft |
+| Test in Microsoft Excel | `17_EXCEL_COMPATIBILITY_TESTS` | {excel or "**offen**"} |
+| Anbieterdaten | `seller_config.json` | {"**offen:** " + gaps if gaps else "ausgefüllt"} |
+| Rechtstexte, Widerrufsfunktion | `09_LEGAL_DRAFTS` | **offen**, Entwürfe |
+| Preise und Team-Lizenz | `11_MARKET_RESEARCH` | Entscheidung des Anbieters |
+| Marken- und Namensrecherche | – | **offen** |
+| Testkauf bei Payhip | – | **offen** |
 """)
-    w(os.path.join(out, "16_OPEN_ITEMS", "OPEN_ITEMS.md"), """
-# Offene Punkte
-
-1. **Microsoft Excel nicht getestet.** Alle Ergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen mit Strg+V aus dem Import-Assistenten in Excel ist ungetestet.
-2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand.
-3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
-4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
-5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
-6. **Videos ohne Ton**, Untertitel als SRT (DE/EN).
-7. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
-8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
-9. **Marken-/Namensrecherche** nicht durchgeführt.
-10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
-11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
-12. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.\n"
-      "13. **Nicht umgesetzt:** abweichende Geschäftsjahre, Buchungen in Fremdwährung, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
-""")
-    w(os.path.join(out, "00_EXECUTIVE_SUMMARY", "README_START_HERE.md"), """
-# Optivance Business Control Pro V5 – Verkäuferpaket (Release Candidate)
+    w(os.path.join(out, "00_EXECUTIVE_SUMMARY", "README_START_HERE.md"), f"""
+# {PR.PRODUCT} {PR.MAJOR} – Einstieg für den Anbieter
 
 Kunden erhalten nur die vier ZIPs aus `01_PAYHIP_CUSTOMER_PACKAGES`.
 
-Reihenfolge: 1) `16_OPEN_ITEMS`, 2) Excel-Test aus `17_EXCEL_COMPATIBILITY_TESTS`, 3) `09_LEGAL_DRAFTS` prüfen lassen, 4) Platzhalter ersetzen, 5) `02_PAYHIP_UPLOAD_READY/PAYHIP_UPLOAD_GUIDE.md`.
+1. `00_EXECUTIVE_SUMMARY/FINAL_REPORT.md` – was sich geändert hat und was offen ist
+2. `15_RELEASE_CHECKLIST` – was vor dem Verkauf fehlt
+3. `17_EXCEL_COMPATIBILITY_TESTS` – Test in Microsoft Excel
+4. `02_PAYHIP_UPLOAD_READY/PAYHIP_UPLOAD_GUIDE.md` – Veröffentlichung
 
-Abschlussbericht: `00_EXECUTIVE_SUMMARY/FINAL_REPORT.md`. Es wurde **nichts** auf einer Verkaufsplattform veröffentlicht.
+Es wurde nichts auf einer Verkaufsplattform veröffentlicht.
 """)
 
 
@@ -491,7 +435,10 @@ def excel_tests(xlsx_dir, out):
         ("Drucken/Seitenvorschau Blatt Bericht", "nichts abgeschnitten"),
         ("Diagramme auf Dashboard prüfen", "Titel lesbar, nichts überlagert Eingabezellen"),
         ("Blattschutz aufheben", "gelingt"),
-        ("Import-Assistent: test_bank_import.csv verarbeiten, kopieren, in Blatt Bankdaten einfügen", "Datum und Betrag kommen als Datum/Zahl an; Bankauswertung zeigt Summen"),
+        ("Import-Assistent (Pro/Ultimate): Demo-Mappe verbinden, test_bank_import.csv übernehmen, neue Mappe in Excel öffnen", "keine Reparaturmeldung; Bankauswertung: Differenz 0,00"),
+        ("Import-Assistent: test_bank_import.csv kopieren und in Blatt Bankdaten einfügen", "Datum und Betrag kommen als Datum/Zahl an"),
+        ("Umgezogene Mappe (V5 nach V6) in Excel öffnen", "keine Reparaturmeldung; Dashboard wie in der alten Mappe"),
+        ("Mappe in Excel speichern und danach erneut mit dem Import-Assistenten verbinden", "Verbindung gelingt"),
         ("Dateigröße und Öffnungszeit Ultimate notieren", "notieren")]
     for t, e in generic:
         rows.append([f"X{n:03d}", "(je Edition)", t, e, "", "", ""])
@@ -524,19 +471,19 @@ Beim Öffnen auf Reparaturmeldungen, Sicherheitswarnungen, #NAME?-Fehler, abweic
 
 
 def main():
-    imgdir, out, facts_path = sys.argv[1], sys.argv[2], sys.argv[3]
-    with open(facts_path, encoding="utf-8") as fh:
-        facts = json.load(fh)
-    n = market(out, facts)
+    imgdir, out, xlsx = sys.argv[1:4]
+    n = market(out)
     descriptions(out)
     support(out)
+    EX.support(out)
     legal(out)
-    marketing(out, facts)
-    checklists(out, facts)
+    EX.legal(out)
+    marketing(out)
+    EX.marketing(out)
+    checklists(out)
     p = pins(imgdir, out)
-    if len(sys.argv) > 4:
-        excel_tests(sys.argv[4], out)
-    print("market products:", n, "faq:", len(FAQ), "pins:", p)
+    excel_tests(xlsx, out)
+    print("market products:", n, "faq:", len(T.FAQ), "pins:", p)
 
 
 if __name__ == "__main__":

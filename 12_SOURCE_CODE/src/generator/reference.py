@@ -18,6 +18,11 @@ def r2(x):
     return float(q)
 
 
+def tax(net, rate):
+    """Tax on the decimal values as written: 5251.90 x 5 % is exactly 262.595 and rounds up, although the binary product is slightly smaller."""
+    return r2(Decimal(str(net or 0)) * Decimal(str(rate or 0)))
+
+
 def eomonth(y, m):
     return (D(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1))
 
@@ -37,7 +42,7 @@ def fiscal_year(y, fym):
 def ledger_row(r):
     """Tax and gross of an income/expense row. A receipt gross amount wins over net x rate."""
     net = float(r.get("net") or 0)
-    vat = r2(net * float(r.get("rate") or 0)) if r.get("gin") is None else r2(Decimal(str(r["gin"])) - Decimal(str(net)))
+    vat = tax(net, r.get("rate")) if r.get("gin") is None else r2(Decimal(str(r["gin"])) - Decimal(str(net)))
     return dict(r, vat=vat, gross=net + vat)
 
 
@@ -71,7 +76,7 @@ def compute(ds, tier, today=None):
                 seen.add(i["id"])
             sign = -1 if i["type"] in ("Gutschrift", "Credit note") else 1
             i["nets"] = sign * float(i["net"] or 0)
-            i["vat"] = r2(i["nets"] * float(i["rate"] or 0))
+            i["vat"] = tax(i["nets"], i["rate"])
             i["gross"] = i["nets"] + i["vat"]
             canc = i.get("canc") in ("Ja", "Yes")
             i["cnt"] = 1 if (i["first"] == 1 and not canc and i.get("date")) else 0
@@ -94,19 +99,13 @@ def compute(ds, tier, today=None):
             p["skv"] = p["skg"] - p["skn"]
             pays.append(p)
         for i in invs:
-            if i["act"]:
-                st = sum(p["cash"] + p["skg"] for p in pays if p["inv"] == i["id"] and p["date"] <= asof)
-            else:
-                st = 0
+            st = sum(p["cash"] + p["skg"] for p in pays if p["inv"] == i["id"] and p["date"] <= asof) if i["act"] else 0
             i["settled"] = st
             i["diff"] = r2(i["gross"] - st) if i["act"] else 0
             i["open"] = max(i["diff"], 0) if i["act"] else 0
             i["over"] = max(-i["diff"], 0) if i["act"] else 0
             terms = cust_terms.get(i["cust"])
-            if i.get("due"):
-                due = i["due"]
-            else:
-                due = i["date"] + dt.timedelta(days=int(terms) if terms and terms > 0 else terms_default)
+            due = i["due"] if i.get("due") else i["date"] + dt.timedelta(days=int(terms) if terms and terms > 0 else terms_default)
             i["duee"] = due
             i["dover"] = max(0, (asof - due).days) if i["open"] > 0 else 0
     for e in exp:
@@ -145,7 +144,7 @@ def compute(ds, tier, today=None):
     open_fy = (open_cash + cash_net(open_date, fy0 - dt.timedelta(days=1))) if fy0 > open_date else open_cash
     out["open_fy"] = open_fy
     run = open_fy
-    sums = dict(rev=0, exp=0, cin=0, cout=0)
+    sums = {"rev": 0, "exp": 0, "cin": 0, "cout": 0}
     for m in range(1, 13):
         s = shift(fy0, m - 1)
         e = eomonth(s.year, s.month)

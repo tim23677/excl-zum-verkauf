@@ -17,19 +17,17 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import datetime as _dt
 
 sys.modules.setdefault("tests_run", sys.modules[__name__])  # tests_v4 imports this module by name: share one RESULTS list
 
-import config as C
-import demo
-import openpyxl
-import reference
-import reference_v4
-from lo_recalc import recalc
+import openpyxl  # noqa: E402 - needs the path above
+import reference_v4  # noqa: E402 - needs the path above
+from lo_recalc import recalc  # noqa: E402 - needs the path above
 
-import build as B
+import build as B  # noqa: E402 - needs the path above
+import config as C  # noqa: E402 - needs the path above
+import demo  # noqa: E402 - needs the path above
+import reference  # noqa: E402 - needs the path above
 
 D = dt.date
 C.ensure_dirs()
@@ -49,8 +47,8 @@ def read_values(path, reg, keys):
     for k in keys:
         sh, a1 = reg[k]
         v = wb[sh][a1].value
-        if isinstance(v, _dt.datetime):
-            v = float((v.date() - _dt.date(1899, 12, 30)).days)
+        if isinstance(v, dt.datetime):
+            v = float((v.date() - dt.date(1899, 12, 30)).days)
         out[k] = v
     for ws in wb:
         for row in ws.iter_rows():
@@ -271,7 +269,7 @@ def group_scen(only):
 
     add("S22_period_boundaries", "Rows exactly on 1 Jan / 31 Dec of FY and PY", "pro", boundary)
 
-    for cid, title, tier, fn, lang, mode, today in S:
+    for cid, title, tier, fn, lang, mode, _today in S:
         if only and only not in cid:
             continue
         ds = base(tier, lang, mode if mode == "demo" else "blank")
@@ -307,7 +305,6 @@ def group_large(only):
 
 
 def group_dq(only):
-    de_cat = None
     cases = []
     ds0 = base("basic", "de")
     clean = copy.deepcopy(ds0)
@@ -376,7 +373,7 @@ def group_mutation(only):
     killed = 0
     detail = []
     t0 = time.time()
-    for n, (k, sh, a1, f, m) in enumerate(muts):
+    for n, (k, sh, a1, _f, m) in enumerate(muts):
         wb = openpyxl.load_workbook(str(src))
         wb[sh][a1].value = m
         mp = TMP / f"mut_{n}.xlsx"
@@ -471,7 +468,7 @@ if __name__ == "__main__":
     if not a.skip_large:
         group_large(a.only)
     summary = {"pass": sum(r["status"] == "PASS" for r in RESULTS), "fail": sum(r["status"] == "FAIL" for r in RESULTS), "error": sum(r["status"] == "ERROR" for r in RESULTS)}
-    doc = {"product": C.PRODUCT, "version": C.VERSION, "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "environment": env(), "summary": summary, "results": RESULTS}
+    doc = {"product": C.PRODUCT, "version": C.VERSION, "run_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "environment": env(), "summary": summary, "results": RESULTS}
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, ensure_ascii=False, indent=1, default=str)
     print("SUMMARY", summary)

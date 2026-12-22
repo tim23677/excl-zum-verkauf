@@ -10,9 +10,10 @@ NB = 12  # rows of the budget chart
 
 # =============================================================== schema
 def extend_schema(b):
-    TT, L = b.TT, b.L
+    TT, _L = b.TT, b.L
     dvd = b.dv_date()
-    lst = lambda n: (lambda bb, T: bb.dv_list(n))
+    def lst(n):
+        return (lambda bb, T: bb.dv_list(n))
     yes, no = b.t("yes"), b.t("no")
 
     # ---------------- customers / suppliers
@@ -78,7 +79,8 @@ def extend_schema(b):
 
     def status(T):
         r = T.r
-        s = lambda k: b.t(k)
+        def s(k):
+            return b.t(k)
         inner = (f'IF(ABS({r("diff")})<0.005,"{s("s_paid")}",IF({r("diff")}<0,"{s("s_ovp")}",IF({r("dover")}>0,"{s("s_over")}",'
                  f'IF({r("settled")}<>0,"{s("s_part")}","{s("s_open")}"))))')
         cn = f'IF(ABS({r("diff")})<0.005,"{s("s_settled")}",IF({r("diff")}<0,"{s("s_credit")}","{s("s_ovp")}"))'
@@ -238,7 +240,7 @@ def build(b):
                  "Stammdaten. Der Name wird in Rechnungen und Einnahmen als Auswahl angeboten.", "Master data. The name is offered as a drop-down in invoices and income.")
     master_sheet(b, "supp", "tblSupp", "Lieferanten", "Suppliers", ds["suppliers"],
                  "Stammdaten. Der Name wird in den Ausgaben als Auswahl angeboten.", "Master data. The name is offered as a drop-down in expenses.")
-    ws = master_sheet(b, "inv", "tblInv", "Rechnungen und Gutschriften", "Invoices and Credit Notes", ds["invoices"],
+    master_sheet(b, "inv", "tblInv", "Rechnungen und Gutschriften", "Invoices and Credit Notes", ds["invoices"],
                       "Rechnungsnummern müssen eindeutig sein. Gutschriften mit positivem Betrag erfassen (Typ = Gutschrift). Stornierte Rechnungen bleiben stehen (Storniert = Ja).",
                       "Invoice numbers must be unique. Enter credit notes with a positive amount (Type = Credit note). Cancelled invoices stay in the list (Cancelled = Yes).")
     master_sheet(b, "pay", "tblPay", "Zahlungen", "Payments", ds["payments"],
@@ -352,7 +354,7 @@ def build_budget(b):
     ws = b.add_sheet("bud", C.EMERALD)
     T = b.TT["tblBud"]
     n = len(T.cols)
-    exp = b.TT["tblExp"]
+    b.TT["tblExp"]
     b.banner(ws, 12, b.L("Budget und Abweichungsanalyse", "Budget and Variance Analysis"),
              b.L("Plan je Ausgabekategorie und Monat. Neue Kategorie = neue Zeile unter der Tabelle. Ist-Werte kommen aus den Ausgaben.",
                  "Plan per expense category and month. New category = new row below the table. Actuals come from the expenses."))
@@ -618,7 +620,7 @@ def build_report(b):
     for j, h in enumerate([b.L("Kennzahl", "KPI"), b.L("Zeitraum", "Period"), b.L("Wert", "Value")]):
         ws.write(3, j, h, F["th"])
     FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
-    ana = b.sref("ana")
+    b.sref("ana")
     p_fy, p_ytd = b.L("Gesamtes Jahr", "Full year"), b.L("Jahresbeginn bis Stichtag", "Year start to as-of")
     rows = [
         (b.L("Umsatz netto", "Revenue net"), p_fy, f"={revenue(b, *FY)}"),

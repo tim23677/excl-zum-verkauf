@@ -4,10 +4,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import v6
+
 import config as C
 import core
 import demo
-import v6
 from fw import Builder
 
 ORDER = {
@@ -22,7 +23,7 @@ ORDER = {
 def build(path, tier, lang, mode, ds=None, cache=None, render=False):
     ds = ds if ds is not None else demo.make(lang, tier, mode)
     b = Builder(path, tier, lang, mode, ds, cache=cache, render=render)
-    b.wb.set_properties({"title": f"{C.PRODUCT} {C.TIER_NAME[tier]}", "author": C.BRAND, "company": C.BRAND,
+    b.wb.set_properties({"title": f"{C.PRODUCT} {C.TIER_NAME[tier]}", "author": C.BRAND, "company": C.BRAND, "created": C.RELEASED,
                          "comments": f"v{C.VERSION} – {C.SLOGAN}"})
     for k in ORDER[tier]:
         b.add_sheet(k)

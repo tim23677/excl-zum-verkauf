@@ -6,12 +6,13 @@ Every output is registered in b.out so that tests can compare it with the indepe
 """
 import datetime as dt
 
+import v4_labels as VL
+from v4 import V, lst_dv, reg_rows, sheet_head
+
 import config as C
 import fw
-import v4_labels as VL
 from core import crit, expenses, revenue
 from fw import HDR, Col, Table
-from v4 import V, lst_dv, reg_rows, sheet_head
 
 BIG = 100000
 DATE_FORMATS = ["DD.MM.YYYY", "YYYY-MM-DD", "MM/DD/YYYY"]
@@ -42,7 +43,8 @@ def inj_flag(x):
 def extend_schema(b):
     TT, L = b.TT, b.L
     tyn = ty(b)
-    R = lambda k: TT["tblRule"].c(k)
+    def R(k):
+        return TT["tblRule"].c(k)
     both = L(*RULE_BOTH)
     st_err, st_chk, st_ok = L("Fehler", "Error"), L("Prüfen", "Review"), "OK"
 
@@ -99,7 +101,8 @@ def extend_schema(b):
         return f'=IF({blank},"",IF(LEN({T.r("emsg")})>0,"{st_err}",IF(LEN({T.r("wmsg")})>0,"{st_chk}","{st_ok}")))'
 
     fmt_iso, fmt_us = DATE_FORMATS[1], DATE_FORMATS[2]
-    hs = lambda T, k: f'{T.name}[[#Headers],[{T.h(k)}]]'
+    def hs(T, k):
+        return f'{T.name}[[#Headers],[{T.h(k)}]]'
 
     def f_ds(T):
         return f'=IF(OR({T.r("draw")}="",ISNUMBER({T.r("draw")})),"",TRIM(SUBSTITUTE(SUBSTITUTE({T.r("draw")},_xlfn.UNICHAR(160)," "),"T"," ")))'
@@ -405,7 +408,7 @@ def build_dun(b):
     tpl = tpl_de if b.lang == "de" else tpl_en
     PH = ("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma") if b.lang == "de" else ("Customer", "Invoice", "Amount", "Due", "Days", "Company")
     if b.lang != "de":      # English texts use English placeholders
-        for old, new in zip(("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma"), PH):
+        for old, new in zip(("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma"), PH, strict=False):
             tpl = [t.replace("{" + old + "}", "{" + new + "}") for t in tpl]
     r0 = 15
     tbase = r0 + NSLOTS + 4

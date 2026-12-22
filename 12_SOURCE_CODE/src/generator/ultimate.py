@@ -13,10 +13,12 @@ def U(b, key, default=None):
 
 # =============================================================== schema
 def extend_schema(b):
-    TT, L = b.TT, b.L
+    TT, _L = b.TT, b.L
     dvd = b.dv_date()
-    lst = lambda n: (lambda bb, T: bb.dv_list(n))
-    pctdv = lambda bb, T: bb.dv_pct()
+    def lst(n):
+        return (lambda bb, T: bb.dv_list(n))
+    def pctdv(bb, T):
+        return bb.dv_pct()
     mt = {k: b.t(k) for k in ("m_in", "m_out", "m_rc", "m_rs", "m_adj")}
     pr_st = [b.t("pr_plan"), b.t("pr_act"), b.t("pr_hold"), b.t("pr_done")]
     exp, inv, inc = TT["tblExp"], TT["tblInv"], TT["tblInc"]
@@ -53,7 +55,8 @@ def extend_schema(b):
     b.define_name_later.append(("lst_Proj", f"=tblProj[[{TT['tblProj'].h('name')}]]"))
 
     # ---------------- stock moves
-    item_m = lambda T: f'MATCH({T.r("item")},{TT["tblItem"].c("id")},0)'
+    def item_m(T):
+        return f'MATCH({T.r("item")},{TT["tblItem"].c("id")},0)'
 
     def move_chk(T):
         r = T.r
@@ -88,7 +91,8 @@ def extend_schema(b):
 
     # ---------------- items
     mv = TT["tblMove"]
-    stock = lambda T: (f'SUMIFS({mv.c("eff")},{mv.c("item")},{T.r("id")},{mv.c("date")},"<="&BC_AsOf)')
+    def stock(T):
+        return (f'SUMIFS({mv.c("eff")},{mv.c("item")},{T.r("id")},{mv.c("date")},"<="&BC_AsOf)')
 
     def item_chk(T):
         r = T.r
@@ -102,8 +106,9 @@ def extend_schema(b):
                  msg(b, f'{r("stock")}<0', "q_negstock")]
         return f'=IF({blank},"",{"&".join(parts)})'
 
-    status = lambda T: (f'=IF({T.r("id")}="","",IF({T.r("stock")}<0,"{b.t("k_neg")}",IF({T.r("stock")}=0,"{b.t("k_out")}",'
-                        f'IF({T.r("stock")}<=MAX(N({T.r("minst")}),{T.r("rop")}),"{b.t("k_re")}","{b.t("k_ok")}"))))')
+    def status(T):
+        return (f'=IF({T.r("id")}="","",IF({T.r("stock")}<0,"{b.t("k_neg")}",IF({T.r("stock")}=0,"{b.t("k_out")}",'
+                            f'IF({T.r("stock")}<=MAX(N({T.r("minst")}),{T.r("rop")}),"{b.t("k_re")}","{b.t("k_ok")}"))))')
     TT["tblItem"] = Table(b, "tblItem", "item", [
         Col("id", "Artikelnr.", "Item no.", "id", 13),
         Col("name", "Artikel", "Item", "text", 28),
@@ -250,7 +255,7 @@ def build_breakeven(b):
     b.nav(ws, 2, ["start", "dash", "calc", "scen"])
     ws.set_column(0, 0, 46)
     ws.set_column(1, 7, 16)
-    money_in, pct_in = inputs_fmt(b, fw.MONEY), inputs_fmt(b, "0.0%")
+    money_in, _pct_in = inputs_fmt(b, fw.MONEY), inputs_fmt(b, "0.0%")
     qty_in = inputs_fmt(b, "#,##0")
     money = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
     qty = b.f(border=1, border_color=C.MID, num_format="#,##0", bg_color=C.LIGHT, align="right")
@@ -447,13 +452,13 @@ def build_goals(b):
     b.nav(ws, 2, ["start", "dash", "kpi"])
     ws.set_column(0, 0, 44)
     ws.set_column(1, 5, 18)
-    money_in, pct_in = inputs_fmt(b, fw.MONEY), inputs_fmt(b, "0.0%")
+    money_in, _pct_in = inputs_fmt(b, fw.MONEY), inputs_fmt(b, "0.0%")
     money = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
     pct = b.f(border=1, border_color=C.MID, num_format="0.0%", bg_color=C.LIGHT, align="right")
     txt = b.f(border=1, border_color=C.MID, bg_color=C.LIGHT)
     for j, h in enumerate([b.L("Ziel", "Goal"), b.L("Zielwert", "Target"), b.L("Ist", "Actual"), b.L("Erreichung", "Achievement"), b.L("Bezug", "Basis")]):
         ws.write(3, j, h, b.F["th"])
-    FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
+    _FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
     nd = b.L("nicht definiert", "not defined")
     goals = [
         (b.L("Umsatz netto – Gesamtjahr", "Revenue net – full year"), "g_rev", revenue(b, *YTD), money_in, b.L("Ist bis Stichtag gegen Jahresziel", "actual to as-of vs annual target"), True),
@@ -584,7 +589,7 @@ def build_ecom(b):
     ws.data_validation(5, 4, 4 + NPLAT, 4, {"validate": "decimal", "criteria": "between", "minimum": 0, "maximum": 1})
     ws.data_validation(5, 3, 4 + NPLAT, 3, {"validate": "decimal", "criteria": ">=", "value": 0})
     b.define_name("lst_Plat", f"={b.sref('ecom')}!$A$6:$A${5 + NPLAT}")
-    nm_rng = f"$A$6:$A${5 + NPLAT}"
+    f"$A$6:$A${5 + NPLAT}"
     r0 = 5 + NPLAT + 1
     ws.merge_range(r0, 0, r0, 5, b.L("2. Produktannahmen je Bestellung", "2. Product assumptions per order"), b.F["sec"])
     fields = [("price", b.L("Verkaufspreis netto", "Net sales price"), money_in, None), ("cogs", b.L("Wareneinsatz je Bestellung", "Cost of goods per order"), money_in, None),

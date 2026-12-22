@@ -8,7 +8,7 @@ D = dt.date
 
 def base(lang, mode):
     de = lang == "de"
-    ds = {
+    return {
         "company": ("Muster GmbH (Demo)" if mode == "demo" else "") if de else ("Sample Co. (Demo)" if mode == "demo" else ""),
         "currency": "EUR" if de else "USD",
         "year": 2026,
@@ -25,7 +25,6 @@ def base(lang, mode):
         "income": [], "expense": [], "cashm": [],
         "ult": {}, "customers": [], "suppliers": [], "invoices": [], "payments": [], "budget": [], "projects": [], "items": [], "moves": [], "calc": [],
     }
-    return ds
 
 
 def month_days(y, m):
@@ -42,12 +41,12 @@ def demo_basic(ds, lang, seed=7):
     iid = eid = 0
     for y in (2025, 2026):
         for m in range(1, 13):
-            for k in range(rnd.randint(2, 4)):
+            for _k in range(rnd.randint(2, 4)):
                 iid += 1
                 d = D(y, m, rnd.randint(1, month_days(y, m)))
                 ds["income"].append({"id": f"E{iid:04d}", "date": d, "cat": rnd.choice(ci), "desc": ("Verkauf" if de else "Sale") + f" {iid}",
                                      "net": round(rnd.uniform(300, 4200), 2), "rate": top if rnd.random() > .2 else rates[1], "ref": ""})
-            for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100)):
+            for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100), strict=False):
                 eid += 1
                 d = D(y, m, rnd.randint(1, min(28, month_days(y, m))))
                 ds["expense"].append({"id": f"A{eid:04d}", "date": d, "cat": cat, "desc": cat,
@@ -69,7 +68,8 @@ def make(lang, tier, mode, seed=7, scale=1.0, supplier_of=None):
             demo_pro.extend(ds, lang, tier, seed, supplier_of or demo_pro.SUPPLIER_OF)
         if tier == "lite":
             # V3: Lite-Demo bewusst klein (3 Monate), damit sie sich klar von Basic unterscheidet
-            keep = lambda r: r["date"] >= D(2026, 7, 1)
+            def keep(r):
+                return r["date"] >= D(2026, 7, 1)
             ds["income"] = [r for r in ds["income"] if keep(r)]
             ds["expense"] = [r for r in ds["expense"] if keep(r)]
             ds["open_date"] = D(2026, 7, 1)

@@ -11,9 +11,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-import config as C
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
+
+import config as C
 
 HDR = 4  # 0-based row index of table headers on data sheets (Excel row 5)
 MONEY = "#,##0.00;[Red]-#,##0.00"
@@ -128,8 +129,8 @@ class Table:
 
     def rng(self, key):        # absolute A1 range of the data body (for charts, validations)
         s = self.b.sref_name(self.sheet)
-        l = self.letter(key)
-        return f"{s}!${l}${self.top + 2}:${l}${self.top + 1 + self.nrows}"
+        col = self.letter(key)
+        return f"{s}!${col}${self.top + 2}:${col}${self.top + 1 + self.nrows}"
 
 
 class Builder:
@@ -215,7 +216,6 @@ class Builder:
     # ------------------------------------------------------------ formats
     def _formats(self):
         f = self.f
-        bd = {"border": 1, "border_color": C.MID}
         self.F = {
             "title": f(bold=True, font_size=20, font_color=C.WHITE, bg_color=C.NAVY, indent=1),
             "sub": f(font_size=10, font_color="#C9D8EA", bg_color=C.NAVY, indent=1, text_wrap=True),
@@ -252,7 +252,7 @@ class Builder:
         nf, al = self.KINDS[base]
         if nf is None:
             nf = self.datefmt
-        d = dict(border=1, border_color=C.MID, num_format=nf, align=al)
+        d = {"border": 1, "border_color": C.MID, "num_format": nf, "align": al}
         if base == "wrap":
             d.update(text_wrap=True, valign="top")
         if calc:

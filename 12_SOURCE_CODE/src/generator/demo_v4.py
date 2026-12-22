@@ -1,5 +1,6 @@
 """Fictitious V4 demo rows (fixed costs, recurring items, budget plan, goals). Names are invented; no real persons or companies."""
 import datetime as dt
+from decimal import ROUND_HALF_UP, Decimal
 
 import v4_labels as VL
 
@@ -82,7 +83,8 @@ def bank_rows(fmt_key="de"):
     """Raw CSV-like text rows exactly as a user would paste them (text, not numbers), plus two numeric rows."""
     cfg = BANK_FORMATS[fmt_key]
     f, dec = cfg["datefmt"], cfg["dec"]
-    A = lambda x, **k: _fmt_amt(x, dec, **k)
+    def A(x, **k):
+        return _fmt_amt(x, dec, **k)
     bad_date = {"DD.MM.YYYY": "31.02.2026", "YYYY-MM-DD": "2026-02-31", "MM/DD/YYYY": "02/31/2026"}[f]
     ser = float((D(2026, 3, 16) - D(1899, 12, 30)).days)
     rows = [
@@ -123,7 +125,7 @@ def bank_data_rows(ds, lang):
                     "cur": ds["currency"], "assign": name[kind], "doc": doc, "ref": ref})
 
     def gross(r):
-        return float(r["net"]) + _r2(float(r["net"]) * float(r.get("rate") or 0))
+        return _r2(Decimal(str(r["net"])) + Decimal(str(_r2(Decimal(str(r["net"])) * Decimal(str(r.get("rate") or 0))))))
 
     for p in ds["payments"]:
         sign = 1 if p["type"] in ("Zahlung", "Payment") else -1 if p["type"] in ("Rückerstattung", "Refund") else 0
@@ -147,7 +149,6 @@ def bank_data_rows(ds, lang):
 
 
 def _r2(x):
-    from decimal import ROUND_HALF_UP, Decimal
     return float(Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 

@@ -9,11 +9,12 @@ Data flow (no double counting):
 """
 import datetime as dt
 
+from v4 import V, lst_dv, sheet_head
+
 import config as C
 import fw
 from core import msg
 from fw import HDR, Col, Table
-from v4 import V, lst_dv, sheet_head
 
 FIRST = 6                        # first data row (1-based) on the bank data sheet
 LAST = 1048576                   # last row of an .xlsx sheet: nothing below the range can be ignored

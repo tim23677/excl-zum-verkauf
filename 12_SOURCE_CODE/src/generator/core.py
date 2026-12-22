@@ -67,9 +67,8 @@ def cash_net(b, s, e):
 
 # =============================================================== table schemas
 def build_schema(b):
-    L = b.L
     TT = b.TT = {}
-    dvd, dvm, dvp = b.dv_date(), None, b.dv_pct()
+    dvd, _dvm, dvp = b.dv_date(), None, b.dv_pct()
 
     _dvnames = set()
 
@@ -215,7 +214,7 @@ def build_schema(b):
 
 
 # =============================================================== settings
-SET_ROWS = dict(company=4, currency=5, year=6, asof=7, terms=8, open=9, opendate=10)
+SET_ROWS = {'company': 4, 'currency': 5, 'year': 6, 'asof': 7, 'terms': 8, 'open': 9, 'opendate': 10}
 
 
 def build_settings(b, sheet_order):
@@ -345,7 +344,7 @@ def build_analysis(b):
     F = b.F
     th = F["th"]
     # chart title helper cells (text with currency)
-    sec = b.merge_sec if hasattr(b, "merge_sec") else None
+    b.merge_sec if hasattr(b, "merge_sec") else None
     ws.merge_range(3, 0, 3, 9, b.L("Monatsübersicht Berichtsjahr", "Monthly overview of the reporting year"), F["sec"])
     heads = [b.L("Monat", "Month"), b.L("Umsatz netto", "Revenue net"), b.L("Ausgaben netto", "Expenses net"),
              b.L("Überschuss", "Surplus"), b.L("Einzahlungen", "Cash in"), b.L("Auszahlungen", "Cash out"),
@@ -376,7 +375,7 @@ def build_analysis(b):
     r = 17
     ws.write(r, 0, b.L("Summe Jahr", "Year total"), F["tot_l"])
     tot = b.f(bold=True, bg_color="#E6ECF2", top=1, bottom=1, top_color=C.NAVY, bottom_color=C.NAVY, num_format=fw.MONEY)
-    for col, key in zip("BCDEFG", ["rev", "exp", "sur", "cin", "cout", "net"]):
+    for col, key in zip("BCDEFG", ["rev", "exp", "sur", "cin", "cout", "net"], strict=False):
         b.wf(ws, f"{col}18", f"=SUM({col}6:{col}17)", tot, reg=f"fy_{key}_sum")
     ws.write_blank(r, 7, None, tot)
     ws.write_blank(r, 8, None, tot)
@@ -502,7 +501,8 @@ def build_dq(b):
         rate = b.TT["tblRate"]
         rows.append((b.L("Steuersätze über der Grenze der Steuerübersicht (12)", "Tax rates beyond the limit of the tax overview (12)"),
                      f"=MAX(0,ROWS({rate.c('rate')})-{NRATE})", b.L("Steuerübersicht zeigt max. 12 Sätze; Rest in „nicht zugeordnet“", "Tax overview shows max. 12 rates; the rest goes to “unassigned”"), True))
-        cell = lambda key: "'{}'!{}".format(*b.out[key])
+        def cell(key):
+            return "'{}'!{}".format(*b.out[key])
         bd, br = b.sname("bdata"), b.sname("brep")
         rows += [
             (b.L("Bankdaten: Datum oder Betrag nicht lesbar", "Bank data: date or amount not readable"), f'={cell("brep_baddate")}+{cell("brep_badamt")}', b.L(f"Blatt „{bd}“: als Werte neu einfügen", f"Sheet “{bd}”: paste again as values"), True),

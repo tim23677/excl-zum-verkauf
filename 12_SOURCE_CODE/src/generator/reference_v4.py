@@ -3,8 +3,9 @@ import calendar
 import datetime as dt
 import math
 
-import reference
 import v4_labels as VL
+
+import reference
 
 D = dt.date
 EPOCH = D(1899, 12, 30)
@@ -39,7 +40,7 @@ def compute(ds, tier, today=None, base=None):
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
     months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - fy0.year) * 12 + asof.month - fy0.month + 1)
     # ---- fixed costs
-    tm = ty_ = tg = 0.0
+    tm = tg = 0.0
     for i, r in enumerate(v["fix"]):
         mi = VL.months(r["iv"])
         act = bool(r.get("start") and r["start"] <= asof and (not r.get("end") or r["end"] >= asof))
@@ -190,7 +191,7 @@ def bank_eval(ds, v):
     cfg = v["bank_cfg"]
     both = ("Beide", "Both")
     ty = VL.ty("de" if ds["currency"] == "EUR" else "en")
-    rules = [r for r in v["rules"] if r.get("kw")]
+    [r for r in v["rules"] if r.get("kw")]
     rows, seen = [], {}
     for n, r in enumerate(v["bank"], start=1):
         txt, pur = r.get("txt") or "", r.get("pur") or ""
@@ -214,7 +215,8 @@ def bank_eval(ds, v):
                 dup = 1
             else:
                 seen[key] = n
-        first = lambda x: x[:1]
+        def first(x):
+            return x[:1]
         inj = 1 if any(first(x) and (first(x) in "=+-@" or ord(first(x)) < 32) for x in (txt, pur)) else 0
         rule = v["rules"][idx - 1] if idx else None
         rate = rule["rate"] if rule and rule.get("rate") not in (None, "") else None
@@ -223,8 +225,8 @@ def bank_eval(ds, v):
         warn = dup == 1 or (amt not in (None, 0) and idx is None) or inj == 1
         lang_de = ds["currency"] == "EUR"
         status = ("Fehler" if lang_de else "Error") if err else (("Prüfen" if lang_de else "Review") if warn else "OK")
-        rows.append(dict(date=date, amt=amt, typ=typ, cat=(rule["cat"] if rule else ""), rate=rate, net=net, dup=(dup if key is not None else None),
-                         inj=inj, status=status, idx=idx, blank=not (r.get("draw") or r.get("araw") or txt or pur)))
+        rows.append({"date": date, "amt": amt, "typ": typ, "cat": (rule["cat"] if rule else ""), "rate": rate, "net": net, "dup": (dup if key is not None else None),
+                         "inj": inj, "status": status, "idx": idx, "blank": not (r.get("draw") or r.get("araw") or txt or pur)})
     return rows
 
 
@@ -253,7 +255,8 @@ def compute_pro(ds, v, base, asof):
     od = [(i, x) for i, x in enumerate(invs) if x["open"] > 0 and x["dover"] > 0]
     out["dun_n"] = float(len(od))
     out["dun_sum"] = sum(x["open"] for _, x in od)
-    cnt = lambda t: sum(1 for _, x in od if x["dover"] >= t)
+    def cnt(t):
+        return sum(1 for _, x in od if x["dover"] >= t)
     out["dun_l1"], out["dun_l2"], out["dun_l3"] = float(cnt(t1) - cnt(t2)), float(cnt(t2) - cnt(t3)), float(cnt(t3))
     out["dun_l0"] = float(len(od) - cnt(t1))
     srt = sorted(od, key=lambda p: (-p[1]["dover"], p[0]))
@@ -343,7 +346,7 @@ def compute_ult(ds, out, asof):
         pmt = p / n if r == 0 else p * mr / (1 - (1 + mr) ** (-n))
         out["loan_pmt"], out["loan_int"], out["loan_total"] = pmt, pmt * n - p, pmt * n
         bal, plan = p, []
-        for k in range(1, n + 1):
+        for _ in range(n):
             i_ = bal * mr
             pr = pmt - i_
             plan.append((i_, pr, bal - pr))
@@ -374,7 +377,7 @@ def compute_ult(ds, out, asof):
     pv = [c / (1 + dr) ** t for t, c in enumerate(cfs)]
     cum, cumpv = [], []
     a = b_ = 0.0
-    for c, q in zip(cfs, pv):
+    for c, q in zip(cfs, pv, strict=False):
         a += c
         b_ += q
         cum.append(a)
@@ -445,7 +448,7 @@ def compute_ult(ds, out, asof):
     # ---- foreign currency
     rates = {}
     for x in u["fx"]:
-        if x.get("code") and x["code"] not in {k for k in rates} and not x.get("_seen"):
+        if x.get("code") and x["code"] not in set(rates) and not x.get("_seen"):
             pass
     codes = [x.get("code") for x in u["fx"]]
     for idx, x in enumerate(u["fx"]):

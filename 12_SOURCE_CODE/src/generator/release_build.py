@@ -8,12 +8,11 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.environ.get("BCP_SCRIPTS", os.path.dirname(os.path.abspath(__file__))))
-import demo
-import openpyxl
-from lo_recalc import recalc
+import openpyxl  # noqa: E402 - needs the path above
+from lo_recalc import recalc  # noqa: E402 - needs the path above
 
-import build as B
+import build as B  # noqa: E402 - needs the path above
+import demo  # noqa: E402 - needs the path above
 
 EPOCH = dt.datetime(1899, 12, 30)
 
@@ -74,6 +73,6 @@ if __name__ == "__main__":
             for ind in industries.INDUSTRIES:
                 for tier in ("basic", "pro", "ultimate"):
                     for lang in ("de", "en"):
-                        out, n = build_variant(tier, lang, "demo", outdir, tmp, maker=lambda i=ind, t=tier, l=lang: industries.make(l, t, i),
+                        out, n = build_variant(tier, lang, "demo", outdir, tmp, maker=lambda i=ind, t=tier, lg=lang: industries.make(lg, t, i),
                                                name=f"bcp_{tier}_{lang}_industry_{ind}.xlsx")
                         print(os.path.basename(out), "cached formula cells:", n)

@@ -82,7 +82,8 @@ def extend(ds, lang, tier, seed=7, supplier_of=SUPPLIER_OF):
         at = supplier_of[ds["cat_exp"].index(r["cat"])]
         r["supp"] = "" if at is None else names_s[at]
         r["due"] = r["date"] + dt.timedelta(days=30)
-        pd = r["date"] + dt.timedelta(days=rnd.randint(0, 28)); r["paid"] = None if (r["date"] >= D(2026, 9, 12) or pd > ds["asof"]) else pd
+        pd = r["date"] + dt.timedelta(days=rnd.randint(0, 28))
+        r["paid"] = None if (r["date"] >= D(2026, 9, 12) or pd > ds["asof"]) else pd
     # cash movements without effect on the result
     k = ["Privatentnahme", "Steuerzahlung", "Interner Transfer"] if de else ["Private withdrawal", "Tax payment", "Internal transfer"]
     text = ["Entnahme Inhaber", "Umsatzsteuer Vorquartal", "Umbuchung auf Rücklagenkonto"] if de else ["Owner withdrawal", "Sales tax previous quarter", "Transfer to reserve account"]

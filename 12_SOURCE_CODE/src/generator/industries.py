@@ -102,10 +102,10 @@ def make(lang, tier, industry, seed=7):
     company, inc, exp, cust, supp, scale = (DE if lang == "de" else EN)[industry]
     ds = demo.make(lang, tier, "demo", seed, scale, SUPPLIER_OF[industry])
     mp = {}
-    mp.update(dict(zip(ds["cat_inc"], inc)))
-    mp.update(dict(zip(ds["cat_exp"], exp)))
-    mp.update(dict(zip([c["name"] for c in ds["customers"]], cust)))
-    mp.update(dict(zip([s["name"] for s in ds["suppliers"]], supp)))
+    mp.update(dict(zip(ds["cat_inc"], inc, strict=False)))
+    mp.update(dict(zip(ds["cat_exp"], exp, strict=False)))
+    mp.update(dict(zip([c["name"] for c in ds["customers"]], cust, strict=False)))
+    mp.update(dict(zip([s["name"] for s in ds["suppliers"]], supp, strict=False)))
     out = _walk(copy.deepcopy(ds), mp)
     out["company"] = company
     return out

@@ -10,6 +10,9 @@
   const langOf = (wb, S) => (wb.sheets.has(S.sheets.set.de) ? "de" : wb.sheets.has(S.sheets.set.en) ? "en" : null);
   const editionOf = (wb) => (wb.tables.has("tblProj") ? "Ultimate" : wb.tables.has("tblInv") ? "Professional" : wb.tables.has("tblFix") ? "Basic" : "Lite");
   const label = (s) => String(s).replace(/\([^)]*\)/g, "").replace(/[\s:*]+/g, " ").trim().toUpperCase();
+  /* date columns are left out of the control totals: a sum of dates means nothing to the reader */
+  const DATES = ["date", "due", "paid", "start", "end", "first", "last", "cancel", "td", "rdate"];
+  const dateNames = (S, name) => new Set(S.tables[name] ? DATES.flatMap((k) => (S.tables[name].cols[k] ? [S.tables[name].cols[k].de, S.tables[name].cols[k].en] : [])) : []);
   const filledRows = async (wb, name) => (await wb.tableRows(name)).filter((r) => !r.empty);
 
   /* Version text on the start sheet ("v5.0.0") */
@@ -42,7 +45,7 @@
   }
 
   async function moveTables(S, from, to, log) {
-    const numbers = (list) => { let n = 0; for (const o of list) for (const v of Object.values(o)) if (typeof v === "number") n += v; return Math.round(n * 1e6) / 1e6; };
+    const numbers = (list, skip) => { let n = 0; for (const o of list) for (const [k, v] of Object.entries(o)) if (typeof v === "number" && !(skip && skip.has(k))) n += v; return Math.round(n * 1e6) / 1e6; };
     for (const [name, t] of from.tables) {
       const rows = await filledRows(from, name), target = to.tables.get(name);
       if (!rows.length) continue;
@@ -69,7 +72,7 @@
       const at = await to.appendRows(name, records);
       const back = at.count ? (await filledRows(to, name)).filter((r) => r.row >= at.first).map((r) => r.values) : [];
       if (back.length !== records.length || Math.abs(numbers(records) - numbers(back)) > 1e-3) throw problem("control_total", t.sheet);
-      log.tables.push({ sheet: t.sheet, read: rows.length, written: LISTS.has(name) ? rows.length : records.length, sum: numbers(back) });
+      log.tables.push({ sheet: t.sheet, read: rows.length, written: LISTS.has(name) ? rows.length : records.length, sum: numbers(back, dateNames(S, name)) });
     }
   }
 
@@ -145,10 +148,10 @@
     if (!lang) throw problem("not_our_workbook");
     const tables = [];
     for (const [name, t] of wb.tables) {
-      const rows = await filledRows(wb, name);
+      const rows = await filledRows(wb, name), skip = dateNames(S, name);
       let sum = 0, lost = 0;
       for (const r of rows) for (const c of t.columns) {
-        if (c.formula === null) { if (typeof r.values[c.name] === "number") sum += r.values[c.name]; } else if (r.formulas[c.name] === undefined) lost++;
+        if (c.formula === null) { if (typeof r.values[c.name] === "number" && !skip.has(c.name)) sum += r.values[c.name]; } else if (r.formulas[c.name] === undefined) lost++;
       }
       tables.push({ name, sheet: t.sheet, rows: rows.length, sum: Math.round(sum * 100) / 100, lost });
     }

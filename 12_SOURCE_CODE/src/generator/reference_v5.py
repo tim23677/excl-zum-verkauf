@@ -5,8 +5,9 @@ Used by tests/test_v6_workbook.py. Keys match the registry keys written by v5.py
 """
 import datetime as dt
 
-import reference
 import reference_v4
+
+import reference
 
 D = dt.date
 
@@ -53,7 +54,7 @@ def compute(ds, tier, today=None, v4=None):
             continue
         net = float(r["net"] or 0) * (-1 if r["type"] in ("Gutschrift", "Credit note") else 1)
         if s90 <= r["date"] <= asof:
-            inv90 += net + reference.r2(net * float(r["rate"] or 0))
+            inv90 += net + reference.tax(net, r["rate"])
         if fy0 <= r["date"] <= fy1:
             netw_by_cust[r.get("cust")] = netw_by_cust.get(r.get("cust"), 0.0) + net
     for r in ds["income"]:

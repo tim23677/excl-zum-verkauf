@@ -1,0 +1,38 @@
+[project]
+name = "optivance-business-control-pro"
+version = "6.0.0"
+description = "Generator, import assistant, tests and release build of Optivance Business Control Pro"
+requires-python = ">=3.13"
+classifiers = ["Private :: Do Not Upload"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 250
+extend-exclude = ["18_PERFORMANCE_BENCHMARKS/V4_V5_archiv", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "C4", "SIM", "RET", "PLE"]
+ignore = [
+    "E501", # Excel formulas and bilingual texts are one logical unit; breaking them hides errors
+    "S603", # every subprocess call uses a fixed argument list without a shell; checked by bandit and semgrep as well
+    "S607", # soffice, node, ffmpeg, pdftoppm and git come from the PATH that the build checks first
+]
+
+[tool.ruff.lint.per-file-ignores]
+"12_SOURCE_CODE/src/tests/*" = ["S101", "S311"]                     # pytest works with assert; random numbers are test data
+"12_SOURCE_CODE/src/generator/demo*.py" = ["S311"]                  # invented demo data from a fixed seed
+"12_SOURCE_CODE/src/generator/tests_*.py" = ["S311"]                # test data from a fixed seed
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "core", "demo", "fw", "product", "schema", "reference", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["12_SOURCE_CODE/src/tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+check_untyped_defs = false
+files = ["12_SOURCE_CODE/src/product.py", "12_SOURCE_CODE/src/generator/schema.py", "12_SOURCE_CODE/src/engine/build_assistant.py", "12_SOURCE_CODE/src/assets/package.py", "12_SOURCE_CODE/src/assets/docs_gen.py", "12_SOURCE_CODE/src/assets/videos.py", "13_BUILD_SYSTEM/build.py"]
+mypy_path = "12_SOURCE_CODE/src:12_SOURCE_CODE/src/generator:12_SOURCE_CODE/src/engine:12_SOURCE_CODE/src/assets"

@@ -1,0 +1,49 @@
+# Controlled release: started by hand, full build with all tests. Any failing check stops it. It publishes nothing and has no write access;
+# the result is a downloadable artifact that a person checks and uploads.
+name: Release build
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, must equal generator/config.py
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: release            # add required reviewers in the repository settings
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: "22"}
+      - name: Version matches the sources
+        env: {WANTED: "${{ inputs.version }}"}
+        run: grep -qxF "VERSION = \"$WANTED\"" 12_SOURCE_CODE/src/generator/config.py
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc poppler-utils ffmpeg fonts-liberation fonts-crosextra-carlito
+      - run: pip install --require-hashes -r 13_BUILD_SYSTEM/requirements.lock
+      - run: playwright install --with-deps chromium
+      - name: Scanners with verified checksums
+        run: |
+          curl -sSLfo /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          curl -sSLfo /tmp/osv-scanner https://github.com/google/osv-scanner/releases/download/v2.0.2/osv-scanner_linux_amd64
+          sha256sum -c <<'SUMS'
+          9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  /tmp/gitleaks.tar.gz
+          3abcfd7126c453a00421487e721b296e0cb68085bd431d6cef60872774170fc8  /tmp/osv-scanner
+          SUMS
+          mkdir -p "$HOME/bin" && tar xzf /tmp/gitleaks.tar.gz -C "$HOME/bin" gitleaks && install /tmp/osv-scanner "$HOME/bin/osv-scanner"
+          python -m venv "$HOME/semgrep" && "$HOME/semgrep/bin/pip" install -q semgrep==1.190.0      # own environment: its dependencies stay out of the build
+          ln -s "$HOME/semgrep/bin/semgrep" "$HOME/bin/semgrep"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Complete build with all tests and checks
+        run: python 13_BUILD_SYSTEM/build.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: "release-${{ inputs.version }}", path: "build/release/*.zip\n22_RELEASE_MANIFEST/RELEASE_MANIFEST.json", if-no-files-found: error, retention-days: 30}

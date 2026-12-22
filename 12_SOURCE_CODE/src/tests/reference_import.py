@@ -35,9 +35,7 @@ RAW_LIMIT = 500
 MAX_CENTS = 10**12 * 100  # SPEC: the limit of 1e12 units is inclusive
 
 ISO_CODES = frozenset(
-    "EUR USD GBP CHF CAD AUD NZD SEK NOK DKK ISK PLN CZK HUF RON BGN TRY RSD UAH "
-    "RUB ILS AED SAR EGP ZAR JPY CNY HKD SGD KRW INR THB IDR MYR PHP TWD VND BRL "
-    "MXN ARS CLP COP".split())
+    ["EUR", "USD", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "ISK", "PLN", "CZK", "HUF", "RON", "BGN", "TRY", "RSD", "UAH", "RUB", "ILS", "AED", "SAR", "EGP", "ZAR", "JPY", "CNY", "HKD", "SGD", "KRW", "INR", "THB", "IDR", "MYR", "PHP", "TWD", "VND", "BRL", "MXN", "ARS", "CLP", "COP"])
 SYMBOLS = {
     "€": "EUR", "£": "GBP", "US$": "USD", "CA$": "CAD", "C$": "CAD", "AU$": "AUD",
     "A$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD", "R$": "BRL", "₺": "TRY",
@@ -165,7 +163,7 @@ class Record:
 def split_lines(text: str) -> list[tuple[str, str]]:
     """Physical lines as (content, line end); a final line end starts no new line."""
     parts = re.split(r"(\r\n|\n)", text)
-    lines = list(zip(parts[0::2], parts[1::2] + [""]))
+    lines = list(zip(parts[0::2], parts[1::2] + [""], strict=False))
     if lines[-1] == ("", ""):
         lines.pop()
     return lines
@@ -542,9 +540,8 @@ def resolve_currency(column: str, names: tuple[str, ...], header: str, base: str
         return "", "currency_conflict", False
     if unknown:
         return "", "currency_unknown", False
-    if symbols:
-        if not codes or not codes <= AMBIGUOUS[symbols.pop()]:
-            return "", "currency_ambiguous", False
+    if symbols and (not codes or not codes <= AMBIGUOUS[symbols.pop()]):
+        return "", "currency_ambiguous", False
     if codes:
         return codes.pop(), "", False
     return base, "", True
@@ -954,7 +951,7 @@ def import_csv(text: str, options: dict, settings: Settings) -> dict:
         convention = "debit_credit"
         money_fields = ["debit", "credit"]
 
-    currencies = {f: "" for f in MONEY_FIELDS}
+    currencies = dict.fromkeys(MONEY_FIELDS, "")
     if header:
         for name in money_fields:
             if mapping.get(name, len(header.cells)) < len(header.cells):
@@ -977,7 +974,7 @@ def import_csv(text: str, options: dict, settings: Settings) -> dict:
 
     # SPEC: rows with a wrong width give no evidence for date order or decimal.
     faults = [fault_of(record) for record in data]
-    sound = [r for r, fault in zip(data, faults) if not fault]
+    sound = [r for r, fault in zip(data, faults, strict=False) if not fault]
     date_order, date_ambiguous = options.get("dateOrder"), False
     if date_order not in ("DMY", "MDY", "YMD"):
         date_order, date_ambiguous = detect_date_order(
@@ -1001,7 +998,7 @@ def import_csv(text: str, options: dict, settings: Settings) -> dict:
         return marked_amount(money, marker), f"{raw} | {marker}"
 
     builder = RowBuilder(settings, options.get("known") or [], date_ambiguous)
-    for record, fault in zip(data, faults):
+    for record, fault in zip(data, faults, strict=False):
         if fault:
             builder.add(Movement(record.first_line, fault=fault, raw=record.raw))
             continue
@@ -1143,7 +1140,7 @@ def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
         sizes = [plain_amount(p.text or "", ".") for p in parts]
         if None not in sizes and sum(sizes) == size:
             return [movement(d, s, p.text or "", f"/{n}") for n, (d, s, p)
-                    in enumerate(zip(details, sizes, parts), 1)]
+                    in enumerate(zip(details, sizes, parts, strict=False), 1)]
     return [movement(details[0] if details else None, size, raw_amount, "")]
 
 
@@ -1151,7 +1148,7 @@ def import_camt(text: str, options: dict, settings: Settings) -> dict:
     if re.search(r"<!\s*(DOCTYPE|ENTITY)", text, re.IGNORECASE):
         raise ImportFailure("xml_forbidden")
     try:
-        root = ET.fromstring(text.lstrip(WS))
+        root = ET.fromstring(text.lstrip(WS))  # noqa: S314 - test oracle only; DOCTYPE and ENTITY are refused three lines above
     except (ET.ParseError, ValueError):
         raise ImportFailure("xml_invalid") from None
 
@@ -1253,9 +1250,9 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
     parts = re.split(r"\?([0-9]{2})", joined)
     if len(parts) > 1:
         subfields: dict[str, str] = defaultdict(str)
-        for number, value in zip(parts[1::2], parts[2::2]):
+        for number, value in zip(parts[1::2], parts[2::2], strict=False):
             subfields[number] += value
-        purpose = "".join(value for number, value in zip(parts[1::2], parts[2::2])
+        purpose = "".join(value for number, value in zip(parts[1::2], parts[2::2], strict=False)
                           if "20" <= number <= "29" or "60" <= number <= "63")
         movement.text = subfields["32"] + subfields["33"]
         movement.iban = subfields["31"]
@@ -1263,7 +1260,7 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
         purpose = "\n".join(content)
     tagged = re.split(r"(EREF|KREF|MREF|SVWZ)\+", purpose)
     values: dict[str, str] = {}
-    for name, value in zip(tagged[1::2], tagged[2::2]):
+    for name, value in zip(tagged[1::2], tagged[2::2], strict=False):
         values.setdefault(name, value)
     movement.e2e = values.get("EREF", "")
     movement.purpose = values.get("SVWZ", tagged[0])

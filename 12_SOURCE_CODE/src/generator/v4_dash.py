@@ -1,8 +1,9 @@
 """V4 dashboards: four genuinely different dashboards (Lite / Basic / Professional / Ultimate).
 Cards that only link to an already tested cell are registered as dash_<key>; the test run checks them against the source value."""
+import v6
+
 import config as C
 import fw
-import v6
 from core import cash_net, expenses, revenue
 
 

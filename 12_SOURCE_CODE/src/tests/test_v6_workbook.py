@@ -9,13 +9,14 @@ import openpyxl
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "generator"))
-import build as B
-import demo
-import reference
 import reference_v4
 import reference_v5
 import reference_v6
 from lo_recalc import recalc
+
+import build as B
+import demo
+import reference
 
 D = dt.date
 

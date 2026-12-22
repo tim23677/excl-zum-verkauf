@@ -8,6 +8,7 @@ import csv
 import io
 import os
 import re
+import shutil
 import subprocess  # nosec B404 - fixed argument lists, no shell
 import sys
 import tempfile
@@ -15,8 +16,11 @@ import tempfile
 from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import branding as BR
+sys.path[:0] = [HERE, os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "generator")]
+import branding as BR  # noqa: E402 - needs the path above
+import lo_recalc  # noqa: E402
+
+import product as PR  # noqa: E402
 
 W, H = 1600, 900
 FRAME = (80, 200, 1440, 630)  # x, y, w, h of the white screenshot frame
@@ -25,7 +29,7 @@ FRAME = (80, 200, 1440, 630)  # x, y, w, h of the white screenshot frame
 ULT = [
     ("dashboard", "Management-Dashboard", "Management Dashboard", "Management-Dashboard", "Management dashboard",
      "20 Kennzahlen, Diagramme und Prognose auf einen Blick", "20 KPIs, charts and outlook at a glance", 0.70),
-    ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung", "Bank analysis", "Monats- und Kategoriesummen aus Ihren Bankdaten", "Totals by month and category from your bank data", 0.70),
+    ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung und Abgleich", "Bank analysis and reconciliation", "Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht", "Bank and entries agree – or you see where they do not", 0.70),
     ("health", "Unternehmensgesundheit", "Company Health", "Unternehmensgesundheit", "Company health", "Kennzahlen und Warnhinweise auf Basis Ihrer Daten", "Key figures and warnings based on your data", 0.70),
     ("receivables", "Forderungen", "Receivables", "Forderungen und Altersstruktur", "Receivables and aging",
      "Offene Posten nach Tagen überfällig, je Kunde", "Open items by days overdue, per customer", 0.62),
@@ -63,7 +67,7 @@ ULT = [
 ]
 PRO = [
     ("dashboard", "Dashboard", "Dashboard", "Dashboard", "Dashboard", "Einnahmen, Ausgaben, Forderungen und Liquidität", "Income, expenses, receivables and liquidity", 0.70),
-    ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung", "Bank analysis", "Monats- und Kategoriesummen aus Ihren Bankdaten", "Totals by month and category from your bank data", 0.70),
+    ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung und Abgleich", "Bank analysis and reconciliation", "Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht", "Bank and entries agree – or you see where they do not", 0.70),
     ("health", "Unternehmensgesundheit", "Company Health", "Unternehmensgesundheit", "Company health", "Kennzahlen und Warnhinweise auf Basis Ihrer Daten", "Key figures and warnings based on your data", 0.70),
     ("receivables", "Forderungen", "Receivables", "Forderungen und Altersstruktur", "Receivables and aging", "Offene Posten nach Tagen überfällig", "Open items by days overdue", 0.62),
     ("dunning", "Mahnübersicht", "Dunning Overview", "Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts", "Entwürfe zum Kopieren – nichts wird automatisch versendet", "Drafts to copy – nothing is sent automatically", 0.62),
@@ -97,8 +101,13 @@ def render_pdf(xlsx, outdir):
     pdf = os.path.join(outdir, os.path.splitext(os.path.basename(xlsx))[0] + ".pdf")
     if os.path.exists(pdf) and os.path.getmtime(pdf) > os.path.getmtime(xlsx):
         return pdf
-    prof = "file:///tmp/lo_shots_" + os.path.basename(xlsx)
-    run(["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "pdf", "--outdir", outdir, xlsx])
+    locale = "de-DE" if "_de_" in os.path.basename(xlsx) else "en-US"
+    with tempfile.TemporaryDirectory(prefix="lo_shots_") as prof:
+        os.makedirs(os.path.join(prof, "user"))
+        with open(os.path.join(prof, "user", "registrymodifications.xcu"), "w", encoding="utf-8") as fh:
+            fh.write(lo_recalc.XCU.replace("</oor:items>", '<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse">'
+                                           f"<value>{locale}</value></prop></item></oor:items>"))
+        run(["soffice", "-env:UserInstallation=file://" + prof, "--headless", "--convert-to", "pdf", "--outdir", outdir, xlsx])
     return pdf
 
 
@@ -188,10 +197,10 @@ def hero(shot, edition, lang, path):
     nw, nh = int(sw * sc), int(sh * sc)
     small = shot.resize((nw, nh), Image.LANCZOS)
     facts = {
-        "ultimate": (["Projekte, Lager, Prognose", "Stresstest und Investitionsrechnung", "CSV-Bankimport ohne Bankverbindung"],
-                     ["Projects, stock, outlook", "Stress test and investment appraisal", "CSV bank import without a bank connection"]),
-        "pro": (["Rechnungen und Forderungen", "Mahnübersicht mit Textentwürfen", "CSV-Bankimport ohne Bankverbindung"],
-                ["Invoices and receivables", "Dunning overview with text drafts", "CSV bank import without a bank connection"]),
+        "ultimate": (["Projekte, Lager, Prognose", "Stresstest und Investitionsrechnung", "Bankimport mit Abgleich, offline"],
+                     ["Projects, stock, outlook", "Stress test and investment appraisal", "Bank import with reconciliation, offline"]),
+        "pro": (["Rechnungen und Forderungen", "Mahnübersicht mit Textentwürfen", "Bankimport mit Abgleich, offline"],
+                ["Invoices and receivables", "Dunning overview with text drafts", "Bank import with reconciliation, offline"]),
         "basic": (["Jahresübersicht und Jahresvergleich", "Budget, Sparziele, Fixkosten", "Dashboard mit Diagrammen"],
                   ["Annual overview and year comparison", "Budget, savings goals, fixed costs", "Dashboard with charts"]),
         "lite": (["Einnahmen und Ausgaben", "Monatsübersicht und Dashboard", "Kostenlos – ohne Makros"],
@@ -224,7 +233,7 @@ CONTENTS = {
 }
 CONTENTS["pro"] = CONTENTS["ultimate"] = CONTENTS["basic"]
 COMPARE = [("Einnahmen, Ausgaben, Dashboard", "Income, expenses, dashboard", 0), ("Budget, Ziele, Jahresvergleich", "Budget, goals, year comparison", 1),
-           ("Rechnungen, Forderungen, Mahnübersicht", "Invoices, receivables, dunning", 2), ("CSV-Bankimport mit Regeln", "CSV bank import with rules", 2),
+           ("Rechnungen, Forderungen, Frühwarnung", "Invoices, receivables, early warnings", 2), ("Bankimport mit Zuordnung und Abgleich", "Bank import with matching and reconciliation", 2),
            ("Projekte, Lager, Kalkulation", "Projects, stock, pricing", 3), ("Szenarien, Prognose, Stresstest", "Scenarios, outlook, stress test", 3),
            ("Darlehen, Personal, Investition", "Loan, staff cost, investment", 3)]
 TIERS = ["lite", "basic", "pro", "ultimate"]
@@ -318,37 +327,74 @@ def build_edition(edition, xlsx_dir, out_dir, pdf_dir, rows, report):
                              else f"Business Control Pro {NAMES[edition]} by Optivance Digital: Excel template with dashboard."))
 
 
-def assistant_images(assistant_dir, out_dir, rows):
-    """Screenshot of the shipped Import Assistant processing an invented CSV (headless Chromium)."""
+def demo_statement(page, lang):
+    """Invented bank statement that refers to open invoices of the linked demo workbook."""
+    invoices = page.evaluate("[...document.querySelectorAll('#invoices option')].map(o => [o.value, o.textContent])")
+    money = [(i, t.split(" · ")[0], int(re.sub(r"\D", "", t.split(" · ")[1]))) for i, t in invoices if "-" not in t.split(" · ")[1]]
+    de = lang == "de"
+
+    def amount(cents):
+        text = f"{abs(cents) // 100},{abs(cents) % 100:02d}" if de else f"{abs(cents) / 100:.2f}"
+        return ("-" if cents < 0 else "") + text
+    (a, b, c), day = money[:3], (lambda n: f"{n:02d}.09.2026" if de else f"2026-09-{n:02d}")
+    rows = [(1, a[2], a[1], ("Rechnung " if de else "Invoice ") + a[0]), (2, b[2] * 98 // 100, b[1], b[0] + (" abzgl. 2 % Skonto" if de else " less 2% discount")),
+            (2, -85000, "Vermieter Muster" if de else "Landlord Sample", "Miete September" if de else "RENT September"), (3, c[2] // 2, c[1], ("Teilzahlung " if de else "Partial payment ") + c[0]),
+            (4, -150000, "Inhaber" if de else "Owner", "Privatentnahme" if de else "Private withdrawal"), (5, -2499, "CLOUDSOFT", "Abo" if de else "Subscription"),
+            (5, -2499, "CLOUDSOFT", "Abo" if de else "Subscription"), (31, -1200, "Unbekannt" if de else "Unknown", "Datum ungültig" if de else "invalid date")]
+    sep, head = (";", "Buchungstag;Betrag;Name;Verwendungszweck") if de else (",", "Date,Amount,Payee,Purpose")
+    return "\n".join([head] + [sep.join((day(d), amount(x), n, p)) for d, x, n, p in rows])
+
+
+TEXTS = {"assistant": (("Import-Assistent: prüfen und zuordnen", "Rechnungen, Skonto und Dubletten erkennen – offline im Browser"), ("Import Assistant: review and assign", "Recognises invoices, discounts and duplicates – offline in the browser")),
+         "takeover": (("Übernahme mit Vorschau und Kontrolle", "Jeder Umsatz genau einmal gebucht, Ihre Originaldatei bleibt unverändert"), ("Takeover with preview and control", "Every transaction posted exactly once, your original file stays unchanged"))}
+
+
+def assistant_images(xlsx_dir, assistant_dir, out_dir, rows):
+    """Screenshots of the shipped Import Assistant with the demo workbook and an invented statement (headless Chromium)."""
     from playwright.sync_api import sync_playwright
-    demo = {"de": ["Buchungstag;Betrag;Name Zahlungsbeteiligter;Verwendungszweck"]
-            + ["%02d.09.2026;%s;%s;%s" % x for x in ((1, "1.190,00", "Kunde Beispiel AG", "Rechnung 2026-041"), (2, "-850,00", "Vermieter Muster", "Miete September"),
-               (3, "-96,39", "Stromwerk Demo", "Strom Abschlag"), (4, "595,00", "Kunde Muster KG", "Rechnung 2026-042"), (4, "595,00", "Kunde Muster KG", "Rechnung 2026-042"),
-               (31, "-12,00", "Unbekannt", "Datum ungültig"))],
-            "en": ["Date,Amount,Payee,Purpose"]
-            + ["2026-09-%02d,%s,%s,%s" % x for x in ((1, "1190.00", "Client Example Ltd", "Invoice 2026-041"), (2, "-850.00", "Landlord Sample", "Rent September"),
-               (3, "-96.39", "Demo Power", "Power instalment"), (4, "595.00", "Client Sample LLC", "Invoice 2026-042"), (4, "595.00", "Client Sample LLC", "Invoice 2026-042"),
-               (31, "-12.00", "Unknown", "invalid date"))]}
-    names = {"de": "Optivance_Import_Assistent.html", "en": "Optivance_Import_Assistant.html"}
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         browser = p.chromium.launch()
         for lang in ("de", "en"):
-            csv_path = os.path.join(tmp, f"demo_{lang}.csv")
-            with open(csv_path, "w", encoding="utf-8") as fh:
-                fh.write("\n".join(demo[lang]))
-            page = browser.new_page(viewport={"width": 1240, "height": 900})
-            page.goto("file://" + os.path.abspath(os.path.join(assistant_dir, names[lang])))
-            page.set_input_files("#file", csv_path)
-            page.click("#run")
-            page.wait_for_selector("#tbody tr")
-            shot = Image.open(io.BytesIO(page.locator("#out").screenshot())).convert("RGB")
-            page.close()
-            title, sub = (("Import-Assistent: Bankexport offline prüfen", "Kategorien, Dubletten und Fehler vor der Übernahme sehen") if lang == "de"
-                          else ("Import Assistant: check bank exports offline", "See categories, duplicates and errors before transfer"))
-            for edition in ("pro", "ultimate"):
-                name = f"{edition}_{lang}_02_assistant.png"
-                compose_image(shot, title, sub, edition, lang, os.path.join(out_dir, name), renderer="Chromium")
-                rows.append((name, lang, edition, f"Business Control Pro {NAMES[edition]}: {title}. " + ("Screenshot mit erfundenen Daten." if lang == "de" else "Screenshot with invented data.")))
+            context = browser.new_context(viewport={"width": 1300, "height": 860}, device_scale_factor=1.6, accept_downloads=True, locale="de-DE" if lang == "de" else "en-US")
+            page = context.new_page()
+            page.on("dialog", lambda d: d.accept())
+            page.goto("file://" + os.path.abspath(os.path.join(assistant_dir, PR.ASSISTANT[lang])))
+            page.set_input_files("#fileBook", os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"))
+            page.wait_for_selector("#dropBook.set")
+            page.wait_for_timeout(400)
+            statement = os.path.join(tmp, f"{'Kontoauszug' if lang == 'de' else 'Statement'}_2026-09.csv")
+            with open(statement, "w", encoding="utf-8") as fh:
+                fh.write(demo_statement(page, lang))
+            samples = os.path.join(out_dir, "_samples")                # also shipped to customers, so they can repeat what the images show
+            os.makedirs(samples, exist_ok=True)
+            shutil.copyfile(statement, os.path.join(samples, "Beispiel_Kontoauszug.csv" if lang == "de" else "Sample_Bank_Statement.csv"))
+            page.set_input_files("#fileBank", statement)
+            page.wait_for_selector("#rows tbody tr")
+            page.wait_for_timeout(500)
+            shots = {}
+            box = page.locator("#work > .card").first
+            shots["assistant"] = Image.open(io.BytesIO(box.screenshot())).convert("RGB")
+            for _ in range(5):                                       # settle open decisions, as a user would
+                select = page.query_selector("#rows td:last-child select:has(option[value='2'])")
+                if not select:
+                    break
+                select.select_option("0")
+                page.wait_for_timeout(300)
+            with page.expect_download():
+                page.click("#takeover")
+            page.wait_for_selector("#done .good")
+            page.wait_for_timeout(300)
+            page.evaluate("document.querySelector('#toast').className = 'toast hide'")
+            shots["takeover"] = Image.open(io.BytesIO(page.locator("#work > .card").last.screenshot())).convert("RGB")
+            context.close()
+            for key, shot in shots.items():
+                title, sub = TEXTS[key][0 if lang == "de" else 1]
+                w, h = shot.size
+                shot = shot.crop((0, 0, w, min(h, int(w * 0.62))))
+                for edition in ("pro", "ultimate"):
+                    name = f"{edition}_{lang}_02_{key}.png"
+                    compose_image(shot, title, sub, edition, lang, os.path.join(out_dir, name), renderer="Chromium")
+                    rows.append((name, lang, edition, f"Business Control Pro {NAMES[edition]}: {title}. " + ("Screenshot mit erfundenen Daten." if lang == "de" else "Screenshot with invented data.")))
         browser.close()
 
 
@@ -358,7 +404,7 @@ def main(xlsx_dir, out_dir, assistant_dir):
     rows, report = [], []
     for ed in ("ultimate", "pro", "basic", "lite"):
         build_edition(ed, xlsx_dir, out_dir, pdf_dir, rows, report)
-    assistant_images(assistant_dir, out_dir, rows)
+    assistant_images(xlsx_dir, assistant_dir, out_dir, rows)
     with open(os.path.join(out_dir, "alt_texts.csv"), "w", encoding="utf-8", newline="") as fh:
         cw = csv.writer(fh)
         cw.writerow(["file", "lang", "edition", "alt"])

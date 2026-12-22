@@ -3,13 +3,13 @@
 Rules: native tables, no macros, no volatile functions, no TEXT() date codes (locale safe), every output registered in b.out
 so that tests can compare it with the independent reference (reference_v4.py).
 """
+# interval name (de, en) -> months
+from v4_labels import INTERVALS, TYPES
+
 import config as C
 import fw
 from core import expenses, msg, revenue
 from fw import HDR, Col, Table
-
-# interval name (de, en) -> months
-from v4_labels import INTERVALS, TYPES
 
 
 def V(b, key, default=None):
@@ -261,8 +261,7 @@ def build_recur(b):
         xl = r + 1
         b.wf(ws, f"A{xl}", f"=DATE(YEAR(BC_AsOf),MONTH(BC_AsOf)+{i},1)", mfmt, reg=f"rcur_m{i}")
 
-        def occ(kind, gross):
-            D = f"$A{xl}"
+        def occ(kind, gross, D=f"$A{xl}"):
             diff = f"((YEAR({D})-YEAR({first_}))*12+MONTH({D})-MONTH({first_}))"
             eom = f"DAY(EOMONTH({D},0))"
             dmin = f"((DAY({first_})+{eom}-ABS(DAY({first_})-{eom}))/2)"

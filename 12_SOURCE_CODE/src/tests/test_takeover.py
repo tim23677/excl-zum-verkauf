@@ -16,10 +16,11 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "generator"))
+from lo_recalc import recalc  # noqa: E402
+
 import build as B  # noqa: E402 - needs the path above
 import demo  # noqa: E402
 import schema  # noqa: E402
-from lo_recalc import recalc  # noqa: E402
 
 OLD = HERE / "fixtures" / "v5"
 

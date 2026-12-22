@@ -15,7 +15,7 @@ import config as C
 NAVY, EMERALD, WHITE, LIGHT = C.NAVY, C.EMERALD, "#FFFFFF", "#F3F6FA"
 FONT_B = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
-_fonts = {}
+_fonts: dict = {}
 
 
 def _font(path):
@@ -168,7 +168,8 @@ def social_svg(kind, lang, w, h):
 
 
 def build_all(outdir):
-    o = lambda *p: os.path.join(outdir, *p)
+    def o(*p):
+        return os.path.join(outdir, *p)
     files = []
     for v, name in (("dark", "logo_horizontal_for_light_background"), ("light", "logo_horizontal_for_dark_background")):
         svg = logo_svg(v)

@@ -1,22 +1,17 @@
-"""Remaining master-package documents: marketing, support, legal drafts, seller sheets, release reports.
-
-Usage: python3 -I extras_gen.py V4_ROOT
-All texts are drafts. No company data, reviews, figures on demand or sales are invented.
-"""
-import glob
-import json
+"""Longer marketing, support and legal texts, called by docs_gen.py. All texts are drafts; no company data, reviews or figures are invented."""
 import os
-import shutil
 import sys
+from pathlib import Path
 
-SELLER = "[vom Verkäufer einzutragen]"
-BANNER = "ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Platzhalter in [ ] ausfüllen.\n"
-PRICES = {"lite": ("Lite", "kostenlos"), "basic": ("Basic", "14,99 EUR"), "pro": ("Professional", "39,99 EUR"), "ultimate": ("Ultimate", "79,99 EUR")}
-ZIPNAME = {"lite": "LITE", "basic": "BASIC", "pro": "PROFESSIONAL", "ultimate": "ULTIMATE"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import product as PR  # noqa: E402 - needs the path above
+
+SELLER = PR.seller("email")
+BANNER = "ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.\n"
 
 
 def w(root, rel, text):
-    path = os.path.join(root, "master", rel)
+    path = os.path.join(root, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text.strip() + "\n")
@@ -28,7 +23,7 @@ TOPICS = [
     ("Datenqualität prüfen, bevor Sie entscheiden", "Lite"), ("Jahresvergleich: was hat sich verändert?", "Basic"), ("Budget je Kategorie planen", "Basic"),
     ("Sparziele sichtbar machen", "Basic"), ("Fixkosten kennen", "Basic"), ("Wiederkehrende Posten in der 12-Monats-Vorschau", "Basic"),
     ("Offene Rechnungen im Blick", "Professional"), ("Altersstruktur der Forderungen", "Professional"), ("Mahntexte vorbereiten, selbst versenden", "Professional"),
-    ("CSV-Bankdaten ohne Bankverbindung", "Professional"), ("Kategorieregeln sparen Tipparbeit", "Professional"), ("Mögliche Duplikate erkennen", "Professional"),
+    ("Kontoauszug prüfen und übernehmen, ohne Bankverbindung", "Professional"), ("Kategorieregeln sparen Tipparbeit", "Professional"), ("Mögliche Duplikate erkennen", "Professional"),
     ("Steuerrücklage als Planungshilfe", "Professional"), ("Monatsabschluss mit Checkliste", "Professional"), ("Angebotsvorlage zum Ausfüllen", "Professional"),
     ("Projektergebnis je Projekt", "Ultimate"), ("Lagerbestand und Meldebestand", "Ultimate"), ("Preise nachvollziehbar kalkulieren", "Ultimate"),
     ("Break-even verstehen", "Ultimate"), ("Szenarien vergleichen", "Ultimate"), ("12 Monate Liquidität nach Ihren Annahmen", "Ultimate"),
@@ -38,7 +33,7 @@ TOPICS = [
 SCRIPTS = [
     ("Überblick in 20 Sekunden", "Dashboard zeigen", "Einnahmen, Ausgaben und Liquidität auf einem Blatt."),
     ("Offene Rechnungen", "Blatt Forderungen", "Wer schuldet noch wie viel, und seit wann?"),
-    ("Bankimport", "Spalten einfügen, Status zeigen", "Vier Spalten einfügen, prüfen, dann selbst übernehmen."),
+    ("Bankimport", "Kontoauszug im Import-Assistenten öffnen", "Rechnungen werden erkannt. Übernommen wird erst nach Ihrer Bestätigung."),
     ("Mahnentwurf", "Blatt Mahnwesen", "Der Text liegt bereit. Versendet wird nur von Ihnen."),
     ("Budget", "Abweichung zeigen", "Wo liegt Ihr Ist über dem Plan?"),
     ("Break-even", "Eingaben ändern", "Ab welcher Menge trägt sich das Angebot?"),
@@ -100,7 +95,7 @@ Budget und Jahresvergleich (Basic), Rechnungen und Bankimport (Professional), Pr
 - Auslöser: Nutzerfrage nach einer Funktion, die erst in einer höheren Edition enthalten ist; Hinweis im Lite-Startblatt.
 - Botschaft: benannte Zusatzfunktionen statt Druck. Keine Fristen, keine Verknappung.
 - Upgrade-Preis (Differenz oder Gutschein): [Entscheidung des Verkäufers]. Technisch zuvor in Payhip prüfen.
-- Datenübernahme: nach Spaltenname, siehe Handbuch.
+- Datenübernahme: mit der Offline-Seite, Reiter „Umzug auf V6“, siehe Handbuch.
 """)
     w(root, d + "discount_strategy.md", """
 # Rabattstrategie (Entwurf)
@@ -145,7 +140,7 @@ Es liegen noch keine Werte vor; Zielwerte erst nach den ersten Wochen festlegen.
 Optivance Digital – Smart Tools. Better Business. Controlling-Vorlagen für Selbstständige, Freelancer und kleine Unternehmen: lokal in Excel-Dateien, ohne Makros, ohne Abo. Support: {SELLER}.
 
 ## English
-Optivance Digital – Smart Tools. Better Business. Controlling workbooks for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: [seller to enter].
+Optivance Digital – Smart Tools. Better Business. Controlling workbooks for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: {PR.seller('email', 'en')}.
 """)
     w(root, d + "meta_descriptions.md", """
 # Meta-Beschreibungen (Entwurf)
@@ -154,7 +149,7 @@ Optivance Digital – Smart Tools. Better Business. Controlling workbooks for fr
 |---|---|---|
 | Lite | Kostenlose Excel-Vorlage für Einnahmen und Ausgaben mit Dashboard. Ohne Makros. | Free Excel workbook for income and expenses with a dashboard. No macros. |
 | Basic | Budget, Fixkosten, Sparziele und Jahresvergleich in Excel, lokal und ohne Abo. | Budget, fixed costs, goals and year comparison in Excel, local, no subscription. |
-| Professional | Rechnungen, Forderungen, Mahnentwürfe und CSV-Bankdaten in einer Excel-Datei. | Invoices, receivables, reminder drafts and CSV bank data in one Excel file. |
+| Professional | Rechnungen, Forderungen, Mahnentwürfe und Bankabgleich in einer Excel-Datei. | Invoices, receivables, reminder drafts and bank reconciliation in one Excel file. |
 | Ultimate | Controlling mit Projekten, Lager, Szenarien, Liquiditätsprognose und Stresstest. | Controlling with projects, stock, scenarios, liquidity outlook and stress test. |
 
 Die Keyword-Liste in `seo_keywords_and_titles.md` ist eine Hypothese ohne gemessene Suchvolumina.
@@ -183,10 +178,10 @@ def support(root):
 5. Erstattung nur selbst über die Verkaufsplattform auslösen.
 Kein pauschaler Ausschluss von Erstattungen.
 """)
-    w(root, d + "version_management.md", """
+    w(root, d + "version_management.md", f"""
 # Versionsmanagement
 
-- Schema: Haupt.Neben.Fehlerbehebung (aktuell 4.0.0). Die Version steht auf dem Startblatt.
+- Schema: Haupt.Neben.Fehlerbehebung (aktuell {PR.VERSION}). Die Version steht auf dem Startblatt.
 - Jede Auslieferung: neue ZIPs, neue SHA-256-Summen, Eintrag im Changelog.
 - Vor Auslieferung: Build, Tests, Prüfsummen, Excel-Testprotokoll.
 - Alte Versionen archivieren, nicht überschreiben.
@@ -208,15 +203,15 @@ Reaktionszeiten legt der Verkäufer fest; keine Garantie ohne Beschluss.
 
 def legal(root):
     d = "09_LEGAL_DRAFTS/"
-    w(root, d + "impressum_template.md", BANNER + """
+    w(root, d + "impressum_template.md", BANNER + f"""
 # Impressum (Vorlage, Angaben nach § 5 DDG prüfen)
 
-[Vor- und Nachname bzw. Firma, Rechtsform]
-[Ladungsfähige Anschrift]
+{PR.seller("name")}, {PR.seller("legal_form")}
+{PR.seller("address")}
 Vertreten durch: [Name]
-E-Mail: [Adresse] · weiterer schneller Kontaktweg: [Telefon/Formular]
-Registereintrag: [Gericht, Nummer, falls vorhanden]
-USt-IdNr. bzw. Wirtschafts-ID: [falls vorhanden]
+E-Mail: {PR.seller("email")} · weiterer schneller Kontaktweg: {PR.seller("phone")}
+Registereintrag: {PR.seller("register")}
+USt-IdNr. bzw. Wirtschafts-ID: {PR.seller("vat_id")}
 """)
     w(root, d + "consumer_information_and_withdrawal.md", BANNER + """
 # Verbraucherinformationen für digitale Inhalte (Prüfliste und Entwurf)
@@ -244,17 +239,17 @@ USt-IdNr. bzw. Wirtschafts-ID: [falls vorhanden]
 - Verkäufe digitaler Produkte an Verbraucher in anderen EU-Ländern: Ort der Leistung und OSS prüfen; klären, ob die Plattform Umsatzsteuer abführt.
 - Gewerbeanmeldung und steuerliche Erfassung vor dem ersten Verkauf prüfen.
 """)
-    w(root, d + "support_and_update_terms_draft.md", BANNER + """
+    w(root, d + "support_and_update_terms_draft.md", BANNER + f"""
 # Support- und Updatebedingungen (Entwurf)
 
-- Supportkanal: [E-Mail]; Sprachen: [Deutsch, Englisch]; Antwortzeit: [Angabe oder ausdrücklich keine Zusage].
+- Supportkanal: {SELLER}; Sprachen: [Deutsch, Englisch]; Antwortzeit: [Angabe oder ausdrücklich keine Zusage].
 - Umfang: Installation, Bedienung, Fehler im Produkt. Keine Steuer- oder Rechtsberatung, keine individuellen Anpassungen.
-- Updates: Gesetzlich erforderliche Aktualisierungen bleiben unberührt. Weitere neue Funktionen: [Regelung].
+- Updates: Gesetzlich erforderliche Aktualisierungen bleiben unberührt. Weitere neue Funktionen: {PR.seller("update_policy")}.
 """)
     w(root, d + "third_party_licenses.md", """
 # Drittanbieter-Komponenten
 
-Die Kunden-Arbeitsmappen enthalten keinen Fremdcode und keine Makros.
+Die Kunden-Arbeitsmappen und die Offline-Seite enthalten keinen Fremdcode; die Arbeitsmappen enthalten keine Makros.
 
 | Komponente | Zweck | Lizenz (vor Veröffentlichung beim Projekt prüfen) |
 |---|---|---|
@@ -271,149 +266,3 @@ Die Kunden-Arbeitsmappen enthalten keinen Fremdcode und keine Makros.
 
 Musik, Stockfotos oder Stockvideos wurden nicht verwendet.
 """)
-
-
-# ------------------------------------------------------------------ seller sheets, excel criteria, reports
-def seller(root):
-    vids = sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, "videos", "*.mp4")))
-    prefix = {"lite": "lite", "basic": "basic", "pro": "professional", "ultimate": "ultimate"}
-    for ed, (name, price) in PRICES.items():
-        mine = [v for v in vids if v.startswith(prefix[ed] + "_")]
-        w(root, f"02_PAYHIP_UPLOAD_READY/payhip_ready/{ed}/product_sheet.md", f"""
-# Business Control Pro {name}
-
-- **Produktname:** Business Control Pro {name} – Excel-Controlling (DE/EN)
-- **Preisvorschlag:** {price}
-- **Kunden-ZIP:** `01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_{ZIPNAME[ed]}_V4.zip`
-- **Cover:** `images/{ed}_de_00_hero.png` bzw. `images/{ed}_en_00_hero.png`
-- **Galerie:** alle weiteren Bilder in `images/`, Reihenfolge nach Dateiname
-- **Video:** {', '.join(mine) or 'keines'} (Ordner 04_PRODUCT_VIDEOS)
-- **Beschreibung:** `description_{ed}_de.md`, `description_{ed}_en.md`
-- **SEO-Titel/Meta:** `07_MARKETING_AND_SEO/seo_keywords_and_titles.md`, `meta_descriptions.md`
-- **Kompatibilität:** .xlsx ohne Makros; Berechnung mit LibreOffice geprüft; Microsoft Excel NICHT GETESTET
-- **Support:** {SELLER}
-""")
-    d = os.path.join(root, "master", "17_EXCEL_COMPATIBILITY_TESTS")
-    w(root, "17_EXCEL_COMPATIBILITY_TESTS/release_criteria.md", """
-# Freigabekriterien Excel
-
-Freigabe je Plattform nur, wenn alle Punkte erfüllt sind:
-
-1. Alle Dateien der Edition öffnen ohne Reparaturmeldung.
-2. Alle Prüfzellen im Protokoll stimmen auf 2 Dezimalstellen.
-3. Keine #NAME?, #WERT!, #BEZUG!.
-4. Tabellenerweiterung, Auswahllisten und Diagramme funktionieren.
-5. Speichern, Schließen, erneutes Öffnen ohne Änderungen an Werten.
-6. Kein Klasse-A- oder Klasse-B-Fehler offen.
-
-Plattformen: Excel 365 Windows, Excel 365 macOS, Excel 2024, Excel Online, LibreOffice Calc (LibreOffice: Berechnung geprüft, Bedienung nicht manuell getestet).
-Die Ordner `expected_screens` zeigen die erwartete Darstellung (LibreOffice-Rendering).
-""")
-    for f in sorted(glob.glob(os.path.join(root, "payhip_images", "*_de_*.png"))):
-        n = os.path.basename(f)
-        if not any(k in n for k in ("_00_hero", "_90_", "_91_", "_92_")):
-            os.makedirs(os.path.join(d, "expected_screens"), exist_ok=True)
-            shutil.copyfile(f, os.path.join(d, "expected_screens", n))
-
-
-SOLL = [
-    ("1", "Arbeitsregeln, Phasen, nichts veröffentlicht", "erfüllt", "separate Projektkopie; keine Veröffentlichung"),
-    ("2", "Audit V3 und Soll-Ist-Matrix", "erfüllt", "SOLL_IST_MATRIX_V3.md"),
-    ("3", "Vier unterschiedliche Editionen", "erfüllt", "7/12/27/43 Blätter"),
-    ("3", "Kundenprofitabilität / Produktprofitabilität", "teilweise", "Umsatz je Kunde, Ergebnis je Projekt, Stückmarge in Kalkulation; keine Vollkostenrechnung je Kunde oder Produkt"),
-    ("3", "Mehrwährungsmodus", "teilweise", "nur Umrechnungsrechner, keine Buchung in Fremdwährung"),
-    ("3", "Business-Team-Lizenz", "teilweise", "Entwurf; Rechtsprüfung offen"),
-    ("4", "CSV-Bankimport", "teilweise", "Spalten werden kopiert; Trennzeichen/Kodierung wählt der Nutzer beim Öffnen der CSV; Power Query nicht umgesetzt"),
-    ("5", "Abweichende Geschäftsjahre", "nicht umgesetzt", "Geschäftsjahr = Kalenderjahr"),
-    ("5", "Übrige kaufmännische Funktionen", "erfüllt", "Berechnungen gegen Referenz getestet"),
-    ("6", "Excel-Architektur", "teilweise", "keine Makros/Links; Verhalten in Excel ungetestet; Sortieren/Filtern nicht manuell geprüft"),
-    ("7", "Design, vier Dashboards, visuelle Prüfung", "erfüllt (LibreOffice)", "Selbstprüfung"),
-    ("8", "Start, Navigation, Anleitungen, 5 Branchen-Demos", "teilweise", "Start in 3 Schritten statt Assistent mit abhakbarer Checkliste; Branchen-Demos für Basic, Professional, Ultimate"),
-    ("9", "Branding-Dateien", "erfüllt", "keine Marken-/Namensrecherche"),
-    ("10", "Produktbilder", "erfüllt", "echte Renderings; Laptop-Darstellung ist gezeichnete Montage"),
-    ("11", "Videos 20 s, 90 s, 4 min mit DE/EN-Untertiteln", "erfüllt", "ohne Ton; bewegte Standbilder, keine Bildschirmaufnahme"),
-    ("12", "Handbücher DE/EN und Quick Start", "erfüllt", "Inhaltsverzeichnis ohne Seitenzahlen"),
-    ("13", "Mindestens 150 Testfälle, Mutation, Last", "teilweise", "Umfang erfüllt; 50.000 Zeilen brechen ab; keine manuellen Sortier-/Filtertests"),
-    ("14", "Excel-Kompatibilität", "technisch blockiert", "kein Excel vorhanden; Testpaket erstellt"),
-    ("15", "Sicherheit und Codequalität", "teilweise", "Ruff-Stilhinweise offen; kein Virenscanner verfügbar"),
-    ("16", "Marktrecherche ≥ 30 Produkte", "teilweise", "Titel und Preise erfasst; Funktionen, Bewertungen, Bilder der Wettbewerber nicht untersucht"),
-    ("17", "Produktbeschreibungen DE/EN", "erfüllt", "Platzhalter offen"),
-    ("18", "Marketingpaket", "erfüllt", "Keywords ohne gemessene Suchvolumina"),
-    ("19", "Upload-Paket", "erfüllt", "Payhip-Vorgaben vor Upload erneut prüfen"),
-    ("20", "Rechtliche Vorbereitung", "teilweise", "Entwürfe; Prüfung und Anbieterdaten offen"),
-    ("21", "Support, ≥ 40 FAQ", "erfüllt", "45 FAQ je Sprache"),
-    ("22", "Vier Kunden-ZIPs", "erfüllt", "entpackt und gegen Prüfsummen verglichen"),
-    ("23", "Master-ZIP", "erfüllt", "Ordner 00–17"),
-    ("24", "Abnahmekriterien", "nicht erfüllt", "Excel, Recht, Anbieterdaten offen"),
-    ("25", "Abschlussbericht", "erfüllt", "Selbstreview, kein unabhängiges Review"),
-]
-
-
-def reports(root):
-    with open(os.path.join(root, "qa", "test_results.json"), encoding="utf-8") as fh:
-        res = json.load(fh)
-    s = res["summary"]
-    compared = sum(r.get("compared", 0) or 0 for r in res["results"])
-    lines = ["# Soll-Ist-Matrix V4 (Selbstbewertung)", "", "| Punkt | Anforderung | Status | Anmerkung |", "|---|---|---|---|"]
-    lines += [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in SOLL]
-    w(root, "10_QUALITY_ASSURANCE/SOLL_IST_V4.md", "\n".join(lines))
-    images = len(glob.glob(os.path.join(root, "payhip_images", "*.png")))
-    videos = len(glob.glob(os.path.join(root, "videos", "*.mp4")))
-    w(root, "00_START_HERE/FINAL_REPORT.md", f"""
-# Abschlussbericht Business Control Pro V4
-
-**Release-Entscheidung: RELEASE CANDIDATE – nicht verkaufsfreigegeben.**
-Gründe: Microsoft Excel nicht getestet, Rechtstexte ungeprüft, Anbieterdaten fehlen. Alle Bewertungen sind Selbstreviews.
-
-## V3 gegenüber V4
-| | V3 | V4 |
-|---|---|---|
-| Editionen | Lite und Basic nahezu gleich (je 7 Blätter) | Lite 7, Basic 12, Professional 27, Ultimate 43 Blätter |
-| Dokumentierte Tests | 38 | {s['pass']} Rechentests plus 278 Dateiprüfungen |
-| Produktbilder / Videos | keine fertigen | {images} Bilder, {videos} Videos |
-| Handbücher | unvollständig | 6 Handbücher, 2 Schnellstarts, Markenhandbuch |
-
-## Ausgeführte Tests
-- Rechentests gegen eine unabhängige Python-Referenz (LibreOffice 24.2): {s['pass']} bestanden, {s['fail']} fehlgeschlagen, {s['error']} Fehler; {compared} verglichene Werte.
-- Mutationstest V4-Module: 27 von 27 veränderten Formeln erkannt.
-- pytest-Dateiprüfungen über 46 Arbeitsmappen: 278 bestanden (keine Makros, keine externen Links, gültiges XML, keine gespeicherten Formelfehler, keine Geheimnis-Muster, nur Beispiel-Domains).
-- Neubau nach Code-Bereinigung: 46 von 46 Dateien inhaltsgleich bis auf den Zeitstempel in docProps/core.xml.
-
-## Performance (Bankimport, Professional DE, LibreOffice)
-1.000 Zeilen 9,1 s · 10.000 Zeilen 77,7 s · 25.000 Zeilen 245,2 s · 50.000 Zeilen: Abbruch wegen Speichermangels. Gemessen vor den letzten Darstellungs- und Lint-Korrekturen.
-
-## Sicherheit
-Bandit: 0 mittlere, 0 hohe Funde (nur niedrige). pip-audit über die festgelegten Build-Abhängigkeiten: keine bekannten Schwachstellen. Ruff: keine Syntax- oder Namensfehler, Stilhinweise offen. Kein Virenscanner und kein gitleaks verfügbar.
-
-## Behobene Fehler während V4
-Leere Zeilen zeigten 0; Anzahl als Währung formatiert; abgeschnittene Beschriftung; Diagramm über Eingabezellen; Testbericht enthielt nur einen Teil der Ergebnisse; doppelte Textschlüssel.
-
-## Kompatibilität
-Microsoft Excel (alle Plattformen), Excel Online, Google Sheets, Numbers: NOT TESTED. LibreOffice 24.2: Berechnung geprüft.
-
-## Empfohlene Preise
-Lite kostenlos · Basic 14,99 EUR · Professional 39,99 EUR · Ultimate 79,99 EUR (Hypothese, siehe Marktrecherche).
-
-## Verbleibende Aufgaben für den Verkäufer
-1. Excel-Testpaket ausführen.
-2. Rechtstexte prüfen lassen, Widerrufsfunktion klären.
-3. Anbieterdaten und Support-Kontakt eintragen, ZIPs neu bauen.
-4. Preise und Team-Lizenz entscheiden, Markenname prüfen.
-5. Testkauf, erst dann veröffentlichen.
-
-Nicht umgesetzt oder nur teilweise: siehe `10_QUALITY_ASSURANCE/SOLL_IST_V4.md`.
-""")
-
-
-def main():
-    root = os.path.abspath(sys.argv[1])
-    marketing(root)
-    support(root)
-    legal(root)
-    seller(root)
-    reports(root)
-    print("extras written")
-
-
-if __name__ == "__main__":
-    main()

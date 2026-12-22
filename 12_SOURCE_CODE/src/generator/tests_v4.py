@@ -38,7 +38,7 @@ def group_v4(only=""):
     add("V03_bank_empty", "Empty bank import", empty, ("pro",), ("de", "en"))
 
     def inj(ds):
-        f = ds["v4"]["bank_cfg"]["datefmt"]
+        ds["v4"]["bank_cfg"]["datefmt"]
         rows = []
         for i, (t, p) in enumerate([("+49 Anruf", "x"), ("-Storno", "y"), ("@mention", "z"), ("\tTab", "t"), ("ok", "=1+1"), ("ok2", "+x"), ("normal", "text")]):
             rows.append({"draw": f"{10 + i}.03.2026", "araw": f"-{i + 1},00", "txt": t, "pur": p})
@@ -78,7 +78,7 @@ def group_v4(only=""):
         rnd = random.Random(5)
         words = ["CLOUDSOFT", "KUNDE", "MIETE", "TANKSTELLE", "BEDARF", "TEST", "Zufall", "Lieferant", "Amazon", "Shop"]
         rows = []
-        for i in range(300):
+        for _i in range(300):
             d = D(2026, 1, 1) + dt.timedelta(days=rnd.randint(0, 200))
             a = round(rnd.uniform(-800, 1200), 2)
             w = rnd.choice(words)
@@ -276,7 +276,7 @@ def group_mut_v4(only=""):
         if m != f:
             muts.append((k, sh, a1, f, m))
     killed, detail, t0 = 0, [], time.time()
-    for n, (k, sh, a1, f, m) in enumerate(muts):
+    for n, (k, sh, a1, _f, m) in enumerate(muts):
         wb = openpyxl.load_workbook(str(src))
         wb[sh][a1].value = m
         mp = T.TMP / f"mut2_{n}.xlsx"

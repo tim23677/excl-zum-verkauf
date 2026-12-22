@@ -100,11 +100,13 @@
     T = TEXTS[lang];
     document.documentElement.lang = lang;
     document.title = T.title + " " + VERSION;
+    if (document.documentElement.dataset.mode === "tools") { document.title = T.toolTitle + " " + VERSION; }
     $("lang").value = lang;
     for (const e of document.querySelectorAll("[data-t]")) e.textContent = T[e.dataset.t];
     for (const e of document.querySelectorAll("[data-p]")) e.placeholder = T[e.dataset.p];
     for (const e of document.querySelectorAll("[data-a]")) e.setAttribute("aria-label", T[e.dataset.a]);
     $("q").setAttribute("aria-label", T.search);
+    if (document.documentElement.dataset.mode === "tools") { document.querySelector(".brand strong").textContent = T.toolTitle; document.querySelector(".brand span").textContent = T.toolSub; }
     options($("fStatus"), [["", T.status + ": " + T.all], ...["ok", "review", "error", "dup"].map((k) => [k, X.labels[lang].status[k]])], true);
     options($("fTake"), [["", T.decisionHead + ": " + T.all], ["1", T.takeF[1]], ["2", T.takeF[2]], ["0", T.takeF[0]]], true);
     options($("fPost"), [["", T.posting + ": " + T.all], ...["pay", "inc", "exp", "paid", "cash", "open"].map((k) => [k, T.post[k]])], true);
@@ -288,7 +290,7 @@
         h("td", {}, day(r.date) || r.rawDate || "", h("small", {}, `${T.line} ${r.line}`)),
         h("td", { class: "n" + (r.cents < 0 ? " neg" : "") }, r.cents === null ? r.rawAmount || "" : money(r.cents)),
         h("td", {}, r.raw !== undefined ? r.raw : r.text || "–", h("small", {}, r.purpose)),
-        h("td", { class: "cat" }, err ? "" : [catIn, " ", rateIn]),
+        h("td", { class: "cat" }, err ? "" : ["pay", "cash", "paid"].includes(r.post) && book ? "–" : [catIn, " ", rateIn]),
         h("td", {}, err ? "" : postCell(r)),
         h("td", {}, h("span", { class: "pill " + r.status }, L.status[r.status]), h("small", {}, noteText(r))),
         h("td", {}, err ? "–" : takeCell(r))));
@@ -517,4 +519,5 @@
   try { const raw = localStorage.getItem(STORE); if (raw) { const s = JSON.parse(raw); useSettings(s); if (s.lang === "de" || s.lang === "en") lang = s.lang; if (Array.isArray(s.history)) history = s.history.slice(0, 50); $("remember").checked = true; show("forget", true); } } catch { /* damaged or unavailable storage: start with defaults */ }
   engine.start();
   applyLang();
+  if (document.documentElement.dataset.mode === "tools") { show("tab-import", false); $("tab-move").click(); for (const id of ["remember", "forget"]) $(id).closest("label, button").classList.add("hide"); }
 })();
