@@ -76,6 +76,8 @@ def fingerprint():
         h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
     for p in sorted(SRC.rglob("*")):
         rel = p.relative_to(SRC).as_posix()
+        if any(part.startswith(".") for part in rel.split("/")):          # caches of the test and lint tools exist only locally
+            continue
         if p.is_file() and not rel.startswith("tests/") and "__pycache__" not in rel and not rel.startswith("build/") and not rel.endswith(".pyc"):
             h.update(rel.encode() + b"\0" + p.read_bytes() + b"\0")
     return h.hexdigest()

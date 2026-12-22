@@ -44,7 +44,7 @@ Gemessen auf 2 Kernen und 8 GB mit Node, Chromium und LibreOffice, nicht mit Exc
 | Mutationstest der Importlogik: 160 künstliche Fehler | 122 sofort erkannt, 137 nach ergänzten Tests (86 %) |
 | Zeilenabdeckung Importlogik | 98,3 % der Zeilen, 89,8 % der Zweige; Umzug 88,6 % der Zeilen |
 
-Rohdaten: `10_QUALITY_ASSURANCE/v6`. Nicht getestet: Microsoft Excel, Firefox, Safari, Edge, echte Kontoauszüge, echte Nutzer.
+Dieselben Tests außer der Regressionssuite liefen auch auf einem frischen GitHub-Rechner fehlerfrei. Rohdaten: `10_QUALITY_ASSURANCE/v6`. Nicht getestet: Microsoft Excel, Firefox, Safari, Edge, echte Kontoauszüge, echte Nutzer.
 
 ## Sicherheit
 
@@ -91,7 +91,7 @@ Selbsteinschätzung nach den Prüfungen. 10 vergebe ich nirgends, weil der Test 
 | Architektur | 8 | klare Trennung, ein Schema für Mappe und Assistent; Generator historisch nach Versionen benannt |
 | Sicherheit | 8 | keine offenen Funde im Kundenprodukt; Pillow-Meldung offen, kein externes Audit |
 | Datenintegrität | 9 | Original bleibt unverändert, doppelte Kontrolle; nur in LibreOffice nachgewiesen |
-| Automatisierung | 9 | ein Befehl bis zum geprüften Paket; Workflows auf GitHub noch nicht gelaufen |
+| Automatisierung | 9 | ein Befehl bis zum geprüften Paket; die CI läuft auf GitHub, der Release-Workflow wurde dort noch nicht gestartet |
 | Design | 7 | einheitlich und ruhig; Prüfer gab 7, Bildschirmfotos in den Produktbildern sind klein |
 | Benutzerfreundlichkeit | 8 | Prüfer gab 7, danach Zählwerte, Handyansicht und Texte verbessert; keine echten Nutzertests |
 | Dokumentation | 8 | Handbücher und technische Unterlagen vollständig; Prüfer gab 8 |
@@ -100,7 +100,7 @@ Selbsteinschätzung nach den Prüfungen. 10 vergebe ich nirgends, weil der Test 
 | Kundenpakete | 9 | jedes ZIP entpackt und mit getesteten Dateien verglichen; Lizenztext fehlt noch |
 | Wartbarkeit | 8 | Texte, Merkmale und Preise an einer Stelle; Handbuch und Bilder entstehen automatisch |
 | Erweiterbarkeit | 8 | neue Tabellen über das Schema; neue Bankformate brauchen Code |
-| Release-Engineering | 9 | Paket nur nach bestandenen Tests und unveränderten Quellen; nicht auf GitHub erprobt |
+| Release-Engineering | 9 | Paket nur nach bestandenen Tests und unveränderten Quellen; Release-Workflow noch nicht erprobt |
 
 ## Verbleibende Einschränkungen
 
