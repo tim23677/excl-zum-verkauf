@@ -1,0 +1,55 @@
+mut2 loan_pmt killed
+mut2 loan_int killed
+mut2 loan_end killed
+mut2 pers_total_y killed
+mut2 pers_rate_prod killed
+mut2 inv_npv killed
+mut2 inv_irr killed
+mut2 inv_payback killed
+mut2 inv_pi killed
+mut2 stress_min2 killed
+mut2 stress_end3 killed
+mut2 stress_res1 killed
+mut2 sub_month killed
+mut2 sub_year killed
+mut2 sub_due killed
+mut2 fx_total killed
+mut2 fx_base1 killed
+mut2 bank_ok killed
+mut2 bank_dups killed
+mut2 dun_sum killed
+mut2 cl_rev killed
+mut2 cl_cashin killed
+mut2 fix_month killed
+mut2 sgoal_miss killed
+mut2 quote_vat killed
+mut2 loan_total killed
+mut2 pers_gross_y killed
+[{"id": "M02_mutation_ultimate_de", "title": "Mutation test V4 modules (Ultimate DE)", "tier": "ultimate", "lang": "de", "mode": "demo", "mutants": 27, "killed": 27, "status": "PASS", "seconds": 110.6}]
+{'key': 'loan_pmt', 'cell': 'Darlehen!B12', 'killed': True}
+{'key': 'loan_int', 'cell': 'Darlehen!B13', 'killed': True}
+{'key': 'loan_end', 'cell': 'Darlehen!B15', 'killed': True}
+{'key': 'pers_total_y', 'cell': 'Personalkosten!B17', 'killed': True}
+{'key': 'pers_rate_prod', 'cell': 'Personalkosten!B21', 'killed': True}
+{'key': 'inv_npv', 'cell': 'Investition!B22', 'killed': True}
+{'key': 'inv_irr', 'cell': 'Investition!B23', 'killed': True}
+{'key': 'inv_payback', 'cell': 'Investition!B24', 'killed': True}
+{'key': 'inv_pi', 'cell': 'Investition!B26', 'killed': True}
+{'key': 'stress_min2', 'cell': 'Stresstest!Q15', 'killed': True}
+{'key': 'stress_end3', 'cell': 'Stresstest!T16', 'killed': True}
+{'key': 'stress_res1', 'cell': 'Stresstest!S14', 'killed': True}
+{'key': 'sub_month', 'cell': 'Abos!D4', 'killed': True}
+{'key': 'sub_year', 'cell': 'Abos!G4', 'killed': True}
+{'key': 'sub_due', 'cell': 'Abos!L4', 'killed': True}
+{'key': 'fx_total', 'cell': 'Fremdwährung!K4', 'killed': True}
+{'key': 'fx_base1', 'cell': 'Fremdwährung!K7', 'killed': True}
+{'key': 'bank_ok', 'cell': 'Bankimport!E5', 'killed': True}
+{'key': 'bank_dups', 'cell': 'Bankimport!I4', 'killed': True}
+{'key': 'dun_sum', 'cell': 'Mahnwesen!C8', 'killed': True}
+{'key': 'cl_rev', 'cell': 'Monatsabschluss!B7', 'killed': True}
+{'key': 'cl_cashin', 'cell': 'Monatsabschluss!B14', 'killed': True}
+{'key': 'fix_month', 'cell': 'Fixkosten!D4', 'killed': True}
+{'key': 'sgoal_miss', 'cell': 'Sparziele!D4', 'killed': True}
+{'key': 'quote_vat', 'cell': 'Angebot-Rechnung!F23', 'killed': True}
+{'key': 'loan_total', 'cell': 'Darlehen!B14', 'killed': True}
+{'key': 'pers_gross_y', 'cell': 'Personalkosten!B14', 'killed': True}

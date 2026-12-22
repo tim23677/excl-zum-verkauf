@@ -1,0 +1,76 @@
+1
+00:00:00,000 --> 00:00:02,500
+Business Control Pro: Controlling in Excel, makrofrei und lokal.
+
+2
+00:00:02,500 --> 00:00:05,000
+Smart Tools. Better Business.
+
+3
+00:00:05,000 --> 00:00:10,000
+Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
+
+4
+00:00:10,000 --> 00:00:15,000
+Forderungen mit Altersstruktur und je Kunde.
+
+5
+00:00:15,000 --> 00:00:20,000
+Mahnübersicht mit Textentwürfen.
+
+6
+00:00:20,000 --> 00:00:25,000
+Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+
+7
+00:00:25,000 --> 00:00:30,000
+Budget je Kategorie und Monat planen.
+
+8
+00:00:30,000 --> 00:00:35,000
+Druckfertiger Managementbericht.
+
+9
+00:00:35,000 --> 00:00:40,000
+Angebots- und Rechnungsvorlage zum Ausfüllen.
+
+10
+00:00:40,000 --> 00:00:45,000
+Projektcontrolling: Budget, Ist und Marge.
+
+11
+00:00:45,000 --> 00:00:50,000
+Break-even aus Ihren Annahmen.
+
+12
+00:00:50,000 --> 00:00:55,000
+Szenarien vergleichen: Worst, Basis, Best Case.
+
+13
+00:00:55,000 --> 00:01:00,000
+12-Monats-Liquiditätsprognose.
+
+14
+00:01:00,000 --> 00:01:05,000
+Kennzahlen mit Zeitraumangabe.
+
+15
+00:01:05,000 --> 00:01:10,000
+Darlehensrechner mit konstanter Rate.
+
+16
+00:01:10,000 --> 00:01:15,000
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+
+17
+00:01:15,000 --> 00:01:20,000
+Liquiditäts-Stresstest über 12 Monate.
+
+18
+00:01:20,000 --> 00:01:25,000
+Abo-Verwaltung als Erinnerung.
+
+19
+00:01:25,000 --> 00:01:30,000
+Datenqualität: dauerhafte Prüfungen.
+

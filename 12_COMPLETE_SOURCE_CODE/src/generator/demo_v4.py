@@ -1,0 +1,161 @@
+"""Fictitious V4 demo rows (fixed costs, recurring items, budget plan, goals). Names are invented; no real persons or companies."""
+import datetime as dt
+
+import v4_labels as VL
+
+D = dt.date
+
+
+def extend(ds, lang, tier):
+    de = lang == "de"
+    iv = VL.iv(lang)
+    ty = VL.ty(lang)
+    ce, ci = ds["cat_exp"], ds["cat_inc"]
+    top = ds["rates"][-1]
+    z = ds["rates"][0]
+    fix = [
+        {"id": "F001", "name": "Büromiete" if de else "Office rent", "cat": ce[2], "net": 1200.0, "rate": z, "iv": iv[0], "start": D(2025, 1, 1), "end": None},
+        {"id": "F002", "name": "Software-Abos" if de else "Software subscriptions", "cat": ce[5], "net": 89.0, "rate": top, "iv": iv[0], "start": D(2025, 1, 1), "end": None},
+        {"id": "F003", "name": "Betriebshaftpflicht" if de else "Liability insurance", "cat": ce[6], "net": 480.0, "rate": z, "iv": iv[3], "start": D(2025, 3, 15), "end": None},
+        {"id": "F004", "name": "Fahrzeug-Leasing (beendet)" if de else "Vehicle lease (ended)", "cat": ce[7], "net": 650.0, "rate": top, "iv": iv[0], "start": D(2024, 6, 1), "end": D(2026, 6, 30)},
+        {"id": "F005", "name": "Steuerberater" if de else "Tax advisor", "cat": ce[9], "net": 900.0, "rate": top, "iv": iv[1], "start": D(2026, 1, 1), "end": None},
+        {"id": "F006", "name": "Neue Buchhaltungssoftware (ab 2027)" if de else "New accounting tool (from 2027)", "cat": ce[5], "net": 120.0, "rate": top, "iv": iv[0], "start": D(2027, 1, 1), "end": None},
+        {"id": "F007", "name": "Halbjahresbeitrag Verband" if de else "Trade association fee", "cat": ce[9], "net": 300.0, "rate": z, "iv": iv[2], "start": D(2025, 1, 31), "end": None},
+    ]
+    recur = [
+        {"id": "W001", "name": "Wartungsvertrag (Monatsende)" if de else "Maintenance contract (month end)", "typ": ty[0], "cat": ci[1], "net": 500.0, "rate": top, "iv": iv[0], "first": D(2026, 1, 31), "last": None},
+        {"id": "W002", "name": "Quartals-Abo" if de else "Quarterly subscription", "typ": ty[0], "cat": ci[1], "net": 1200.0, "rate": top, "iv": iv[1], "first": D(2026, 2, 15), "last": D(2027, 2, 15)},
+        {"id": "W003", "name": "Büromiete" if de else "Office rent", "typ": ty[1], "cat": ce[2], "net": 1200.0, "rate": z, "iv": iv[0], "first": D(2025, 1, 1), "last": None},
+        {"id": "W004", "name": "Jahresbeitrag" if de else "Annual fee", "typ": ty[1], "cat": ce[9], "net": 300.0, "rate": z, "iv": iv[3], "first": D(2025, 11, 30), "last": None},
+        {"id": "W005", "name": "Halbjahres-Versicherung" if de else "Semi-annual insurance", "typ": ty[1], "cat": ce[6], "net": 410.0, "rate": z, "iv": iv[2], "first": D(2026, 3, 31), "last": D(2026, 9, 30)},
+        {"id": "W006", "name": "Projektrate (endet Mitte Jan)" if de else "Project instalment (ends mid-Jan)", "typ": ty[0], "cat": ci[0], "net": 2000.0, "rate": top, "iv": iv[0], "first": D(2026, 8, 31), "last": D(2027, 1, 15)},
+    ]
+    bbud = []
+    if tier == "basic":
+        bbud = [
+            {"typ": ty[1], "cat": ce[4], "plan": 4800.0}, {"typ": ty[1], "cat": ce[5], "plan": 1500.0}, {"typ": ty[1], "cat": ce[2], "plan": 14400.0},
+            {"typ": ty[0], "cat": ci[2], "plan": 20000.0}, {"typ": ty[0], "cat": ci[0], "plan": 50000.0},
+        ]
+    gt = ("Sparziel", "Unternehmensziel") if de else ("Savings goal", "Company goal")
+    sgoal = [
+        {"name": "Notfallreserve" if de else "Emergency reserve", "typ": gt[0], "target": 20000.0, "saved": 8000.0, "monthly": 500.0, "td": D(2027, 12, 31)},
+        {"name": "Neuer Lieferwagen" if de else "New delivery van", "typ": gt[1], "target": 45000.0, "saved": 45000.0, "monthly": 0.0, "td": None},
+        {"name": "Marketing-Topf" if de else "Marketing pot", "typ": gt[1], "target": 10000.0, "saved": 2500.0, "monthly": 0.0, "td": None},
+        {"name": "Steuerrücklage" if de else "Tax reserve", "typ": gt[1], "target": 12000.0, "saved": 3000.0, "monthly": 1000.0, "td": D(2026, 12, 31)},
+    ]
+    ds["v4"] = {"fix": fix, "recur": recur, "bbud": bbud, "sgoal": sgoal}
+    if tier in ("pro", "ultimate"):
+        ds["v4"].update(pro_data(ds, lang))
+    if tier == "ultimate":
+        ds["v4u"] = ult_data(ds, lang)
+    return ds
+
+
+# ---------------------------------------------------------------- Professional modules (fictional demo data)
+BANK_FORMATS = {
+    "de": {"datefmt": "DD.MM.YYYY", "dec": ","},
+    "iso": {"datefmt": "YYYY-MM-DD", "dec": "."},
+    "us": {"datefmt": "MM/DD/YYYY", "dec": "."},
+}
+
+
+def _fmt_date(d, fmt, two=False):
+    y = d.year % 100 if two else d.year
+    yy = f"{y:02d}" if two else f"{y}"
+    if fmt == "DD.MM.YYYY":
+        return f"{d.day:02d}.{d.month:02d}.{yy}"
+    if fmt == "YYYY-MM-DD":
+        return f"{yy}-{d.month:02d}-{d.day:02d}"
+    return f"{d.month:02d}/{d.day:02d}/{yy}"
+
+
+def _fmt_amt(x, dec, trailing=False, sym=""):
+    s = f"{abs(x):,.2f}"
+    if dec == ",":
+        s = s.replace(",", "_").replace(".", ",").replace("_", ".")
+    if x < 0:
+        s = s + "-" if trailing else "-" + s
+    return s + sym
+
+
+def bank_rows(fmt_key="de"):
+    """Raw CSV-like text rows exactly as a user would paste them (text, not numbers), plus two numeric rows."""
+    cfg = BANK_FORMATS[fmt_key]
+    f, dec = cfg["datefmt"], cfg["dec"]
+    A = lambda x, **k: _fmt_amt(x, dec, **k)
+    bad_date = {"DD.MM.YYYY": "31.02.2026", "YYYY-MM-DD": "2026-02-31", "MM/DD/YYYY": "02/31/2026"}[f]
+    ser = float((D(2026, 3, 16) - D(1899, 12, 30)).days)
+    rows = [
+        (_fmt_date(D(2026, 3, 2), f), A(-89.0), "CLOUDSOFT GMBH", "Abo Maerz"),
+        (_fmt_date(D(2026, 3, 5), f), A(2400.0), "Ueberweisung KUNDE Beispiel", "Rechnung 2026-0001"),
+        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), "MIETE Buero", "Maerz"),
+        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), "MIETE Buero", "Maerz"),
+        (_fmt_date(D(2026, 3, 9), f), A(-1234.56, sym=" EUR"), "TESTBEDARF Mueller", "Material"),
+        (_fmt_date(D(2026, 3, 10), f), A(-12.5, trailing=True), "KONTOFUEHRUNG", "Entgelt"),
+        (_fmt_date(D(2026, 3, 11), f), A(150.0), '=HYPERLINK("http://example.invalid","x")', "unbekannt"),
+        (bad_date, A(-10.0), "Fehlerdatum", "ungueltiges Datum"),
+        (_fmt_date(D(2026, 3, 12), f), "abc", "Fehlerbetrag", "kein Betrag"),
+        (_fmt_date(D(2026, 3, 13), f), A(-12.345).replace("12.345", "12.345") if False else ("-12,345" if dec == "," else "-12.345"), "Drei Nachkommastellen", "Fehler"),
+        (_fmt_date(D(2026, 3, 14), f, two=True), "-7,5" if dec == "," else "-7.5", "TANKSTELLE Aral", "Diesel"),
+        (ser, -45.0, "Tankstelle Shell", "numerische Zellen"),
+        (_fmt_date(D(2026, 3, 18), f), A(300.0), "MIETE Untervermietung", "Einnahme ohne Regel"),
+    ]
+    return [{"draw": a, "araw": b, "txt": c, "pur": d} for a, b, c, d in rows]
+
+
+def pro_data(ds, lang):
+    de = lang == "de"
+    ty = VL.ty(lang)
+    ce, ci = ds["cat_exp"], ds["cat_inc"]
+    top, z = ds["rates"][-1], ds["rates"][0]
+    rules = [
+        {"kw": "CLOUDSOFT", "scope": ty[1], "cat": ce[5], "rate": top, "note": "Software-Abo" if de else "Software subscription"},
+        {"kw": "KUNDE", "scope": ty[0], "cat": ci[0], "rate": top, "note": ""},
+        {"kw": "MIETE", "scope": ty[1], "cat": ce[2], "rate": z, "note": ""},
+        {"kw": "KONTOFUEHRUNG", "scope": ty[1], "cat": ce[9], "rate": z, "note": ""},
+        {"kw": "TANKSTELLE", "scope": ty[1], "cat": ce[7], "rate": top, "note": ""},
+        {"kw": "BEDARF", "scope": ty[1], "cat": ce[4], "rate": top, "note": "steht vor TEST" if de else "ranks above TEST"},
+        {"kw": "TEST", "scope": ty[1], "cat": ce[3], "rate": top, "note": ""},
+    ]
+    quote = {"type": "Angebot" if de else "Quote", "number": "AN-DEMO-001", "cust": ds["customers"][0]["name"], "date": D(2026, 10, 1),
+             "note": "Beispielangebot, 30 Tage gültig (Textvorschlag)" if de else "Sample quote, valid 30 days (suggested text)",
+             "lines": [{"desc": "Beratung" if de else "Consulting", "qty": 12.0, "price": 95.0, "rate": top},
+                       {"desc": "Schulung" if de else "Training", "qty": 2.0, "price": 450.0, "rate": top},
+                       {"desc": "Fachbuch" if de else "Textbook", "qty": 3.0, "price": 24.9, "rate": ds["rates"][1]}]}
+    return {"bank": bank_rows("de"), "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
+            "dun_cfg": {"t": [7, 21, 35]}, "res_cfg": {"rate": 0.25, "held": 3000.0},
+            "close_cfg": {"month": 3, "checks": [True, True, False, False]}, "quote_cfg": quote}
+
+
+def use_bank_format(ds, fmt_key):
+    ds["v4"]["bank"] = bank_rows(fmt_key)
+    ds["v4"]["bank_cfg"] = dict(BANK_FORMATS[fmt_key])
+    return ds
+
+
+# ---------------------------------------------------------------- Ultimate modules (fictional demo data)
+def ult_data(ds, lang):
+    de = lang == "de"
+    iv = VL.iv(lang)
+    ce = ds["cat_exp"]
+    top, z = ds["rates"][-1], ds["rates"][0]
+    subs = [
+        {"id": "A001", "name": "Cloud-Speicher" if de else "Cloud storage", "cat": ce[5], "net": 12.0, "rate": top, "iv": iv[0], "start": D(2025, 2, 10), "cancel": None, "notice": 30},
+        {"id": "A002", "name": "Design-Software (Jahreslizenz)" if de else "Design software (annual)", "cat": ce[5], "net": 360.0, "rate": top, "iv": iv[3], "start": D(2025, 11, 20), "cancel": None, "notice": 60},
+        {"id": "A003", "name": "Fachzeitschrift (quartalsweise)" if de else "Trade magazine (quarterly)", "cat": ce[4], "net": 45.0, "rate": z, "iv": iv[1], "start": D(2026, 1, 31), "cancel": None, "notice": 14},
+        {"id": "A004", "name": "Altes Tool (gekündigt)" if de else "Old tool (cancelled)", "cat": ce[5], "net": 29.0, "rate": top, "iv": iv[0], "start": D(2024, 5, 15), "cancel": D(2026, 8, 31), "notice": 30},
+        {"id": "A005", "name": "Coworking (ab 2027)" if de else "Coworking (from 2027)", "cat": ce[2], "net": 150.0, "rate": top, "iv": iv[0], "start": D(2027, 1, 1), "cancel": None, "notice": 30},
+    ]
+    fx = [{"code": "USD", "name": "US-Dollar" if de else "US dollar", "rate": 0.92, "rdate": D(2026, 9, 30)},
+          {"code": "GBP", "name": "Pfund" if de else "Pound sterling", "rate": 1.16, "rdate": D(2026, 9, 30)},
+          {"code": "CHF", "name": "Franken" if de else "Swiss franc", "rate": 1.05, "rdate": D(2026, 9, 30)}]
+    conv = [{"amt": 1000.0, "cur": "USD"}, {"amt": 250.5, "cur": "GBP"}, {"amt": -80.0, "cur": "CHF"}, {"amt": 10.0, "cur": "XXX"}, {"amt": 55.0, "cur": ""}]
+    sc = [{"name": "Basis" if de else "Base case", "chg": 0.0, "delay": 0, "cost": 0.0},
+          {"name": "Umsatz −20 %" if de else "Revenue −20%", "chg": -0.2, "delay": 0, "cost": 0.0},
+          {"name": "Kunden zahlen 60 Tage später" if de else "Customers pay 60 days late", "chg": 0.0, "delay": 60, "cost": 0.0},
+          {"name": "Kombination" if de else "Combined", "chg": -0.3, "delay": 45, "cost": 0.1}]
+    return {"loan": {"principal": 50000.0, "rate": 0.06, "months": 60, "start": D(2026, 10, 1)},
+            "pers": {"gross": 3200.0, "months": 12.5, "addon": 0.21, "other": 800.0, "hours": 40.0, "weeks": 46.0, "prod": 0.8},
+            "invest": {"outlay": 20000.0, "rate": 0.08, "cashflows": [4000.0, 6000.0, 8000.0, 8000.0, 5000.0]},
+            "stress": {"cash": 25000.0, "rev": 18000.0, "fixed": 7500.0, "var": 0.35, "reserve": 5000.0, "scenarios": sc},
+            "subs": subs, "fx": fx, "conv": conv}

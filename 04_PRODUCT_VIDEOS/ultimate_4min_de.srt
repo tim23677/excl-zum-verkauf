@@ -1,0 +1,144 @@
+1
+00:00:00,000 --> 00:00:04,000
+Business Control Pro: Controlling in Excel, makrofrei und lokal.
+
+2
+00:00:04,000 --> 00:00:08,000
+Smart Tools. Better Business.
+
+3
+00:00:08,000 --> 00:00:14,824
+Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
+
+4
+00:00:14,824 --> 00:00:21,647
+Alle Werte sind Formeln und rechnen automatisch.
+
+5
+00:00:21,647 --> 00:00:28,471
+Forderungen mit Altersstruktur und je Kunde.
+
+6
+00:00:28,471 --> 00:00:35,294
+Stichtag aus den Einstellungen.
+
+7
+00:00:35,294 --> 00:00:42,118
+Mahnübersicht mit Textentwürfen.
+
+8
+00:00:42,118 --> 00:00:48,941
+Es wird nichts automatisch versendet.
+
+9
+00:00:48,941 --> 00:00:55,765
+Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+
+10
+00:00:55,765 --> 00:01:02,588
+Ohne Makros, ohne Bankverbindung.
+
+11
+00:01:02,588 --> 00:01:09,412
+Budget je Kategorie und Monat planen.
+
+12
+00:01:09,412 --> 00:01:16,235
+Ist-Werte kommen aus Ihren Ausgaben.
+
+13
+00:01:16,235 --> 00:01:23,059
+Druckfertiger Managementbericht.
+
+14
+00:01:23,059 --> 00:01:29,882
+Aus Ihren Daten, ohne Handarbeit.
+
+15
+00:01:29,882 --> 00:01:36,706
+Angebots- und Rechnungsvorlage zum Ausfüllen.
+
+16
+00:01:36,706 --> 00:01:43,529
+Pflichtangaben tragen Sie selbst ein.
+
+17
+00:01:43,529 --> 00:01:50,353
+Projektcontrolling: Budget, Ist und Marge.
+
+18
+00:01:50,353 --> 00:01:57,176
+Zuordnung über die Spalte Projekt.
+
+19
+00:01:57,176 --> 00:02:04,000
+Break-even aus Ihren Annahmen.
+
+20
+00:02:04,000 --> 00:02:10,824
+Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
+
+21
+00:02:10,824 --> 00:02:17,647
+Szenarien vergleichen: Worst, Basis, Best Case.
+
+22
+00:02:17,647 --> 00:02:24,471
+Annahmen, keine Prognose.
+
+23
+00:02:24,471 --> 00:02:31,294
+12-Monats-Liquiditätsprognose.
+
+24
+00:02:31,294 --> 00:02:38,118
+Fortschreibung des Durchschnitts mit Ihren Faktoren.
+
+25
+00:02:38,118 --> 00:02:44,941
+Kennzahlen mit Zeitraumangabe.
+
+26
+00:02:44,941 --> 00:02:51,765
+Bei Nenner 0 steht „nicht definiert“.
+
+27
+00:02:51,765 --> 00:02:58,588
+Darlehensrechner mit konstanter Rate.
+
+28
+00:02:58,588 --> 00:03:05,412
+Planungshilfe, kein Bankangebot.
+
+29
+00:03:05,412 --> 00:03:12,235
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+
+30
+00:03:12,235 --> 00:03:19,059
+Die Zahlungsströme sind Ihre Annahmen.
+
+31
+00:03:19,059 --> 00:03:25,882
+Liquiditäts-Stresstest über 12 Monate.
+
+32
+00:03:25,882 --> 00:03:32,706
+Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+
+33
+00:03:32,706 --> 00:03:39,529
+Abo-Verwaltung als Erinnerung.
+
+34
+00:03:39,529 --> 00:03:46,353
+Es wird nichts gekündigt oder gebucht.
+
+35
+00:03:46,353 --> 00:03:53,176
+Datenqualität: dauerhafte Prüfungen.
+
+36
+00:03:53,176 --> 00:04:00,000
+Alle Daten im Video sind fiktiv.
+

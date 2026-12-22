@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:04,000
+Business Control Pro: controlling in Excel, macro-free and local.
+
+2
+00:00:04,000 --> 00:00:08,000
+The dashboard: KPIs and charts from your data.
+
+3
+00:00:08,000 --> 00:00:12,000
+Receivables with aging and per customer.
+
+4
+00:00:12,000 --> 00:00:16,000
+Dunning overview with text drafts.
+
+5
+00:00:16,000 --> 00:00:20,000
+Bank import via CSV: check, categorise, flag duplicates.
+

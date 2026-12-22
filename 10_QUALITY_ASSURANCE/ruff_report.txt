@@ -1,0 +1,70 @@
+src/assets/branding.py:159:19: RUF034 Useless `if`-`else` condition
+src/assets/docs_gen.py:90:14: ISC004 Unparenthesized implicit string concatenation in collection
+src/assets/docs_gen.py:106:14: ISC004 Unparenthesized implicit string concatenation in collection
+src/assets/manuals.py:202:17: UP031 Use format specifiers instead of percent format
+src/assets/manuals.py:204:17: UP031 Use format specifiers instead of percent format
+src/assets/manuals.py:427:24: SIM115 Use a context manager for opening files
+src/assets/videos.py:116:10: RUF046 Value being cast to `int` is already an integer
+src/assets/videos.py:117:12: UP031 Use format specifiers instead of percent format
+src/assets/videos.py:121:9: PLW1510 `subprocess.run` without explicit `check` argument
+src/assets/videos.py:165:37: RUF046 Value being cast to `int` is already an integer
+src/assets/videos.py:206:67: SIM115 Use a context manager for opening files
+src/generator/build_all.py:16:17: PLW1510 `subprocess.run` without explicit `check` argument
+src/generator/core.py:65:5: F841 Local variable `L` is assigned to but never used
+src/generator/core.py:67:10: F841 Local variable `dvm` is assigned to but never used
+src/generator/core.py:205:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+src/generator/core.py:325:5: F841 Local variable `sec` is assigned to but never used
+src/generator/core.py:455:5: F841 Local variable `K` is assigned to but never used
+src/generator/core.py:481:5: F841 Local variable `dq` is assigned to but never used
+src/generator/demo_ult.py:50:24: RUF059 Unpacked variable `m_rs` is never used
+src/generator/fw.py:215:9: F841 Local variable `bd` is assigned to but never used
+src/generator/fw.py:240:13: RUF012 Mutable default value for class attribute
+src/generator/fw.py:252:13: C408 Unnecessary `dict()` call (rewrite as a literal)
+src/generator/lo_recalc.py:24:15: PLW1510 `subprocess.run` without explicit `check` argument
+src/generator/pro.py:13:9: F841 Local variable `L` is assigned to but never used
+src/generator/pro.py:176:5: F841 Local variable `mm` is assigned to but never used
+src/generator/pro.py:241:5: F841 Local variable `ws` is assigned to but never used
+src/generator/pro.py:355:5: F841 Local variable `exp` is assigned to but never used
+src/generator/pro.py:623:5: F841 Local variable `ana` is assigned to but never used
+src/generator/recalc_check.py:22:44: PIE810 Call `startswith` once with a `tuple`
+src/generator/reference.py:130:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+src/generator/reference_v4.py:41:10: F841 Local variable `ty_` is assigned to but never used
+src/generator/reference_v4.py:192:5: F841 Local variable `rules` is assigned to but never used
+src/generator/reference_v4.py:225:21: C408 Unnecessary `dict()` call (rewrite as a literal)
+src/generator/release_build.py:18:9: DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+src/generator/release_build.py:31:17: DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+src/generator/release_build.py:33:24: PIE810 Call `startswith` once with a `tuple`
+src/generator/tests_run.py:59:44: PIE810 Call `startswith` once with a `tuple`
+src/generator/tests_run.py:107:12: BLE001 Do not catch blind exception: `Exception`
+src/generator/tests_run.py:310:5: F841 Local variable `de_cat` is assigned to but never used
+src/generator/tests_run.py:344:16: BLE001 Do not catch blind exception: `Exception`
+src/generator/tests_run.py:386:9: RUF059 Unpacked variable `nn` is never used
+src/generator/tests_run.py:444:14: PLW1510 `subprocess.run` without explicit `check` argument
+src/generator/tests_run.py:445:12: BLE001 Do not catch blind exception: `Exception`
+src/generator/tests_v4.py:41:9: F841 Local variable `f` is assigned to but never used
+src/generator/tests_v4.py:348:20: BLE001 Do not catch blind exception: `Exception`
+src/generator/ultimate.py:16:9: F841 Local variable `L` is assigned to but never used
+src/generator/ultimate.py:56:5: F841 Local variable `item_m` is assigned to but never used
+src/generator/ultimate.py:253:15: F841 Local variable `pct_in` is assigned to but never used
+src/generator/ultimate.py:450:15: F841 Local variable `pct_in` is assigned to but never used
+src/generator/ultimate.py:456:5: F841 Local variable `FY` is assigned to but never used
+src/generator/ultimate.py:587:5: F841 Local variable `nm_rng` is assigned to but never used
+src/generator/v4.py:265:22: B023 Function definition does not bind loop variable `xl`
+src/generator/v4_pro.py:58:13: ISC004 Unparenthesized implicit string concatenation in collection
+src/generator/v4_pro.py:90:12: RUF059 Unpacked variable `w` is never used
+src/generator/v4_pro.py:94:9: RUF059 Unpacked variable `e` is never used
+src/generator/v4_pro.py:98:9: RUF059 Unpacked variable `e` is never used
+src/generator/v4_pro.py:98:12: RUF059 Unpacked variable `w` is never used
+src/generator/v4_ult.py:162:12: RUF059 Unpacked variable `pct` is never used
+src/generator/v4_ult.py:162:17: RUF059 Unpacked variable `num` is never used
+src/generator/v4_ult.py:218:12: RUF059 Unpacked variable `pct` is never used
+src/generator/v4_ult.py:218:22: RUF059 Unpacked variable `intf` is never used
+src/generator/v4_ult.py:218:28: RUF059 Unpacked variable `date` is never used
+src/generator/v4_ult.py:253:22: RUF059 Unpacked variable `intf` is never used
+src/generator/v4_ult.py:253:28: RUF059 Unpacked variable `date` is never used
+src/generator/v4_ult.py:324:12: RUF059 Unpacked variable `pct` is never used
+src/generator/v4_ult.py:324:17: RUF059 Unpacked variable `num` is never used
+src/generator/v4_ult.py:324:28: RUF059 Unpacked variable `date` is never used
+src/generator/verify_release.py:23:44: PIE810 Call `startswith` once with a `tuple`
+Found 68 errors.
+No fixes available (52 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,1 @@
+{"tests_total":"248 Rechentests und 278 Dateiprüfungen bestanden","mutation":"27/27 erkannt","load":"1k/10k/25k bestanden; 50k Abbruch (Speicher), LibreOffice","security":"Bandit 0 mittel/hoch; pip-audit ohne Befund; Ruff-Stilhinweise offen; kein Virenscanner"}

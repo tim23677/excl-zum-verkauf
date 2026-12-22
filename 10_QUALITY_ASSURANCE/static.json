@@ -1,0 +1,46 @@
+{
+ "product": "Business Control Pro",
+ "version": "4.0.0",
+ "run_utc": "2026-12-21T19:42:08Z",
+ "environment": {
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "xlsxwriter": "3.2.9",
+  "openpyxl": "3.1.5",
+  "libreoffice": "LibreOffice 24.2.7.2 420(Build:2)",
+  "excel": "NOT AVAILABLE - Excel compatibility not tested"
+ },
+ "summary": {
+  "pass": 1,
+  "fail": 0,
+  "error": 0
+ },
+ "results": [
+  {
+   "id": "P01_structure_parity_protection",
+   "title": "DE/EN parity, protection settings, formula errors in all 16 variants",
+   "status": "PASS",
+   "findings": [],
+   "formula_errors_total": 0,
+   "sheet_counts": {
+    "lite_de_demo": 12,
+    "lite_de_blank": 12,
+    "lite_en_demo": 12,
+    "lite_en_blank": 12,
+    "basic_de_demo": 12,
+    "basic_de_blank": 12,
+    "basic_en_demo": 12,
+    "basic_en_blank": 12,
+    "pro_de_demo": 27,
+    "pro_de_blank": 27,
+    "pro_en_demo": 27,
+    "pro_en_blank": 27,
+    "ultimate_de_demo": 43,
+    "ultimate_de_blank": 43,
+    "ultimate_en_demo": 43,
+    "ultimate_en_blank": 43
+   },
+   "seconds": 43.0
+  }
+ ]
+}

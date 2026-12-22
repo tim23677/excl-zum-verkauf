@@ -1,0 +1,7 @@
+Buchungsdatum;Betrag;Buchungstext;Verwendungszweck
+02.03.2026;-49,90;Beispiel Software GmbH;Lizenz Beispiel
+03.03.2026;1.250,00;Beispiel Kunde AG;Rechnung 2026-001
+03.03.2026;1.250,00;Beispiel Kunde AG;Rechnung 2026-001
+31.02.2026;-10,00;Ungueltiges Datum;Test
+05.03.2026;abc;Ungueltiger Betrag;Test
+06.03.2026;-5,00;=1+1;Formelzeichen am Anfang
