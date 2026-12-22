@@ -174,7 +174,7 @@
 
   /* cell XML -> {ref, s, v, f}; v is number | string | boolean | null */
   function readCell(attrs, inner, shared) {
-    const t = attr(attrs, "t"), out = { ref: attr(attrs, "r"), s: attr(attrs, "s"), v: null, f: false };
+    const t = attr(attrs, "t"), out = { ref: attr(attrs, "r"), s: attr(attrs, "s"), v: null, f: false, err: t === "e" };
     if (!inner) return out;
     out.f = /<f[\s>/]/.test(inner);
     if (t === "inlineStr") { let x = ""; for (const m of inner.replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)) x += unesc(m[1]); out.v = x; return out; }
@@ -308,16 +308,18 @@
           if (a.c1 < t.ref.c1 || !col) continue;
           rec.styles[col.name] = c.s;
           if (c.f) { rec.formulas[col.name] = /<f[^>]*>([\s\S]*?)<\/f>/.exec(m[2]); if (rec.formulas[col.name]) rec.formulas[col.name] = rec.formulas[col.name][1]; if (col.formula === null) {
+            if (c.err && col.calc === false) throw new FileProblem("cell_error", t.sheet + "!" + c.ref);
             if (col.calc === false && c.v === null && !this.uncalculated) throw new FileProblem("not_calculated", t.sheet + "!" + c.ref);
-            rec.values[col.name] = c.v; rec.empty = false;
+            rec.values[col.name] = c.v; if (col.calc !== true) rec.empty = false;
           } continue; }
+          if (c.err && col.calc === false) throw new FileProblem("cell_error", t.sheet + "!" + c.ref);
           if (c.v !== null && c.v !== "") { rec.values[col.name] = c.v; if (col.formula === null) rec.empty = false; }
         }
         rows.set(r, rec);
       });
       /* LibreOffice does not save the formula of a table column, only the formulas in the cells */
-      const list = [...rows.values()], end = list[list.length - 1];
-      for (const c of t.columns) if (c.calc === true && c.formula === null && end && end.formulas[c.name]) c.formula = end.formulas[c.name];
+      const list = [...rows.values()].reverse();
+      for (const c of t.columns) if (c.calc === true && c.formula === null) { const r = list.find((x) => x.formulas[c.name]); if (r) c.formula = r.formulas[c.name]; }
       return [...rows.values()];
     }
 
@@ -371,7 +373,7 @@
       const model = rows.length ? rows[rows.length - 1] : null;
       if (!model) throw new FileProblem("table_missing", name);
       const formulas = t.columns.map((c) => {
-        if (c.formula === null) return null;
+        if (c.formula === null) { if (c.calc === true) throw new FileProblem("formula_relative", name + "/" + c.name); return null; }
         const f = model.formulas[c.name];
         const use = f === undefined || f === null || f === "" ? c.formula : f;
         if (!isRowIndependent(use)) { if (isRowIndependent(c.formula)) return c.formula; throw new FileProblem("formula_relative", name + "/" + c.name); }
@@ -499,10 +501,11 @@
 
     /* New file. Stored results of formulas are removed, so no program can show outdated figures: every value is calculated when the file is opened. */
     async save() {
+      const inputs = await this.unlockedStyles();
       for (const path of this.sheets.values()) {
         const now = this.edits.get(path);
         if (Array.isArray(now) || (now === undefined && (await this.need(path)).length > 50e6)) continue;      // bank data: values only
-        const xml = await this.text(path), next = dropResults(xml);
+        const xml = await this.text(path), next = dropResults(xml, inputs);
         if (next !== xml) this.edits.set(path, next);
       }
       let main = this.main;
@@ -522,8 +525,9 @@
     }
   }
 
-  function dropResults(xml) {
-    return xml.replace(/<c\b([^>]*)>(<f\b[^>]*?(?:\/>|>[^<]*<\/f>))<v[^>]*?(?:\/>|>[^<]*<\/v>)<\/c>/g, (m, a, f) => `<c${a.replace(/\st="[^"]*"/, "")}>${f}</c>`);
+  /* results of formulas typed into input cells stay: they are needed to read the file again before a program has calculated it */
+  function dropResults(xml, inputs) {
+    return xml.replace(/<c\b([^>]*)>(<f\b[^>]*?(?:\/>|>[^<]*<\/f>))<v[^>]*?(?:\/>|>[^<]*<\/v>)<\/c>/g, (m, a, f) => inputs.has(attr(a, "s")) ? m : `<c${a.replace(/\st="[^"]*"/, "")}>${f}</c>`);
   }
 
   function growDimension(xml, last) {

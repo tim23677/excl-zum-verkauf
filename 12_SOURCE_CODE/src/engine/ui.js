@@ -391,7 +391,7 @@
       const box = $("done");
       box.textContent = "";
       box.append(h("div", { class: "note good" }, h("b", {}, T.doneHead), h("p", {}, name), h("p", {}, fill(T.doneText, { n: count(q.rows), a: q.first, b: q.last, x: money(q.assigned), y: money(q.ledger) })), h("p", {}, T.doneNext),
-        h("div", { class: "row" }, h("button", { onclick: async () => { await engine.change("reset", {}); engine.journal = []; sum = null; show("work", false); $("files").textContent = ""; $("ask").textContent = ""; box.textContent = ""; await linkBook(name, copy); window.scrollTo(0, 0); } }, T.again),
+        h("div", { class: "row" }, h("button", { onclick: async () => { await engine.change("reset", {}); engine.journal = []; sum = null; show("work", false); $("files").textContent = ""; $("ask").textContent = ""; box.textContent = ""; await engine.change("unlink", {}); book = null; bookBytes = null; drawBook(); await linkBook(name, copy); window.scrollTo(0, 0); } }, T.again),
           h("button", { class: "quiet", onclick: () => save(old, oldName.replace(/\.xlsx$/i, "") + (lang === "de" ? "_Sicherung_" : "_backup_") + stamp() + ".xlsx", XLSX) }, T.backup))));
     });
   }

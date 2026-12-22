@@ -236,7 +236,7 @@
       const [inv, pay, exp, cust, supp, rules, catInc, catExp, rates, methods, income, cash] = await Promise.all(
         ["tblInv", "tblPay", "tblExp", "tblCust", "tblSupp", "tblRule", "tblCatInc", "tblCatExp", "tblRate", "tblMethod", "tblInc", "tblCash"].map((t) => this.readTable(wb, t)));
       const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
-      const set = await wb.cells(S.sheets.set[lang]), cell = (a) => (set.has(a) ? set.get(a).v : null);
+      const set = await wb.cells(S.sheets.set[lang]), cell = (a) => { const c = set.get(a); if (c && c.f && c.v === null) throw problem("not_calculated", S.sheets.set[lang] + "!" + a); return c ? c.v : null; };
       const data = {
         invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: M.cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
         payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? M.cents(p.amt) : 0, bank: String(p.bank || "") })),

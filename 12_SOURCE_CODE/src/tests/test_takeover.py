@@ -337,8 +337,21 @@ def test_a_formula_typed_into_an_input_column_is_kept_and_never_copied(tmp_path,
     assert "protocol" in res[-1], res[-1]
     wb = calculated(tmp_path, out)
     assert cell(b, wb, "rev_ytd") == pytest.approx(1100) and cell(b, wb, "cash") == pytest.approx(1309)
+    again = session(tmp_path, ["link", {"name": "a", "bytes": f"@{out}"}])[0]
+    assert "book" in again, "a file just written can be connected without calculating it first"
     blank, nb = make(tmp_path, "ultimate", "de", "blank")
+    blank = recalc(str(blank), str(tmp_path / "blank"))               # saved once in LibreOffice: calculated columns are filled, but the file is still empty
     moved = tmp_path / "moved.xlsx"
     log = session(tmp_path, ["migrate", {"from": f"@{saved}", "to": f"@{blank}"}, str(moved)])[0]
     assert not log["log"]["missed"], log
     assert calculated(tmp_path, moved)[nb.out["m3_rev"][0]][nb.out["m3_rev"][1]].value == pytest.approx(100)
+
+
+def test_error_values_and_broken_formulas_are_reported(tmp_path):
+    path, b = books(tmp_path)
+    wb = openpyxl.load_workbook(path)
+    wb["Zahlungen"][f"{b.TT['tblPay'].letter('amt')}{b.TT['tblPay'].top + 2}"] = "=NA()"
+    broken = tmp_path / "broken.xlsx"
+    wb.save(broken)
+    res = session(tmp_path, ["link", {"name": "a", "bytes": f"@{recalc(str(broken), str(tmp_path / 'lo'))}"}])[0]
+    assert res["failed"] == "cell_error" and "Zahlungen" in res["detail"]

@@ -72,10 +72,11 @@
 
   /* Invoice numbers written in the text. "RE-2026-0012", "RE 2026 0012" and "RE20260012" are the same number. */
   function findInvoices(text, book) {
-    const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set();
+    const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set(), raw = up(text);
     found.unclear = [];
     for (let i = 0; i < parts.length; i++) {
-      let joined = "", hits = null, end = i;                    // the longest number that begins here: RE-7-1, not RE-7
+      let joined = "", hits = null, end = i;
+      const nested = [];                                        // RE-7 and RE-7-1 both begin here
       for (let n = 0; n < 5 && i + n < parts.length; n++) {
         joined += parts[i + n];
         if (!book.starts.has(joined)) break;                  // no number begins like this
@@ -83,10 +84,13 @@
         if (!list) continue;
         const written = parts.slice(i, i + n + 1).join("-"), exact = list.length === 1 ? list : list.filter((x) => shape(x.id) === written);
         hits = exact.length === 1 ? exact : list;
+        nested.push(...hits);
         end = i + n;
       }
       if (!hits) continue;
       i = end;
+      /* the longer number counts only if it is written exactly like that: in "RE-7 12.03.2026" the 12 is a day */
+      if (nested.length > hits.length && !(hits.length === 1 && raw.includes(same(hits[0].id)))) hits = nested;
       if (hits.length !== 1) found.unclear.push(...hits); else if (!seen.has(hits[0])) { seen.add(hits[0]); found.push(hits[0]); }
     }
     return found;

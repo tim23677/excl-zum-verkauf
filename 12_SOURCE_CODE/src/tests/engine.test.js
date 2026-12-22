@@ -324,5 +324,7 @@ test("the longest invoice number wins", () => {
   const b = book({ invoices: [inv("RE-2026-002", 10000), inv("RE-2026-002-1", 20000)] });
   assert.deepEqual(M.findInvoices("RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002-1"]);
   assert.deepEqual(M.findInvoices("RE-2026-002 und RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002", "RE-2026-002-1"]);
+  const day = book({ invoices: [inv("RE-7", 10000), inv("RE-7-12", 20000, { cust: "Brandt" })] });
+  assert.deepEqual(post(row(11900, "Muster Handel", { purpose: "Zahlung RE-7 12.03.2026" }), day).slice(0, 3), ["open", 0, "number_unclear"], "the 12 is a day, not a part of the number");
   assert.equal(post(row(5000, "Unbekannt 2026-0044"), book({ invoices: [inv("2026-0044", 10000)] }))[2], "invoice_in_text,partial", "an exactly written number is enough");
 });
