@@ -103,6 +103,24 @@ def bank_rows(fmt_key="de"):
     return [{"draw": a, "araw": b, "txt": c, "pur": d} for a, b, c, d in rows]
 
 
+def bank_data_rows(ds, lang):
+    """Value rows for the V5 bank data sheet: the last 120 demo ledger entries as a bank account would show them."""
+    note = "mögliche Dublette" if lang == "de" else "possible duplicate"
+    rows = []
+    for sign, src in ((1, ds["income"]), (-1, ds["expense"])):
+        for r in src:
+            if not r.get("date") or r.get("net") in (None, ""):
+                continue
+            net = float(r["net"])
+            rate = float(r.get("rate") or 0)
+            rows.append({"date": r["date"], "amt": sign * round(net * (1 + rate) + 1e-9, 2), "text": str(r.get("desc") or r.get("cat") or ""),
+                         "purpose": str(r.get("id") or ""), "cat": r.get("cat") or "", "rate": rate, "net": net})
+    rows = sorted(rows, key=lambda x: (x["date"], x["purpose"]))[-120:]
+    if rows:
+        rows.append(dict(rows[-1], note=note))
+    return rows
+
+
 def pro_data(ds, lang):
     de = lang == "de"
     ty = VL.ty(lang)
@@ -122,7 +140,7 @@ def pro_data(ds, lang):
              "lines": [{"desc": "Beratung" if de else "Consulting", "qty": 12.0, "price": 95.0, "rate": top},
                        {"desc": "Schulung" if de else "Training", "qty": 2.0, "price": 450.0, "rate": top},
                        {"desc": "Fachbuch" if de else "Textbook", "qty": 3.0, "price": 24.9, "rate": ds["rates"][1]}]}
-    return {"bank": bank_rows("de"), "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
+    return {"bank": bank_rows("de"), "bdata": bank_data_rows(ds, lang), "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
             "dun_cfg": {"t": [7, 21, 35]}, "res_cfg": {"rate": 0.25, "held": 3000.0},
             "close_cfg": {"month": 3, "checks": [True, True, False, False]}, "quote_cfg": quote}
 

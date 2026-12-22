@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 PRODUCT = "Business Control Pro"
 BRAND = "Optivance Digital"
 SLOGAN = "Smart Tools. Better Business."

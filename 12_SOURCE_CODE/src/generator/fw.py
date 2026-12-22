@@ -36,7 +36,7 @@ SHEETS = {
     "sgoal": ("Sparziele", "Goals Tracker"),
     "loan": ("Darlehen", "Loan"), "pers": ("Personalkosten", "Staff Cost"), "invest": ("Investition", "Investment"), "stress": ("Stresstest", "Stress Test"),
     "subs": ("Abos", "Subscriptions"), "fx": ("Fremdwährung", "Foreign Currency"),
-    "bank": ("Bankimport", "Bank Import"), "rules": ("Kategorieregeln", "Category Rules"), "dun": ("Mahnwesen", "Dunning"),
+    "bank": ("Bankimport", "Bank Import"), "bdata": ("Bankdaten", "Bank Data"), "brep": ("Bankauswertung", "Bank Analysis"), "health": ("Unternehmensgesundheit", "Company Health"), "rules": ("Kategorieregeln", "Category Rules"), "dun": ("Mahnwesen", "Dunning"),
     "res": ("Steuerrücklage", "Tax Reserve"), "quote": ("Angebot-Rechnung", "Quote-Invoice"), "close": ("Monatsabschluss", "Month-End Close"),
 }
 

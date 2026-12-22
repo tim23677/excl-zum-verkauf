@@ -17,7 +17,7 @@ XLSX = os.environ.get("BCP_XLSX", os.path.join(HERE, "..", "..", "out_xlsx"))
 SRC = os.path.join(HERE, "..")
 FILES = sorted(glob.glob(os.path.join(XLSX, "*.xlsx")))
 IDS = [os.path.basename(f) for f in FILES]
-SHEETS = {"lite": 7, "basic": 12, "pro": 27, "ultimate": 43}
+SHEETS = {"lite": 7, "basic": 12, "pro": 30, "ultimate": 46}
 SECRET = re.compile(r"(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|sk_live_[A-Za-z0-9]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,})")
 
 

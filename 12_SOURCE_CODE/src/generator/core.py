@@ -603,7 +603,10 @@ def build_start(b):
                 ("bud", b.L("Budget und Abweichungen", "Budget and variances")), ("tax", b.L("Steuerübersicht je Quartal", "Tax overview per quarter")),
                 ("liq", b.L("Liquiditätsübersicht", "Liquidity overview")), ("yc", b.L("Jahresvergleich", "Year comparison")),
                 ("rep", b.L("Managementbericht (druckfertig)", "Management report (print-ready)")),
-                ("bank", b.L("Bankimport (CSV einfügen, prüfen, kategorisieren)", "Bank import (paste CSV, check, categorise)")),
+                ("bdata", b.L("Bankdaten aus dem Import-Assistenten (große Mengen)", "Bank data from the Import Assistant (large volumes)")),
+                ("brep", b.L("Bankauswertung je Monat und Kategorie", "Bank analysis by month and category")),
+                ("health", b.L("Unternehmensgesundheit und Warnungen", "Company health and warnings")),
+                ("bank", b.L("Schnellimport für kleine Mengen (bis ca. 1.000 Zeilen)", "Quick import for small batches (up to about 1,000 rows)")),
                 ("rules", b.L("Kategorieregeln für den Bankimport", "Category rules for the bank import")),
                 ("dun", b.L("Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts")),
                 ("res", b.L("Steuerrücklage (Planungshilfe)", "Tax reserve (planning aid)")),
@@ -641,7 +644,7 @@ def build_start(b):
 
 def write_start_texts(b, r):
     ws = b.ws["start"]
-    ws.merge_range(r, 1, r, 2, b.L("So starten Sie in 3 Schritten", "Get started in 3 steps"), b.F["sec"])
+    ws.merge_range(r, 1, r, 2, b.L("So starten Sie", "Getting started"), b.F["sec"])
     steps = [
         b.L("1. Blatt „Einstellungen“: Firmenname, Währung, Berichtsjahr, Stichtag und Anfangsbestand eintragen; Kategorien anpassen.",
             "1. Sheet “Settings”: enter company name, currency, reporting year, as-of date and opening balance; adjust categories."),
@@ -649,6 +652,9 @@ def write_start_texts(b, r):
             "2. Enter income and expenses directly below the last table row – grey columns calculate automatically."),
         b.L("3. Dashboard öffnen und das Blatt „Datenqualität“ prüfen.", "3. Open the dashboard and check the “Data Quality” sheet."),
     ]
+    if b.pro:
+        steps.append(b.L("4. Bankumsätze (auch große Mengen): Datei „Optivance_Import_Assistent.html“ im Browser öffnen, CSV prüfen, Ergebnis in das Blatt „Bankdaten“ einfügen, dann „Bankauswertung“ öffnen.",
+                         "4. Bank transactions (large volumes too): open “Optivance_Import_Assistant.html” in your browser, check the CSV, paste the result into “Bank Data”, then open “Bank Analysis”."))
     for s in steps:
         r += 1
         ws.set_row(r, 32)
@@ -664,6 +670,8 @@ def write_start_texts(b, r):
             "Periods: “Full year” includes all entries of the reporting year, “Actual to as-of” only up to the as-of date (Settings). Revenue follows invoice/entry date, cash follows payment date."),
         b.L(f"Version {C.VERSION} · {C.BRAND} · Makrofrei, lokal, ohne Internetverbindung. Nicht in allen Excel-Versionen getestet – siehe Kompatibilitätsbericht.",
             f"Version {C.VERSION} · {C.BRAND} · macro-free, local, no internet connection. Not tested in every Excel version – see the compatibility report."),
+        b.L("Hilfe: Handbuch, FAQ und Fehlerbehebung liegen dem Paket bei. Support über den Shop, in dem Sie gekauft haben – bitte Version und Edition nennen.",
+            "Help: manual, FAQ and troubleshooting are included in the package. Support via the shop you bought from – please state version and edition."),
     ]
     for s in notes:
         r += 1
