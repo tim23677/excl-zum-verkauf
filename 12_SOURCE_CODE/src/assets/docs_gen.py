@@ -436,7 +436,7 @@ Status: **RELEASE CANDIDATE** – nicht RELEASE READY, solange ein Gate offen is
 | Sicherheits- und Codeprüfungen | {f.get('security', 'n/a')} |
 | Handbücher DE/EN visuell geprüft | erfüllt (Stichproben, Selbstprüfung) |
 | Produktbilder aus echten Renderings | erfüllt |
-| Videos mit Untertiteln | erfüllt (ohne Ton) |
+| Videos mit Untertiteln | erfüllt (Musik, kein Sprecher) |
 | **Test in Microsoft Excel (alle Plattformen)** | **OFFEN – NICHT GETESTET** |
 | **Rechtsprüfung der Texte (Lizenz, Widerruf, Datenschutz)** | **OFFEN** |
 | **Anbieterdaten (Name, Anschrift, Support, Steuern)** | **OFFEN** |
@@ -454,7 +454,7 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
 3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
 4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
 5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
-6. **Videos ohne Ton**, Untertitel als SRT (DE/EN).
+6. **Videos ohne Sprecher** (nur selbst erzeugte Hintergrundmusik), Untertitel als SRT (DE/EN).
 7. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
 8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
 9. **Marken-/Namensrecherche** nicht durchgeführt.

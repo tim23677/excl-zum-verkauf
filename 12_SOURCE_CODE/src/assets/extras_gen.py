@@ -269,7 +269,7 @@ Die Kunden-Arbeitsmappen enthalten keinen Fremdcode und keine Makros.
 | FFmpeg mit x264 | Video-Erzeugung | LGPL/GPL (Werkzeug, nicht mitgeliefert) |
 | Liberation-Schriften | in Bildern und PDFs | SIL OFL 1.1 |
 
-Musik, Stockfotos oder Stockvideos wurden nicht verwendet.
+Stockfotos, Stockvideos und fremde Musik wurden nicht verwendet. Die Hintergrundmusik der Videos ist selbst synthetisiert (assets/music.py).
 """)
 
 
@@ -331,7 +331,7 @@ SOLL = [
     ("8", "Start, Navigation, Anleitungen, 5 Branchen-Demos", "teilweise", "Start in 3 Schritten statt Assistent mit abhakbarer Checkliste; Branchen-Demos für Basic, Professional, Ultimate"),
     ("9", "Branding-Dateien", "erfüllt", "keine Marken-/Namensrecherche"),
     ("10", "Produktbilder", "erfüllt", "echte Renderings; Laptop-Darstellung ist gezeichnete Montage"),
-    ("11", "Videos 20 s, 90 s, 4 min mit DE/EN-Untertiteln", "erfüllt", "ohne Ton; bewegte Standbilder, keine Bildschirmaufnahme"),
+    ("11", "Videos 20 s, 90 s, 4 min mit DE/EN-Untertiteln", "erfüllt", "ohne Sprecher, eigene Hintergrundmusik; bewegte Standbilder, keine Bildschirmaufnahme"),
     ("12", "Handbücher DE/EN und Quick Start", "erfüllt", "Inhaltsverzeichnis ohne Seitenzahlen"),
     ("13", "Mindestens 150 Testfälle, Mutation, Last", "teilweise", "Umfang erfüllt; 50.000 Zeilen brechen ab; keine manuellen Sortier-/Filtertests"),
     ("14", "Excel-Kompatibilität", "technisch blockiert", "kein Excel vorhanden; Testpaket erstellt"),

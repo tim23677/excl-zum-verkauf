@@ -129,7 +129,7 @@ def customer(root, work, tier):
 
 
 def video_scripts(vdir, target):
-    lines = ["# Videoskripte (aus den Untertiteldateien)", "", "Alle Videos sind ohne Ton. Für eine spätere Vertonung können diese Texte als Sprecherskript dienen.", ""]
+    lines = ["# Videoskripte (aus den Untertiteldateien)", "", "Die Videos haben selbst erzeugte Hintergrundmusik, aber keinen Sprecher. Für eine spätere Vertonung können diese Texte als Sprecherskript dienen.", ""]
     for srt in sorted(glob.glob(os.path.join(vdir, "*.srt"))):
         with open(srt, encoding="utf-8") as fh:
             lines += [f"## {os.path.basename(srt)[:-4]}", "", "```", fh.read().strip(), "```", ""]
