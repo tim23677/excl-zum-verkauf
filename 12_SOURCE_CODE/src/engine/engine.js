@@ -1,4 +1,4 @@
-/* Optivance Import Engine V5 – linear-time bank CSV processing. No dependencies, no network, no eval.
+/* Optivance Import Engine V6 – linear-time bank CSV processing. No dependencies, no network, no eval.
  * Behaviour is defined in 20_ARCHITECTURE_DOCUMENTATION/IMPORT_ENGINE_SPEC.md. */
 (function (root) {
   "use strict";
@@ -15,9 +15,14 @@
     payer: ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
     purpose: ["verwendungszweck", "purpose", "reference", "memo", "details", "referenz"],
     currency: ["währung", "waehrung", "currency"],
+    txid: ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid", "bankreferenz"],
   };
-  const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency"];
+  const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency", "txid"];
   const SIGN_NEG = ["S", "SOLL", "D", "DR", "DEBIT", "-"], SIGN_POS = ["H", "HABEN", "C", "CR", "CREDIT", "+"];
+  const CODES = "EUR|USD|GBP|CHF|JPY|CNY|SEK|NOK|DKK|PLN|CZK|HUF|RON|BGN|TRY|AUD|CAD|NZD|HKD|SGD|INR|BRL|ZAR|MXN|KRW|AED|SAR|ILS|THB|RUB";
+  const CUR_STRIP = new RegExp("[€$£¥]|" + CODES, "gi");
+  const DOLLAR = ["USD", "AUD", "CAD", "NZD", "HKD", "SGD", "MXN"], YEN = ["JPY", "CNY"];
+  const MAX_ROWS = 500000;
   const REVERSAL = /STORNO|RÜCKBUCHUNG|RUECKBUCHUNG|RÜCKLASTSCHRIFT|RUECKLASTSCHRIFT|REVERSAL|CHARGEBACK/;
 
   function decode(bytes) {
@@ -32,24 +37,47 @@
     return s.indexOf("\0") >= 0 ? s.split("\0").join("") : s;
   }
 
-  /* RFC-4180 state machine. Calls onRecord(cells) for every physical record; stops when it returns false. */
+  const NEWLINES = /\r\n|\r|\n/g;
+  const countLines = (t) => { const m = t.match(NEWLINES); return m ? m.length : 0; };
+  /* A quoted cell that swallows a line starting like a new booking means a lost closing quote. */
+  const swallows = (cell, delim) => {
+    if (cell.indexOf("\n") < 0 && cell.indexOf("\r") < 0) return false;
+    const parts = cell.split(NEWLINES);
+    for (let k = 1; k < parts.length; k++) {
+      const m = /^"?\d{1,4}[.\-/]\d{1,2}[.\-/]\d{1,4}"?/.exec(parts[k]);
+      if (m && parts[k][m[0].length] === delim) return true;
+    }
+    return false;
+  };
+
+  /* RFC-4180 state machine. Calls onRecord(cells, line, flag) for every record; stops when it returns false.
+   * flag: "" | "quote" (text after a closing quote) | "unterminated" | "swallowed". For the last two the record
+   * covers only the broken physical line and parsing resumes on the next one. */
   function parseCSV(s, delim, onRecord) {
     const n = s.length;
-    let i = 0;
+    let i = 0, line = 1;
     while (i < n) {
-      const cells = [];
+      const start = i, cells = [];
+      let flag = "", extra = 0;
       for (;;) {
         let cell = "";
         if (s[i] === '"') {
           i++;
+          let closed = false;
           for (;;) {
             const q = s.indexOf('"', i);
             if (q < 0) { cell += s.slice(i); i = n; break; }
             cell += s.slice(i, q);
             if (s[q + 1] === '"') { cell += '"'; i = q + 2; continue; }
             i = q + 1;
+            closed = true;
             break;
           }
+          if (!closed) flag = "unterminated";
+          else if (swallows(cell, delim)) flag = "swallowed";
+          else if (i < n && s[i] !== delim && s[i] !== "\n" && s[i] !== "\r") flag = "quote";
+          if (flag === "unterminated" || flag === "swallowed") break;
+          extra += countLines(cell);
         }
         let j = i;
         while (j < n) {
@@ -66,9 +94,18 @@
         }
         break;
       }
+      if (flag === "unterminated" || flag === "swallowed") {
+        let j = start;
+        while (j < n && s[j] !== "\n" && s[j] !== "\r") j++;
+        i = j;
+        extra = 0;
+        cells.length = 0;
+        cells.push(...s.slice(start, j).split(delim));
+      }
       if (s[i] === "\r") i++;
       if (s[i] === "\n") i++;
-      if (onRecord(cells) === false) return;
+      if (onRecord(cells, line, flag) === false) return;
+      line += 1 + extra;
     }
   }
 
@@ -76,10 +113,10 @@
 
   function firstRecords(s, delim, count) {
     const out = [];
-    let line = 0;
+    let index = 0;
     parseCSV(s, delim, (cells) => {
-      line++;
-      if (!isBlank(cells)) out.push({ cells, line });
+      index++;
+      if (!isBlank(cells)) out.push({ cells, index });
       return out.length < count;
     });
     return out;
@@ -92,7 +129,8 @@
       for (const r of firstRecords(s, d, 30)) if (r.cells.length > 1) freq.set(r.cells.length, (freq.get(r.cells.length) || 0) + 1);
       let width = 0, score = 0;
       for (const [w, c] of freq) if (c > score || (c === score && w > width)) { score = c; width = w; }
-      if (score && (!best || score > best.score || (score === best.score && width > best.width))) best = { d, score, width };
+      const head = firstRecords(s, d, 30).some((r) => usable(mapHeader(r.cells))) ? 1 : 0;
+      if (score && (!best || head > best.head || (head === best.head && (score > best.score || (score === best.score && width > best.width))))) best = { d, score, width, head };
     }
     return best ? best.d : ";";
   }
@@ -145,10 +183,13 @@
       const m = RE_DATE.exec(cutTime(v));
       if (!m || m[1].length === 4) continue;
       if (sep === null) sep = m[2];
-      if (+m[1] > 12) firstBig = true;
-      if (+m[3] > 12) secondBig = true;
+      /* only plausible day/month pairs count as evidence, so garbage like 99.99. decides nothing */
+      const a = +m[1], b = +m[3];
+      if (a > 12 && a <= 31 && b >= 1 && b <= 12) firstBig = true;
+      if (b > 12 && b <= 31 && a >= 1 && a <= 12) secondBig = true;
     }
     if (sep === null) return { order: "YMD", ambiguous: false };
+    if (firstBig && secondBig) return { order: "DMY", ambiguous: true, conflict: true };
     if (firstBig) return { order: "DMY", ambiguous: false };
     if (secondBig) return { order: "MDY", ambiguous: false };
     return { order: "DMY", ambiguous: sep !== "." };
@@ -156,16 +197,16 @@
 
   /* Strip blanks, currency signs and one sign marker. */
   function splitAmount(raw) {
-    let s = raw.replace(/[\s\u00a0\u2007\u2009\u202f']/g, "").replace(/[€$£]|EUR|USD|GBP|CHF/gi, "");
-    let neg = false;
-    if (s.length > 1 && s[0] === "(" && s[s.length - 1] === ")") { neg = true; s = s.slice(1, -1); }
-    else if (s[0] === "+" || s[0] === "-" || s[0] === "\u2212") { neg = s[0] !== "+"; s = s.slice(1); }
+    let s = raw.replace(/[\s\u00a0\u2007\u2009\u202f']/g, "").replace(CUR_STRIP, "");
+    let neg = false, mark = "";
+    if (s.length > 1 && s[0] === "(" && s[s.length - 1] === ")") { neg = true; mark = "-"; s = s.slice(1, -1); }
+    else if (s[0] === "+" || s[0] === "-" || s[0] === "\u2212") { neg = s[0] !== "+"; mark = neg ? "-" : "+"; s = s.slice(1); }
     else {
       const t = s[s.length - 1];
-      if (t === "-" || t === "\u2212" || t === "S" || t === "s") { neg = true; s = s.slice(0, -1); }
-      else if (t === "+" || t === "H" || t === "h") s = s.slice(0, -1);
+      if (t === "-" || t === "\u2212" || t === "S" || t === "s") { neg = true; mark = "-"; s = s.slice(0, -1); }
+      else if (t === "+" || t === "H" || t === "h") { mark = "+"; s = s.slice(0, -1); }
     }
-    return { neg, body: s };
+    return { neg, mark, body: s };
   }
 
   const AMOUNT_RE = {
@@ -199,6 +240,22 @@
     return thouComma ? "." : ",";
   }
 
+  /* currencies named inside an amount cell */
+  const CUR_FIND = new RegExp("[€$£¥]|" + CODES, "gi");
+  const curName = (t) => (t === "€" || t === "EURO" ? "EUR" : t === "£" ? "GBP" : t);
+  const curMatches = (c, base) => c === base || (c === "$" && DOLLAR.includes(base)) || (c === "¥" && YEN.includes(base));
+  const curSame = (a, b) => a === b || (a === "$" && DOLLAR.includes(b)) || (a === "¥" && YEN.includes(b));
+  const amountCurrencies = (raw) => (raw.match(CUR_FIND) || []).map((t) => curName(t.toUpperCase()));
+
+  /* cents * rate, rounded half up away from zero; rate with 6 decimals */
+  function convert(cents, rate) {
+    const q = BigInt(Math.abs(cents)) * BigInt(Math.round(rate * 1e6));
+    const v = Number((q * 2n + 1000000n) / 2000000n);
+    return cents < 0 ? -v : v;
+  }
+  const toRate = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
+  const validRate = (r) => r === null || (Number.isFinite(r) && r >= 0 && r <= 1);
+
   const clean = (v) => v.replace(/\s+/g, " ").trim();
   const INJ = /^[=+\-@\t\r]/;
 
@@ -219,26 +276,29 @@
     let headerRow = o.headerRow, mapping = o.mapping || null;
     if (headerRow === undefined || headerRow === null) {
       const hit = firstRecords(s, delimiter, 30).find((r) => usable(mapHeader(r.cells)));
-      if (hit) { headerRow = hit.line - 1; if (!mapping) mapping = mapHeader(hit.cells); }
+      if (hit) { headerRow = hit.index - 1; if (!mapping) mapping = mapHeader(hit.cells); }
       else if (mapping) headerRow = -1;
       else return { error: "no_header" };
     } else if (!mapping) {
-      let line = 0;
+      let index = 0;
       mapping = {};
-      parseCSV(s, delimiter, (c) => { if (line++ === headerRow) { mapping = mapHeader(c); return false; } return true; });
+      parseCSV(s, delimiter, (c) => { if (index++ === headerRow) { mapping = mapHeader(c); return false; } return true; });
     }
     if (!usable(mapping)) return { error: "no_header" };
 
-    const data = [];
-    let line = 0, skippedEmpty = 0, preamble = 0;
-    parseCSV(s, delimiter, (cells) => {
-      line++;
+    const data = [], maxRows = o.maxRows || MAX_ROWS, used = o.used || 0;
+    let index = 0, skippedEmpty = 0, preamble = 0, width = 0, fatal = null, count = 0;
+    parseCSV(s, delimiter, (cells, line, flag) => {
+      index++;
+      if ((flag === "unterminated" || flag === "swallowed") && !o.recover) { fatal = { error: "broken_quote", line }; return false; }
       if (isBlank(cells)) { skippedEmpty++; return true; }
-      if (line - 1 < headerRow) { preamble++; return true; }
-      if (line - 1 === headerRow) return true;
-      data.push({ cells, line });
+      if (index - 1 < headerRow) { preamble++; return true; }
+      if (index - 1 === headerRow) { width = cells.length; return true; }
+      if (++count + used <= maxRows) data.push({ cells, line, flag });
       return true;
     });
+    if (fatal) return fatal;
+    if (count + used > maxRows) return { error: "too_many_rows", rows: count, used, max: maxRows, parts: Math.ceil(count / maxRows) };
 
     /* unnamed S/H column right of the amount (older German cooperative bank exports) */
     if (mapping.sign === undefined && mapping.amount !== undefined && headerRow >= 0 && !o.mapping) {
@@ -252,8 +312,8 @@
     }
     const get = (cells, f) => (mapping[f] === undefined || cells[mapping[f]] === undefined ? "" : cells[mapping[f]]);
     const dateVals = data.map((r) => get(r.cells, "date"));
-    let dateOrder = o.dateOrder, dateAmbiguous = false;
-    if (!dateOrder) { const d = detectDateOrder(dateVals); dateOrder = d.order; dateAmbiguous = d.ambiguous; }
+    let dateOrder = o.dateOrder, dateAmbiguous = false, dateConflict = false;
+    if (!dateOrder) { const d = detectDateOrder(dateVals); dateOrder = d.order; dateAmbiguous = d.ambiguous; dateConflict = !!d.conflict; }
     const useAmount = mapping.amount !== undefined;
     let decimal = o.decimal;
     if (!decimal) {
@@ -264,34 +324,43 @@
 
     const rules = (o.rules || []).filter((r) => r.kw).map((r) => ({
       kw: String(r.kw).toUpperCase(), scope: r.scope || "both", cat: r.cat || "",
-      rate: r.rate === undefined || r.rate === null || r.rate === "" ? null : +r.rate,
+      rate: toRate(r.rate),
     }));
 
     const rows = new Array(data.length);
-    const seen = new Set();
+    const seen = new Set(), known = new Set(o.known || []);
+    const approved = new Set(o.approved || []), overrides = o.overrides || {};
+    const fx = o.fxRates || {}, account = String(o.account || "");
     const open = new Map(); // text|cents -> stack of unpaired row indices
-    const totals = { read: data.length, ok: 0, review: 0, error: 0, dup: 0, income: 0, expense: 0 };
+    const totals = { read: data.length, ok: 0, review: 0, error: 0, dup: 0, income: 0, expense: 0, checkedIncome: 0, checkedExpense: 0 };
 
     for (let i = 0; i < data.length; i++) {
-      const { cells, line: ln } = data[i];
+      const { cells, line: ln, flag } = data[i];
       const codes = [];
-      const rawDate = dateVals[i];
-      const date = parseDate(rawDate, dateOrder);
-      let cents = null;
-      if (useAmount) {
-        cents = parseAmount(get(cells, "amount"), decimal);
+      const fix = overrides[ln] || {};
+      const rawDate = fix.date !== undefined ? String(fix.date) : dateVals[i];
+      const date = fix.date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? parseDate(rawDate, "YMD") : parseDate(rawDate, dateOrder);
+      let cents = null, amountCode = "amount_invalid", curs = [];
+      if (fix.amount !== undefined) {
+        cents = parseAmount(String(fix.amount), decimal);
+      } else if (useAmount) {
+        const raw = get(cells, "amount");
+        curs = amountCurrencies(raw);
+        cents = parseAmount(raw, decimal);
         if (mapping.sign !== undefined && cents !== null) {
-          const m = get(cells, "sign").trim().toUpperCase();
-          if (SIGN_NEG.includes(m)) cents = cents === 0 ? 0 : -Math.abs(cents);
-          else if (SIGN_POS.includes(m)) cents = Math.abs(cents);
+          const m = get(cells, "sign").trim().toUpperCase(), mark = splitAmount(raw).mark;
+          if (SIGN_NEG.includes(m)) { if (mark === "+") { cents = null; amountCode = "sign_conflict"; } else cents = cents === 0 ? 0 : -Math.abs(cents); }
+          else if (SIGN_POS.includes(m)) { if (mark === "-") { cents = null; amountCode = "sign_conflict"; } else cents = Math.abs(cents); }
           else cents = null;
         }
       } else {
         const d = get(cells, "debit").trim(), c = get(cells, "credit").trim();
-        if ((d === "") !== (c === "")) {
-          const v = parseAmount(d || c, decimal);
-          if (v !== null) cents = d ? (v === 0 ? 0 : -Math.abs(v)) : Math.abs(v);
-        }
+        curs = amountCurrencies(d).concat(amountCurrencies(c));
+        const dv = d === "" ? null : parseAmount(d, decimal), cv = c === "" ? null : parseAmount(c, decimal);
+        if ((d !== "" && dv === null) || (c !== "" && cv === null)) cents = null;
+        else if (cv !== null && cv !== 0 && dv !== null && dv !== 0) amountCode = "sign_conflict";
+        else if (cv !== null && (cv !== 0 || dv === null)) { if (cv < 0) amountCode = "sign_conflict"; else cents = cv; }
+        else if (dv !== null) cents = dv === 0 ? 0 : -Math.abs(dv);
       }
       /* incoming payments name the payer where the bank has separate columns */
       const payer = cents > 0 ? get(cells, "payer") : "";
@@ -300,20 +369,52 @@
       if (INJ.test(rt)) { inj = 1; text = "· " + text; }
       if (INJ.test(rp)) { inj = 1; purpose = "· " + purpose; }
 
+      let cur = get(cells, "currency").trim().toUpperCase().replace(/€/g, "EUR");
+      if (cur) cur = curName(cur);
+      let conflict = false, found = cur;
+      for (const c of curs) {
+        if (!found) found = c;
+        else if (curSame(c, found)) continue;
+        else if (curSame(found, c)) found = c;
+        else conflict = true;
+      }
+      let origCur = "", origCents = null;
       if (date === null) codes.push("date_invalid");
-      if (cents === null) codes.push("amount_invalid");
+      if (cents === null) codes.push(amountCode);
       else if (cents === 0) codes.push("amount_zero");
-      const cur = get(cells, "currency").trim().toUpperCase().replace(/€/g, "EUR");
-      if (cur && cur !== baseCur) codes.push("currency");
-      const errors = codes.length;
+      if (conflict) codes.push("currency_conflict");
+      else if (found && fix.amount === undefined && !curMatches(found, baseCur)) {
+        const rate = Object.prototype.hasOwnProperty.call(fx, found) ? Number(fx[found]) : NaN;
+        if (cents !== null && Number.isFinite(rate) && rate > 0 && rate <= 100000) {
+          origCur = found; origCents = cents; cents = convert(cents, rate);
+        } else codes.push("currency");
+      }
+      if (flag === "quote") codes.push("quote");
+      if (flag === "unterminated" || flag === "swallowed") codes.push("broken_quote");
+      if (width && !flag.startsWith("u") && flag !== "swallowed") {
+        const short = cells.length < width && Object.values(mapping).some((ix) => ix >= cells.length);
+        if (short || cells.slice(width).some((c) => c.trim() !== "")) codes.push("columns");
+      }
 
-      let dup = 0, pairLine = null, cat = "", rate = null, net = null;
+      let dup = 0, pairLine = null, cat = "", rate = null, net = null, key = "";
       const valid = date !== null && cents !== null;
       const upText = text.toUpperCase();
       const hay = upText + " " + purpose.toUpperCase();
+      let ratedRule = null;
+      if (valid && cents !== 0) {
+        const scope = cents > 0 ? "in" : "out";
+        ratedRule = rules.find((r) => (r.scope === scope || r.scope === "both") && hay.indexOf(r.kw) >= 0) || null;
+        if (ratedRule && !validRate(ratedRule.rate)) codes.push("rate_invalid");
+      }
+      const errors = codes.length;
+      let knownDup = 0, approvedDup = false;
       if (valid) {
-        const key = date + "|" + cents + "|" + hay;
-        if (seen.has(key)) dup = 1; else seen.add(key);
+        const txid = get(cells, "txid").trim();
+        key = account + "|" + (txid ? "id|" + txid + "|" + cents : date + "|" + cents + "|" + hay);
+        if (known.has(key)) knownDup = 1;
+        if (knownDup || seen.has(key)) dup = 1;
+        seen.add(key);
+        if (dup && approved.has(ln)) { dup = 0; knownDup = 0; approvedDup = true; }
       }
       const reversal = REVERSAL.test(hay);
       if (!errors) {
@@ -326,36 +427,36 @@
           if (st) st.push(i); else open.set(k, [i]);
         }
       }
-      if (!errors) {
-        const scope = cents > 0 ? "in" : "out";
-        for (let k = 0; k < rules.length; k++) {
-          const r = rules[k];
-          if ((r.scope === scope || r.scope === "both") && hay.indexOf(r.kw) >= 0) {
-            cat = r.cat; rate = r.rate;
-            if (rate !== null) net = netOf(Math.abs(cents), rate);
-            break;
-          }
-        }
+      if (!errors && ratedRule) {
+        cat = ratedRule.cat; rate = ratedRule.rate;
+        if (rate !== null) net = netOf(Math.abs(cents), rate);
       }
-      if (dup) codes.push("dup");
+      if (dup) codes.push(knownDup ? "dup_known" : "dup");
+      if (approvedDup) codes.push("dup_approved");
       if (reversal) codes.push("reversal");
+      if (origCur) codes.push("converted");
+      if (fix.date !== undefined || fix.amount !== undefined) codes.push("corrected");
       if (!errors && !cat) codes.push("no_rule");
       if (inj) codes.push("formula_char");
       if (dateAmbiguous) codes.push("date_ambiguous");
       const status = errors ? "error" : codes.length ? "review" : "ok";
       totals[status]++;
       totals.dup += dup;
-      if (!errors) { if (cents > 0) totals.income += cents; else totals.expense -= cents; }
-      const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine };
+      if (!errors) {
+        if (cents > 0) { totals.income += cents; if (!dup) totals.checkedIncome += cents; }
+        else { totals.expense -= cents; if (!dup) totals.checkedExpense -= cents; }
+      }
+      const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine, key, origCur, origCents };
       if (date === null) row.rawDate = rawDate;
-      if (cents === null) row.rawAmount = useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
+      if (cents === null) row.rawAmount = fix.amount !== undefined ? String(fix.amount) : useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
       rows[i] = row;
       data[i] = null;
+      if (o.onProgress && (i & 4095) === 4095) o.onProgress(i + 1, data.length);
     }
-    return { delimiter, dateOrder, decimal, dateAmbiguous, headerRow, preamble, skippedEmpty, rows, totals, mapping };
+    return { delimiter, dateOrder, decimal, dateAmbiguous, dateConflict, capacityWarning: count + used >= maxRows * 0.8, headerRow, preamble, skippedEmpty, rows, totals, mapping };
   }
 
-  const E = { run, decode, parseCSV, detectDelimiter, parseDate, parseAmount, mapHeader };
+  const E = { MAX_ROWS, validRate, run, decode, parseCSV, detectDelimiter, parseDate, parseAmount, mapHeader };
   if (typeof module !== "undefined" && module.exports) module.exports = E;
   else root.OptivanceEngine = E;
 })(typeof self !== "undefined" ? self : this);

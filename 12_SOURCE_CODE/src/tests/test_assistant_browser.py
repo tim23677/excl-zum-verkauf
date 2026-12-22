@@ -9,6 +9,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 import build_assistant  # noqa: E402
+expect = sync_api.expect
 
 CSV = ("Buchungstag;Betrag;Buchungstext;Verwendungszweck\r\n"
        "02.03.2026;1.190,00;Kunde Muster GmbH;RE-1001\r\n"
@@ -108,5 +109,119 @@ def test_100k_rows_in_browser(browser, files, record_property):
     record_property("message", shown)
     print("Browser:", shown)
     assert len(page.query_selector_all("#tbody tr")) == 200
+    assert log["errors"] == []
+    ctx.close()
+
+
+# ------------------------------------------------------------------ V6 workflow
+
+def download_text(page, selector):
+    with page.expect_download() as dl:
+        page.click(selector)
+    return Path(dl.value.path()).read_text(encoding="utf-8-sig")
+
+
+def test_engine_runs_in_a_worker(browser, files):
+    ctx, page, log = open_page(browser, files["de"])
+    workers = []
+    page.on("worker", lambda w: workers.append(w.url))
+    process(page, files["dir"] / "bank.csv")
+    assert workers and workers[0].startswith("blob:")
+    assert log == {"console": [], "net": [], "errors": []}
+    ctx.close()
+
+
+def test_duplicates_excluded_until_approved(browser, files):
+    ctx, page, log = open_page(browser, files["de"])
+    process(page, files["dir"] / "bank.csv")
+    assert not page.is_checked("#incdup")
+    assert download_text(page, "#dltsv").count("Miete Buero") == 1
+    page.select_option("#filter", "dup")
+    page.click("#approveall")
+    expect(page.locator("#kpis b").nth(4)).to_have_text("0")
+    assert download_text(page, "#dltsv").count("Miete Buero") == 2
+    assert log["errors"] == []
+    ctx.close()
+
+
+def test_manual_correction_and_change_log(browser, files):
+    ctx, page, log = open_page(browser, files["de"])
+    process(page, files["dir"] / "bank.csv")
+    page.select_option("#filter", "error")
+    page.click("#tbody button")
+    page.fill("#fixdate", "2026-03-05")
+    page.fill("#fixamount", "-7,30")
+    page.click("#fixapply")
+    expect(page.locator("#kpis b").nth(3)).to_have_text("0")
+    with page.expect_download() as dl:
+        page.click("#xlsx")
+    with zipfile.ZipFile(dl.value.path()) as z:
+        assert "Änderungen" in z.read("xl/workbook.xml").decode()
+        assert "corrected" in z.read("xl/worksheets/sheet3.xml").decode()
+    assert log["errors"] == []
+    ctx.close()
+
+
+def test_register_blocks_reimport(browser, files):
+    ctx, page, log = open_page(browser, files["de"])
+    process(page, files["dir"] / "bank.csv")
+    with page.expect_download() as dl:
+        page.click("#savereg")
+    reg = files["dir"] / "register.json"
+    reg.write_bytes(Path(dl.value.path()).read_bytes())
+    ctx.close()
+    ctx, page, log = open_page(browser, files["de"])
+    page.set_input_files("#register", str(reg))
+    expect(page.locator("#msg")).to_contain_text("Geladen")
+    process(page, files["dir"] / "bank.csv")
+    assert kpis(page)[4] == "4"
+    assert "bereits" in page.inner_text("#tbody")
+    assert log["errors"] == []
+    ctx.close()
+
+
+def test_multiple_files_dedup_and_broken_file_aborts_all(browser, files):
+    d = files["dir"]
+    (d / "a.csv").write_text("Datum;Betrag;Name\n01.03.2026;-5,00;X\n", encoding="utf-8")
+    (d / "b.csv").write_text("Datum;Betrag;Name\n01.03.2026;-5,00;X\n02.03.2026;-6,00;Y\n", encoding="utf-8")
+    (d / "broken.csv").write_text('Datum;Betrag;Name\n01.03.2026;-5,00;"X\n', encoding="utf-8")
+    ctx, page, log = open_page(browser, files["de"])
+    page.set_input_files("#file", [str(d / "a.csv"), str(d / "b.csv")])
+    page.click("#run:not([disabled])")
+    page.wait_for_selector("#out:not(.hide)")
+    assert kpis(page)[0] == "3" and kpis(page)[4] == "1"
+    page.set_input_files("#file", [str(d / "a.csv"), str(d / "broken.csv")])
+    page.click("#run:not([disabled])")
+    expect(page.locator("#msg")).to_contain_text("Zeile 2")
+    assert page.is_hidden("#out")
+    page.check("#recover")
+    page.click("#run")
+    page.wait_for_selector("#out:not(.hide)")
+    assert kpis(page)[3] == "1"
+    assert log["errors"] == []
+    ctx.close()
+
+
+def test_reconciliation_and_fx(browser, files):
+    d = files["dir"]
+    (d / "fx.csv").write_text("Datum;Betrag;Name\n01.03.2026;100 USD;X\n02.03.2026;-10,00;Y\n", encoding="utf-8")
+    ctx, page, _ = open_page(browser, files["de"])
+    page.fill("#fx", "USD=0,90")
+    process(page, d / "fx.csv")
+    page.fill("#open", "1000,00")
+    page.fill("#close", "1080,00")
+    assert page.inner_text("#recon") == "Saldo stimmt"
+    page.fill("#close", "1081,00")
+    assert "Differenz" in page.inner_text("#recon")
+    ctx.close()
+
+
+def test_cancel_discards_the_run(browser, files):
+    ctx, page, log = open_page(browser, files["de"])
+    page.set_input_files("#file", str(files["dir"] / "big.csv"))
+    page.wait_for_selector("#run:not([disabled])")
+    page.evaluate("() => { document.querySelector('#run').click(); return new Promise(r => setTimeout(() => { document.querySelector('#cancel').click(); r(); }, 0)); }")
+    expect(page.locator("#msg")).to_contain_text("Abgebrochen")
+    assert page.is_hidden("#out") and page.is_enabled("#run")
     assert log["errors"] == []
     ctx.close()

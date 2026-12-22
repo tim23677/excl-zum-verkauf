@@ -75,11 +75,9 @@ def test_quote_inside_field_is_literal():
     assert row('02.01.2024;1,00;5" Rohr;x\n')["text"] == '5" Rohr'
 
 
-def test_unterminated_quote_runs_to_end():
+def test_unterminated_quote_aborts_instead_of_merging():
     result = imp('02.01.2024;1,00;A;"rest;\n03.01.2024;2,00')
-    assert result["totals"]["read"] == 1
-    assert result["rows"][0]["purpose"] == "rest; 03.01.2024;2,00"
-
+    assert result == {"error": "broken_quote", "line": 2}
 
 @pytest.mark.parametrize("eol", ["\n", "\r\n", "\r"])
 def test_line_ends(eol):
@@ -89,10 +87,10 @@ def test_line_ends(eol):
     assert result["skippedEmpty"] == 0
 
 
-def test_empty_lines_counted_and_line_numbers_are_records():
+def test_empty_lines_counted_and_line_numbers_are_physical():
     result = imp("\n02.01.2024;1,00;\"x\ny\";z\n ; ; ; \n03.01.2024;1,00;a;b\n")
     assert result["skippedEmpty"] == 2
-    assert [r["line"] for r in result["rows"]] == [3, 5]
+    assert [r["line"] for r in result["rows"]] == [3, 6]
 
 
 # ------------------------------------------------------------- delimiter
@@ -310,7 +308,7 @@ def test_debit_credit_columns():
             "02.01.2024;1,00;1,00\n02.01.2024;;\n")
     result = imp(body, head=head)
     assert [r["cents"] for r in result["rows"]] == [-500, 700, -300, None, None]
-    assert result["rows"][3]["codes"] == ["amount_invalid"]
+    assert result["rows"][3]["codes"] == ["sign_conflict"]
 
 
 # ------------------------------------------------------------- text / injection
@@ -464,20 +462,24 @@ def test_totals():
                  "02.01.2024;-0,95;other;3\nbad;999,00;ok;4\n"
                  "02.01.2024;0;ok;5\n", {"rules": rules})
     assert result["totals"] == {"read": 5, "ok": 2, "review": 1, "error": 2,
-                                "dup": 0, "income": 10010, "expense": 4100}
+                                "dup": 0, "income": 10010, "expense": 4100,
+                                "checkedIncome": 10010, "checkedExpense": 4100}
 
 
 def test_full_result_shape():
     assert imp("02.01.2024;-1,50;A;B\n", {"lang": "en"}) == {
         "delimiter": ";", "dateOrder": "DMY", "decimal": ",",
-        "dateAmbiguous": False, "headerRow": 0, "preamble": 0,
+        "dateAmbiguous": False, "dateConflict": False,
+        "capacityWarning": False, "headerRow": 0, "preamble": 0,
         "skippedEmpty": 0,
         "rows": [{"line": 2, "date": "2024-01-02", "cents": -150, "text": "A",
                   "purpose": "B", "cat": "", "rate": None, "net": None,
                   "status": "review", "dup": 0, "inj": 0,
-                  "codes": ["no_rule"], "pairLine": None}],
+                  "codes": ["no_rule"], "pairLine": None,
+                  "key": "|2024-01-02|-150|A B", "origCur": "", "origCents": None}],
         "totals": {"read": 1, "ok": 0, "review": 1, "error": 0, "dup": 0,
-                   "income": 0, "expense": 150},
+                   "income": 0, "expense": 150,
+                   "checkedIncome": 0, "checkedExpense": 150},
     }
 
 

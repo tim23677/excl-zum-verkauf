@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
-<title>Optivance Import-Assistent V5</title>
+<title>Optivance Import-Assistent V6</title>
 <style>
 :root{--navy:#0B2545;--green:#0E9F6E;--bg:#F4F6FA;--line:#D8DEE9;--text:#1F2937;--muted:#5B6472}
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ h2{font-size:16px;color:var(--navy);margin:0 0 10px}
 .drop.over{border-color:var(--green);background:#EEFBF5}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 label{font-size:12px;color:var(--muted);display:block}
-select,input[type=text],textarea,button{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+select,input[type=text],input[type=date],textarea,button{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
 textarea{min-height:120px;font:13px/1.5 Consolas,monospace}
 button{width:auto;cursor:pointer;background:var(--green);border-color:var(--green);color:#fff;font-weight:bold}
 button.alt{background:#fff;color:var(--navy);border-color:var(--navy)}
@@ -35,6 +35,9 @@ tr.review td{background:#FFF8E6}tr.error td{background:#FDECEC}
 .hint{font-size:13px;color:var(--muted)}
 #msg{font-weight:bold}
 .hide{display:none}
+select.auto,input.auto{width:auto}progress{width:220px}
+td button{padding:2px 8px;font-size:12px}
+.warn{color:#8A4B00;font-weight:bold}
 </style>
 </head>
 <body>
@@ -46,7 +49,9 @@ tr.review td{background:#FFF8E6}tr.error td{background:#FDECEC}
 <section>
   <h2 data-t="s1"></h2>
   <label class="drop" id="drop" for="file"><span data-t="drop"></span><br><span class="hint" id="fname"></span></label>
-  <input type="file" id="file" class="hide" accept=".csv,.txt,.tsv">
+  <input type="file" id="file" class="hide" accept=".csv,.txt,.tsv" multiple>
+  <div class="row"><label data-t="regl" for="register"></label><input type="file" id="register" class="auto" accept=".json"><label data-t="profl" for="profile"></label><input type="file" id="profile" class="auto" accept=".json"><button class="alt" id="saveprofile" data-t="saveprof"></button></div>
+  <p class="hint" data-t="reghint"></p>
 </section>
 <section>
   <h2 data-t="s2"></h2>
@@ -55,45 +60,56 @@ tr.review td{background:#FFF8E6}tr.error td{background:#FDECEC}
     <div><label data-t="dord" for="dateOrder"></label><select id="dateOrder"><option value="" data-t="auto"></option><option value="DMY">TT.MM.JJJJ / DMY</option><option value="MDY">MM/DD/YYYY / MDY</option><option value="YMD">YYYY-MM-DD / YMD</option></select></div>
     <div><label data-t="dec" for="decimal"></label><select id="decimal"><option value="" data-t="auto"></option><option value=",">1.234,56</option><option value=".">1,234.56</option></select></div>
     <div><label data-t="cur" for="baseCurrency"></label><input type="text" id="baseCurrency" value="EUR" maxlength="3"></div>
+    <div><label data-t="fx" for="fx"></label><input type="text" id="fx" placeholder="USD=0,92; GBP=1,17"></div>
+    <div><label data-t="acct" for="account"></label><input type="text" id="account" maxlength="40"></div>
   </div>
+  <label class="row"><input type="checkbox" id="recover"> <span data-t="recover"></span></label>
   <div id="mapwrap" class="hide"><p class="hint" data-t="maphint"></p><div class="grid" id="map"></div></div>
 </section>
 <section>
   <h2 data-t="s3"></h2>
   <p class="hint" data-t="rulehint"></p>
   <textarea id="rules" spellcheck="false" aria-label="Rules"></textarea>
-  <div class="row"><button id="run" disabled data-t="go"></button><span id="msg" role="status"></span></div>
+  <div class="row"><button id="run" disabled data-t="go"></button><button id="cancel" class="alt hide" data-t="cancel"></button><progress id="prog" class="hide" max="1" value="0"></progress><span id="msg" role="status"></span></div>
 </section>
 <section id="out" class="hide">
   <h2 data-t="s4"></h2>
   <div class="grid" id="kpis"></div>
   <p class="hint" id="meta"></p>
+  <p class="warn hide" id="capwarn" data-t="capwarn"></p>
+  <div class="row"><label data-t="open" for="open"></label><input type="text" id="open" class="auto" inputmode="decimal"><label data-t="close" for="close"></label><input type="text" id="close" class="auto" inputmode="decimal"><span id="recon" role="status"></span></div>
   <div class="row">
     <button id="xlsx" data-t="dlx"></button>
     <button id="tsv" class="alt" data-t="copy"></button>
     <button id="dltsv" class="alt" data-t="dltsv"></button>
-    <label class="row"><input type="checkbox" id="incdup" checked> <span data-t="incdup"></span></label>
+    <button id="issues" class="alt" data-t="issues"></button>
+    <button id="savereg" class="alt" data-t="savereg"></button>
+    <label class="row"><input type="checkbox" id="incdup"> <span data-t="incdup"></span></label>
   </div>
-  <div class="row"><label data-t="outfmt" for="outfmt"></label><select id="outfmt" style="width:auto"><option value=",">1.234,56</option><option value=".">1,234.56</option></select></div>
+  <div class="row"><label data-t="outfmt" for="outfmt"></label><select id="outfmt" class="auto"><option value=",">1.234,56</option><option value=".">1,234.56</option></select></div>
   <p class="hint" data-t="paste"></p>
   <p class="hint hide" id="ambwarn" data-t="ambwarn"></p>
-  <div class="row"><select id="filter" style="width:auto"><option value="" data-t="all"></option><option value="ok">OK</option><option value="review" data-t="rev"></option><option value="error" data-t="err"></option></select>
+  <div class="row"><input type="text" id="search" class="auto" data-p="search"><select id="filter" class="auto"><option value="" data-t="all"></option><option value="ok">OK</option><option value="review" data-t="rev"></option><option value="error" data-t="err"></option><option value="dup" data-t="dup"></option></select>
+    <button class="alt" id="approveall" data-t="approveall"></button>
     <button class="alt" id="prev">‹</button><span id="page" class="hint"></span><button class="alt" id="next">›</button></div>
+  <div id="fix" class="hide row"><b id="fixtitle"></b><label data-t="fdate" for="fixdate"></label><input type="date" id="fixdate" class="auto"><label data-t="famount" for="fixamount"></label><input type="text" id="fixamount" class="auto" inputmode="decimal"><button id="fixapply" data-t="apply"></button><button id="fixcancel" class="alt" data-t="cancel"></button></div>
   <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 </section>
 <p class="hint" data-t="privacy"></p>
 </main>
-<script>__ENGINE__</script>
+<script id="engine">__ENGINE__</script>
 <script>__EXPORT__</script>
 <script>
 (function(){
 "use strict";
 const E=OptivanceEngine, X=OptivanceExport;
 const T={
-de:{title:"Optivance Import-Assistent V5",sub:"Bankexport prüfen, kategorisieren und als Werte in Ihre Arbeitsmappe übernehmen.",s1:"1. Bankexport wählen (CSV)",drop:"CSV-Datei hier ablegen oder klicken",s2:"2. Format (normalerweise automatisch)",delim:"Trennzeichen",dord:"Datumsformat",dec:"Zahlenformat",cur:"Währung der Mappe",auto:"automatisch",maphint:"Spalten konnten nicht sicher erkannt werden oder lassen sich hier anpassen:",s3:"3. Kategorie-Regeln",rulehint:"Eine Regel je Zeile: Stichwort ; Einnahme | Ausgabe | Beide ; Kategorie ; Steuersatz in Prozent. Die oberste passende Regel gewinnt.",go:"Datei verarbeiten",s4:"4. Ergebnis prüfen und übernehmen",dlx:"Als Excel-Datei speichern",copy:"Für Blatt „Bankdaten“ kopieren",dltsv:"Als Textdatei speichern",incdup:"mögliche Dubletten mit übernehmen",outfmt:"Zahlenformat Ihrer Excel-Version (für Kopieren und Textdatei)",ambwarn:"Das Datumsformat ist nicht eindeutig. Wählen Sie oben bei „Datumsformat“ Tag oder Monat zuerst und verarbeiten Sie die Datei erneut. Bis dahin ist die Übernahme gesperrt.",paste:"Einfügen: Blatt „Bankdaten“ öffnen, erste freie Zelle in Spalte Datum markieren, Strg+V. Fehlerzeilen werden nie mitkopiert.",all:"alle Zeilen",rev:"Prüfen",err:"Fehler",privacy:"Alles geschieht lokal in Ihrem Browser. Diese Datei baut keine Netzwerkverbindung auf und speichert keine Bankdaten.",read:"gelesen",income:"Einnahmen",expense:"Ausgaben",dup:"mögliche Dubletten",done:"Fertig in {s} s",copied:"{n} Zeilen kopiert",copyfail:"Kopieren nicht möglich. Bitte „Als Textdatei speichern“ verwenden.",noheader:"Keine Kopfzeile mit Datum und Betrag gefunden. Bitte Spalten unten zuordnen.",working:"Verarbeite …",meta:"Trennzeichen {d} · Datum {o} · Dezimalzeichen {c} · Vorspannzeilen {p} · leere Zeilen {e}",amb:" · Datumsformat mehrdeutig, bitte prüfen!",page:"Zeilen {a}–{b} von {n}",fields:{date:"Datum",amount:"Betrag",debit:"Soll",credit:"Haben",sign:"Soll/Haben-Kennzeichen",text:"Empfänger/Text",payer:"Zahlungspflichtiger",purpose:"Verwendungszweck",currency:"Währung"},none:"–",nothing:"Die Datei enthält keine Buchungszeilen.",toobig:"Die Datei ist größer als 200 MB. Bitte den Zeitraum aufteilen.",rules:"Kunde ; Einnahme ; Dienstleistungen ; 19\nMiete ; Ausgabe ; Miete ; 0\nStrom ; Ausgabe ; Sonstiges ; 19"},
-en:{title:"Optivance Import Assistant V5",sub:"Check and categorise your bank export and transfer it into your workbook as values.",s1:"1. Choose bank export (CSV)",drop:"Drop a CSV file here or click",s2:"2. Format (usually automatic)",delim:"Delimiter",dord:"Date format",dec:"Number format",cur:"Workbook currency",auto:"automatic",maphint:"Adjust the column mapping here:",s3:"3. Category rules",rulehint:"One rule per line: keyword ; Income | Expense | Both ; category ; tax rate in percent. The topmost matching rule wins.",go:"Process file",s4:"4. Review and transfer",dlx:"Save as Excel file",copy:"Copy for sheet “Bank Data”",dltsv:"Save as text file",incdup:"include possible duplicates",outfmt:"Number format of your Excel (for copy and text file)",ambwarn:"The date format is ambiguous. Choose day or month first under “Date format” above and process the file again. Transfer stays locked until then.",paste:"Paste: open sheet “Bank Data”, select the first empty cell in column Date, press Ctrl+V. Error rows are never copied.",all:"all rows",rev:"Review",err:"Error",privacy:"Everything happens locally in your browser. This file opens no network connection and stores no bank data.",read:"read",income:"Income",expense:"Expenses",dup:"possible duplicates",done:"Done in {s} s",copied:"{n} rows copied",copyfail:"Copying is not possible. Please use “Save as text file”.",noheader:"No header row with date and amount found. Please map the columns below.",working:"Processing …",meta:"Delimiter {d} · date {o} · decimal {c} · preamble lines {p} · empty lines {e}",amb:" · date format ambiguous, please check!",page:"Rows {a}–{b} of {n}",fields:{date:"Date",amount:"Amount",debit:"Debit",credit:"Credit",sign:"Debit/credit marker",text:"Payee/text",payer:"Payer",purpose:"Purpose",currency:"Currency"},none:"–",nothing:"The file contains no transaction rows.",toobig:"The file is larger than 200 MB. Please split the period.",rules:"Client ; Income ; Services ; 19\nRent ; Expense ; Rent ; 0\nPower ; Expense ; Other ; 19"}};
+de:{title:"Optivance Import-Assistent V6",sub:"Bankexport prüfen, kategorisieren und als Werte in Ihre Arbeitsmappe übernehmen.",s1:"1. Bankexport wählen (CSV)",drop:"CSV-Dateien hier ablegen oder klicken",regl:"Importregister laden",profl:"Importprofil laden",saveprof:"Profil speichern",reghint:"Das Register merkt sich bereits übernommene Buchungen und Dateien, damit nichts doppelt importiert wird. Es enthält Buchungsdaten: wie einen Kontoauszug aufbewahren.",fx:"Umrechnungskurse (1 Fremdwährung = x)",acct:"Konto (Bezeichnung)",recover:"Defekte Zeilen als Fehler aufführen und weiterlesen",cancel:"Abbrechen",capwarn:"Über 80 % der Kapazität von 500.000 Buchungen sind belegt. Zeitraum archivieren und neues Register beginnen.",open:"Anfangssaldo",close:"Endsaldo",recon:"Abstimmung",reconok:"Saldo stimmt",recondiff:"Differenz {d}",issues:"Fehlerliste speichern",savereg:"Register speichern",search:"Suchen …",approveall:"angezeigte Dubletten freigeben",approve:"freigeben",revoke:"zurücknehmen",edit:"korrigieren",apply:"Übernehmen",fdate:"Datum",famount:"Betrag",broken:"{f}: Anführungszeichen in Zeile {l} defekt. Nichts wurde übernommen. Datei prüfen oder „Defekte Zeilen als Fehler aufführen“ wählen.",toomany:"{f}: {n} Buchungen überschreiten die Grenze von {m}. Nichts wurde übernommen. Bitte in mindestens {p} Zeiträume aufteilen.",samefile:"{f} wurde laut Register bereits importiert.",twice:"{f} ist doppelt ausgewählt und wird nur einmal gelesen.",badfile:"Datei ist kein gültiges Register bzw. Profil.",loaded:"Geladen: {f}",badrules:"Ungültiger Steuersatz in Regel: {r}",canceled:"Abgebrochen. Nichts wurde übernommen.",checked:"geprüft: {i} Einnahmen · {e} Ausgaben",s2:"2. Format (normalerweise automatisch)",delim:"Trennzeichen",dord:"Datumsformat",dec:"Zahlenformat",cur:"Währung der Mappe",auto:"automatisch",maphint:"Spalten konnten nicht sicher erkannt werden oder lassen sich hier anpassen:",s3:"3. Kategorie-Regeln",rulehint:"Eine Regel je Zeile: Stichwort ; Einnahme | Ausgabe | Beide ; Kategorie ; Steuersatz in Prozent. Die oberste passende Regel gewinnt.",go:"Datei verarbeiten",s4:"4. Ergebnis prüfen und übernehmen",dlx:"Als Excel-Datei speichern",copy:"Für Blatt „Bankdaten“ kopieren",dltsv:"Als Textdatei speichern",incdup:"mögliche Dubletten mit übernehmen",outfmt:"Zahlenformat Ihrer Excel-Version (für Kopieren und Textdatei)",ambwarn:"Das Datumsformat ist nicht eindeutig. Wählen Sie oben bei „Datumsformat“ Tag oder Monat zuerst und verarbeiten Sie die Datei erneut. Bis dahin ist die Übernahme gesperrt.",paste:"Einfügen: Blatt „Bankdaten“ öffnen, erste freie Zelle in Spalte Datum markieren, Strg+V. Fehlerzeilen werden nie mitkopiert.",all:"alle Zeilen",rev:"Prüfen",err:"Fehler",privacy:"Alles geschieht lokal in Ihrem Browser. Diese Datei baut keine Netzwerkverbindung auf und speichert keine Bankdaten.",read:"gelesen",income:"Einnahmen",expense:"Ausgaben",dup:"mögliche Dubletten",done:"Fertig in {s} s",copied:"{n} Zeilen kopiert",copyfail:"Kopieren nicht möglich. Bitte „Als Textdatei speichern“ verwenden.",noheader:"Keine Kopfzeile mit Datum und Betrag gefunden. Bitte Spalten unten zuordnen.",working:"Verarbeite …",meta:"Trennzeichen {d} · Datum {o} · Dezimalzeichen {c} · Vorspannzeilen {p} · leere Zeilen {e}",amb:" · Datumsformat mehrdeutig, bitte prüfen!",page:"Zeilen {a}–{b} von {n}",fields:{date:"Datum",amount:"Betrag",debit:"Soll",credit:"Haben",sign:"Soll/Haben-Kennzeichen",text:"Empfänger/Text",payer:"Zahlungspflichtiger",purpose:"Verwendungszweck",currency:"Währung"},none:"–",nothing:"Die Datei enthält keine Buchungszeilen.",toobig:"Die Datei ist größer als 200 MB. Bitte den Zeitraum aufteilen.",rules:"Kunde ; Einnahme ; Dienstleistungen ; 19\nMiete ; Ausgabe ; Miete ; 0\nStrom ; Ausgabe ; Sonstiges ; 19"},
+en:{title:"Optivance Import Assistant V6",sub:"Check and categorise your bank export and transfer it into your workbook as values.",s1:"1. Choose bank export (CSV)",drop:"Drop CSV files here or click",regl:"Load import register",profl:"Load import profile",saveprof:"Save profile",reghint:"The register remembers transferred transactions and files so nothing is imported twice. It contains transaction data: store it like a bank statement.",fx:"Exchange rates (1 foreign unit = x)",acct:"Account (label)",recover:"List broken lines as errors and continue reading",cancel:"Cancel",capwarn:"More than 80 % of the capacity of 500,000 transactions is used. Archive the period and start a new register.",open:"Opening balance",close:"Closing balance",recon:"Reconciliation",reconok:"Balance matches",recondiff:"Difference {d}",issues:"Save error list",savereg:"Save register",search:"Search …",approveall:"approve shown duplicates",approve:"approve",revoke:"revoke",edit:"correct",apply:"Apply",fdate:"Date",famount:"Amount",broken:"{f}: broken quotes in line {l}. Nothing was imported. Check the file or choose “List broken lines as errors”.",toomany:"{f}: {n} transactions exceed the limit of {m}. Nothing was imported. Please split into at least {p} periods.",samefile:"According to the register, {f} was imported before.",twice:"{f} is selected twice and is read only once.",badfile:"Not a valid register or profile file.",loaded:"Loaded: {f}",badrules:"Invalid tax rate in rule: {r}",canceled:"Cancelled. Nothing was imported.",checked:"checked: {i} income · {e} expenses",s2:"2. Format (usually automatic)",delim:"Delimiter",dord:"Date format",dec:"Number format",cur:"Workbook currency",auto:"automatic",maphint:"Adjust the column mapping here:",s3:"3. Category rules",rulehint:"One rule per line: keyword ; Income | Expense | Both ; category ; tax rate in percent. The topmost matching rule wins.",go:"Process file",s4:"4. Review and transfer",dlx:"Save as Excel file",copy:"Copy for sheet “Bank Data”",dltsv:"Save as text file",incdup:"include possible duplicates",outfmt:"Number format of your Excel (for copy and text file)",ambwarn:"The date format is ambiguous. Choose day or month first under “Date format” above and process the file again. Transfer stays locked until then.",paste:"Paste: open sheet “Bank Data”, select the first empty cell in column Date, press Ctrl+V. Error rows are never copied.",all:"all rows",rev:"Review",err:"Error",privacy:"Everything happens locally in your browser. This file opens no network connection and stores no bank data.",read:"read",income:"Income",expense:"Expenses",dup:"possible duplicates",done:"Done in {s} s",copied:"{n} rows copied",copyfail:"Copying is not possible. Please use “Save as text file”.",noheader:"No header row with date and amount found. Please map the columns below.",working:"Processing …",meta:"Delimiter {d} · date {o} · decimal {c} · preamble lines {p} · empty lines {e}",amb:" · date format ambiguous, please check!",page:"Rows {a}–{b} of {n}",fields:{date:"Date",amount:"Amount",debit:"Debit",credit:"Credit",sign:"Debit/credit marker",text:"Payee/text",payer:"Payer",purpose:"Purpose",currency:"Currency"},none:"–",nothing:"The file contains no transaction rows.",toobig:"The file is larger than 200 MB. Please split the period.",rules:"Client ; Income ; Services ; 19\nRent ; Expense ; Rent ; 0\nPower ; Expense ; Other ; 19"}};
 const $=(id)=>document.getElementById(id);
-let lang="__LANG__", bytes=null, res=null, view=[], page=0, mapping=null;
+let lang="__LANG__", files=[], res=null, view=[], page=0, mapping=null, worker=null, fixing=null;
+let register={format:"optivance-register",version:1,files:[],keys:[]};
+let approved=new Set(), overrides=new Map(), changes=[], decimals=[];
 const PAGE=200;
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const money=(c)=>c===null?"":new Intl.NumberFormat(lang==="de"?"de-DE":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}).format(c/100);
@@ -101,59 +117,133 @@ const t=(k)=>T[lang][k];
 function applyLang(){
   document.documentElement.lang=lang;$("lang").value=lang;
   for(const el of document.querySelectorAll("[data-t]")) el.textContent=t(el.dataset.t);
+  $("search").placeholder=t("search");
   const r=$("rules");
   if(!r.value||r.value===T.de.rules||r.value===T.en.rules) r.value=t("rules");
   if(res) show();
   if(!$("outfmt").dataset.set) $("outfmt").value=lang==="de"?",":".";
 }
+/* A rate that is not a clean number is passed on as text so the engine rejects the rule's rows. */
 function parseRules(){
   const scope={einnahme:"in",income:"in",in:"in",ausgabe:"out",expense:"out",out:"out"};
   return $("rules").value.split(/\r?\n/).map((l)=>l.split(l.indexOf("\t")>=0?"\t":";").map((s)=>s.trim()))
-    .filter((p)=>p[0]).map((p)=>{const n=parseFloat((p[3]||"").replace("%","").replace(",","."));
-      return {kw:p[0],scope:scope[(p[1]||"").toLowerCase()]||"both",cat:p[2]||"",rate:isFinite(n)?n/100:null};});
+    .filter((p)=>p[0]).map((p)=>{const raw=(p[3]||"").replace("%","").trim();
+      const rate=raw===""?null:(/^-?\d+([.,]\d+)?$/.test(raw)?parseFloat(raw.replace(",","."))/100:"invalid");
+      return {kw:p[0],scope:scope[(p[1]||"").toLowerCase()]||"both",cat:p[2]||"",rate};});
+}
+function parseRates(){
+  const out={};
+  for(const part of $("fx").value.split(";")){const m=/^\s*([A-Za-z]{3})\s*=\s*(\d+([.,]\d+)?)\s*$/.exec(part);if(m) out[m[1].toUpperCase()]=parseFloat(m[2].replace(",","."));}
+  return out;
 }
 function message(s){$("msg").textContent=s;}
-function load(file){
-  if(!file) return;
-  if(file.size>200*1024*1024){message(t("toobig"));return;}
-  $("fname").textContent=file.name;mapping=null;res=null;$("mapwrap").classList.add("hide");$("out").classList.add("hide");message("");
-  file.arrayBuffer().then((b)=>{bytes=new Uint8Array(b);$("run").disabled=false;});
+function reset(){res=null;approved=new Set();overrides=new Map();changes=[];fixing=null;$("out").classList.add("hide");$("fix").classList.add("hide");}
+async function sha256(b){
+  if(!(self.crypto&&self.crypto.subtle)) return "len"+b.length;
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),(x)=>x.toString(16).padStart(2,"0")).join("");
+}
+async function load(list){
+  const chosen=Array.from(list||[]);
+  if(!chosen.length) return;
+  if(chosen.reduce((a,f)=>a+f.size,0)>200*1024*1024){message(t("toobig"));return;}
+  reset();mapping=null;$("mapwrap").classList.add("hide");message("");$("run").disabled=true;
+  const next=[], notes=[];
+  for(const f of chosen){
+    const bytes=new Uint8Array(await f.arrayBuffer()), hash=await sha256(bytes);
+    if(next.some((x)=>x.hash===hash)){notes.push(fmt(t("twice"),{f:f.name}));continue;}
+    if(register.files.some((x)=>x.hash===hash)) notes.push(fmt(t("samefile"),{f:f.name}));
+    next.push({name:f.name,bytes,hash});
+  }
+  files=next;$("fname").textContent=files.map((f)=>f.name).join(", ");$("run").disabled=false;message(notes.join(" "));
 }
 function header(){
   /* columns of the header (or first) record, for manual mapping */
-  const s=E.decode(bytes.subarray(0,65536)), d=$("delimiter").value||E.detectDelimiter(s);
+  const s=E.decode(files[0].bytes.subarray(0,65536)), d=$("delimiter").value||E.detectDelimiter(s);
   const recs=[];E.parseCSV(s,d,(c)=>{recs.push(c);return recs.length<30;});
-  let row=res&&res.headerRow>=0?res.headerRow:recs.findIndex((c)=>c.filter((x)=>x.trim()).length>1);
+  let row=mapping?mapping.row:(res&&res.headerRow>=0?res.headerRow:recs.findIndex((c)=>c.filter((x)=>x.trim()).length>1));
   if(row<0) row=0;
   return {cells:recs[row]||[],row};
 }
-function mapUI(){
+function mapUI(used){
   const h=header(), box=$("map");box.textContent="";
   for(const f of Object.keys(t("fields"))){
     const wrap=document.createElement("div"),lab=document.createElement("label"),sel=document.createElement("select");
     lab.textContent=t("fields")[f];sel.dataset.f=f;sel.add(new Option(t("none"),""));
     h.cells.forEach((c,i)=>sel.add(new Option((i+1)+": "+c.slice(0,40),i)));
-    sel.value=res&&res.mapping&&res.mapping[f]!==undefined?res.mapping[f]:"";
+    sel.value=used&&used[f]!==undefined?used[f]:"";
     sel.addEventListener("change",()=>{mapping={row:h.row,map:{}};for(const s of box.querySelectorAll("select")) if(s.value!=="") mapping.map[s.dataset.f]=+s.value;});
     wrap.append(lab,sel);box.append(wrap);
   }
   $("mapwrap").classList.remove("hide");
 }
-function process(){
-  if(!bytes) return;
-  message(t("working"));$("run").disabled=true;
-  setTimeout(()=>{
+/* One engine run off the main thread; falls back to the page if workers are unavailable. */
+function runEngine(bytes,o){
+  return new Promise((resolve,reject)=>{
+    const local=()=>setTimeout(()=>{try{resolve(E.run(bytes,o));}catch(e){reject(e);}},30);
+    let url;
     try{
-      const o={lang,rules:parseRules(),baseCurrency:$("baseCurrency").value.trim()||"EUR"};
+      const src=$("engine").textContent+"\nself.onmessage=function(m){var o=m.data.o;o.onProgress=function(a,b){self.postMessage({p:a/b})};try{self.postMessage({r:OptivanceEngine.run(m.data.bytes,o)})}catch(e){self.postMessage({e:String(e&&e.message||e)})}};";
+      url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+      worker=new Worker(url);
+    }catch(e){worker=null;return local();}
+    const done=()=>{if(worker) worker.terminate();worker=null;URL.revokeObjectURL(url);};
+    worker.onmessage=(m)=>{if(m.data.p!==undefined){$("prog").value=m.data.p;return;} done();if(m.data.e) reject(new Error(m.data.e)); else resolve(m.data.r);};
+    worker.onerror=(e)=>{e.preventDefault();done();local();};
+    worker.abort=()=>{done();reject(new Error("abort"));};
+    worker.postMessage({bytes,o});
+  });
+}
+function busy(on){
+  for(const id of ["run","file","register","profile"]) $(id).disabled=on;
+  $("cancel").classList.toggle("hide",!on);$("prog").classList.toggle("hide",!on);if(on) $("prog").value=0;
+}
+/* All files or nothing: a fatal problem in one file discards the whole run. */
+async function process(){
+  if(!files.length) return;
+  message(t("working"));busy(true);
+  const t0=performance.now(), parts=[];
+  try{
+    const rules=parseRules(), fxRates=parseRates();
+    let known=register.keys.slice();
+    for(let i=0;i<files.length;i++){
+      const o={lang,rules,fxRates,baseCurrency:$("baseCurrency").value.trim()||"EUR",account:$("account").value.trim(),recover:$("recover").checked,
+        known,used:known.length,approved:[],overrides:{}};
+      for(const k of approved){const [f,line]=k.split(":").map(Number);if(f===i) o.approved.push(line);}
+      for(const [k,fix] of overrides){const [f,line]=k.split(":").map(Number);if(f===i) o.overrides[line]=fix;}
       for(const k of ["delimiter","dateOrder","decimal"]) if($(k).value) o[k]=$(k).value;
       if(mapping){o.mapping=mapping.map;o.headerRow=mapping.row;}
-      const t0=performance.now();
-      const r=E.run(bytes,o);
-      if(r.error){res=null;mapUI();message(t("noheader"));$("out").classList.add("hide");}
-      else{res=r;mapUI();page=0;show();message(r.rows.length?fmt(t("done"),{s:((performance.now()-t0)/1000).toFixed(2)}):t("nothing"));}
-    }catch(e){res=null;message(String(e&&e.message||e));}
-    $("run").disabled=false;
-  },30);
+      const r=await runEngine(files[i].bytes,o);
+      if(r.error){res=null;$("out").classList.add("hide");
+        if(r.error==="broken_quote") message(fmt(t("broken"),{f:files[i].name,l:r.line}));
+        else if(r.error==="too_many_rows") message(fmt(t("toomany"),{f:files[i].name,n:r.rows+r.used,m:r.max,p:r.parts}));
+        else{mapUI();message(t("noheader"));}
+        busy(false);return;}
+      parts.push(r);
+      const add=[];for(const row of r.rows) if(row.key&&row.status!=="error") add.push(row.key);
+      known=known.concat(add);
+    }
+    decimals=parts.map((p)=>p.decimal);res=combine(parts);mapUI(parts[0].mapping);show();
+    const bad=rules.filter((r)=>!E.validRate(r.rate)).map((r)=>r.kw);
+    message((res.rows.length?fmt(t("done"),{s:((performance.now()-t0)/1000).toFixed(2)}):t("nothing"))+(bad.length?" "+fmt(t("badrules"),{r:bad.join(", ")}):""));
+  }catch(e){res=null;$("out").classList.add("hide");message(e&&e.message==="abort"?t("canceled"):String(e&&e.message||e));}
+  busy(false);
+}
+function combine(parts){
+  const out=Object.assign({},parts[0],{rows:[],totals:{},changes,skippedEmpty:0,preamble:0,dateAmbiguous:false,dateConflict:false,capacityWarning:false});
+  parts.forEach((p,i)=>{
+    for(const r of p.rows){r.f=i;if(parts.length>1) r.fileName=files[i].name;out.rows.push(r);}
+    for(const k of Object.keys(p.totals)) out.totals[k]=(out.totals[k]||0)+p.totals[k];
+    out.skippedEmpty+=p.skippedEmpty;out.preamble+=p.preamble;
+    for(const k of ["dateAmbiguous","dateConflict","capacityWarning"]) out[k]=out[k]||p[k];
+  });
+  return out;
+}
+function cents(text){const v=text.trim();return v===""?null:E.parseAmount(v,lang==="de"?",":".");}
+function reconcile(){
+  const a=cents($("open").value), b=cents($("close").value), el=$("recon");
+  if(a===null||b===null||!res){el.textContent="";return;}
+  const diff=b-(a+res.totals.checkedIncome-res.totals.checkedExpense);
+  el.textContent=diff===0?t("reconok"):fmt(t("recondiff"),{d:money(diff)});el.className=diff===0?"":"warn";
 }
 function show(){
   $("out").classList.remove("hide");
@@ -161,46 +251,112 @@ function show(){
   for(const [l,v] of [[t("read"),res.totals.read],["OK",res.totals.ok],[t("rev"),res.totals.review],[t("err"),res.totals.error],[t("dup"),res.totals.dup],[t("income"),money(res.totals.income)],[t("expense"),money(res.totals.expense)]]){
     const d=document.createElement("div");d.className="kpi";d.textContent=l;const b=document.createElement("b");b.textContent=v;d.append(b);k.append(d);
   }
-  $("meta").textContent=fmt(t("meta"),{d:res.delimiter==="\t"?"Tab":res.delimiter,o:res.dateOrder,c:res.decimal,p:res.preamble,e:res.skippedEmpty})+(res.dateAmbiguous?t("amb"):"");
-  const f=$("filter").value;view=f?res.rows.filter((r)=>r.status===f):res.rows;
+  $("meta").textContent=fmt(t("meta"),{d:res.delimiter==="\t"?"Tab":res.delimiter,o:res.dateOrder,c:res.decimal,p:res.preamble,e:res.skippedEmpty})+(res.dateAmbiguous?t("amb"):"")+" · "+fmt(t("checked"),{i:money(res.totals.checkedIncome),e:money(res.totals.checkedExpense)});
+  const f=$("filter").value, q=$("search").value.trim().toLowerCase();
+  view=res.rows.filter((r)=>(!f||(f==="dup"?r.dup:r.status===f))&&(!q||(r.text+" "+r.purpose+" "+r.cat+" "+(r.date||"")+" "+money(r.cents)).toLowerCase().includes(q)));
+  if(page*PAGE>=view.length) page=0;
   const amb=res.dateAmbiguous;
-  for(const id of ["xlsx","tsv","dltsv"]) $(id).disabled=amb;
-  $("ambwarn").classList.toggle("hide",!amb);
-  table();
+  for(const id of ["xlsx","tsv","dltsv","savereg"]) $(id).disabled=amb;
+  $("ambwarn").classList.toggle("hide",!amb);$("capwarn").classList.toggle("hide",!res.capacityWarning);
+  reconcile();table();
 }
+function log(r,action,before,after){changes.push({time:new Date().toISOString(),file:files[r.f].name,line:r.line,action,before,after});}
+function toggle(r){
+  const k=r.f+":"+r.line;
+  if(approved.delete(k)) log(r,"duplicate approval revoked","approved","duplicate");
+  else{approved.add(k);log(r,"duplicate approved","duplicate","approved");}
+}
+function openFix(r){
+  fixing=r;$("fix").classList.remove("hide");$("fixtitle").textContent=files[r.f].name+" · "+r.line;
+  $("fixdate").value=r.date||"";$("fixamount").value=r.cents===null?"":money(r.cents).replace(lang==="de"?/\./g:/,/g,"");
+}
+function applyFix(){
+  const r=fixing;if(!r) return;
+  const fix={};
+  if($("fixdate").value&&$("fixdate").value!==r.date) fix.date=$("fixdate").value;
+  const a=$("fixamount").value.trim(), c=cents(a);
+  if(a&&c!==null&&c!==r.cents) fix.amount=(c/100).toFixed(2).replace(".",decimals[r.f]);
+  $("fix").classList.add("hide");fixing=null;
+  if(!Object.keys(fix).length) return;
+  const k=r.f+":"+r.line;
+  overrides.set(k,Object.assign({},overrides.get(k),fix));
+  log(r,"corrected",(r.date||r.rawDate||"")+" | "+(r.cents===null?(r.rawAmount||""):money(r.cents)),(fix.date||r.date||"")+" | "+(fix.amount!==undefined?fix.amount:money(r.cents)));
+  process();
+}
+function button(label,fn){const b=document.createElement("button");b.type="button";b.className="alt";b.textContent=label;b.addEventListener("click",fn);return b;}
 function table(){
   const labels=X.labels[lang], head=$("thead"), body=$("tbody");
   head.textContent="";body.textContent="";
   const hr=head.insertRow();
-  for(const h of labels.head){const th=document.createElement("th");th.textContent=h;hr.append(th);}
+  for(const h of labels.head.concat([""])){const th=document.createElement("th");th.textContent=h;hr.append(th);}
   const frag=document.createDocumentFragment();
   for(const r of view.slice(page*PAGE,(page+1)*PAGE)){
     const tr=document.createElement("tr");tr.className=r.status;
     const cells=[r.date||r.rawDate||"",r.cents===null?(r.rawAmount||""):money(r.cents),r.text,r.purpose,r.cat,r.rate===null?"":Math.round(r.rate*1000)/10+" %",money(r.net),labels.status[r.status],X.note(r,labels),r.line];
     cells.forEach((c,i)=>{const td=document.createElement("td");td.textContent=c;if(i===1||i===6) td.className="n";tr.append(td);});
-    frag.append(tr);
+    const act=document.createElement("td");
+    if(r.dup||r.codes.includes("dup_approved")) act.append(button(r.dup?t("approve"):t("revoke"),()=>{toggle(r);process();}));
+    if(r.status!=="ok") act.append(button(t("edit"),()=>openFix(r)));
+    tr.append(act);frag.append(tr);
   }
   body.append(frag);
   const pages=Math.max(1,Math.ceil(view.length/PAGE));
   $("page").textContent=fmt(t("page"),{a:view.length?page*PAGE+1:0,b:Math.min(view.length,(page+1)*PAGE),n:view.length});
   $("prev").disabled=page<=0;$("next").disabled=page>=pages-1;
+  $("approveall").disabled=!view.some((r)=>r.dup);
 }
 function save(data,name,type){
   const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-$("file").addEventListener("change",(e)=>load(e.target.files[0]));
+async function readJSON(file,format){
+  if(!file||file.size>100*1024*1024) return null;
+  try{const o=JSON.parse(await file.text());return o&&o.format===format?o:null;}catch(e){return null;}
+}
+$("file").addEventListener("change",(e)=>load(e.target.files));
+$("register").addEventListener("change",async(e)=>{
+  const o=await readJSON(e.target.files[0],"optivance-register");
+  if(!o||!Array.isArray(o.keys)||!Array.isArray(o.files)){message(t("badfile"));return;}
+  register={format:o.format,version:1,files:o.files.filter((x)=>x&&typeof x.hash==="string"),keys:o.keys.filter((k)=>typeof k==="string")};
+  reset();message(fmt(t("loaded"),{f:e.target.files[0].name}));
+});
+$("savereg").addEventListener("click",()=>{
+  const keys=new Set(register.keys);for(const r of X.usableRows(res,$("incdup").checked)) if(r.key) keys.add(r.key);
+  const known=register.files.slice();for(const f of files) if(!known.some((x)=>x.hash===f.hash)) known.push({hash:f.hash,name:f.name,time:new Date().toISOString()});
+  save(JSON.stringify({format:"optivance-register",version:1,files:known,keys:Array.from(keys)}),"optivance-register.json","application/json");
+});
+const PROFILE=["delimiter","dateOrder","decimal","baseCurrency","fx","account","rules"];
+$("saveprofile").addEventListener("click",()=>{
+  const p={format:"optivance-profile",version:1,mapping,values:{}};
+  for(const k of PROFILE) p.values[k]=$(k).value;
+  save(JSON.stringify(p,null,1),"optivance-profile.json","application/json");
+});
+$("profile").addEventListener("change",async(e)=>{
+  const p=await readJSON(e.target.files[0],"optivance-profile");
+  if(!p||!p.values){message(t("badfile"));return;}
+  for(const k of PROFILE) if(typeof p.values[k]==="string") $(k).value=p.values[k];
+  const m=p.mapping;
+  mapping=m&&Number.isInteger(m.row)&&m.map&&Object.values(m.map).every(Number.isInteger)?m:null;
+  reset();message(fmt(t("loaded"),{f:e.target.files[0].name}));
+});
 const drop=$("drop");
-for(const ev of ["dragover","dragleave","drop"]) drop.addEventListener(ev,(e)=>{e.preventDefault();drop.classList.toggle("over",ev==="dragover");if(ev==="drop") load(e.dataTransfer.files[0]);});
+for(const ev of ["dragover","dragleave","drop"]) drop.addEventListener(ev,(e)=>{e.preventDefault();drop.classList.toggle("over",ev==="dragover");if(ev==="drop") load(e.dataTransfer.files);});
 $("delimiter").addEventListener("change",()=>{mapping=null;});
 $("run").addEventListener("click",process);
+$("cancel").addEventListener("click",()=>{if(worker&&worker.abort) worker.abort();});
 $("lang").addEventListener("change",(e)=>{lang=e.target.value;applyLang();});
 $("outfmt").addEventListener("change",(e)=>{e.target.dataset.set="1";});
 $("filter").addEventListener("change",()=>{page=0;show();});
+$("search").addEventListener("input",()=>{if(res){page=0;show();}});
+$("open").addEventListener("input",reconcile);$("close").addEventListener("input",reconcile);
+$("approveall").addEventListener("click",()=>{for(const r of view) if(r.dup) toggle(r);process();});
+$("fixapply").addEventListener("click",applyFix);
+$("fixcancel").addEventListener("click",()=>{$("fix").classList.add("hide");fixing=null;});
 $("prev").addEventListener("click",()=>{page--;table();});
 $("next").addEventListener("click",()=>{page++;table();});
 $("xlsx").addEventListener("click",()=>X.toXLSX(res,lang,$("incdup").checked).then((d)=>save(d,lang==="de"?"Bankdaten.xlsx":"Bank_Data.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")));
 $("dltsv").addEventListener("click",()=>save("\ufeff"+X.toTSV(res,lang,$("incdup").checked,$("outfmt").value),lang==="de"?"Bankdaten.txt":"Bank_Data.txt","text/tab-separated-values;charset=utf-8"));
+$("issues").addEventListener("click",()=>save("\ufeff"+X.toIssuesCSV(res,lang),lang==="de"?"Fehlerliste.csv":"Error_List.csv","text/csv;charset=utf-8"));
 $("tsv").addEventListener("click",()=>{
   const inc=$("incdup").checked, data=X.toTSV(res,lang,inc,$("outfmt").value), n=X.usableRows(res,inc).length;
   const fail=()=>message(t("copyfail"));

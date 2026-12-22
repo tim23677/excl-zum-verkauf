@@ -8,6 +8,7 @@ Where the spec leaves a choice open, the chosen reading is marked "SPEC:".
 
 import datetime
 import json
+import math
 import re
 import sys
 from fractions import Fraction
@@ -42,10 +43,21 @@ SYNONYMS = {  # dict order is the field assignment order
     "purpose": ["verwendungszweck", "purpose", "reference", "memo", "details",
                 "referenz"],
     "currency": ["währung", "waehrung", "currency"],
+    "txid": ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid",
+             "bankreferenz"],
 }
 
 SIGN_NEGATIVE = {"S", "SOLL", "D", "DR", "DEBIT", "-"}
 SIGN_POSITIVE = {"H", "HABEN", "C", "CR", "CREDIT", "+"}
+
+CODES = ("EUR|USD|GBP|CHF|JPY|CNY|SEK|NOK|DKK|PLN|CZK|HUF|RON|BGN|TRY|AUD|CAD|NZD|"
+         "HKD|SGD|INR|BRL|ZAR|MXN|KRW|AED|SAR|ILS|THB|RUB")
+CURRENCY = re.compile("[€$£¥]|" + CODES, re.IGNORECASE | re.ASCII)
+DOLLAR = {"USD", "AUD", "CAD", "NZD", "HKD", "SGD", "MXN"}
+YEN = {"JPY", "CNY"}
+MAX_ROWS = 500000
+BROKEN = ("unterminated", "swallowed")
+NEWLINES = re.compile(r"\r\n|\r|\n")
 
 REVERSAL_WORDS = ["STORNO", "RÜCKBUCHUNG", "RUECKBUCHUNG", "RÜCKLASTSCHRIFT",
                   "RUECKLASTSCHRIFT", "REVERSAL", "CHARGEBACK"]
@@ -91,53 +103,84 @@ def decode_windows_1252(data):
 
 # ---------------------------------------------------------------- CSV
 
+def swallows(cell, delimiter):
+    """True when a quoted cell holds a later line that starts like a booking."""
+    for line in NEWLINES.split(cell)[1:]:
+        match = re.match(r'"?[0-9]{1,4}[.\-/][0-9]{1,2}[.\-/][0-9]{1,4}"?', line)
+        if match and line[match.end():match.end() + 1] == delimiter:
+            return True
+    return False
+
+
 def parse_csv(text, delimiter, max_non_empty=None):
-    """Split text into records (lists of cells).
+    """Split text into records, returned as (cells, physical_line, flag).
 
     With max_non_empty, stop after that many non-empty records.
     """
     records = []
-    record = []
     non_empty = 0
     i = 0
+    line = 1
     length = len(text)
     while i < length:
-        # one field
-        parts = []
-        if text[i] == '"':
-            i += 1
-            while i < length:
-                if text[i] == '"':
-                    if i + 1 < length and text[i + 1] == '"':
-                        parts.append('"')
-                        i += 2
-                        continue
-                    i += 1  # closing quote
-                    break
-                parts.append(text[i])
+        begin = i
+        record = []
+        flag = ""
+        extra = 0
+        while True:
+            parts = []
+            if i < length and text[i] == '"':
                 i += 1
-        # unquoted field, or literal rest after a closing quote
-        start = i
-        while i < length and text[i] != delimiter and text[i] not in "\r\n":
+                closed = False
+                while i < length:
+                    if text[i] == '"':
+                        if i + 1 < length and text[i + 1] == '"':
+                            parts.append('"')
+                            i += 2
+                            continue
+                        i += 1
+                        closed = True
+                        break
+                    parts.append(text[i])
+                    i += 1
+                quoted = "".join(parts)
+                if not closed:
+                    flag = "unterminated"
+                elif swallows(quoted, delimiter):
+                    flag = "swallowed"
+                elif i < length and text[i] not in (delimiter, "\n", "\r"):
+                    flag = "quote"
+                if flag in BROKEN:
+                    break
+                extra += len(NEWLINES.findall(quoted))
+            start = i
+            while i < length and text[i] != delimiter and text[i] not in "\r\n":
+                i += 1
+            parts.append(text[start:i])
+            record.append("".join(parts))
+            if i < length and text[i] == delimiter:
+                i += 1
+                if i == length:
+                    record.append("")
+                else:
+                    continue
+            break
+        if flag in BROKEN:  # keep only the broken physical line, resume after it
+            i = begin
+            while i < length and text[i] not in "\r\n":
+                i += 1
+            record = text[begin:i].split(delimiter)
+            extra = 0
+        if text[i:i + 2] == "\r\n":
+            i += 2
+        elif i < length and text[i] in "\r\n":
             i += 1
-        parts.append(text[start:i])
-        record.append("".join(parts))
-
-        if i < length and text[i] == delimiter:
-            i += 1
-            if i == length:  # trailing delimiter: one more empty field
-                record.append("")
-            else:
-                continue
-        elif i < length:  # line end
-            i += 2 if text[i:i + 2] == "\r\n" else 1
-
-        records.append(record)
+        records.append((record, line, flag))
+        line += 1 + extra
         if not is_empty(record):
             non_empty += 1
             if max_non_empty is not None and non_empty >= max_non_empty:
                 return records
-        record = []
     return records
 
 
@@ -150,15 +193,17 @@ def detect_delimiter(text):
     best = ";"
     for candidate in DELIMITERS:
         frequency = {}
-        for record in parse_csv(text, candidate, max_non_empty=30):
+        for record, _, _ in parse_csv(text, candidate, max_non_empty=30):
             if not is_empty(record) and len(record) > 1:
                 frequency[len(record)] = frequency.get(len(record), 0) + 1
         if not frequency:
             continue
         cells, score = max(frequency.items(), key=lambda kv: (kv[1], kv[0]))
         # strictly greater only, so the earlier candidate wins a full tie
-        if best_key is None or (score, cells) > best_key:
-            best_key = (score, cells)
+        head = any(is_header_mapping(map_header(r))
+                   for r, _, _ in parse_csv(text, candidate, max_non_empty=30))
+        if best_key is None or (head, score, cells) > best_key:
+            best_key = (head, score, cells)
             best = candidate
     return best
 
@@ -230,6 +275,13 @@ def date_string(cell):
     return re.split(r"[ T]", trim(cell), maxsplit=1)[0]
 
 
+def plausible_evidence(matches):
+    """Which position holds a day above 12; implausible pairs decide nothing."""
+    pairs = [(int(m.group(1)), int(m.group(3))) for m in matches]
+    return (any(12 < a <= 31 and 1 <= b <= 12 for a, b in pairs),
+            any(12 < b <= 31 and 1 <= a <= 12 for a, b in pairs))
+
+
 def detect_date_order(cells):
     """Return (order, ambiguous)."""
     found = []
@@ -239,9 +291,12 @@ def detect_date_order(cells):
             found.append(match)
     if not found:
         return "YMD", False
-    if any(int(m.group(1)) > 12 for m in found):
+    first, second = plausible_evidence(found)
+    if first and second:
+        return "DMY", True
+    if first:
         return "DMY", False
-    if any(int(m.group(3)) > 12 for m in found):
+    if second:
         return "MDY", False
     return "DMY", found[0].group(2) != "."
 
@@ -283,8 +338,8 @@ def strip_amount(cell):
     makes the amount invalid.
     """
     value = trim(cell)
-    value = re.sub("[ \u00a0\u2007\u2009\u202f'€$£]", "", value)
-    value = re.sub(r"(?i:EUR|USD|GBP|CHF)", "", value, flags=re.ASCII)
+    value = re.sub("[ \u00a0\u2007\u2009\u202f'€$£¥]", "", value)
+    value = CURRENCY.sub("", value)
     if len(value) >= 2 and value[0] == "(" and value[-1] == ")":
         return value[1:-1], True
     if value[:1] in ("+", "-", "\u2212"):
@@ -328,27 +383,82 @@ def detect_decimal(cells):
     return ","
 
 
+def sign_mark(cell):
+    """Explicit sign written in the amount cell: "-", "+" or ""."""
+    value = re.sub("[ \u00a0\u2007\u2009\u202f'€$£¥]", "", trim(cell))
+    value = CURRENCY.sub("", value)
+    if len(value) >= 2 and value[0] == "(" and value[-1] == ")":
+        return "-"
+    for end in (value[:1], value[-1:]):
+        if end in ("-", "\u2212"):
+            return "-"
+        if end == "+":
+            return "+"
+    if value[-1:] in ("S", "s"):
+        return "-"
+    return "+" if value[-1:] in ("H", "h") else ""
+
+
 def row_amount(record, mapping, decimal):
-    """Return signed cents or None."""
+    """Return (signed cents or None, error code, raw amount cells)."""
     if "amount" in mapping:
-        cents = parse_amount(get_cell(record, mapping, "amount"), decimal)
+        raw = get_cell(record, mapping, "amount")
+        cents = parse_amount(raw, decimal)
         if "sign" not in mapping or cents is None:
-            return cents
+            return cents, "amount_invalid", [raw]
         marker = trim(get_cell(record, mapping, "sign")).upper()
         if marker in SIGN_NEGATIVE:
-            return -abs(cents)
+            if sign_mark(raw) == "+":
+                return None, "sign_conflict", [raw]
+            return -abs(cents), "amount_invalid", [raw]
         if marker in SIGN_POSITIVE:
-            return abs(cents)
+            if sign_mark(raw) == "-":
+                return None, "sign_conflict", [raw]
+            return abs(cents), "amount_invalid", [raw]
+        return None, "amount_invalid", [raw]
+    debit = trim(get_cell(record, mapping, "debit"))
+    credit = trim(get_cell(record, mapping, "credit"))
+    raws = [debit, credit]
+    out = parse_amount(debit, decimal) if debit else None
+    into = parse_amount(credit, decimal) if credit else None
+    if (debit and out is None) or (credit and into is None):
+        return None, "amount_invalid", raws
+    if into and out:
+        return None, "sign_conflict", raws
+    if into is not None and (into != 0 or out is None):
+        return (None, "sign_conflict", raws) if into < 0 else (into, "amount_invalid", raws)
+    if out is not None:
+        return -abs(out), "amount_invalid", raws
+    return None, "amount_invalid", raws
+
+
+def currency_name(token):
+    return {"€": "EUR", "EURO": "EUR", "£": "GBP"}.get(token, token)
+
+
+def currency_same(a, b):
+    return a == b or (a == "$" and b in DOLLAR) or (a == "¥" and b in YEN)
+
+
+def to_rate(value):
+    """None when empty, NaN when not a number."""
+    if value is None or value == "":
         return None
-    debit = get_cell(record, mapping, "debit")
-    credit = get_cell(record, mapping, "credit")
-    has_debit, has_credit = trim(debit) != "", trim(credit) != ""
-    if has_debit == has_credit:
-        return None
-    cents = parse_amount(credit if has_credit else debit, decimal)
-    if cents is None:
-        return None
-    return abs(cents) if has_credit else -abs(cents)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def valid_rate(rate):
+    value = to_rate(rate)
+    return value is None or 0 <= value <= 1
+
+
+def convert(cents, rate):
+    scaled = math.floor(rate * 1000000 + 0.5)
+    value = (abs(cents) * scaled * 2 + 1000000) // 2000000
+    return -value if cents < 0 else value
 
 
 # ---------------------------------------------------------------- rows
@@ -394,26 +504,36 @@ def run(data: bytes, options: dict | None = None) -> dict:
     delimiter = options.get("delimiter")
     if delimiter not in DELIMITERS:
         delimiter = detect_delimiter(text)
-    records = parse_csv(text, delimiter)
+    parsed = parse_csv(text, delimiter)
+    records = [p[0] for p in parsed]
 
     header = find_header(records, options)
     if header is None:
         return {"error": "no_header"}
     header_row, mapping = header
 
-    # SPEC: preamble counts only non-empty records before the header;
-    # skippedEmpty counts every empty record of the file.
+    if not options.get("recover"):
+        for _, line, flag in parsed:
+            if flag in BROKEN:
+                return {"error": "broken_quote", "line": line}
+
     preamble = sum(1 for r in records[:max(header_row, 0)] if not is_empty(r))
     skipped_empty = sum(1 for r in records if is_empty(r))
-    data_rows = [(index + 1, record) for index, record in enumerate(records)
+    data_rows = [(line, record, flag) for index, (record, line, flag) in enumerate(parsed)
                  if index > header_row and not is_empty(record)]
+    width = len(records[header_row]) if 0 <= header_row < len(records) else 0
+    max_rows = options.get("maxRows") or MAX_ROWS
+    used = options.get("used") or 0
+    if len(data_rows) + used > max_rows:
+        return {"error": "too_many_rows", "rows": len(data_rows), "used": used,
+                "max": max_rows, "parts": -(-len(data_rows) // max_rows)}
 
     if ("sign" not in mapping and "amount" in mapping and header_row >= 0
             and options.get("mapping") is None):
         index = mapping["amount"] + 1
         head = records[header_row]
         if index < len(head) and trim(head[index]) == "":
-            values = [trim(r[index]).upper() for _, r in data_rows
+            values = [trim(r[index]).upper() for _, r, _ in data_rows
                       if index < len(r)]
             values = [v for v in values if v]
             if values and all(v in ("S", "H") for v in values):
@@ -421,25 +541,44 @@ def run(data: bytes, options: dict | None = None) -> dict:
 
     date_order = options.get("dateOrder")
     date_ambiguous = False
+    date_conflict = False
     if date_order not in ("DMY", "MDY", "YMD"):
-        date_order, date_ambiguous = detect_date_order(
-            [get_cell(r, mapping, "date") for _, r in data_rows])
+        cells = [get_cell(r, mapping, "date") for _, r, _ in data_rows]
+        date_order, date_ambiguous = detect_date_order(cells)
+        parts = [m for m in (DATE_PARTS.fullmatch(date_string(c)) for c in cells)
+                 if m and len(m.group(1)) != 4]
+        date_conflict = all(plausible_evidence(parts))
 
     decimal = options.get("decimal")
     if decimal not in (",", "."):
         fields = ["amount"] if "amount" in mapping else ["debit", "credit"]
         decimal = detect_decimal(
-            [get_cell(r, mapping, f) for _, r in data_rows for f in fields])
+            [get_cell(r, mapping, f) for _, r, _ in data_rows for f in fields])
 
     base_currency = (options.get("baseCurrency") or "EUR").upper()
     rules = options.get("rules") or []
 
     rows = []
     seen_keys = set()
+    known = set(options.get("known") or [])
+    approved = set(options.get("approved") or [])
+    overrides = options.get("overrides") or {}
+    rates = options.get("fxRates") or {}
+    account = str(options.get("account") or "")
     pair_candidates = []  # (row, upper text) of valid non-reversal rows
-    for line, record in data_rows:
-        date = parse_date(get_cell(record, mapping, "date"), date_order)
-        cents = row_amount(record, mapping, decimal)
+    for line, record, flag in data_rows:
+        fix = overrides.get(str(line)) or {}
+        if "date" in fix:
+            raw_date = str(fix["date"])
+            iso = re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw_date)
+            date = parse_date(raw_date, "YMD" if iso else date_order)
+        else:
+            raw_date = get_cell(record, mapping, "date")
+            date = parse_date(raw_date, date_order)
+        if "amount" in fix:
+            cents, amount_code, raws = parse_amount(str(fix["amount"]), decimal), "amount_invalid", []
+        else:
+            cents, amount_code, raws = row_amount(record, mapping, decimal)
         raw_text = get_cell(record, mapping, "text")
         payer = get_cell(record, mapping, "payer")
         if cents is not None and cents > 0 and trim(payer) != "":
@@ -447,32 +586,71 @@ def run(data: bytes, options: dict | None = None) -> dict:
         description, inj_text = clean_text(raw_text)
         purpose, inj_purpose = clean_text(get_cell(record, mapping, "purpose"))
         inj = inj_text | inj_purpose
-        currency = trim(get_cell(record, mapping, "currency"))
-        currency = currency.upper().replace("€", "EUR")
+
+        found = trim(get_cell(record, mapping, "currency")).upper().replace("€", "EUR")
+        found = currency_name(found) if found else ""
+        conflict = False
+        for raw in raws:
+            for token in CURRENCY.findall(raw):
+                token = currency_name(token.upper())
+                if not found:
+                    found = token
+                elif currency_same(token, found):
+                    continue
+                elif currency_same(found, token):
+                    found = token
+                else:
+                    conflict = True
 
         errors = []
+        orig_cur, orig_cents = "", None
         if date is None:
             errors.append("date_invalid")
         if cents is None:
-            errors.append("amount_invalid")
+            errors.append(amount_code)
         elif cents == 0:
             errors.append("amount_zero")
-        if currency and currency != base_currency:
-            errors.append("currency")
+        if conflict:
+            errors.append("currency_conflict")
+        elif found and "amount" not in fix and not currency_same(found, base_currency):
+            rate = to_rate(rates.get(found))
+            if cents is not None and rate is not None and 0 < rate <= 100000:
+                orig_cur, orig_cents = found, cents
+                cents = convert(cents, rate)
+            else:
+                errors.append("currency")
+        if flag == "quote":
+            errors.append("quote")
+        if flag in BROKEN:
+            errors.append("broken_quote")
+        if width and flag not in BROKEN:
+            short = len(record) < width and any(i >= len(record) for i in mapping.values())
+            if short or any(trim(c) != "" for c in record[width:]):
+                errors.append("columns")
 
         haystack = (description + " " + purpose).upper()
+        rule = None
+        if date is not None and cents is not None and cents != 0:
+            rule = match_rule(rules, haystack, cents)
+            if rule is not None and not valid_rate(rule.get("rate")):
+                errors.append("rate_invalid")
 
-        dup = 0
+        dup, known_dup, approved_dup, key = 0, False, False, ""
         if date is not None and cents is not None:
-            key = (date, cents, haystack)
-            if key in seen_keys:
+            txid = trim(get_cell(record, mapping, "txid"))
+            key = account + "|" + (f"id|{txid}|{cents}" if txid else f"{date}|{cents}|{haystack}")
+            known_dup = key in known
+            if known_dup or key in seen_keys:
                 dup = 1
             seen_keys.add(key)
+            if dup and line in approved:
+                dup, known_dup, approved_dup = 0, False, True
 
         row = {"line": line, "date": date, "cents": cents,
                "text": description, "purpose": purpose, "cat": "",
                "rate": None, "net": None, "status": "ok", "dup": dup,
-               "inj": inj, "codes": [], "pairLine": None}
+               "inj": inj, "codes": [], "pairLine": None, "key": key,
+               "origCur": orig_cur, "origCents": orig_cents}
 
         reversal = any(word in haystack for word in REVERSAL_WORDS)
         if not errors:
@@ -490,20 +668,26 @@ def run(data: bytes, options: dict | None = None) -> dict:
 
         no_rule = False
         if not errors:
-            rule = match_rule(rules, haystack, cents)
             if rule is None:
                 no_rule = True
             else:
                 row["cat"] = rule.get("cat") or ""
-                if rule.get("rate") is not None:
-                    row["rate"] = rule["rate"]
-                    row["net"] = net_amount(cents, rule["rate"])
+                value = to_rate(rule.get("rate"))
+                if value is not None:
+                    row["rate"] = value
+                    row["net"] = net_amount(cents, value)
 
         warnings = []
         if dup:
-            warnings.append("dup")
+            warnings.append("dup_known" if known_dup else "dup")
+        if approved_dup:
+            warnings.append("dup_approved")
         if reversal:
             warnings.append("reversal")
+        if orig_cur:
+            warnings.append("converted")
+        if "date" in fix or "amount" in fix:
+            warnings.append("corrected")
         if no_rule:
             warnings.append("no_rule")
         if inj:
@@ -514,9 +698,10 @@ def run(data: bytes, options: dict | None = None) -> dict:
         row["codes"] = errors + warnings
         row["status"] = "error" if errors else "review" if warnings else "ok"
         if date is None:
-            row["rawDate"] = get_cell(record, mapping, "date")
+            row["rawDate"] = raw_date
         if cents is None:
-            row["rawAmount"] = (get_cell(record, mapping, "amount")
+            row["rawAmount"] = (str(fix["amount"]) if "amount" in fix
+                                else get_cell(record, mapping, "amount")
                                 + (" | " + get_cell(record, mapping, "sign") if "sign" in mapping else "")
                                 if "amount" in mapping
                                 else get_cell(record, mapping, "debit") + " | " + get_cell(record, mapping, "credit"))
@@ -531,9 +716,13 @@ def run(data: bytes, options: dict | None = None) -> dict:
         "dup": sum(r["dup"] for r in rows),
         "income": sum(r["cents"] for r in good if r["cents"] > 0),
         "expense": -sum(r["cents"] for r in good if r["cents"] < 0),
+        "checkedIncome": sum(r["cents"] for r in good if r["cents"] > 0 and not r["dup"]),
+        "checkedExpense": -sum(r["cents"] for r in good if r["cents"] < 0 and not r["dup"]),
     }
     return {"delimiter": delimiter, "dateOrder": date_order,
             "decimal": decimal, "dateAmbiguous": date_ambiguous,
+            "dateConflict": date_conflict,
+            "capacityWarning": len(rows) + used >= max_rows * 0.8,
             "headerRow": header_row, "preamble": preamble,
             "skippedEmpty": skipped_empty, "rows": rows, "totals": totals}
 

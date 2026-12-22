@@ -25,10 +25,12 @@ def render(lang: str) -> str:
     html = html.replace("__LANG__", lang)
     hashes = " ".join(
         "'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
-        for body in re.findall(r"<script>(.*?)</script>", html, re.S)
+        for body in re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
     )
-    csp = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; connect-src 'none'; "
-           "img-src 'none'; form-action 'none'; base-uri 'none'")
+    style = "'sha256-%s'" % base64.b64encode(hashlib.sha256(
+        re.search(r"<style>(.*?)</style>", html, re.S).group(1).encode()).digest()).decode()
+    csp = (f"default-src 'none'; script-src {hashes}; style-src {style}; worker-src blob:; "
+           "connect-src 'none'; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'")
     return html.replace("__CSP__", csp)
 
 
