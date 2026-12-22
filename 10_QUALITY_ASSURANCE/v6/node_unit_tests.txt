@@ -2,259 +2,259 @@ TAP version 13
 # Subtest: invoice numbers are found in every usual spelling and never invented
 ok 1 - invoice numbers are found in every usual spelling and never invented
   ---
-  duration_ms: 3.034541
+  duration_ms: 3.095455
   type: 'test'
   ...
 # Subtest: payments of invoices
 ok 2 - payments of invoices
   ---
-  duration_ms: 2.39021
+  duration_ms: 2.476048
   type: 'test'
   ...
 # Subtest: settled invoices: refund, chargeback, second payment
 ok 3 - settled invoices: refund, chargeback, second payment
   ---
-  duration_ms: 0.501593
+  duration_ms: 0.343723
   type: 'test'
   ...
 # Subtest: amount and name
 ok 4 - amount and name
   ---
-  duration_ms: 0.428251
+  duration_ms: 0.566061
   type: 'test'
   ...
 # Subtest: expenses that are already recorded are only marked as paid
 ok 5 - expenses that are already recorded are only marked as paid
   ---
-  duration_ms: 1.225926
+  duration_ms: 1.163191
   type: 'test'
   ...
 # Subtest: movements without effect on the result
 ok 6 - movements without effect on the result
   ---
-  duration_ms: 0.563881
+  duration_ms: 1.293989
   type: 'test'
   ...
 # Subtest: category rules come last and need a rate to be likely
 ok 7 - category rules come last and need a rate to be likely
   ---
-  duration_ms: 0.457742
+  duration_ms: 0.428123
   type: 'test'
   ...
 # Subtest: tax is rounded half up and exact for very large amounts
 ok 8 - tax is rounded half up and exact for very large amounts
   ---
-  duration_ms: 0.114193
+  duration_ms: 0.129346
   type: 'test'
   ...
 # Subtest: hints state facts from the data only
 ok 9 - hints state facts from the data only
   ---
-  duration_ms: 1.173458
+  duration_ms: 1.246612
   type: 'test'
   ...
 # Subtest: session: search, filters, sorting and paging
 ok 10 - session: search, filters, sorting and paging
   ---
-  duration_ms: 5.440498
+  duration_ms: 5.657313
   type: 'test'
   ...
 # Subtest: session: undo restores everything, redo repeats it
 ok 11 - session: undo restores everything, redo repeats it
   ---
-  duration_ms: 2.667736
+  duration_ms: 3.346743
   type: 'test'
   ...
 # Subtest: session: rules respect manual changes, files can be removed and read again
 ok 12 - session: rules respect manual changes, files can be removed and read again
   ---
-  duration_ms: 2.314797
+  duration_ms: 3.529346
   type: 'test'
   ...
 # Subtest: session without a workbook explains what is missing
 ok 13 - session without a workbook explains what is missing
   ---
-  duration_ms: 2.261837
+  duration_ms: 2.410186
   type: 'test'
   ...
 # Subtest: exports: text stays text, numbers follow the chosen format
 ok 14 - exports: text stays text, numbers follow the chosen format
   ---
-  duration_ms: 48.165918
+  duration_ms: 46.851157
   type: 'test'
   ...
 # Subtest: notes and safe text
 ok 15 - notes and safe text
   ---
-  duration_ms: 0.419335
+  duration_ms: 0.319051
   type: 'test'
   ...
 # Subtest: worker interface: order, errors and progress
 ok 16 - worker interface: order, errors and progress
   ---
-  duration_ms: 7.241517
+  duration_ms: 7.219041
   type: 'test'
   ...
 # Subtest: invoice and credit note paid in one amount settle both
 ok 17 - invoice and credit note paid in one amount settle both
   ---
-  duration_ms: 0.307834
+  duration_ms: 0.450182
   type: 'test'
   ...
 # Subtest: numbers that differ only in separators are never mixed up
 ok 18 - numbers that differ only in separators are never mixed up
   ---
-  duration_ms: 0.22503
+  duration_ms: 0.286237
   type: 'test'
   ...
 # Subtest: a plain number needs a fitting amount or name
 ok 19 - a plain number needs a fitting amount or name
   ---
-  duration_ms: 0.271076
+  duration_ms: 0.135234
   type: 'test'
   ...
 # Subtest: entries made by hand are not booked again without a question
 ok 20 - entries made by hand are not booked again without a question
   ---
-  duration_ms: 0.3765
+  duration_ms: 0.431152
   type: 'test'
   ...
 # Subtest: a rule never hides an open invoice with the same amount
 ok 21 - a rule never hides an open invoice with the same amount
   ---
-  duration_ms: 1.121236
+  duration_ms: 0.228994
   type: 'test'
   ...
 # Subtest: converted amounts are not turned into cash discount
 ok 22 - converted amounts are not turned into cash discount
   ---
-  duration_ms: 0.255307
+  duration_ms: 0.25578
   type: 'test'
   ...
 # Subtest: money back lowers the side it belongs to
 ok 23 - money back lowers the side it belongs to
   ---
-  duration_ms: 0.351339
+  duration_ms: 0.303497
   type: 'test'
   ...
 # Subtest: texts keep their identity through the formula protection
 ok 24 - texts keep their identity through the formula protection
   ---
-  duration_ms: 0.177378
+  duration_ms: 0.192764
   type: 'test'
   ...
 # Subtest: damaged files with very many open tags or quotes end quickly
 ok 25 - damaged files with very many open tags or quotes end quickly
   ---
-  duration_ms: 49.515024
+  duration_ms: 49.535812
   type: 'test'
   ...
 # Subtest: session: file without header, account names like __proto__, invoice errors without side effects
 ok 26 - session: file without header, account names like __proto__, invoice errors without side effects
   ---
-  duration_ms: 0.688836
+  duration_ms: 5.499937
   type: 'test'
   ...
 # Subtest: candidates, unclear suppliers and reserved items
 ok 27 - candidates, unclear suppliers and reserved items
   ---
-  duration_ms: 0.519377
+  duration_ms: 0.583493
   type: 'test'
   ...
 # Subtest: hints: exact limits
 ok 28 - hints: exact limits
   ---
-  duration_ms: 0.300639
+  duration_ms: 0.312158
   type: 'test'
   ...
 # Subtest: texts at the Excel limit and UTF-16 files
 ok 29 - texts at the Excel limit and UTF-16 files
   ---
-  duration_ms: 4.029649
+  duration_ms: 5.101715
   type: 'test'
   ...
 # Subtest: equal instalments: an entry made by hand for the same invoice is asked about, for another one not
 ok 30 - equal instalments: an entry made by hand for the same invoice is asked about, for another one not
   ---
-  duration_ms: 0.370668
+  duration_ms: 0.320049
   type: 'test'
   ...
 # Subtest: the longest invoice number wins
 ok 31 - the longest invoice number wins
   ---
-  duration_ms: 0.373976
+  duration_ms: 3.445823
   type: 'test'
   ...
 # Subtest: refund amount of a settled invoice, smallest amounts, entries of the same day
 ok 32 - refund amount of a settled invoice, smallest amounts, entries of the same day
   ---
-  duration_ms: 0.443251
+  duration_ms: 0.439541
   type: 'test'
   ...
 # Subtest: OFX amounts and leap days
 ok 33 - OFX amounts and leap days
   ---
-  duration_ms: 2.546041
+  duration_ms: 1.585196
   type: 'test'
   ...
 # Subtest: the workbook is read completely
 ok 34 - the workbook is read completely
   ---
-  duration_ms: 57.451029
+  duration_ms: 66.32894
   type: 'test'
   ...
 # Subtest: proposals, decisions, filters and totals
 ok 35 - proposals, decisions, filters and totals
   ---
-  duration_ms: 53.815575
+  duration_ms: 52.594495
   type: 'test'
   ...
 # Subtest: editing, undo and redo change exactly the chosen rows
 ok 36 - editing, undo and redo change exactly the chosen rows
   ---
-  duration_ms: 34.826138
+  duration_ms: 30.702559
   type: 'test'
   ...
 # Subtest: an invoice is not settled twice, also over several files and after a decision by hand
 ok 37 - an invoice is not settled twice, also over several files and after a decision by hand
   ---
-  duration_ms: 50.496814
+  duration_ms: 37.365646
   type: 'test'
   ...
 # Subtest: plan and written workbook agree in every field
 ok 38 - plan and written workbook agree in every field
   ---
-  duration_ms: 209.955588
+  duration_ms: 158.480038
   type: 'test'
   ...
 # Subtest: supplier credit notes and refunds are written on their own side
 ok 39 - supplier credit notes and refunds are written on their own side
   ---
-  duration_ms: 143.452603
+  duration_ms: 128.858209
   type: 'test'
   ...
 # Subtest: a decision to leave a transaction out survives new rules and undo restores the question
 ok 40 - a decision to leave a transaction out survives new rules and undo restores the question
   ---
-  duration_ms: 14.614561
+  duration_ms: 25.30663
   type: 'test'
   ...
 # Subtest: refund amounts, private contributions, texts and currency are written exactly
 ok 41 - refund amounts, private contributions, texts and currency are written exactly
   ---
-  duration_ms: 112.98499
+  duration_ms: 131.221516
   type: 'test'
   ...
 # Subtest: currencies: the workbook decides the base, open questions are listed, the log holds what was not taken
 ok 42 - currencies: the workbook decides the base, open questions are listed, the log holds what was not taken
   ---
-  duration_ms: 1.41739
+  duration_ms: 1.756729
   type: 'test'
   ...
 # Subtest: changing the category keeps the posting the user has chosen; a payment needs no category
 ok 43 - changing the category keeps the posting the user has chosen; a payment needs no category
   ---
-  duration_ms: 12.178657
+  duration_ms: 14.561792
   type: 'test'
   ...
 1..43
@@ -265,4 +265,4 @@ ok 43 - changing the category keeps the posting the user has chosen; a payment n
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2088.749606
+# duration_ms 2109.030025

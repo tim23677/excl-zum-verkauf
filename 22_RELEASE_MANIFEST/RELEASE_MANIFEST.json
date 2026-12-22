@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro",
  "version": "6.0.0",
- "source_commit": "50425e346572fbdbbec2dd88c9f6f24f03a03512",
- "source_commit_time": "2026-12-22T22:02:24+00:00",
+ "source_commit": "62b01c75d418f3d4ecb126afa58ebde0c0894907",
+ "source_commit_time": "2026-12-22T22:19:01+00:00",
  "source_changed_after_commit": [],
- "source_fingerprint": "e88bbf29058ea4e3832a0228bc37ac4a3951614c71042533eb778f9e8d0dae8c",
+ "source_fingerprint": "71c6168d8debc1a55cd2c99a15259f52f964991325d949fd342c313206b18b52",
  "regression_suite": "passed",
  "tools": {
   "python": "3.13.18",
@@ -74,16 +74,16 @@
   },
   {
    "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip",
-   "bytes": 113778526,
-   "sha256": "b329657e34267830878298755c718dfe16c3a71590854058676b634c7dd4107a",
+   "bytes": 113776853,
+   "sha256": "7c5b8ffec2559e148306b8e61e6fd88dbf56151a7f9be28721650fda180be9b5",
    "parts": [
     {
      "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip.part01",
-     "sha256": "70b101d3d54a22a71ac76fb56cdc5214c29862f12039a7fc081c6719a4896b7e"
+     "sha256": "b3d4a85e9e39a562a70bfe773cbc77b427a6ab01a4bdb79529b85731e4399c18"
     },
     {
      "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip.part02",
-     "sha256": "e1affe6b6cd41357e4952923f5e144dbb4967a82bd25a6d29f14231f2a37d9cf"
+     "sha256": "e1f39e0e9d534794ae5f139ea51ad417ce2a40754492c0ad03608e15b02d6cce"
     }
    ]
   },
