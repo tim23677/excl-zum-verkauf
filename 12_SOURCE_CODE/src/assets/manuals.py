@@ -333,6 +333,11 @@ def manual(ed, lg, sheets, logo, outdir):
         "Open the dashboard, then review the “Data Quality” sheet: it counts findings and tells you what to do."]
     for i, t in enumerate(qs, 1):
         s.append(Paragraph(t, ST["b"], bulletText=f"{i}."))
+    s.append(P("Das Blatt „Einrichtung“ zeigt, welche ersten Schritte noch offen sind, und verlinkt zur passenden Stelle. Weicht Ihr Geschäftsjahr vom Kalenderjahr ab, tragen Sie in den „Einstellungen“ den ersten Monat ein (1–12). Das Berichtsjahr ist dann das Jahr, in dem das Geschäftsjahr beginnt; Monats-, Quartals- und Jahresauswertungen folgen dem Geschäftsjahr. Die Budgetspalten „Monat 1“ bis „Monat 12“ sind die Monate des Geschäftsjahres."
+               if de else "The “Setup” sheet shows which first steps are still open and links to the right place. If your fiscal year differs from the calendar year, enter its first month (1–12) in “Settings”. The reporting year is then the year in which the fiscal year starts; monthly, quarterly and yearly reports follow the fiscal year. The budget columns “Month 1” to “Month 12” are the months of the fiscal year."))
+    if ed in ("pro", "ultimate"):
+        s.append(P("Bankimport mit mehreren Konten: Im Import-Assistenten je Datei eine Kontobezeichnung eintragen. Das Blatt „Bankdaten“ führt Konto, Originalbetrag, Währung und Kurs; die „Bankauswertung“ lässt sich auf ein Konto filtern. Fremdwährungen werden nur mit den von Ihnen eingegebenen Kursen umgerechnet; Kursgewinne und -verluste werden nicht berechnet. Gebühren (z. B. bei Zahlungsdiensten) können als eigene Zeile übernommen werden – nur ankreuzen, wenn die Betragsspalte der Bruttobetrag ist, sonst zählt die Gebühr doppelt."
+                   if de else "Bank import with several accounts: enter an account label per file in the Import Assistant. “Bank Data” keeps account, original amount, currency and rate; “Bank Analysis” can be filtered to one account. Foreign currencies are converted only with the rates you enter; exchange gains and losses are not calculated. Fees (e.g. payment services) can be taken over as separate rows – tick this only if the amount column is the gross amount, otherwise the fee counts twice."))
     s.append(P("Zeiträume: „Gesamtes Jahr“ enthält alle Buchungen des Berichtsjahres, „Ist bis Stichtag“ nur Buchungen bis zum Stichtag. Bleibt der Stichtag leer, gilt das heutige Datum."
                if de else "Periods: “Full year” contains all entries of the reporting year, “Actual to as-of date” only entries up to the as-of date. If the as-of date is empty, today's date applies.", "note"))
 
@@ -458,13 +463,13 @@ def quickstart(lg, logo, outdir):
     s.append(P("In 5 Minuten startklar" if de else "Ready in 5 minutes", "h1"))
     steps = (["Datei wählen: „…_blank.xlsx“ ist leer und für Ihre Daten gedacht, „…_demo.xlsx“ enthält erfundene Beispieldaten zum Ausprobieren. Dateien mit „industry“ im Namen sind Branchen-Demos.",
               "Datei kopieren und unter eigenem Namen speichern. Das Original bleibt als Sicherung erhalten.",
-              "Blatt „Einstellungen“ ausfüllen (gelbe Felder): Firmenname, Berichtsjahr, Stichtag, Kassenbestand mit Anfangsdatum.",
+              "Blatt „Einrichtung“ öffnen und die offenen Schritte abarbeiten (Firmenname, Berichtsjahr, Kassenbestand mit Anfangsdatum, erste Buchungen).",
               "Einnahmen und Ausgaben erfassen, jeweils unter der letzten Tabellenzeile. Graue Spalten nicht überschreiben.",
               "Dashboard ansehen und im Blatt „Datenqualität“ prüfen, ob Hinweise offen sind.",
               "Regelmäßig sichern: Kopie mit Datum im Dateinamen anlegen."] if de else
              ["Choose a file: “…_blank.xlsx” is empty and meant for your data, “…_demo.xlsx” contains invented sample data to try things out. Files with “industry” in the name are industry demos.",
               "Copy the file and save it under your own name. The original stays as a backup.",
-              "Fill in the “Settings” sheet (yellow cells): company name, reporting year, as-of date, cash balance with opening date.",
+              "Open the “Setup” sheet and work through the open steps (company name, reporting year, cash balance with opening date, first entries).",
               "Record income and expenses, each below the last table row. Do not overwrite grey columns.",
               "Look at the dashboard and check the “Data Quality” sheet for open findings.",
               "Back up regularly: save a copy with the date in the file name."])

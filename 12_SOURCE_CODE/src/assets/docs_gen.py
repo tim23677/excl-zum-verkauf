@@ -76,6 +76,22 @@ FREE = [
 ]
 
 
+# prices opened on the product page itself on PRICES_CHECKED (some pages served from the search service's stored copy)
+VERIFIED = [
+    ("Digistore24", "Excel Tool: RS Controlling System für EÜR", "159,00 €", "https://www.digistore24.com/add/281527"),
+    ("Digistore24", "Finanzmanagement Paket mit 15 Excel Vorlagen", "163,19 €", "https://www.digistore24.com/add/251568"),
+    ("FinancialAha", "Small Business Ultimate Pack (10 Vorlagen)", "$109 (Seite nennt $250 regulär); Einzelvorlagen $19–29", "https://www.financialaha.com/de/spreadsheet-templates/small-business-ultimate-pack/"),
+    ("Payhip", "The Ultimate Financial Dashboard", "$15.00", "https://payhip.com/b/kPFKw"),
+]
+
+NAME_HITS = [
+    ("OPTIVANCE LTD, Liverpool (Companies House 16422478), IT- und Unternehmensberatung, gegründet 2025", "https://find-and-update.company-information.service.gov.uk/company/16422478"),
+    ("Optivance Construction GmbH, Düsseldorf (HRB 109772), laut Registerdienst in Liquidation", "https://www.registercheck.de/companies/optivance-construction-gmbh"),
+    ("US-Marke OPTIVANCE (Reg. 6630828), Global Distribution Partners Pty Ltd, Pharma-Klasse", "https://www.trademarkia.com/optivance-79301979"),
+    ("Optivance, Australien, Nahrungsergänzung/Babynahrung", "https://www.optivance.com.au"),
+]
+
+
 def market(out, facts):
     rows = [["Nr", "Plattform", "Produkt (Titel laut Fundstelle)", "Preis laut Fundstelle", "URL der Trefferseite", "Abruf"]]
     for i, (p, t, pr, u) in enumerate(MARKET, 1):
@@ -93,6 +109,9 @@ def market(out, facts):
              "Eine Trefferseite zeigt teils auch ähnliche Artikel; dann steht dieselbe URL in mehreren Zeilen und führt nicht direkt zum genannten Artikel. "
              "Es werden keine Verkaufszahlen, Bewertungen oder Suchvolumina behauptet; solche Daten liegen nicht vor.", "",
              f"Erfasst: {len(MARKET)} kostenpflichtige Vergleichsprodukte und {len(FREE)} kostenlose Angebote (zusammen {n}). Tabelle: `comparable_products.csv` (Trennzeichen Semikolon).", "",
+             f"## Am {PRICES_CHECKED} auf den Produktseiten geöffnet", "",
+             *[f"- {p}: {t} – {pr} ({u})" for p, t, pr, u in VERIFIED], "",
+             "Damit liegen auch Einzelprodukte deutlich über 100 € im Markt (deutschsprachige Controlling-Werkzeuge).", "",
              "## Beobachtungen (nur aus den erfassten Fundstellen)", "",
              "- Einfache Einnahmen-/Ausgaben- und Rechnungs-Tracker liegen bei den erfassten Angeboten überwiegend zwischen ca. 3 und 25 (Währungseinheiten laut Fundstelle).",
              "- Cashflow-/Forecast-Modelle mit Dashboard liegen bei den erfassten Angeboten zwischen ca. 20 und 112; die teuersten erfassten Angebote (ca. 93 bis 112) sind 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.",
@@ -107,10 +126,17 @@ def market(out, facts):
              "Das sind Annahmen, keine belegte Zahlungsbereitschaft. Empfehlung: zum Start bei diesen Preisen bleiben, Verkäufe, Rückfragen und Rückgaben selbst messen und erst danach anpassen. "
              "Keine erfundenen Rabatte, keine künstliche Verknappung, keine Streichpreise ohne tatsächlichen früheren Preis. Business-Team-Lizenz: Preis ist vom Verkäufer festzulegen (offen).", "",
              "## Grenzen dieser Recherche", "",
-             "- Wenige Suchanfragen, nur Suchauszüge; die Produktseiten wurden nicht einzeln geöffnet.",
+             "- Wenige Suchanfragen; nur die oben genannten Produktseiten wurden einzeln geöffnet, alle anderen Preise sind Suchauszüge.",
              "- Keine Aussage über Funktionsumfang der Wettbewerber über die Titel/Auszüge hinaus.",
              "- Vor Veröffentlichung Preise stichprobenartig neu prüfen."]
     w(os.path.join(d, "market_research_and_pricing.md"), "\n".join(lines))
+    w(os.path.join(d, "name_research.md"), "\n".join([
+        "# Vorläufige Namensrecherche „Optivance“", "",
+        f"Stand {PRICES_CHECKED}. Nur eine Web-Suche – **keine** Registerrecherche bei DPMA, EUIPO oder WIPO und keine Rechtsberatung.", "",
+        "## Fundstellen", "", *[f"- {t}: {u}" for t, u in NAME_HITS], "",
+        "## Einschätzung", "",
+        "Der Name ist nicht frei von Vorbenutzung. Besonders die britische IT-Beratung liegt nah am Geschäftsfeld. Ob ein Konflikt besteht, hängt von Marken, "
+        "Klassen und Ländern ab. Empfehlung: vor dem Verkauf in DPMAregister und EUIPO TMview suchen und anwaltlich prüfen lassen oder einen anderen Namen wählen."]))
     return n
 
 
@@ -265,9 +291,14 @@ Behoben (Import-Assistent):
 - Ungültige Steuersätze (z. B. -100 %) erzeugen keine gültigen Zeilen.
 - Verschluckte Zeilen durch fehlende Anführungszeichen, Saldozeilen, vorgemerkte/abgelehnte Umsätze und Platzhalter-Referenzen werden erkannt; Gebühren werden gemeldet (nicht automatisch gebucht).
 - Gemischte Datumsformate sperren die Übernahme; Zeilennummern sind echte Dateizeilen.
-- Textexport hat jetzt wie das Blatt 10 Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
+- Textexport und Blatt haben dieselben Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
 
 Neu:
+- Frei wählbarer Beginn des Geschäftsjahres; Monats-, Quartals- und Jahresauswertungen folgen ihm.
+- Blatt „Einrichtung“ mit Fortschrittsanzeige in allen Editionen; Startseite nach Themen gegliedert.
+- Mehrere Bankkonten (Kontobezeichnung je Datei), Konto, Originalbetrag, Währung und Kurs im Blatt „Bankdaten“ (14 Spalten), Kontofilter und Summen je Konto in der Bankauswertung.
+- Gebühren wahlweise als eigene Buchungszeile.
+- Browsertests in Chromium, Firefox und WebKit; Videos mit selbst erzeugter Hintergrundmusik.
 - Mehrere Dateien, Importregister, Importprofile, Freigaben und Korrekturen mit Änderungsprotokoll, Suche, Fehlerliste, Saldenabstimmung, Kurse, Fortschritt und Abbruch, strengere Content-Security-Policy.
 
 ## 5.0.0
@@ -449,20 +480,24 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
     w(os.path.join(out, "16_OPEN_ITEMS", "OPEN_ITEMS.md"), """
 # Offene Punkte
 
-1. **Microsoft Excel nicht getestet.** Alle Ergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen mit Strg+V aus dem Import-Assistenten in Excel ist ungetestet.
-2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand. Zwischenablage, Ziehen-und-Ablegen und das Laden von Profilen sind nicht automatisch getestet.
-3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
-4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
-5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
-6. **Videos ohne Sprecher** (nur selbst erzeugte Hintergrundmusik), Untertitel als SRT (DE/EN).
-7. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
-8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
-9. **Marken-/Namensrecherche** nicht durchgeführt.
-10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
-11. **Release-Blocker: Repository ist öffentlich** und enthält noch die bezahlten Kunden-ZIPs von V4/V5 (auch in der Git-Historie). Jeder kann sie kostenlos laden. Manueller Schritt für den Inhaber: GitHub → Settings → General → Danger Zone → Change visibility → Private. V6-Pakete werden nicht ins Repository geschrieben.
-12. **Gebührenspalten** (z. B. PayPal) werden gemeldet, aber nicht als eigene Buchung erzeugt. Saldo- und Status-Erkennung arbeitet mit festen deutschen und englischen Begriffen.
-13. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.
-14. **Nicht umgesetzt:** Einrichtungsassistent, abweichende Geschäftsjahre, mehrere Konten in der Arbeitsmappe, Fremdwährungsbuchführung in der Arbeitsmappe (der Assistent rechnet nur mit eingegebenen Kursen um), Überarbeitung des Mappen-Designs, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
+## Nur durch den Verkäufer lösbar
+
+1. **Microsoft Excel nicht getestet.** Alle Rechenergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen aus dem Import-Assistenten in Excel ist ungetestet. Das ist ein Verkaufsblocker.
+2. **Release-Blocker: Repository ist öffentlich** und enthält noch die bezahlten Kunden-ZIPs von V4/V5 (auch in der Git-Historie). Manueller Schritt: GitHub → Settings → General → Danger Zone → Change visibility → Private. V6-Pakete werden nicht ins Repository geschrieben.
+3. **Rechtstexte sind Entwürfe;** Prüfung, Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen.
+4. **Name „Optivance“ wird bereits von anderen verwendet** (siehe 11_MARKET_RESEARCH/name_research.md). Vor dem Verkauf rechtlich prüfen lassen oder umbenennen.
+5. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
+6. **Kein Nutzertest** mit Kunden oder echten Bankexporten; alle Testdaten sind synthetisch.
+
+## Technische Grenzen
+
+7. Der Import-Assistent ist automatisiert in Chromium, Firefox und WebKit geprüft, nicht von Hand in Edge oder Safari.
+8. Bei 500.000 Zeilen stockt die Oberfläche knapp eine Sekunde; der Speicherbedarf ist hoch. Große Arbeitsmappen speichern langsam (LibreOffice: ca. 8 s bei 100.000 Bankzeilen).
+9. Videos ohne Sprecher (nur selbst erzeugte Hintergrundmusik). Eine Sprecherstimme bräuchte einen kostenpflichtigen Dienst oder eine eigene Aufnahme.
+10. Fremdwährungen werden mit eingegebenen Kursen umgerechnet; keine Kursgewinne/-verluste, keine Fremdwährungsbuchführung.
+11. Bankdaten werden bewusst nicht automatisch gebucht; Unternehmensgesundheit liest nur die Buchungstabellen.
+12. Saldo- und Status-Erkennung arbeitet mit festen deutschen und englischen Begriffen.
+13. Nicht umgesetzt: Power Query/Power Pivot und eine zusätzliche installierbare Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
 """)
     w(os.path.join(out, "00_EXECUTIVE_SUMMARY", "README_START_HERE.md"), """
 # Optivance Business Control Pro V6 – Verkäuferpaket (Release Candidate)
