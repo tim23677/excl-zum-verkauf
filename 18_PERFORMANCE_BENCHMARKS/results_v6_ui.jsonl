@@ -1,0 +1,9 @@
+{"gap_ms": 42, "total_ms": 453, "n": 10000, "rep": 0}
+{"gap_ms": 39, "total_ms": 438, "n": 10000, "rep": 1}
+{"gap_ms": 56, "total_ms": 400, "n": 10000, "rep": 2}
+{"gap_ms": 139, "total_ms": 1039, "n": 100000, "rep": 0}
+{"gap_ms": 157, "total_ms": 1071, "n": 100000, "rep": 1}
+{"gap_ms": 153, "total_ms": 1054, "n": 100000, "rep": 2}
+{"gap_ms": 933, "total_ms": 3974, "n": 500000, "rep": 0}
+{"gap_ms": 709, "total_ms": 3659, "n": 500000, "rep": 1}
+{"gap_ms": 724, "total_ms": 3262, "n": 500000, "rep": 2}

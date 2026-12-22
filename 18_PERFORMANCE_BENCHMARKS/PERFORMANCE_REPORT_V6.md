@@ -15,10 +15,29 @@ Gemessen am 2026-12-22 mit `12_SOURCE_CODE/src/tests/bench_import.js`: Node 22.2
 | 250.000 | 12.61 | 1272.9 (1248.5–1345.3) | 1589.8 (1508.2–1747.7) | 230.7 (213.6–311.9) | 257.9 (255.9–356.3) | 4680.3 (4678–5251.3) | 5142.7 (5087.2–5223.5) | 6273 → 7069 (+13 %) | 1744 → 1813 | 1.26 |
 | 500.000 | 25.33 | 2333.8 (2315.6–2482.8) | 2603.9 (2574–3169.4) | 468.8 (450.4–766.9) | 503.7 (478.4–853) | 9266.8 (8633.3–9569.2) | 9482.6 (8577.9–9509.5) | 12295 → 12887 (+5 %) | 3125 → 3422 | 1.25 |
 
-## Nicht gemessen
-- V4: enthält keinen Import-Assistenten, ein Vergleich unter gleichen Bedingungen ist nicht möglich.
-- Kategorisierung und Dublettenprüfung einzeln (sie sind Teil von „Import“).
-- Reaktionsfähigkeit der Oberfläche und Laufzeit im Browser; Öffnen, Neuberechnen und Speichern der V6-Mappen. Die V5-Mappenwerte in `PERFORMANCE_REPORT.md` wurden für V6 nicht wiederholt (Änderung am Generator: Filterbereich und Versionsstand).
-- Microsoft Excel.
+## Arbeitsmappe Professional mit Bankdaten (LibreOffice 24.2, Median aus 3 Läufen)
+Rohdaten: results_v6_workbook.jsonl · Werkzeug: bench.py --version v6
 
-Bei 500.000 Zeilen belegt die Engine in Node über 3 GB. Auf schwächeren Rechnern kann ein Browser dabei abbrechen; das wurde nicht geprüft.
+| Bankzeilen | Dateigröße | Öffnen | Neu berechnen | Eingabe ändern | Speichern | Speicher (Spitze) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1.000 | 0,2 MB | 0,96 s | 0,18 s | 0,02 s | 1,1 s | 464 MB |
+| 10.000 | 0,6 MB | 0,99 s | 0,26 s | 0,06 s | 1,6 s | 489 MB |
+| 100.000 | 4,3 MB | 2,7 s | 0,85 s | 0,51 s | 7,7 s | 689 MB |
+
+Gemessen in LibreOffice, **nicht** in Excel. 500.000 Zeilen in der Arbeitsmappe wurden nicht gemessen.
+
+## Reaktionsfähigkeit des Import-Assistenten (headless Chromium, 3 Läufe)
+Längste Pause zwischen zwei Bildaktualisierungen während der Verarbeitung; Rohdaten: results_v6_ui.jsonl · Werkzeug: ui_resp.py
+
+| Zeilen | Gesamtdauer | längste Pause |
+|---:|---:|---:|
+| 10.000 | 0,4–0,5 s | 39–56 ms |
+| 100.000 | 1,0–1,1 s | 139–157 ms |
+| 500.000 | 3,3–4,0 s | 709–933 ms |
+
+Bei 500.000 Zeilen stockt die Oberfläche also knapp eine Sekunde (Übergabe der Ergebnisse und Aufbau der Ansicht).
+
+## Nicht gemessen
+- Microsoft Excel (nicht verfügbar)
+- Dubletten- und Kategorisierungszeit einzeln (in „Einlesen und kategorisieren“ enthalten)
+- Arbeitsmappe mit 500.000 Bankzeilen

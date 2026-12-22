@@ -79,7 +79,7 @@ def environment():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", choices=["v4", "v5"], required=True)
+    ap.add_argument("--version", choices=["v4", "v5", "v6"], required=True)
     ap.add_argument("--sizes", required=True)
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--timeout", type=int, default=900)
@@ -95,7 +95,7 @@ def main():
             src = os.path.join(REPO, "12_SOURCE_CODE", "src", "generator")
         for n in (int(x) for x in a.sizes.split(",")):
             book, data = os.path.join(tmp, f"{a.version}_{n}.xlsx"), ""
-            if a.version == "v5":
+            if a.version != "v4":
                 csv, data = os.path.join(tmp, f"{n}.csv"), os.path.join(tmp, f"{n}.json")
                 write_csv(bank_rows(n), csv)
                 child(["node", os.path.join(HERE, "bench_engine.js"), ENGINE, csv, data], a.timeout)
@@ -104,7 +104,7 @@ def main():
                 rec = {"version": a.version, "n": n, "rep": rep, "build_s": info["build_s"], "formulas": info["formulas"], "env": env,
                        "utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
                 try:
-                    if a.version == "v5":
+                    if a.version != "v4":
                         rec["engine"] = child(["node", os.path.join(HERE, "bench_engine.js"), ENGINE, csv], a.timeout)
                     rec["office"] = child([sys.executable, os.path.join(HERE, "lobench.py"), book, info["sheet"], info["cell"]], a.timeout)
                 except subprocess.TimeoutExpired:
