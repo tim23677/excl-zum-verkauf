@@ -11,8 +11,9 @@ Grundlage: Commit `f8505c9` (V5). Ordner, die der Build vollständig erzeugt, si
 
 ## 00_EXECUTIVE_SUMMARY
 
-2 geändert
+2 geändert, 1 neu
 
+- neu: `00_EXECUTIVE_SUMMARY/CHANGED_FILES_V5_V6.md`
 - geändert: `00_EXECUTIVE_SUMMARY/FINAL_REPORT.md`
 - geändert: `00_EXECUTIVE_SUMMARY/README_START_HERE.md`
 
