@@ -304,3 +304,41 @@ def test_identity_of_texts_with_formula_characters_survives_the_takeover(tmp_pat
     session(tmp_path, ["link", {"name": "a", "bytes": f"@{path}"}], add, ["takeover", {}, str(out)])
     again = session(tmp_path, ["link", {"name": "a", "bytes": f"@{out}"}], add)[1]["summary"]
     assert (again["dup"], again["taken"]) == (1, 0)
+
+
+@pytest.mark.parametrize("like_excel", [False, True])
+def test_a_formula_typed_into_an_input_column_is_kept_and_never_copied(tmp_path, like_excel):
+    """=119/1.19 as net amount in the only row of a table. Excel then also notes the formula in the table definition."""
+    ds = demo.make("de", "pro", "blank")
+    ds["asof"] = dt.date(2026, 12, 31)
+    ds["income"] = [{"id": "E1", "date": dt.date(2026, 3, 5), "cat": ds["cat_inc"][0], "desc": "bar", "cust": "", "net": 1.0, "rate": 0.19, "gin": None, "ref": "", "bank": ""}]
+    path = tmp_path / "b.xlsx"
+    b = B.build(str(path), "pro", "de", "demo", ds=ds)
+    wb = openpyxl.load_workbook(path)
+    t = b.TT["tblInc"]
+    ws = wb[wb.sheetnames[[w.title for w in wb].index("Einnahmen")]]
+    ws[f"{t.letter('net')}{t.top + 2}"] = "=119/1.19"
+    if like_excel:
+        from openpyxl.worksheet.table import TableFormula
+        next(c for c in ws.tables["tblInc"].tableColumns if c.name == "Netto").calculatedColumnFormula = TableFormula(attr_text="119/1.19")
+    wb.save(path)
+    raw = session(tmp_path, ["link", {"name": "a", "bytes": f"@{path}"}])[0]
+    assert raw["failed"] == "not_calculated", "openpyxl stores no results: reading 0 instead would be a silent error"
+    saved = Path(recalc(str(path), str(tmp_path / "lo")))
+    if like_excel:
+        def note(parts):
+            for n in parts:
+                if n.startswith("xl/tables/") and b'name="tblInc"' in parts[n]:
+                    parts[n] = re.sub(rb'(<tableColumn [^>]*name="Netto")/>', rb"\1><calculatedColumnFormula>119/1.19</calculatedColumnFormula></tableColumn>", parts[n])
+        saved.write_bytes(repack(saved, note))
+    out = tmp_path / "new.xlsx"
+    res = session(tmp_path, ["link", {"name": "a", "bytes": f"@{saved}"}], bank_file(tmp_path, "b.csv", [("21.03.2026", 119000, "Neu", "a")]),
+                  ["edit", {"ids": [0], "patch": {"post": "inc", "cat": ds["cat_inc"][0], "rate": 0.19}}], ["takeover", {}, str(out)])
+    assert "protocol" in res[-1], res[-1]
+    wb = calculated(tmp_path, out)
+    assert cell(b, wb, "rev_ytd") == pytest.approx(1100) and cell(b, wb, "cash") == pytest.approx(1309)
+    blank, nb = make(tmp_path, "ultimate", "de", "blank")
+    moved = tmp_path / "moved.xlsx"
+    log = session(tmp_path, ["migrate", {"from": f"@{saved}", "to": f"@{blank}"}, str(moved)])[0]
+    assert not log["log"]["missed"], log
+    assert calculated(tmp_path, moved)[nb.out["m3_rev"][0]][nb.out["m3_rev"][1]].value == pytest.approx(100)

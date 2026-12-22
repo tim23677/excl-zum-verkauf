@@ -16,7 +16,7 @@ test("the workbook is read completely", async () => {
   assert.deepEqual([r.book.currency, r.book.lang, r.book.maxRate, r.book.bankRows, r.book.capacity], ["EUR", "de", 0.3, 0, 1048571]);
   assert.deepEqual(r.book.rates, [0, 0.07, 0.19]);
   assert.deepEqual(r.rules, [{ kw: "MIETE", scope: "out", cat: "Miete", rate: 0 }]);
-  assert.deepEqual(s.book.data.recorded, [{ id: "Z1", date: "2026-03-09", cents: 9500 }, { id: "Z3", date: "2026-03-09", cents: -1900 }, { id: "E1", date: "2026-03-05", cents: 10000 }, { id: "A1", date: "2026-03-02", cents: -119000 }, { id: "G1", date: "2026-03-06", cents: 30000 }]);
+  assert.deepEqual(s.book.data.recorded, [{ id: "Z1", inv: "R2", date: "2026-03-09", cents: 9500 }, { id: "Z3", inv: "G4", date: "2026-03-09", cents: -1900 }, { id: "E1", date: "2026-03-05", cents: 10000 }, { id: "A1", date: "2026-03-02", cents: -119000 }, { id: "G1", date: "2026-03-06", cents: 30000 }]);
   assert.deepEqual(s.book.data.expenses.map((e) => [e.id, e.gross, e.paid]), [["A1", 119000, true], ["A2", 23800, false], ["A3", 0, false]]);
   assert.equal(s.book.method, "Überweisung");
 });
@@ -113,4 +113,19 @@ test("supplier credit notes and refunds are written on their own side", async ()
   assert.equal(protocol.ledger, 2000);
   assert.equal((await wb.tableRows("tblExp")).filter((r) => !r.empty).at(-1).values.Netto, -50);
   assert.equal((await wb.tableRows("tblInc")).filter((r) => !r.empty).at(-1).values.Netto, -30);
+});
+
+test("a decision to leave a transaction out survives new rules and undo restores the question", async () => {
+  const [s] = await open([["10.04.2026", "50,00", "Vermieter", "MIETE zurück", ""], ["02.03.2026", "-1.190,00", "Vermieter", "MIETE", ""]]);
+  s.setRules([{ kw: "MIETE", scope: "both", cat: "Miete", rate: 0 }]);
+  assert.deepEqual(s.rows.map((r) => [r.post, r.take, r.reasons.at(-1)[0]]), [["exp", 2, "expense_refund"], ["exp", 2, "rule"]]);
+  assert.equal(s.rows[1].reasons[0][0], "already_recorded");
+  s.edit([0, 1], { take: 0 });
+  s.setRules([{ kw: "MIETE", scope: "both", cat: "Büro", rate: 0 }]);
+  assert.deepEqual(s.rows.map((r) => r.take), [0, 0]);
+  s.edit([0], { take: 1 });
+  s.undo();
+  assert.equal(s.rows[0].take, 0);
+  s.addFile("b.csv", enc([["03.03.2026", "-1.190,00", "Vermieter", "MIETE", ""]]));
+  assert.deepEqual([s.rows[2].take, s.rows[2].reasons[0][0]], [1, "rule"], "the entry made by hand already explains the first transaction");
 });

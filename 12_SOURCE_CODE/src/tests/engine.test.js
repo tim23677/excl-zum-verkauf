@@ -313,3 +313,16 @@ test("texts at the Excel limit and UTF-16 files", () => {
   const c1 = Uint8Array.from("Datum;Betrag;Name\n01.02.2026;1,00;M", (c) => c.charCodeAt(0));
   assert.equal(E.run(new Uint8Array([...c1, 0xfe, 0xff, 0x41]), {}).rows.length, 1, "0xff in the middle does not mean UTF-16");
 });
+
+test("equal instalments: an entry made by hand for the same invoice is asked about, for another one not", () => {
+  const data = (n) => ({ payments: [{ inv: n, type: "pay", amt: 5950, bank: "" }], recorded: [{ id: "Z1", inv: n, date: "2026-02-01", cents: 5950 }] });
+  assert.deepEqual(post(row(5950, "RE-2026-0001"), book(data("RE-2026-0001"))).slice(0, 3), ["pay", 1, "already_recorded,invoice_in_text,amount_equal"]);
+  assert.equal(post(row(5950, "RE-9"), book({ ...data("RE-2026-0001"), invoices: [inv("RE-9", 5000), inv("RE-2026-0001", 10000)] }))[1], 3);
+});
+
+test("the longest invoice number wins", () => {
+  const b = book({ invoices: [inv("RE-2026-002", 10000), inv("RE-2026-002-1", 20000)] });
+  assert.deepEqual(M.findInvoices("RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002-1"]);
+  assert.deepEqual(M.findInvoices("RE-2026-002 und RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002", "RE-2026-002-1"]);
+  assert.equal(post(row(5000, "Unbekannt 2026-0044"), book({ invoices: [inv("2026-0044", 10000)] }))[2], "invoice_in_text,partial", "an exactly written number is enough");
+});

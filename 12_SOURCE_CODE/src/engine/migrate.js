@@ -122,7 +122,7 @@
   }
 
   async function migrate(S, oldBytes, newBytes) {
-    const from = await Z.Workbook.open(oldBytes), to = await Z.Workbook.open(newBytes);
+    const from = await Z.Workbook.open(oldBytes, S), to = await Z.Workbook.open(newBytes, S);
     const lang = langOf(from, S);
     if (!lang || !langOf(to, S)) throw problem("not_our_workbook");
     if (lang !== langOf(to, S)) throw problem("language_differs");
@@ -143,7 +143,7 @@
 
   /* Reads every part of the file (checksums included) and counts rows and totals per table; lost = formula cells replaced by values */
   async function inspect(S, bytes) {
-    const wb = await Z.Workbook.open(bytes), lang = langOf(wb, S);
+    const wb = await Z.Workbook.open(bytes, S), lang = langOf(wb, S);
     for (const e of wb.zip.values()) await e.data();
     if (!lang) throw problem("not_our_workbook");
     const tables = [];

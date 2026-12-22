@@ -183,7 +183,7 @@
     if (t === "s") out.v = shared[+m[1]] === undefined ? "" : shared[+m[1]];
     else if (t === "str" || t === "e" || t === "d") out.v = unesc(m[1]);
     else if (t === "b") out.v = m[1] === "1";
-    else { const n = Number(m[1]); out.v = Number.isFinite(n) ? n : null; }
+    else { const n = m[1].trim() === "" ? NaN : Number(m[1]); out.v = Number.isFinite(n) ? n : null; }          // an empty <v> is no result, not 0
     return out;
   }
 
@@ -213,8 +213,11 @@
 
   /* ---------------------------------------------------------------- workbook */
   class Workbook {
-    static async open(bytes) {
+    /* schema: tells which table columns are calculated. Without it only the file itself is trusted.
+     * uncalculated: accept input formulas without a stored result (only for reading back a file that was just written) */
+    static async open(bytes, schema, uncalculated) {
       const wb = new Workbook();
+      wb.uncalculated = !!uncalculated;
       wb.zip = openZip(bytes);
       wb.edits = new Map();             // part name -> new content (string or list of chunks); null = removed
       if (!wb.zip.has("xl/workbook.xml")) throw new FileProblem("not_a_workbook");
@@ -248,7 +251,13 @@
             const f = c[2] && /<calculatedColumnFormula[^>]*>([\s\S]*?)<\/calculatedColumnFormula>/.exec(c[2]);
             columns.push({ name: attr(c[1], "name").replace(/_x000a_/gi, "\n"), formula: f ? f[1] : null });
           }
-          wb.tables.set(attr(head[1], "displayName") || attr(head[1], "name"), { path: rel.target, sheet, ref: parseRef(attr(head[1], "ref")), columns });
+          const table = attr(head[1], "displayName") || attr(head[1], "name"), known = schema && schema.tables[table] ? Object.values(schema.tables[table].cols) : [];
+          for (const c of columns) {
+            const k = known.find((x) => x.de === c.name || x.en === c.name);
+            c.calc = k ? k.calc : undefined;
+            if (c.calc === false) c.formula = null;       // =119/1.19 typed into an input column: Excel then lists the column as calculated, it stays an input
+          }
+          wb.tables.set(table, { path: rel.target, sheet, ref: parseRef(attr(head[1], "ref")), columns });
         }
       }
       return wb;
@@ -298,14 +307,17 @@
           const col = t.columns[a.c1 - t.ref.c1];
           if (a.c1 < t.ref.c1 || !col) continue;
           rec.styles[col.name] = c.s;
-          if (c.f) { rec.formulas[col.name] = /<f[^>]*>([\s\S]*?)<\/f>/.exec(m[2]); if (rec.formulas[col.name]) rec.formulas[col.name] = rec.formulas[col.name][1]; if (col.formula === null) rec.values[col.name] = c.v; continue; }
+          if (c.f) { rec.formulas[col.name] = /<f[^>]*>([\s\S]*?)<\/f>/.exec(m[2]); if (rec.formulas[col.name]) rec.formulas[col.name] = rec.formulas[col.name][1]; if (col.formula === null) {
+            if (col.calc === false && c.v === null && !this.uncalculated) throw new FileProblem("not_calculated", t.sheet + "!" + c.ref);
+            rec.values[col.name] = c.v; rec.empty = false;
+          } continue; }
           if (c.v !== null && c.v !== "") { rec.values[col.name] = c.v; if (col.formula === null) rec.empty = false; }
         }
         rows.set(r, rec);
       });
       /* LibreOffice does not save the formula of a table column, only the formulas in the cells */
       const list = [...rows.values()], end = list[list.length - 1];
-      for (const c of t.columns) if (c.formula === null && end && end.formulas[c.name] && list.every((x) => x.formulas[c.name])) c.formula = end.formulas[c.name];
+      for (const c of t.columns) if (c.calc === true && c.formula === null && end && end.formulas[c.name]) c.formula = end.formulas[c.name];
       return [...rows.values()];
     }
 

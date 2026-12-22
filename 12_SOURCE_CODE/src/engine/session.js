@@ -8,13 +8,13 @@
   const Z = node ? require("./xlsx.js") : root.OptiXlsx;
   const X = node ? require("./export.js") : root.OptivanceExport;
 
-  const EDITABLE = ["take", "cat", "rate", "net", "codes", "status", "post", "parts", "kind", "exp", "doc", "party", "conf", "reasons", "manual"];
+  const EDITABLE = ["take", "cat", "rate", "net", "codes", "status", "post", "parts", "kind", "exp", "doc", "party", "conf", "reasons", "manual", "asked", "known"];
   const problem = (code, detail) => new Z.FileProblem(code, detail);
 
   function newRow(r, id, file) {
     /* 1 = take over, 0 = leave out, 2 = the user has to decide */
     const ask = r.codes.includes("dup_possible") || r.codes.includes("id_conflict") || r.codes.includes("date_ambiguous");
-    return Object.assign(r, { id_: id, file, take: r.status === "error" || r.status === "dup" ? 0 : ask ? 2 : 1, post: "open", parts: [], kind: -1, exp: 0, doc: "", party: "", conf: 0, reasons: [], manual: 0 });
+    return Object.assign(r, { id_: id, file, take: r.status === "error" || r.status === "dup" ? 0 : ask ? 2 : 1, post: "open", parts: [], kind: -1, exp: 0, doc: "", party: "", conf: 0, reasons: [], manual: 0, asked: false, known: null });
   }
 
   class Session {
@@ -171,7 +171,7 @@
         const old = { id };
         for (const f of EDITABLE) old[f] = r[f];
         before.push(old);
-        if (patch.take !== undefined) r.take = patch.take;
+        if (patch.take !== undefined) { r.take = patch.take; r.asked = false; }        // from now on the decision of the user counts
         if (patch.cat !== undefined) { r.cat = patch.cat; r.manual |= 1; r.codes = r.codes.filter((c) => c !== "no_rule"); if (!r.cat) r.codes = r.codes.concat("no_rule"); }
         if (patch.rate !== undefined) {
           const v = patch.rate;
@@ -227,7 +227,7 @@
     }
 
     async linkWorkbook(name, bytes) {
-      const wb = await Z.Workbook.open(bytes), S = this.schema;
+      const S = this.schema, wb = await Z.Workbook.open(bytes, S, this.readback);
       const lang = wb.sheets.has(S.sheets.set.de) ? "de" : wb.sheets.has(S.sheets.set.en) ? "en" : null;
       if (!lang) throw problem("not_our_workbook");
       if (!wb.tables.has("tblInv")) throw problem("edition_without_bank");
@@ -244,9 +244,9 @@
         customers: cust.map((x) => String(x.name || "")).filter(Boolean), suppliers: supp.map((x) => String(x.name || "")).filter(Boolean),
       };
       data.categories = { inc: catInc.map((x) => String(x.cat || "")), exp: catExp.map((x) => String(x.cat || "")) };
-      const grossOf = (e) => (typeof e.gin === "number" ? M.cents(e.gin) : M.cents(e.net) + M.taxOf(M.cents(e.net), num(e.rate))), own = (r) => !r.bank;
+      const grossOf = (e) => (typeof e.gin === "number" ? M.cents(e.gin) : M.cents(e.net) + M.taxOf(M.cents(e.net), num(e.rate))), own = (r) => !/^IMP-/.test(String(r.bank || ""));
       data.recorded = [
-        ...pay.filter((p) => own(p) && typeOf[p.type] !== "disc").map((p) => ({ id: String(p.id || p.inv || ""), date: iso(p.date), cents: typeOf[p.type] === "ref" ? -M.cents(p.amt) : M.cents(p.amt) })),
+        ...pay.filter((p) => own(p) && typeOf[p.type] !== "disc").map((p) => ({ id: String(p.id || p.inv || ""), inv: String(p.inv === undefined ? "" : p.inv), date: iso(p.date), cents: typeOf[p.type] === "ref" ? -M.cents(p.amt) : M.cents(p.amt) })),
         ...income.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: grossOf(e) })),
         ...exp.filter((e) => own(e) && typeof e.paid === "number").map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.paid), cents: -grossOf(e) })),
         ...cash.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: M.cents(e.amt) })),
@@ -304,7 +304,9 @@
     matchAll(from) {
       const own = Object.keys(this.summary().accounts);
       const book = M.buildBook({ ...this.book.data, ownAccounts: own });
-      for (const r of this.rows) if (r.id_ < from || r.manual & 2) if (r.take !== 0 && r.status !== "error" && r.status !== "dup") M.reserve(r, book);
+      for (const r of this.rows) if ((r.id_ < from || r.manual & 2) && r.status !== "error" && r.status !== "dup") {
+        if (r.take !== 0) M.reserve(r, book); else if (r.known) M.reserve({ parts: [], exp: 0, known: r.known, cents: r.cents }, book);      // left out, because the entry exists: that entry is explained
+      }
       const todo = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
       const later = [];
       for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); if (p.conf >= 3) { Object.assign(r, pick(p)); M.reserve(p, book); } else later.push(r); }
@@ -348,7 +350,7 @@
       if (!all.length) throw problem("nothing_to_do");
       if (b.bankRows + all.length > E.MAX_ROWS) throw problem("sheet_full", String(b.bankRows + all.length));
       if (onProgress) onProgress("write", 0, 1);
-      const wb = await Z.Workbook.open(b.bytes);
+      const wb = await Z.Workbook.open(b.bytes, S);
       const rawId = new Map(b.data.invoices.map((i) => [i.id, i.raw]));          // a number stays a number, otherwise Excel would not find the invoice
       const rec = { tblPay: [], tblInc: [], tblExp: [], tblCash: [] }, updates = [], bank = [], W = b.words;
       const heads = {};
@@ -396,6 +398,7 @@
       const bytes = await wb.save();
       /* read the new file back: what was written must be there */
       const check = new Session(S);
+      check.readback = true;
       const info = await check.linkWorkbook(b.name, bytes);
       if (info.book.bankRows !== b.bankRows + bank.length) throw problem("control_total", "bank rows");
       let sum = 0;
@@ -417,7 +420,7 @@
       return { bytes: await X.toXLSX(rows, log, this.summary(), this.schema, lang, cur), rows: rows.length };
     }
   }
-  const pick = (p) => ({ post: p.post, parts: p.parts, kind: p.kind, exp: p.exp, doc: p.doc, party: p.party, conf: p.conf, reasons: p.reasons });
+  const pick = (p) => ({ post: p.post, parts: p.parts, kind: p.kind, exp: p.exp, doc: p.doc, party: p.party, conf: p.conf, reasons: p.reasons, known: p.known || null });
 
   const S = { Session };
   if (node) module.exports = S;

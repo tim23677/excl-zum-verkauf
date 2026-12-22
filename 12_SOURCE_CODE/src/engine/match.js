@@ -42,7 +42,7 @@
   /* invoices: {id, type "inv"|"cn", date, cust, net, rate, canc}; payments: {inv, type "pay"|"ref"|"disc", amt, date, bank}
    * expenses: {row, id, date, supp, desc, net, rate, gross, ref, due, paid}; all amounts in minor units */
   function buildBook(data) {
-    const invoices = new Map(), byKey = new Map(), starts = new Set(), recorded = new Map(), byAmount = new Map(), expByAmount = new Map(), expenseKeys = new Map();
+    const invoices = new Map(), byKey = new Map(), starts = new Set(), recorded = new Map(), byAmount = new Map(), expByAmount = new Map();
     for (const i of data.invoices) {
       const k = same(i.id);
       if (!key(k) || invoices.has(k)) continue;                    // the first occurrence counts, as in the workbook
@@ -52,7 +52,7 @@
       if (l) l.push(entry); else { byKey.set(key(k), [entry]); for (let n = 1; n <= key(k).length; n++) starts.add(key(k).slice(0, n)); }
     }
     /* entries made by hand, i.e. without a reference to an imported bank transaction */
-    for (const r of data.recorded || []) { if (!r.cents || !r.date) continue; const l = recorded.get(r.cents), e = { id: r.id, day: dayNo(r.date) }; if (l) l.push(e); else recorded.set(r.cents, [e]); }
+    for (const r of data.recorded || []) { if (!r.cents || !r.date) continue; const l = recorded.get(r.cents), e = { id: r.id, day: dayNo(r.date), inv: same(r.inv) }; if (l) l.push(e); else recorded.set(r.cents, [e]); }
     for (const p of data.payments) {
       const i = invoices.get(same(p.inv));
       if (i) i.paid += p.type === "ref" ? -p.amt : p.amt;
@@ -63,11 +63,10 @@
     }
     for (const e of data.expenses) {
       if (e.paid || !e.gross) continue;
-      const l = expByAmount.get(e.gross);
-      if (l) l.push(e); else expByAmount.set(e.gross, [e]);
-      for (const r of [e.ref, e.id]) if (key(r).length >= 4) expenseKeys.set(key(r), e);
+      const l = expByAmount.get(e.gross), x = { ...e, keys: [e.ref, e.id].map(key).filter((k) => k.length >= 4) };
+      if (l) l.push(x); else expByAmount.set(e.gross, [x]);
     }
-    return { invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, expenseKeys, customers: data.customers || [], suppliers: data.suppliers || [],
+    return { invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, customers: data.customers || [], suppliers: data.suppliers || [],
       ownAccounts: new Set((data.ownAccounts || []).map(key).filter(Boolean)), discount: data.discount === undefined ? 0.03 : data.discount };
   }
 
@@ -76,16 +75,19 @@
     const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set();
     found.unclear = [];
     for (let i = 0; i < parts.length; i++) {
-      let joined = "";
+      let joined = "", hits = null, end = i;                    // the longest number that begins here: RE-7-1, not RE-7
       for (let n = 0; n < 5 && i + n < parts.length; n++) {
         joined += parts[i + n];
         if (!book.starts.has(joined)) break;                  // no number begins like this
         const list = joined.length >= 3 && /\d/.test(joined) ? book.byKey.get(joined) : undefined;
         if (!list) continue;
-        const written = parts.slice(i, i + n + 1).join("-"), hits = list.length === 1 ? list : list.filter((x) => shape(x.id) === written);
-        if (hits.length !== 1) { found.unclear.push(...list); continue; }
-        if (!seen.has(hits[0])) { seen.add(hits[0]); found.push(hits[0]); }
+        const written = parts.slice(i, i + n + 1).join("-"), exact = list.length === 1 ? list : list.filter((x) => shape(x.id) === written);
+        hits = exact.length === 1 ? exact : list;
+        end = i + n;
       }
+      if (!hits) continue;
+      i = end;
+      if (hits.length !== 1) found.unclear.push(...hits); else if (!seen.has(hits[0])) { seen.add(hits[0]); found.push(hits[0]); }
     }
     return found;
   }
@@ -95,8 +97,9 @@
   /* row: engine row; -> {post, parts, kind, exp, cat, rate, doc, party, conf 0..3, reasons[]} ; post: pay inc exp paid cash skip open */
   function propose(row, book) {
     const out = proposal(row, book);
-    if (out.conf >= 3 && (out.post === "pay" || out.post === "paid")) return out;      // an open item with number and amount: a different transaction
-    const day = dayNo(row.date), hit = (book.recorded.get(row.cents) || []).find((e) => Math.abs(e.day - day) <= DAYS);
+    /* an open item with number and amount is a different transaction, unless the entry made by hand belongs to the same invoice (two equal instalments) */
+    const sure = out.conf >= 3 && (out.post === "pay" || out.post === "paid"), day = dayNo(row.date), bills = new Set(out.parts.map((x) => same(x.inv)));
+    const hit = (book.recorded.get(row.cents) || []).find((e) => Math.abs(e.day - day) <= DAYS && (!sure || (e.inv !== "" && bills.has(e.inv))));
     if (hit) { out.known = hit; out.conf = Math.min(out.conf, 1); out.reasons = [["already_recorded", hit.id], ...out.reasons]; }
     return out;
   }
@@ -106,7 +109,7 @@
 
   function proposal(row, book) {
     const hay = up(row.text) + " " + up(row.purpose), c = row.cents;
-    const out = { post: "open", parts: [], kind: -1, exp: 0, cat: row.cat, rate: row.rate, doc: "", party: "", conf: 0, reasons: [] };
+    const out = { cents: c, post: "open", parts: [], kind: -1, exp: 0, cat: row.cat, rate: row.rate, doc: "", party: "", conf: 0, reasons: [] };
     const done = (post, conf, ...reasons) => { out.post = post; out.conf = conf; out.reasons.push(...reasons); return out; };
     if (row.iban && book.ownAccounts.has(key(row.iban))) { out.kind = KIND.transfer; return done("cash", 3, ["own_account"]); }
 
@@ -138,7 +141,7 @@
       }
       const total = open.reduce((s, i) => s + i.open, 0);
       /* a number without letters can be a customer or contract number: then amount or name has to fit as well */
-      if (total !== c && open.every((i) => /^\d+$/.test(key(i.id))) && !open.some((i) => nameScore(i.cust, hay) >= 0.5)) return done("open", 0, ["number_only", out.doc]);
+      if (total !== c && open.every((i) => /^\d+$/.test(same(i.id))) && !open.some((i) => nameScore(i.cust, hay) >= 0.5)) return done("open", 0, ["number_only", out.doc]);
       if (total === c) {
         out.parts = open.map((i) => partOf(i, Math.abs(i.open), c > 0 ? "pay" : "ref"));
         return done("pay", 3, ["invoice_in_text", out.doc], ["amount_equal"]);
@@ -170,8 +173,8 @@
     if (WORDS.privOut.test(hay) && c < 0) { out.kind = KIND.privOut; return done("cash", 2, ["keyword"]); }
     if (WORDS.tax.test(hay)) { out.kind = c < 0 ? KIND.taxOut : KIND.taxIn; return done("cash", 2, ["keyword"]); }
 
-    let byReference = null;
-    for (const [k, e] of book.expenseKeys) if (e.gross === -c && key(hay).includes(k)) { byReference = e; break; }
+    const due = book.expByAmount.get(-c) || [], packed = due.length ? key(hay) : "";
+    const byReference = due.find((e) => e.keys.some((k) => packed.includes(k))) || null;
 
     /* ---- amount only */
     const equal = (book.byAmount.get(c) || []).map((i) => ({ i, s: nameScore(i.cust, hay) })).sort((a, b) => b.s - a.s);
@@ -186,7 +189,7 @@
     if (c !== 0) {                                              // c > 0: credit note of a supplier, recorded as a negative expense
       let hit = byReference, why = "reference_in_text";
       if (!hit) {
-        const list = (book.expByAmount.get(-c) || []).map((e) => ({ e, s: nameScore(e.supp || e.desc, hay) })).sort((a, b) => b.s - a.s);
+        const list = due.map((e) => ({ e, s: nameScore(e.supp || e.desc, hay) })).sort((a, b) => b.s - a.s);
         if (list.length && list[0].s >= 0.5 && (list.length === 1 || list[0].s > list[1].s)) { hit = list[0].e; why = "supplier_name"; }
       }
       if (hit) { out.exp = hit.row; out.doc = hit.id; out.party = hit.supp || ""; return done("paid", why === "supplier_name" ? 2 : 3, ["amount_equal"], [why, hit.id]); }
@@ -209,7 +212,7 @@
 
   /* After a proposal the open amount of the invoice shrinks, so a second payment of the same file is not matched to a settled invoice */
   function reserve(p, book) {
-    if (p.known) for (const l of book.recorded.values()) { const n = l.indexOf(p.known); if (n >= 0) { l.splice(n, 1); break; } }
+    if (p.known) { const l = book.recorded.get(p.cents) || [], n = l.findIndex((e) => e.id === p.known.id && e.day === p.known.day); if (n >= 0) l.splice(n, 1); }
     for (const x of p.parts) {
       const i = book.invoices.get(same(x.inv));
       if (!i) continue;
@@ -219,7 +222,7 @@
       i.paid += d; i.open -= d;
       if (i.open !== 0) { const l = book.byAmount.get(i.open); if (l) l.push(i); else book.byAmount.set(i.open, [i]); }
     }
-    if (p.exp) for (const [amt, l] of book.expByAmount) { const n = l.findIndex((e) => e.row === p.exp); if (n >= 0) { const e = l.splice(n, 1)[0]; for (const [k, v] of book.expenseKeys) if (v === e) book.expenseKeys.delete(k); if (!l.length) book.expByAmount.delete(amt); break; } }
+    if (p.exp) { const l = book.expByAmount.get(-p.cents) || [], n = l.findIndex((e) => e.row === p.exp); if (n >= 0) l.splice(n, 1); }
   }
 
   /* ---------------------------------------------------------------- hints: recurring payments, outliers, dependency, missing payments */
