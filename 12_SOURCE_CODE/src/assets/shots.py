@@ -40,7 +40,7 @@ ULT = [
     ("report", "Managementbericht", "Management Report", "Managementbericht", "Management report",
      "Kennzahlen und Auswertung für Entscheidungen", "Key figures and analysis for decisions", 0.62),
     ("quote", "Angebots- und Rechnungsvorlage", "Quote and Invoice Template", "Angebots- und Rechnungsvorlage", "Quote and invoice template",
-     "Druckfertig – ohne automatischen Versand", "Print-ready – no automatic sending", 0.70),
+     "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending", 0.70),
     ("projects", "Projekte und Projektcontrolling", "Projects and Project", "Projektcontrolling", "Project controlling",
      "Budget, Ist und Marge je Projekt", "Budget, actual and margin per project", 0.62),
     ("breakeven", "Break-even-Analyse", "Break-even Analysis", "Break-even-Analyse", "Break-even analysis",
@@ -52,7 +52,7 @@ ULT = [
     ("kpi", "Erweiterte Kennzahlen", "Extended KPIs", "Erweiterte Kennzahlen", "Extended KPIs",
      "Rentabilität, Kundenkonzentration, DSO und mehr", "Profitability, customer concentration, DSO and more", 0.62),
     ("loan", "Darlehens- und Tilgungsrechner", "Loan and Repayment", "Darlehens- und Tilgungsrechner", "Loan and repayment calculator",
-     "Tilgungsplan mit Sondertilgung", "Repayment schedule with extra payments", 0.62),
+     "Tilgungsplan je Monat, ohne Sondertilgungen", "Monthly repayment schedule, without extra payments", 0.62),
     ("invest", "Investitionsrechnung", "Investment Appraisal", "Investitionsrechnung", "Investment appraisal",
      "Kapitalwert, interner Zins und Amortisation", "Net present value, internal rate of return and payback", 0.62),
     ("stress", "Liquiditäts-Stresstest", "Liquidity Stress Test", "Liquiditäts-Stresstest", "Liquidity stress test",
@@ -73,14 +73,14 @@ PRO = [
     ("dunning", "Mahnübersicht", "Dunning Overview", "Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts", "Entwürfe zum Kopieren – nichts wird automatisch versendet", "Drafts to copy – nothing is sent automatically", 0.62),
     ("budget", "Budget und Abweichungsanalyse", "Budget and Variance", "Budget und Abweichungen", "Budget and variances", "Plan gegen Ist", "Plan versus actual", 0.62),
     ("liquidity", "Liquiditätsübersicht", "Liquidity Overview", "Liquiditätsübersicht", "Liquidity overview", "Zahlungsein- und -ausgänge im Blick", "Cash in and out at a glance", 0.62),
-    ("quote", "Angebots- und Rechnungsvorlage", "Quote and Invoice Template", "Angebots- und Rechnungsvorlage", "Quote and invoice template", "Druckfertig – ohne automatischen Versand", "Print-ready – no automatic sending", 0.70),
+    ("quote", "Angebots- und Rechnungsvorlage", "Quote and Invoice Template", "Angebots- und Rechnungsvorlage", "Quote and invoice template", "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending", 0.70),
     ("closing", "Monatsabschluss-Bericht", "Month-End Closing Report", "Monatsabschluss-Bericht", "Month-end closing report", "Kennzahlen und Prüfpunkte je Monat", "Key figures and checks per month", 0.62),
 ]
 BASIC = [
     ("dashboard", "Dashboard", "Dashboard", "Dashboard", "Dashboard", "Einnahmen, Ausgaben und Überschuss", "Income, expenses and surplus", 0.70),
     ("income", "Einnahmen", "Income", "Einnahmen erfassen", "Record income", "Eingabe in einer Tabelle mit Auswahllisten", "Entry in a table with dropdown lists", 0.62),
     ("compare", "Jahresvergleich", "Year Comparison", "Jahresvergleich", "Year comparison", "Zwei Jahre nebeneinander", "Two years side by side", 0.62),
-    ("budget", "Budget", "Budget", "Budgetplanung", "Budget planning", "Plan je Kategorie und Monat", "Plan per category and month", 0.62),
+    ("budget", "Budget", "Budget", "Budgetplanung", "Budget planning", "Jahresplan je Kategorie", "Annual plan per category", 0.62),
     ("fixed", "Fixkostenverwaltung", "Fixed Cost Management", "Fixkostenverwaltung", "Fixed cost management", "Wiederkehrende Kosten planen", "Plan recurring costs", 0.62),
     ("goals", "Spar- und Unternehmensziele", "Savings and Company Goals", "Spar- und Unternehmensziele", "Savings and company goals", "Fortschritt je Ziel", "Progress per goal", 0.62),
 ]
@@ -227,11 +227,12 @@ def hero(shot, edition, lang, path):
 
 
 CONTENTS = {
-    "lite": [("Arbeitsmappe leer und mit Demodaten", "Blank workbook and demo workbook"), ("Deutsch und Englisch", "German and English"), ("Schnellstart als PDF", "Quick start as PDF")],
+    "lite": [("Arbeitsmappe leer und mit Demodaten", "Blank workbook and demo workbook"), ("Offline-Seite für Umzug und Sicherung", "Offline page for moving data and backups"),
+             ("Schnellstart als PDF, Deutsch und Englisch", "Quick start as PDF, German and English")],
     "basic": [("Arbeitsmappe leer und mit Demodaten", "Blank workbook and demo workbook"), ("5 Branchen-Demos mit fiktiven Daten", "5 industry demos with fictional data"),
-              ("Deutsch und Englisch", "German and English"), ("Handbuch und Schnellstart als PDF", "Manual and quick start as PDF")],
+              ("Offline-Seite für Umzug und Sicherung", "Offline page for moving data and backups"), ("Handbuch und Schnellstart, Deutsch und Englisch", "Manual and quick start, German and English")],
 }
-CONTENTS["pro"] = CONTENTS["ultimate"] = CONTENTS["basic"]
+CONTENTS["pro"] = CONTENTS["ultimate"] = [*CONTENTS["basic"][:2], ("Import-Assistent für Bankdateien (offline)", "Import Assistant for bank files (offline)"), CONTENTS["basic"][3]]
 COMPARE = [("Einnahmen, Ausgaben, Dashboard", "Income, expenses, dashboard", 0), ("Budget, Ziele, Jahresvergleich", "Budget, goals, year comparison", 1),
            ("Rechnungen, Forderungen, Frühwarnung", "Invoices, receivables, early warnings", 2), ("Bankimport mit Zuordnung und Abgleich", "Bank import with matching and reconciliation", 2),
            ("Projekte, Lager, Kalkulation", "Projects, stock, pricing", 3), ("Szenarien, Prognose, Stresstest", "Scenarios, outlook, stress test", 3),

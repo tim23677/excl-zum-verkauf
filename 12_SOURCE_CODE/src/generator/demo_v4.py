@@ -87,20 +87,22 @@ def bank_rows(fmt_key="de"):
         return _fmt_amt(x, dec, **k)
     bad_date = {"DD.MM.YYYY": "31.02.2026", "YYYY-MM-DD": "2026-02-31", "MM/DD/YYYY": "02/31/2026"}[f]
     ser = float((D(2026, 3, 16) - D(1899, 12, 30)).days)
+    de = dec == ","
+    rent = ("MIETE Büro", "März") if de else ("RENT office", "March")
     rows = [
-        (_fmt_date(D(2026, 3, 2), f), A(-89.0), "CLOUDSOFT GMBH", "Abo Maerz"),
-        (_fmt_date(D(2026, 3, 5), f), A(2400.0), "Ueberweisung KUNDE Beispiel", "Rechnung 2026-0001"),
-        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), "MIETE Buero", "Maerz"),
-        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), "MIETE Buero", "Maerz"),
-        (_fmt_date(D(2026, 3, 9), f), A(-1234.56, sym=" EUR"), "TESTBEDARF Mueller", "Material"),
-        (_fmt_date(D(2026, 3, 10), f), A(-12.5, trailing=True), "KONTOFUEHRUNG", "Entgelt"),
-        (_fmt_date(D(2026, 3, 11), f), A(150.0), '=HYPERLINK("http://example.invalid","x")', "unbekannt"),
-        (bad_date, A(-10.0), "Fehlerdatum", "ungueltiges Datum"),
-        (_fmt_date(D(2026, 3, 12), f), "abc", "Fehlerbetrag", "kein Betrag"),
-        (_fmt_date(D(2026, 3, 13), f), A(-12.345).replace("12.345", "12.345") if False else ("-12,345" if dec == "," else "-12.345"), "Drei Nachkommastellen", "Fehler"),
-        (_fmt_date(D(2026, 3, 14), f, two=True), "-7,5" if dec == "," else "-7.5", "TANKSTELLE Aral", "Diesel"),
-        (ser, -45.0, "Tankstelle Shell", "numerische Zellen"),
-        (_fmt_date(D(2026, 3, 18), f), A(300.0), "MIETE Untervermietung", "Einnahme ohne Regel"),
+        (_fmt_date(D(2026, 3, 2), f), A(-89.0), "CLOUDSOFT GMBH", "Abo März" if de else "Subscription March"),
+        (_fmt_date(D(2026, 3, 5), f), A(2400.0), "Überweisung KUNDE Beispiel" if de else "Transfer CUSTOMER sample", "Rechnung 2026-0001" if de else "Invoice 2026-0001"),
+        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), *rent),
+        (_fmt_date(D(2026, 3, 6), f), A(-1200.0), *rent),
+        (_fmt_date(D(2026, 3, 9), f), A(-1234.56, sym=" EUR"), "BÜROBEDARF Müller" if de else "OFFICE SUPPLIES Miller", "Material"),
+        (_fmt_date(D(2026, 3, 10), f), A(-12.5, trailing=True), "KONTOFUEHRUNG" if de else "ACCOUNT FEE", "Entgelt" if de else "Charge"),
+        (_fmt_date(D(2026, 3, 11), f), A(150.0), '=HYPERLINK("http://example.invalid","x")', "unbekannt" if de else "unknown"),
+        (bad_date, A(-10.0), "Fehlerdatum" if de else "Wrong date", "ungültiges Datum" if de else "invalid date"),
+        (_fmt_date(D(2026, 3, 12), f), "abc", "Fehlerbetrag" if de else "Wrong amount", "kein Betrag" if de else "no amount"),
+        (_fmt_date(D(2026, 3, 13), f), "-12,345" if de else "-12.345", "Drei Nachkommastellen" if de else "Three decimals", "Fehler" if de else "error"),
+        (_fmt_date(D(2026, 3, 14), f, two=True), "-7,5" if de else "-7.5", "TANKSTELLE Nord" if de else "FUEL STATION North", "Diesel"),
+        (ser, -45.0, "Tankstelle Süd" if de else "Fuel station South", "numerische Zellen" if de else "numeric cells"),
+        (_fmt_date(D(2026, 3, 18), f), A(300.0), "MIETE Untervermietung" if de else "RENT sublet", "Einnahme ohne Regel" if de else "income without rule"),
     ]
     return [{"draw": a, "araw": b, "txt": c, "pur": d} for a, b, c, d in rows]
 
@@ -157,22 +159,17 @@ def pro_data(ds, lang):
     ty = VL.ty(lang)
     ce, ci = ds["cat_exp"], ds["cat_inc"]
     top, z = ds["rates"][-1], ds["rates"][0]
-    rules = [
-        {"kw": "CLOUDSOFT", "scope": ty[1], "cat": ce[5], "rate": top, "note": "Software-Abo" if de else "Software subscription"},
-        {"kw": "KUNDE", "scope": ty[0], "cat": ci[0], "rate": top, "note": ""},
-        {"kw": "MIETE", "scope": ty[1], "cat": ce[2], "rate": z, "note": ""},
-        {"kw": "KONTOFUEHRUNG", "scope": ty[1], "cat": ce[9], "rate": z, "note": ""},
-        {"kw": "TANKSTELLE", "scope": ty[1], "cat": ce[7], "rate": top, "note": ""},
-        {"kw": "BEDARF", "scope": ty[1], "cat": ce[4], "rate": top, "note": "steht vor TEST" if de else "ranks above TEST"},
-        {"kw": "TEST", "scope": ty[1], "cat": ce[3], "rate": top, "note": ""},
-    ]
+    words = ("CLOUDSOFT", "KUNDE", "MIETE", "KONTOFUEHRUNG", "TANKSTELLE", "BÜROBEDARF", "BEDARF") if de else ("CLOUDSOFT", "CUSTOMER", "RENT", "ACCOUNT FEE", "FUEL STATION", "OFFICE SUPPLIES", "SUPPLIES")
+    notes = {0: "Software-Abo" if de else "Software subscription", 5: "steht vor BEDARF, weil die oberste Regel gilt" if de else "above SUPPLIES, because the topmost rule wins"}
+    rules = [{"kw": w, "scope": ty[0 if i == 1 else 1], "cat": c, "rate": r, "note": notes.get(i, "")}
+             for i, (w, c, r) in enumerate(zip(words, (ce[5], ci[0], ce[2], ce[9], ce[7], ce[8], ce[1]), (top, top, z, z, top, top, top), strict=True))]
     quote = {"type": "Angebot" if de else "Quote", "number": "AN-DEMO-001", "cust": ds["customers"][0]["name"], "date": D(2026, 10, 1),
              "note": "Beispielangebot, 30 Tage gültig (Textvorschlag)" if de else "Sample quote, valid 30 days (suggested text)",
              "lines": [{"desc": "Beratung" if de else "Consulting", "qty": 12.0, "price": 95.0, "rate": top},
                        {"desc": "Schulung" if de else "Training", "qty": 2.0, "price": 450.0, "rate": top},
                        {"desc": "Fachbuch" if de else "Textbook", "qty": 3.0, "price": 24.9, "rate": ds["rates"][1]}]}
     bdata = bank_data_rows(ds, lang)
-    return {"accounts": ds.get("v4", {}).get("accounts", []), "bank": bank_rows("de"), "bdata": bdata, "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
+    return {"accounts": ds.get("v4", {}).get("accounts", []), "bank": bank_rows("de" if de else "us"), "bdata": bdata, "bank_cfg": dict(BANK_FORMATS["de" if de else "us"]), "rules": rules,
             "dun_cfg": {"t": [7, 21, 35]}, "res_cfg": {"rate": 0.25, "held": 3000.0},
             "close_cfg": {"month": 3, "checks": [True, True, False, False]}, "quote_cfg": quote}
 

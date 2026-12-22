@@ -506,7 +506,7 @@ def build_liquidity(b):
     ws = b.add_sheet("liq", C.NAVY2)
     inv, exp = b.TT["tblInv"], b.TT["tblExp"]
     b.banner(ws, 6, b.L("Liquiditätsübersicht", "Liquidity Overview"),
-             b.L("Aktuelle Liquidität zum Stichtag – keine Prognose. Für die 12-Monats-Vorschau siehe Ultimate.", "Current liquidity at the as-of date – not a forecast. See Ultimate for the 12-month outlook."))
+             b.L("Aktuelle Liquidität zum Stichtag – keine Prognose.", "Current liquidity at the as-of date – not a forecast.") + (b.L(" Die 12-Monats-Vorschau steht im Blatt Prognose.", " The 12-month outlook is on the Forecast sheet.") if b.ult else b.L(" Eine 12-Monats-Vorschau enthält die Edition Ultimate.", " The Ultimate edition contains a 12-month outlook.")))
     b.nav(ws, 2, ["start", "dash", "rec", "pab"])
     ws.set_column(0, 0, 58)
     ws.set_column(1, 3, 18)

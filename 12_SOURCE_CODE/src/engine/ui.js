@@ -149,7 +149,7 @@
   function drawBook() {
     $("dropBook").classList.toggle("set", !!book);
     show("unlink", !!book);
-    $("bookInfo").textContent = book ? `${book.name}${book.company ? " · " + book.company : ""} · ${book.currency} · ${count(book.invoices.length)} ${lang === "de" ? "offene Rechnungen" : "open invoices"}` : "";
+    $("bookInfo").textContent = book ? `${book.name}${book.company ? " · " + book.company : ""} · ${book.currency} · ${fill(T.openDocs, { n: count(book.invoices.length) })}` : "";
     $("cats").textContent = ""; $("invoices").textContent = "";
     if (!book) return;
     for (const c of new Set([...book.catInc, ...book.catExp])) $("cats").append(h("option", { value: c }));
@@ -191,8 +191,8 @@
     const t = h("table", {}, h("thead", {}, h("tr", {}, [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""].map((x) => h("th", {}, x)))), h("tbody"));
     sum.files.forEach((f, i) => {
       const bal = f.balances.length ? (f.balances.every((b) => b.ok) ? h("span", { class: "pill ok" }, T.fBalOk) : h("span", { class: "pill error" }, T.fBalBad)) : "–";
-      const extra = [f.format === "csv" ? `${f.delimiter === "\t" ? "Tab" : f.delimiter} · ${f.dateOrder} · ${f.decimal}` : "", f.pending ? fill(T.fPending, { n: f.pending }) : "", f.currencyAssumed ? fill(T.fAssumed, { n: count(f.currencyAssumed), c: book ? book.currency : "EUR" }) : ""].filter(Boolean).join(" · ");
-      t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra)), ...[f.totals.read, f.totals.review, f.totals.error, f.totals.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
+      const extra = [f.format === "csv" ? fill(T.fFormatNote, { d: f.delimiter === "\t" ? "Tab" : f.delimiter, o: T.orders[f.dateOrder] || f.dateOrder, c: f.decimal }) : "", f.pending ? fill(T.fPending, { n: f.pending }) : "", f.currencyAssumed ? fill(T.fAssumed, { n: count(f.currencyAssumed), c: book ? book.currency : "EUR" }) : ""].filter(Boolean).join(" · ");
+      t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra)), ...[f.totals.read, f.now.review, f.now.error, f.now.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
         h("td", { class: "n" }, f.format === "csv" && h("button", { class: "quiet", onclick: () => changeFormat(i) }, T.fChange), " ", h("button", { class: "quiet", onclick: () => removeFile(i) }, T.fRemove))));
     });
     box.append(h("div", { class: "card" }, h("div", { class: "scroll", tabIndex: 0 }, t)));
@@ -300,6 +300,8 @@
         h("td", {}, err ? "–" : takeCell(r))));
     }
     if (!view.rows.length) body.append(h("tr", {}, h("td", { colSpan: 8 }, T.none)));
+    const names = ["", T.hDate, T.hAmount, T.hText, T.hCat, T.hPost, T.hNote, T.hTake];
+    for (const tr of body.rows) for (const td of tr.cells) if (names[td.cellIndex]) td.dataset.h = names[td.cellIndex];
     const from = page * PAGE;
     $("page").textContent = fill(T.page, { a: count(view.total ? from + 1 : 0), b: count(Math.min(view.total, from + PAGE)), n: count(view.total), s: money(view.sum) });
     $("prev").disabled = page === 0; $("next").disabled = from + PAGE >= view.total;

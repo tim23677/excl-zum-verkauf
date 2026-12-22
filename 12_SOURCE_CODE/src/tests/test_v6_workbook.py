@@ -159,3 +159,18 @@ def test_opening_date_inside_the_year_and_projection_by_days(tmp_path):
     b, wb = calculate(tmp_path, "ultimate", "de", ds, "blank")
     assert value(b, wb, "m6_cash") == value(b, wb, "cash") == pytest.approx(10595)
     assert value(b, wb, "scen_base_rev") == pytest.approx(3024.86, abs=0.005)
+
+
+def test_percentages_and_counts_are_never_shown_as_money(tmp_path):
+    """The currency display is a conditional format; it must not cover cells with their own number format."""
+    path = tmp_path / "u.xlsx"
+    B.build(str(path), "ultimate", "de", "demo", ds=demo.make("de", "ultimate", "demo"))
+    wrong = []
+    for ws in openpyxl.load_workbook(path):
+        for area in ws.conditional_formatting:
+            if not any("BC_Cur" in str(f) for rule in area.rules for f in rule.formula):
+                continue
+            for cells in area.sqref.ranges:
+                for row in ws[cells.coord] if cells.size["rows"] * cells.size["columns"] > 1 else ((ws[cells.coord],),):
+                    wrong += [(ws.title, c.coordinate, c.number_format) for c in row if "%" in c.number_format or c.number_format in ("0", "0.0", "#,##0.00")]
+    assert not wrong, wrong[:10]

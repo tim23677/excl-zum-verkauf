@@ -40,8 +40,8 @@ CAP = {
                  "en": ["Record expenses with tax rate and reference.", "The Data Quality sheet shows findings."]},
     "compare": {"de": ["Jahresvergleich: Berichtsjahr gegen Vorjahr.", "Jeweils volle Jahre im Vergleich."],
                 "en": ["Year comparison: reporting year against prior year.", "Full years compared side by side."]},
-    "budget": {"de": ["Budget je Kategorie und Monat planen.", "Ist-Werte kommen aus Ihren Ausgaben."],
-               "en": ["Plan budgets per category and month.", "Actuals come from your expenses."]},
+    "budget": {"de": ["Budget je Kategorie planen.", "Ist-Werte kommen aus Ihren Ausgaben."],
+               "en": ["Plan budgets per category.", "Actuals come from your expenses."]},
     "fixed": {"de": ["Fixkosten je Intervall erfassen.", "Umrechnung auf Monats- und Jahreswerte."],
               "en": ["Record fixed costs per interval.", "Converted to monthly and annual values."]},
     "goals": {"de": ["Spar- und Unternehmensziele verfolgen.", "Fehlbetrag und benötigter Beitrag werden berechnet."],
@@ -220,7 +220,7 @@ def sheet_pictures(xlsx_dir, lang, tmp):
 
 
 TUTORIALS = {
-    "setup_tutorial": [("start", "Die Startseite zeigt fünf Schritte und was schon erledigt ist.", "The start page shows five steps and what is already done."),
+    "setup_tutorial": [("start", "Die Startseite zeigt die nächsten Schritte und was erledigt ist.", "The start page shows the next steps and what is already done."),
                        ("settings", "Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.", "Step 1: company, reporting year and opening balance in the yellow cells."),
                        ("settings", "Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.", "Fiscal year does not start in January? Enter the first month."),
                        ("income", "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.", "Step 2: record entries directly below the last row."),

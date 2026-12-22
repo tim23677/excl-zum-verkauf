@@ -174,7 +174,7 @@ CANNED = [
     ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Excel test status: [status from seller_config.json]."),
     ("Keine Steuerberatung / No tax advice", "Business Control Pro ist ein Controlling-Werkzeug und gibt keine Steuer- oder Rechtsberatung. Bitte klären Sie steuerliche Fragen mit Ihrer Steuerberatung.\n\nBusiness Control Pro is a controlling tool and gives no tax or legal advice. Please clarify tax questions with your tax advisor."),
     ("Fehlerbericht anfordern / Request bug details", "Bitte senden Sie: Dateiname, Programm und Version, Betriebssystem, Blattname, Zelladresse, was Sie erwartet haben und was angezeigt wird. Bitte keine echten Kundendaten.\n\nPlease send: file name, application and version, operating system, sheet name, cell address, what you expected and what is shown. Please no real customer data."),
-    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht.\n\nWe recommend up to 100,000 bank rows per workbook in the sheet Bank Data (Import Assistant). The quick import on the Bank Import sheet is meant for about 1,000 rows. Not tested in Excel."),
+    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Microsoft Excel noch nicht getestet.\n\nWe recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Not yet tested in Microsoft Excel."),
     ("Überschriebene Formeln / Overwritten formulas", "Kopieren Sie die Formel aus der Zeile darüber in die betroffene Zelle oder nutzen Sie eine frische Kopie der leeren Version und übernehmen Sie Ihre Daten als Werte.\n\nCopy the formula from the row above into the affected cell, or use a fresh copy of the blank version and move your data in as values."),
     ("Widerruf/Erstattung / Refund", "[Antworttext nach Festlegung der Widerrufs- und Erstattungsregelung durch den Verkäufer einsetzen]"),
     ("Feature-Wunsch / Feature request", "Danke für den Vorschlag. Wir notieren ihn für künftige Versionen; eine Zusage zu Terminen können wir nicht geben.\n\nThank you for the suggestion. We note it for future versions; we cannot promise dates."),
@@ -211,7 +211,7 @@ def legal(out):
     d = os.path.join(out, "09_LEGAL_DRAFTS")
     w(os.path.join(d, "license_terms_draft_de.md"), f"# Lizenzbedingungen (Entwurf)\n\n{LEGAL_BANNER}\n"
       f"**Anbieter:** {PR.seller('name')}, {PR.seller('legal_form')}, {PR.seller('address')}, {PR.seller('email')}\n\n"
-      "1. **Gegenstand.** Business Control Pro ist eine Sammlung von Excel-Arbeitsmappen (.xlsx) und Dokumenten in der erworbenen Edition (Lite, Basic, Professional oder Ultimate).\n"
+      "1. **Gegenstand.** Business Control Pro ist eine Sammlung von Excel-Arbeitsmappen (.xlsx), Offline-Seiten für den Browser (.html, darunter ab Professional der Import-Assistent) und Dokumenten in der erworbenen Edition (Lite, Basic, Professional oder Ultimate).\n"
       "2. **Einzelplatz-Lizenz.** Der Erwerb berechtigt [eine natürliche Person bzw. ein Unternehmen – vom Verkäufer festzulegen] zur Nutzung für eigene geschäftliche oder private Zwecke auf [Anzahl] Geräten.\n"
       "3. **Nicht gestattet.** Weitergabe, Weiterverkauf, Verleih, Veröffentlichung oder Bereitstellung der Dateien (auch geändert) an Dritte; Entfernen von Urheber- oder Markenhinweisen. [Ausnahmen vom Verkäufer festzulegen]\n"
       "4. **Eigene Daten.** Die vom Nutzer erfassten Daten gehören dem Nutzer. Die Dateien übertragen keine Daten an den Anbieter.\n"
@@ -305,7 +305,7 @@ PINS = [("dashboard", {"de": "Alle Kennzahlen auf einen Blick", "en": "All your 
         ("receivables", {"de": "Forderungen und Altersstruktur", "en": "Receivables and aging"}),
         ("dunning", {"de": "Mahnübersicht mit Textentwürfen", "en": "Dunning overview with drafts"}),
         ("assistant", {"de": "Bankexport offline prüfen", "en": "Check bank exports offline"}),
-        ("budget", {"de": "Budget je Kategorie und Monat", "en": "Budget per category and month"}),
+        ("budget", {"de": "Budget je Kategorie und Monat (ab Professional)", "en": "Budget per category and month (Professional and up)"}),
         ("report", {"de": "Druckfertiger Managementbericht", "en": "Print-ready management report"}),
         ("scenarios", {"de": "Szenarien vergleichen", "en": "Compare scenarios"}),
         ("stress", {"de": "Liquiditäts-Stresstest", "en": "Liquidity stress test"}),

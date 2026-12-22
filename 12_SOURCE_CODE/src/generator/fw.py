@@ -141,6 +141,7 @@ class Builder:
         self.lite = tier == "lite"
         self.cache = cache or {}
         self.render = render
+        self.money_ranges = []
         self.wb = xlsxwriter.Workbook(path, {"strings_to_numbers": False, "strings_to_formulas": False,
                                              "strings_to_urls": False})
         self.fc = []                  # (sheet, a1) of all formula cells
@@ -266,7 +267,30 @@ class Builder:
         return self.f(bold=True, font_size=20, font_color=C.NAVY, bg_color=C.LIGHT, num_format=nf, indent=1, align="left", **CARD)
 
     def money_cf(self, ws, r1, c1, r2, c2, dec=2):
-        """Currency display via conditional number formats (display only - no conversion)."""
+        """Currency display via conditional number formats (display only - no conversion). Applied at the end, when all cells are known."""
+        self.money_ranges.append((ws, r1, c1, r2, c2, dec))
+
+    def apply_money(self):
+        """Percentages and counts inside a money range keep their own number format."""
+        def is_money(ws, r, c):
+            cell = ws.table.get(r, {}).get(c)
+            nf = cell.format.num_format if cell is not None and getattr(cell, "format", None) else 0
+            return not isinstance(nf, str) or nf in ("", "General") or "[Red]" in nf          # MONEY and KMONEY; plain formats are counts, years, percentages
+        for ws, r1, c1, r2, c2, dec in self.money_ranges:
+            wanted = [[is_money(ws, r, c) for c in range(c1, c2 + 1)] for r in range(r1, r2 + 1)]
+            if dec == 0 or all(map(all, wanted)):                                             # dashboard cards say themselves that they show money
+                self._money(ws, r1, c1, r2, c2, dec)
+                continue
+            for r, row in enumerate(wanted, r1):
+                start = None
+                for c, good in enumerate([*row, False], c1):
+                    if good and start is None:
+                        start = c
+                    elif not good and start is not None:
+                        self._money(ws, r, start, r, c - 1, dec)
+                        start = None
+
+    def _money(self, ws, r1, c1, r2, c2, dec):
         for code, (de_nf, en_nf) in C.CURRENCIES.items():
             nf = de_nf if self.lang == "de" else en_nf
             if dec == 0:

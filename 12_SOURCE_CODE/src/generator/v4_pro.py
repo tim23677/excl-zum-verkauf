@@ -338,9 +338,9 @@ def build_rules(b):
                     6, nav=("start", "bank"))
     ws.merge_range(3, 0, 5, 5, L(
         "Die Suche ignoriert Groß-/Kleinschreibung. Die Zeichen ? * ~ sind nicht erlaubt. Die Kategorie muss in der Liste der Einstellungen stehen. "
-        "Regeln schlagen nur vor – übernommen wird erst, wenn Sie die Zeilen in Einnahmen/Ausgaben einfügen.",
+        "Regeln schlagen nur vor. Gebucht wird erst, wenn Sie die Übernahme im Import-Assistenten bestätigen oder die Zeilen selbst in Einnahmen/Ausgaben einfügen.",
         "The search ignores upper/lower case. The characters ? * ~ are not allowed. The category must exist in the list on the Settings sheet. "
-        "Rules only suggest – nothing is booked until you paste the rows into Income/Expenses."), b.F["help"])
+        "Rules only suggest. Nothing is booked until you confirm the takeover in the Import Assistant or paste the rows into Income/Expenses yourself."), b.F["help"])
     first, last = b.table(ws, T, V(b, "rules", []), min_rows=8)
     chk = T.letter("chk")
     ws.conditional_format(first, 0, last, 5, {"type": "formula", "criteria": f'=LEN(${chk}{first + 1})>0', "format": b.F["red"]})
@@ -394,7 +394,7 @@ def build_dun(b):
         b.wf(ws, f"C{9 + i}", f"={hi}-{lo}", num, reg=f"dun_l{i + 1}")
     ws.write(11, 1, L("überfällig, noch unter Stufe 1", "overdue, still below level 1"), F["lab"])
     b.wf(ws, "C12", f'=C7-COUNTIFS({inv.c("dover")},">="&DUN_T1,{inv.c("open")},">0")', num, reg="dun_l0")
-    ws.write(12, 1, L("Platzhalter in den Texten: {Kunde} {Rechnung} {Betrag} {Fällig} {Tage} {Firma}", "Placeholders in the texts: {Customer} {Invoice} {Amount} {Due} {Days} {Company}"), F["small"])
+    ws.write(12, 1, L("Platzhalter in den Texten: {Kunde} {Rechnung} {Betrag} {Fällig} {Tage} {Firma}. Ist ein Entwurf abgeschnitten, Zeile höher ziehen.", "Placeholders in the texts: {Customer} {Invoice} {Amount} {Due} {Days} {Company}. If a draft is cut off, make the row taller."), F["small"])
     tpl_de = [
         "Guten Tag {Kunde},\n\nzu unserer Rechnung {Rechnung} über {Betrag} (fällig am {Fällig}) konnten wir noch keinen Zahlungseingang feststellen. Möglicherweise hat sich Ihre Zahlung mit diesem Schreiben überschnitten. Bitte prüfen Sie den Vorgang und überweisen Sie den Betrag in den nächsten Tagen.\n\nFreundliche Grüße\n{Firma}",
         "Guten Tag {Kunde},\n\nunsere Rechnung {Rechnung} über {Betrag} ist seit {Tage} Tagen überfällig (fällig am {Fällig}). Wir bitten Sie, den Betrag kurzfristig zu begleichen. Falls Sie bereits gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nFreundliche Grüße\n{Firma}",
@@ -421,6 +421,8 @@ def build_dun(b):
         r = r0 + 1 + i
         x = r + 1
         ws.write_number(r, 0, i + 1, ci)
+        if i < 5:
+            ws.set_row(r, 106)                                 # the longest text needs seven lines; programs do not adjust the height of formula cells
         key = f'IFERROR(LARGE({inv.c("drk")},A{x}),"")'
         rowx = f'MATCH({key},{inv.c("drk")},0)'
         b.wf(ws, f"B{x}", f'=IF({key}="","",INDEX({inv.c("cust")},{rowx}))', cw)
@@ -567,8 +569,8 @@ def build_quote(b):
     L = b.L
     ws = b.add_sheet("quote", C.NAVY2)
     b.banner(ws, 7, L("Angebots- und Rechnungsvorlage", "Quote and Invoice Template"),
-             L("Druckfertige Vorlage zum Ausfüllen. Es wird nichts gebucht und nichts versendet. Pflichtangaben einer Rechnung (Anschrift, Steuernummer/USt-IdNr., Leistungsdatum …) tragen Sie selbst ein.",
-               "Print-ready template to fill in. Nothing is booked or sent. Mandatory invoice details (address, tax ID, service date …) are for you to enter."))
+             L("Vorlage zum Ausfüllen und Drucken. Gedruckt wird nur der Bereich ab „Dokumenttyp“. Es wird nichts gebucht und nichts versendet. Pflichtangaben einer Rechnung (Anschrift, Steuernummer/USt-IdNr., Leistungsdatum …) tragen Sie selbst ein.",
+               "Template to fill in and print. Only the area from “Document type” is printed. Nothing is booked or sent. Mandatory invoice details (address, tax ID, service date …) are for you to enter."))
     b.nav(ws, 2, ["start", "dash", "inv", "cust"])
     F = b.F
     inp = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, align="left")
@@ -576,7 +578,7 @@ def build_quote(b):
     inp_d = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, align="left", num_format=b.datefmt)
     inp_n = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, align="right", num_format="#,##0.00")
     inp_p = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, align="center", num_format="0.0%")
-    cm = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
+    cm = b.f(border=1, border_color=C.MID, num_format=fw.MONEY + ";", bg_color=C.LIGHT)          # empty lines show nothing
     tot = b.f(bold=True, bg_color="#E6ECF2", top=1, bottom=1, num_format=fw.MONEY)
     cfg = V(b, "quote_cfg") or {"type": L("Angebot", "Quote"), "number": "", "cust": "", "note": "", "date": None, "lines": []}
     ws.set_column(0, 0, 40)
@@ -633,12 +635,12 @@ def build_quote(b):
     b.wf(ws, f"E{rt + 1}", f"=SUM(E{r0 + 2}:E{rt})", tot, reg="quote_net")
     b.wf(ws, f"F{rt + 1}", f"=SUM(F{r0 + 2}:F{rt})", tot, reg="quote_vat")
     b.wf(ws, f"G{rt + 1}", f"=SUM(G{r0 + 2}:G{rt})", tot, reg="quote_gross")
-    b.money_cf(ws, r0 + 1, 4, rt, 6)
+    b.money_cf(ws, rt, 4, rt, 6)
     ws.merge_range(rt + 2, 0, rt + 3, 6, L("Hinweis: Dies ist eine Vorlage, keine Rechtsberatung. Prüfen Sie Pflichtangaben und steuerliche Hinweise (z. B. Kleinunternehmerregelung, Reverse Charge) vor dem Versand selbst. "
                                            "Bereits erstellte Rechnungen tragen Sie anschließend im Blatt Rechnungen ein.",
                                            "Note: this is a template, not legal advice. Check mandatory details and tax notes (e.g. small-business scheme, reverse charge) yourself before sending. "
                                            "Enter issued invoices on the Invoices sheet afterwards."), F["help"])
-    b.page(ws, landscape=False, fit=(1, 1), area=(0, 0, rt + 4, 6))
+    b.page(ws, landscape=False, fit=(1, 1), area=(3, 0, rt, 6))
     b.protect(ws)
 
 

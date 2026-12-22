@@ -63,6 +63,7 @@ def build(path, tier, lang, mode, ds=None, cache=None, render=False):
     import v4_dash
     v4_dash.build(b)
     core.build_dq(b)
+    b.apply_money()
     b.wb.close()
     return b
 

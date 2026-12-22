@@ -276,3 +276,40 @@ test("session: file without header, account names like __proto__, invoice errors
   assert.equal(JSON.stringify(s.rows[0]), before);
   assert.equal(s.summary().canUndo, false);
 });
+
+test("candidates, unclear suppliers and reserved items", () => {
+  const p = M.propose(row(11900, "Unbekannt"), book());
+  assert.deepEqual(p.reasons, [["amount_candidates", "RE-2026-0001, RE-2026-0005"]]);
+  const two = book({ expenses: [1, 2].map((i) => ({ row: i, id: "A" + i, supp: "Stahl Nord", desc: "", ref: "", bank: "", paid: false, gross: 700 })) });
+  assert.equal(post(row(-700, "Stahl Nord"), two)[0], "open", "two equal open expenses: no guess");
+  const b = book(), part = M.propose(row(5000, "RE-2026-0001"), b);
+  M.reserve(part, b);
+  assert.deepEqual(post(row(6900, "Muster Handel"), b).slice(0, 2), ["pay", 2], "the rest is found by its amount");
+  assert.deepEqual((b.byAmount.get(11900) || []).map((i) => i.id), ["RE-2026-0005"]);
+  M.reserve({ parts: [{ inv: "GIBTESNICHT", amt: 1, type: "pay" }], exp: 0 }, b);
+});
+
+test("hints: exact limits", () => {
+  const r = (date, cents, text) => ({ date, cents, text, id_: 0 });
+  const dep = (big) => M.insights([r("2026-01-01", big, "A"), r("2026-01-02", 3000, "B"), r("2026-01-03", 3000, "C")]).filter((x) => x.type === "dependency");
+  assert.equal(dep(4000).length, 0, "exactly 40 % is not reported");
+  assert.deepEqual(dep(4100).map((x) => [x.text, x.share]), [["A", 40.6]]);
+  assert.equal(M.insights([r("2026-01-01", 9000, "A"), r("2026-01-02", 1000, "B")]).length, 0, "two customers are too few");
+  const monthly = ["01", "02", "03", "04"].map((m) => r(`2026-${m}-01`, 10000, "Abo A"));
+  const later = (day) => M.insights([...monthly, r(day, -1, "x")]).some((x) => x.type === "missing");
+  assert.equal(later("2026-05-05"), false);
+  assert.equal(later("2026-05-20"), true);
+  assert.equal(M.insights([r("2026-01-01", 10000, "Abo A"), r("2026-02-01", 2000, "Abo A"), r("2026-03-01", 30000, "Abo A"), r("2026-04-01", 9000, "Abo A")]).some((x) => x.type === "recurring"), false, "very different amounts are not a pattern");
+});
+
+test("texts at the Excel limit and UTF-16 files", () => {
+  const E = require("../engine/engine.js"), long = "x" + "y".repeat(40000);
+  const res = E.run(enc(`Datum;Betrag;Name\n01.02.2026;1,00;${long}\n`), {});
+  assert.deepEqual([res.rows[0].text.length, res.rows[0].text[0]], [32000, "x"]);
+  const s = "Datum;Betrag;Name\n01.02.2026;1,00;Müller\n", be = new Uint8Array(2 + s.length * 2);
+  be.set([0xfe, 0xff]);
+  for (let i = 0; i < s.length; i++) { be[2 + 2 * i] = s.charCodeAt(i) >> 8; be[3 + 2 * i] = s.charCodeAt(i) & 255; }
+  assert.equal(E.run(be, {}).rows[0].text, "Müller");
+  const c1 = Uint8Array.from("Datum;Betrag;Name\n01.02.2026;1,00;M", (c) => c.charCodeAt(0));
+  assert.equal(E.run(new Uint8Array([...c1, 0xfe, 0xff, 0x41]), {}).rows.length, 1, "0xff in the middle does not mean UTF-16");
+});

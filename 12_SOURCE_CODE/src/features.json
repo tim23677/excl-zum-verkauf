@@ -25,8 +25,8 @@
     {
      "id": "start",
      "from": "lite",
-     "de": "Startseite mit fünf Schritten und Fortschritt",
-     "en": "Start page with five steps and progress",
+     "de": "Startseite mit den nächsten Schritten und Fortschritt",
+     "en": "Start page with next steps and progress",
      "sheets": [
       "start"
      ]

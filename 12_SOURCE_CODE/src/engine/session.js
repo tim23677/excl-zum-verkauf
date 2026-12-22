@@ -140,9 +140,9 @@
     summary() {
       const s = { files: [], accounts: Object.create(null), read: 0, ok: 0, review: 0, error: 0, dup: 0, undecided: 0, taken: 0, skipped: 0, income: 0, expense: 0, posts: {}, canUndo: this.undoList ? this.undoList.length > 0 : false, canRedo: this.redoList ? this.redoList.length > 0 : false, linked: !!this.book, codes: {}, currencyNeeds: { symbols: [], codes: [] } };
       const symbols = new Set(), codes = new Set();
-      for (const f of this.files || []) s.files.push({ name: f.name, size: f.bytes.length, opts: f.opts, ...f.info });
+      for (const f of this.files || []) s.files.push({ name: f.name, size: f.bytes.length, opts: f.opts, ...f.info, now: { ok: 0, review: 0, error: 0, dup: 0 } });
       for (const r of this.rows || []) {
-        s.read++; s[r.status]++;
+        s.read++; s[r.status]++; if (s.files[r.file]) s.files[r.file].now[r.status]++;
         for (const c of r.codes) s.codes[c] = (s.codes[c] || 0) + 1;
         if (r.status === "error") { if (r.codes.includes("currency")) codes.add(r.cur); else if (r.codes.includes("currency_ambiguous")) for (const x of ["$", "¥", "kr"]) if (r.amb === x) symbols.add(x); }
         const a = (s.accounts[r.account] = s.accounts[r.account] || { rows: 0, in: 0, out: 0 });

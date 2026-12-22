@@ -339,7 +339,7 @@ def build_start(b):
     ]
     if b.pro:
         steps.append(("bdata", L("Bankdatei mit dem Import-Assistenten (HTML-Datei) prüfen und übernehmen", "Check a bank file with the Import Assistant (HTML file) and take it over"), f"COUNTA({rng(b, 'date')})>0", L("optional", "optional")))
-    steps += [("dq", L("Hinweise prüfen: die Mappe zeigt, was fehlt oder nicht passt", "Review findings: the workbook shows what is missing or inconsistent"), "dq_Total=0", L("empfohlen", "recommended")),
+    steps += [("dq", L("Hinweise prüfen: die Mappe zeigt, was fehlt oder nicht passt", "Review findings: the workbook shows what is missing or inconsistent"), f"AND({entries}>0,dq_Total=0)", L("empfohlen", "recommended")),
               ("dash", L("Ergebnis ansehen", "See the result"), None, "")]
     cell = b.f(font_color=C.INK, text_wrap=True, bottom=1, bottom_color=C.MID)
     stat = b.f(font_color=C.GREY, bottom=1, bottom_color=C.MID, bold=True)
@@ -382,8 +382,8 @@ def build_start(b):
           "Not accounting software, no tax or legal advice. Tax rates are your inputs. The currency is display only, nothing is converted."),
         L("Vor jedem Import und vor dem Jahreswechsel eine Kopie der Datei mit Datum im Namen speichern. Der Blattschutz (ohne Passwort) verhindert versehentliches Überschreiben und ist keine Verschlüsselung.",
           "Save a copy of the file with the date in its name before every import and at year-end. Sheet protection (no password) prevents accidental overwriting; it is not encryption."),
-        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, geprüft mit LibreOffice; der Test in Microsoft Excel steht noch aus. Hilfe: Handbuch und FAQ im Paket.",
-          f"Macro-free, local, no internet connection. Version {C.VERSION}, verified with LibreOffice; the test in Microsoft Excel is still pending. Help: manual and FAQ in the package."),
+        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, geprüft mit LibreOffice; der Test in Microsoft Excel steht noch aus. Hilfe: " + ("Schnellstart (PDF) im Paket." if b.tier == "lite" else "Handbuch mit häufigen Fragen (PDF) im Paket."),
+          f"Macro-free, local, no internet connection. Version {C.VERSION}, verified with LibreOffice; the test in Microsoft Excel is still pending. Help: " + ("quick start (PDF) in the package." if b.tier == "lite" else "manual with frequent questions (PDF) in the package.")),
     ]
     for s in notes:
         r += 1

@@ -46,11 +46,11 @@ SCRIPTS = [
 
 def marketing(root):
     d = "07_MARKETING_AND_SEO/"
-    weeks = [("Woche 1: Vorbereitung", ["Payhip-Entwürfe anlegen", "Lite als kostenloses Produkt vorbereiten", "Testkauf durchführen", "Support-Postfach prüfen", "Rechtstexte freigeben", "Excel-Test abschließen", "Bilder und Videos hochladen"]),
+    weeks = [("Woche 1: Vorbereitung", ["Payhip-Entwürfe anlegen", "Lite als kostenloses Produkt vorbereiten", "Testkauf durchführen", "Support-Postfach prüfen", "Shoptexte und Anbieterdaten gegenlesen", "Dateien im Shop herunterladen und öffnen", "Bilder und Videos hochladen"]),
              ("Woche 2: Sanfter Start", ["Lite veröffentlichen", "Pin 1–3", "Beitrag 1–3", "Video 1 (Überblick)", "Rückfragen sammeln", "FAQ ergänzen", "Woche auswerten"]),
              ("Woche 3: Bezahleditionen", ["Basic und Professional veröffentlichen", "Pin 4–10", "Beitrag 4–12", "Video 2–4", "E-Mail 1 an Einwilligende", "Rückfragen beantworten", "Woche auswerten"]),
              ("Woche 4: Ultimate", ["Ultimate veröffentlichen", "Pin 11–20", "Beitrag 13–24", "Video 5–8", "Upgrade-Hinweis an Einwilligende", "Preise nicht ohne Daten ändern", "Woche auswerten"])]
-    lines = ["# 30-Tage-Launchplan (Entwurf)", "", "Start erst, wenn die Release-Gates erfüllt sind."]
+    lines = ["# 30-Tage-Launchplan (Entwurf)", "", "Tag 1 beginnt erst, wenn Excel-Test, Rechtstexte und Anbieterdaten fertig sind (`15_RELEASE_CHECKLIST`)."]
     day = 1
     for title, tasks in weeks:
         lines += ["", f"## {title}", ""]
@@ -62,11 +62,11 @@ def marketing(root):
     posts = ["# 30 Social-Media-Beiträge (Entwurf)", "", "Zu jedem Beitrag ein passendes echtes Produktbild verwenden. Keine Bewertungen oder Rabatte behaupten."]
     for i, (t, ed) in enumerate(TOPICS, 1):
         tail = "Alle Editionen im Shop." if ed == "alle" else f"Enthalten ab {ed}." if ed != "Ultimate" else "Enthalten in Ultimate."
-        posts += ["", f"## Beitrag {i}: {t}", "", f"{t}. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. {tail}", "#Excel #Selbstständig #Controlling"]
+        posts += ["", f"## Beitrag {i}: {t}", "", f"{t if t.endswith('?') else t + '.'} In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. {tail}", "#Excel #Selbstständig #Controlling"]
     w(root, d + "social_posts_30.md", "\n".join(posts))
     v = ["# 10 Kurzvideo-Skripte (Entwurf)", "", "Je 15–20 Sekunden, mit Untertiteln, nur echte Aufnahmen mit fiktiven Daten."]
     for i, (t, scene, line) in enumerate(SCRIPTS, 1):
-        v += ["", f"## {i}. {t}", "", f"- 0–3 s Einstieg: {t}?", f"- 3–14 s Bild: {scene}. Text: {line}", "- 14–18 s Abschluss: Business Control Pro – Smart Tools. Better Business."]
+        v += ["", f"## {i}. {t}", "", f"- 0–3 s Einstieg: {t}", f"- 3–14 s Bild: {scene}. Text: {line}", "- 14–18 s Abschluss: Business Control Pro – Smart Tools. Better Business."]
     w(root, d + "video_scripts_10.md", "\n".join(v))
     w(root, d + "email_welcome_series.md", """
 # E-Mail-Willkommensserie (Entwurf)
