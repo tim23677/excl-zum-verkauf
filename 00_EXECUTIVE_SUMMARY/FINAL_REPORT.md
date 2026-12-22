@@ -78,4 +78,4 @@ Lite kostenlos · Basic 14,99 EUR · Professional 39,99 EUR · Ultimate 79,99 EU
 4. 3 bis 5 Nutzertests ([Testplan](../21_USER_TESTING/TESTPLAN.md)).
 5. Repository privat stellen, Preise und Markenname entscheiden, Testkauf, erst dann veröffentlichen.
 
-Ausgangslage: [Ist-Analyse V4](IST_ANALYSE_V4.md). V4 bleibt im Git-Tag `v4.0.0-final`.
+Ausgangslage: [Ist-Analyse V4](IST_ANALYSE_V4.md). V4 bleibt im Git-Commit `5380bba` erhalten (der Tag `v4.0.0-final` ließ sich nicht hochladen).

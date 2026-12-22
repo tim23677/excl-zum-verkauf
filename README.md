@@ -7,4 +7,4 @@ Excel-Controlling-Vorlagen (DE/EN) mit Offline-Import-Assistent für Bankexporte
 - Einstieg und Abschlussbericht: [00_EXECUTIVE_SUMMARY](00_EXECUTIVE_SUMMARY/FINAL_REPORT.md)
 - Build mit einem Befehl: [13_BUILD_SYSTEM](13_BUILD_SYSTEM/README_BUILD.md)
 - Kundenpakete: `01_PAYHIP_CUSTOMER_PACKAGES`; Komplettpaket in Teilen: `22_RELEASE_MANIFEST`
-- Vorherige Version V4: Git-Tag `v4.0.0-final`
+- Vorherige Version V4: Git-Commit `5380bba`
