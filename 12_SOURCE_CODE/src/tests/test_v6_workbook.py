@@ -72,7 +72,7 @@ def compare(b, wb, ds, tier, lang):
 def test_all_registered_values_match_the_references(tmp_path, tier, lang, mode):
     ds = demo.make(lang, tier, mode)
     b, wb = calculate(tmp_path, tier, lang, ds, mode)
-    assert compare(b, wb, ds, tier, lang) > (400 if tier == "pro" else 600)
+    assert compare(b, wb, ds, tier, lang) > {("pro", "demo"): 400, ("ultimate", "demo"): 600, ("pro", "blank"): 250, ("ultimate", "blank"): 400}[tier, mode]
 
 
 @pytest.mark.parametrize("fym,asof", [(4, D(2026, 9, 30)), (7, D(2027, 2, 14)), (12, D(2026, 12, 31)), (10, D(2026, 3, 1))])

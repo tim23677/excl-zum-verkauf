@@ -34,7 +34,7 @@ def dq_box(b, ws, r, c1=6, c2=11):
     ws.conditional_format(r, c1, r + 3, c2, {"type": "formula", "criteria": "=dq_Total=0", "format": b.F["grn"]})
 
 
-def chart_month(b, ws, row, col, w=620, h=300):
+def chart_month(b, ws, row, col, w=596, h=300):
     ana = b.sref("ana")
     t1, _ = b.chart_title_cells
     ch = b.wb.add_chart({"type": "column"})
@@ -46,7 +46,7 @@ def chart_month(b, ws, row, col, w=620, h=300):
     ws.insert_chart(row, col, ch, {"x_offset": 4, "y_offset": 6})
 
 
-def chart_cat(b, ws, row, col, w=520, h=300):
+def chart_cat(b, ws, row, col, w=596, h=300):
     ana = b.sref("ana")
     _, t2 = b.chart_title_cells
     a, z = b.cat_chart_rows
@@ -54,8 +54,8 @@ def chart_cat(b, ws, row, col, w=520, h=300):
     c2.add_series({"name": b.L("Ausgaben", "Expenses"), "categories": f"={ana}!$A${a + 1}:$A${z + 2}", "values": f"={ana}!$B${a + 1}:$B${z + 2}", "fill": {"color": C.NAVY2}, "gap": 50})
     b.style_chart(c2, f"={ana}!${t2[0]}${t2[1:]}", w, h, legend=False)
     c2.set_x_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}, "num_font": {"size": 9}})
-    c2.set_y_axis({"reverse": True, "num_font": {"size": 9}})
-    ws.insert_chart(row, col, c2, {"x_offset": 40, "y_offset": 6})
+    c2.set_y_axis({"reverse": True, "interval_unit": 1, "num_font": {"size": 8}})
+    ws.insert_chart(row, col, c2, {"x_offset": 14, "y_offset": 6})
 
 
 def chart_data_block(b, ws, col, title, rows):
@@ -71,7 +71,7 @@ def chart_data_block(b, ws, col, title, rows):
 
 
 def finish(b, ws, last_row=60):
-    b.page(ws, landscape=True, fit=(1, 1), area=(0, 0, last_row, 11))
+    b.page(ws, landscape=b.tier == "lite", fit=(1, 1), area=(0, 0, last_row, 11))
     b.protect(ws)
 
 
@@ -142,13 +142,13 @@ def build(b):
         a_lab = [S("nicht fällig", "not due"), "1–30", "31–60", "61–90", "> 90"]
         rows = [(a_lab[i], f"={ref(b, f'rec_b{i}')}") for i in range(5)]
         cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Altersstruktur Forderungen", "Chart data: receivables aging"), rows)
-        chart_month(b, ws, r, 0, 560, 300)
+        chart_month(b, ws, r, 0, 596, 300)
         ch = b.wb.add_chart({"type": "column"})
         ch.add_series({"name": S("Offene Forderungen", "Open receivables"), "categories": cats, "values": vals, "fill": {"color": C.EMERALD}, "gap": 60})
-        b.style_chart(ch, f"={b.sref('ana')}!{b.chart_title_cells[0]}", 560, 300, legend=False)
+        b.style_chart(ch, f"={b.sref('ana')}!{b.chart_title_cells[0]}", 596, 300, legend=False)
         ch.set_title({"name": S("Altersstruktur offene Forderungen", "Receivables aging"), "name_font": {"size": 11, "bold": True, "color": C.INK}})
         ch.set_y_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}})
-        ws.insert_chart(r, 6, ch, {"x_offset": 40, "y_offset": 6})
+        ws.insert_chart(r, 6, ch, {"x_offset": 14, "y_offset": 6})
         dq_box(b, ws, r + 16, 0, 11)
         finish(b, ws, r + 20)
         return ws
@@ -162,12 +162,12 @@ def build(b):
         link("SICHERHEITSABSTAND BREAK-EVEN", "BREAK-EVEN SAFETY MARGIN", "be_safety", "0.0%", "Abstand der Planmenge zur Gewinnschwelle", "distance of planned volume to break-even", False),
         link("DSO (FORDERUNGSLAUFZEIT)", "DSO (DAYS SALES OUTSTANDING)", "kpi_dso", "0.0", "Tage · vereinfacht, siehe Handbuch", "days · simplified, see manual", False),
         link("UMSATZRENDITE", "RETURN ON REVENUE", "kpi_ror", "0.0%", "Überschuss ÷ Umsatz im Zeitraum", "surplus ÷ revenue in period", False),
-        link("UMSATZWACHSTUM", "REVENUE GROWTH", "kpi_growth", "0.0%", "gegenüber Vorjahr", "vs prior year", False),
+        link("UMSATZWACHSTUM", "REVENUE GROWTH", "kpi_growth", "0.0%", "bis Stichtag gegen denselben Zeitraum im Vorjahr", "to as-of date vs same period last year", False),
         link("LAGERWERT (EINSTAND)", "STOCK VALUE (COST)", "kpi_vst", "#,##0", "Bestand × Einstandspreis", "stock × cost price", True),
         link("ZIEL 1 – ERREICHUNG", "GOAL 1 – ACHIEVEMENT", "goal0_pct", "0.0%", "Ist bis Stichtag ÷ Jahresziel (kein Hochrechnungswert)", "actual to as-of ÷ annual goal (not extrapolated)", False),
         link("FIXKOSTEN JE MONAT", "FIXED COSTS PER MONTH", "fix_month", "#,##0", "netto · aktive Posten", "net · active items", True),
         link("SPARZIELE – FORTSCHRITT", "GOALS TRACKER – PROGRESS", "sgoal_prog", "0.0%", "erreicht ÷ Ziel, je Ziel max. 100 %", "achieved ÷ target, each goal max 100%", False),
-        link("UMSATZ VS. VORJAHR", "REVENUE VS PRIOR YEAR", "yc_rev_chg", "0.0%", "volle Jahre", "full years", False),
+        link("UMSATZ VS. VORJAHR", "REVENUE VS PRIOR YEAR", "yc_rev_chg", "0.0%", "Berichtsjahr gegen Vorjahr, je volles Jahr", "reporting year vs prior year, full years each", False),
         link("KONZENTRATION GRÖSSTER KUNDE", "TOP-CUSTOMER CONCENTRATION", "kpi_conc", "0.0%", "Anteil am Umsatz (Rechnungen)", "share of revenue (invoices)", False),
     ]
     r = grid(b, ws, v6.alert_panel(b, ws, 5), ult)
@@ -179,20 +179,20 @@ def build(b):
         ws.write(19 + i, 13, lab, b.F["small"])
         b.wf(ws, fw.xl_rowcol_to_cell(19 + i, 14), f, b.f(font_size=8, font_color=C.GREY, num_format="#,##0"))
     sn = b.sref("dash")
-    chart_month(b, ws, r, 0, 560, 290)
+    chart_month(b, ws, r, 0, 596, 290)
     ln = b.wb.add_chart({"type": "line"})
     ln.add_series({"name": S("Kassenbestand (Prognose)", "Cash (forecast)"), "categories": cats, "values": vals, "line": {"color": C.EMERALD, "width": 2.5}, "marker": {"type": "circle", "size": 5}})
-    b.style_chart(ln, "", 560, 290, legend=False)
+    b.style_chart(ln, "", 596, 290, legend=False)
     ln.set_title({"name": S("12-Monats-Prognose Kassenbestand", "12-month cash forecast"), "name_font": {"size": 11, "bold": True, "color": C.INK}})
     ln.set_y_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}})
-    ws.insert_chart(r, 6, ln, {"x_offset": 40, "y_offset": 6})
+    ws.insert_chart(r, 6, ln, {"x_offset": 14, "y_offset": 6})
     ag = b.wb.add_chart({"type": "column"})
     ag.add_series({"name": S("Offene Forderungen", "Open receivables"), "categories": f"={sn}!$N$20:$N$24", "values": f"={sn}!$O$20:$O$24", "fill": {"color": C.NAVY2}, "gap": 60})
-    b.style_chart(ag, "", 560, 290, legend=False)
+    b.style_chart(ag, "", 596, 290, legend=False)
     ag.set_title({"name": S("Altersstruktur offene Forderungen", "Receivables aging"), "name_font": {"size": 11, "bold": True, "color": C.INK}})
     ag.set_y_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}})
     ws.insert_chart(r + 16, 0, ag, {"x_offset": 4, "y_offset": 6})
-    chart_cat(b, ws, r + 16, 6, 560, 290)
+    chart_cat(b, ws, r + 16, 6, 596, 290)
     dq_box(b, ws, r + 32, 0, 11)
     finish(b, ws, r + 36)
     return ws

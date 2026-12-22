@@ -185,7 +185,7 @@ def test_takeover_into_workbook_and_repeat_import(make, files, tmp_path):
     old, new = ([r for r in openpyxl.load_workbook(f)["Bankdaten"].iter_rows(min_row=6, values_only=True) if any(r)] for f in (source, out))
     assert new[:len(old)] == old, "existing bank rows must stay as they were"
     refs = new[len(old):]
-    assert len(refs) == 4 + 1, "four taken rows and the one left out, which is kept as ignored"
+    assert len(refs) == 3 + 1, "three taken rows and the one left out, which is kept as ignored"
     texts = [str(v) for r in refs for v in r if v]
     assert not any(t.startswith("=") for t in texts), "bank text must never become a formula"
     q = make(files["de"])

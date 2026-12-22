@@ -442,6 +442,7 @@
       for (const x of g.tables) t.tBodies[0].append(h("tr", { class: x.read === x.written ? "ok" : "review" }, h("td", {}, x.sheet), h("td", { class: "n" }, count(x.read)), h("td", { class: "n" }, count(x.written)), h("td", { class: "n" }, num(x.sum))));
       if (g.bank) t.tBodies[0].append(h("tr", { class: "ok" }, h("td", {}, SCHEMA.sheets.bdata[lang]), h("td", { class: "n" }, count(g.bank.rows)), h("td", { class: "n" }, count(g.bank.rows)), h("td", { class: "n" }, num(g.bank.sum))));
       box.append(h("p", { class: "note good" }, fill(T.mDone, { a: g.from, b: g.to })), h("div", { class: "scroll" }, t), h("p", {}, fill(T.mFields, { n: count(g.fields) })));
+      if (g.paidByDate) box.append(h("p", { class: "note info" }, fill(T.mPaid, { n: count(g.paidByDate) })));
       if (g.missed.length) box.append(h("div", { class: "note" }, h("b", {}, T.mMissed), h("ul", {}, g.missed.map(([k, name, n]) => h("li", {}, `${name}: ${T.mKind[k]}${n > 1 ? " (" + fill(T.mRows, { n: count(n) }) + ")" : ""}`)))));
       else box.append(h("p", { class: "note good" }, T.mNothing));
       box.append(h("p", {}, T.mAfter));

@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
 
-  const LIMIT = { entries: 2000, total: 1500 * 1024 * 1024, part: 1200 * 1024 * 1024, ratio: 1200 };
+  const LIMIT = { entries: 2000, total: 1500 * 1024 * 1024, part: 1200 * 1024 * 1024, ratio: 400 };
   class FileProblem extends Error {
     constructor(code, detail) { super(code + (detail ? ": " + detail : "")); this.code = code; this.detail = detail || ""; }
   }
@@ -85,7 +85,7 @@
         if (flags & 1) throw new FileProblem("zip_encrypted");
         if (!safeName(name) || map.has(name)) throw new FileProblem("zip_unsafe", name.slice(0, 80));
         total += size;
-        if (size > LIMIT.part || total > LIMIT.total || (size > 1048576 && size > csize * LIMIT.ratio)) throw new FileProblem("zip_bomb");
+        if (size > LIMIT.part || total > LIMIT.total || (size > 10485760 && size > csize * LIMIT.ratio)) throw new FileProblem("zip_bomb");
         if (method !== 0 && method !== 8) throw new FileProblem("zip_method");
         const start = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true);
         if (d.getUint32(off, true) !== 0x04034b50 || start + csize > bytes.length) throw new FileProblem("zip_damaged");

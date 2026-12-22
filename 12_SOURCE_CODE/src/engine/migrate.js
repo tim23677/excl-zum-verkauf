@@ -56,6 +56,12 @@
         if (hit) names.set(c.name, hit.name); else if (used) log.missed.push(["column", t.sheet + " / " + c.name, used]);
       }
       let records = rows.map((r) => { const o = {}; for (const [a, b] of names) if (r.values[a] !== undefined && r.values[a] !== null) o[b] = r.values[a]; return o; }).filter((o) => Object.keys(o).length);
+      if (name === "tblExp") {
+        /* the small editions count an expense as paid on its date; the larger ones need a payment date, otherwise it would be an open item */
+        const has = (table, k) => { const n = S.tables.tblExp.cols[k]; return table.columns.find((c) => c.name === n.de || c.name === n.en); };
+        const paid = has(target, "paid"), date = has(target, "date");
+        if (paid && !has(t, "paid")) { for (const o of records) if (o[date.name] !== undefined) o[paid.name] = o[date.name]; log.paidByDate = records.length; }
+      }
       if (LISTS.has(name)) {
         const head = target.columns[0].name, have = new Set((await filledRows(to, name)).map((r) => String(r.values[head]).toUpperCase()));
         records = records.filter((o) => !have.has(String(o[head]).toUpperCase()));
@@ -119,7 +125,7 @@
     if (lang !== langOf(to, S)) throw problem("language_differs");
     const vFrom = await versionOf(from, S, lang), vTo = await versionOf(to, S, lang);
     if (parseInt(vTo, 10) < S.version) throw problem("target_old", vTo);
-    const log = { from: editionOf(from) + " " + vFrom, to: editionOf(to) + " " + vTo, tables: [], fields: 0, missed: [], bank: null };
+    const log = { from: editionOf(from) + " " + vFrom, to: editionOf(to) + " " + vTo, tables: [], fields: 0, missed: [], bank: null, paidByDate: 0 };
     for (const [name, t] of to.tables) if (!LISTS.has(name) && (await filledRows(to, name)).length) throw problem("target_not_empty", t.sheet);
     await moveTables(S, from, to, log);
     await moveFields(S, lang, from, to, log);

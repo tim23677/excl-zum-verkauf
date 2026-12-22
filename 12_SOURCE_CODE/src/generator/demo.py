@@ -60,8 +60,10 @@ def make(lang, tier, mode, seed=7, scale=1.0, supplier_of=None):
     ds = base(lang, mode)
     if mode == "demo":
         demo_basic(ds, lang, seed)
-        for r in ds["income"] + ds["expense"]:
-            r["net"] = round(r["net"] * scale, 2)
+        sales = scale * (1.0 if tier in ("pro", "ultimate") else 1.7)      # the small editions have no invoices: all revenue is in this ledger
+        for rows, factor in ((ds["income"], sales), (ds["expense"], scale)):
+            for r in rows:
+                r["net"] = round(r["net"] * factor, 2)
         if tier in ("pro", "ultimate"):
             import demo_pro
             demo_pro.extend(ds, lang, tier, seed, supplier_of or demo_pro.SUPPLIER_OF)
