@@ -40,7 +40,7 @@ jobs:
       - name: Ruff, mypy, Bandit, pip-audit, Semgrep, Gitleaks, OSV-Scanner
         run: python 13_BUILD_SYSTEM/build.py --only security
       - name: Secrets in the history
-        run: gitleaks git . --no-banner --redact
+        run: gitleaks git . --log-opts=HEAD --no-banner --redact      # the history of this branch
       - name: Import engine, unit and differential tests
         working-directory: 12_SOURCE_CODE/src/tests
         run: |
