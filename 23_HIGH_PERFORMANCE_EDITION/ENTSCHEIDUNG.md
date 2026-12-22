@@ -1,5 +1,15 @@
-# High-Performance-Edition: nicht gebaut
+# Entscheidung: keine separate High-Performance-Edition
 
-Der Import-Assistent verarbeitet 500.000 Zeilen in wenigen Sekunden, ohne Installation. Ein separates lokales Programm (Python, DuckDB) würde Installation, Signierung, Updates und Support kosten und brächte für die Zielgruppe keinen belegten Mehrwert. Deshalb gibt es kein `OPTIVANCE_HIGH_PERFORMANCE_V5.zip`.
+**Gemessen (V6, 2 Kerne, 8 GB, siehe `18_PERFORMANCE_BENCHMARKS`):**
 
-Neu bewerten, wenn Kunden regelmäßig mehr als 500.000 Zeilen oder mehrere Konten mit Datenbankabfragen brauchen.
+| Umsätze | Prüfen | Übernehmen | Mappe in LibreOffice öffnen | speichern |
+|---:|---:|---:|---:|---:|
+| 10.000 | 0,07 s | 0,6 s | 1,5 s | 3,2 s |
+| 100.000 | 0,45 s | 5 s | 5 s | 29 s |
+| 1.000.000 | 4,5 s | 105 s | 50 s | 317 s |
+
+**Schluss:** Der Assistent ist nicht der Engpass. Bei großen Mengen kostet das Öffnen und Speichern der Tabellendatei am meisten Zeit, und das könnte ein Zusatzprogramm nicht ändern, solange das Ergebnis eine Excel-Datei ist. Dagegen stünden Installation, Signierung, Updates und Support auf mehreren Betriebssystemen.
+
+**Empfehlung an Kunden:** bis etwa 100.000 Umsätze je Mappe, darüber je Jahr eine Mappe. Der Zielgruppe (Selbstständige, kleine Unternehmen) genügt das nach unserer Annahme; Nutzungsdaten dazu gibt es nicht.
+
+**Neu prüfen, wenn** Kunden regelmäßig über 500.000 Umsätze im Jahr haben oder Auswertungen über mehrere Mappen verlangen. Dann wäre ein Werkzeug mit eigener Datenbank sinnvoll, kein schnellerer Excel-Import.
