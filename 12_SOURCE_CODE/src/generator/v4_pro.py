@@ -510,8 +510,10 @@ def build_close(b):
     ws.write_number(3, 1, cfg["month"], inp)
     ws.data_validation(3, 1, 3, 1, {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 12, "error_message": "1–12"})
     b.define_name("CL_Month", f"={b.sref('close')}!$B$4")
-    s, e = "DATE(BC_Year,CL_Month,1)", "EOMONTH(DATE(BC_Year,CL_Month,1),0)"
-    sp, ep = "DATE(BC_Year-1,CL_Month,1)", "EOMONTH(DATE(BC_Year-1,CL_Month,1),0)"
+    s = "DATE(BC_Year+IF(CL_Month<BC_FYMonth,1,0),CL_Month,1)"
+    e = f"EOMONTH({s},0)"
+    sp = "DATE(BC_Year-1+IF(CL_Month<BC_FYMonth,1,0),CL_Month,1)"
+    ep = f"EOMONTH({sp},0)"
     ws.write(4, 0, L("Zeitraum", "Period"), F["lab"])
     b.wf(ws, "B5", f'={b.dtx(s)}&" – "&{b.dtx(e)}', txt)
     ws.write(5, 1, L("Monat", "Month"), F["th"])

@@ -31,7 +31,7 @@ SHEETS = {
     "move": ("Lagerbewegungen", "Stock Moves"), "calc": ("Kalkulation", "Pricing"), "be": ("Break-even", "Break-even"),
     "scen": ("Szenarien", "Scenarios"), "fc": ("Prognose", "Forecast"), "goal": ("Ziele", "Goals"),
     "kpi": ("Kennzahlen", "KPIs"), "ecom": ("E-Commerce", "E-Commerce"), "dq": ("Datenqualität", "Data Quality"),
-    "set": ("Einstellungen", "Settings"),
+    "set": ("Einstellungen", "Settings"), "setup": ("Einrichtung", "Setup"),
     "fix": ("Fixkosten", "Fixed Costs"), "rcur": ("Wiederkehrend", "Recurring"), "bbud": ("Budgetplanung", "Budget Plan"),
     "sgoal": ("Sparziele", "Goals Tracker"),
     "loan": ("Darlehen", "Loan"), "pers": ("Personalkosten", "Staff Cost"), "invest": ("Investition", "Investment"), "stress": ("Stresstest", "Stress Test"),
@@ -427,6 +427,15 @@ class Builder:
 
     def define_name(self, name, formula):
         self.wb.define_name(name, formula)
+
+    def fm(self, m, offset=0):
+        """Excel expression: first day of fiscal month m (offset = -1 for the prior year)."""
+        y = "BC_Year" if not offset else f"BC_Year{offset:+d}"
+        return f"DATE({y},BC_FYMonth+{m - 1},1)"
+
+    def mlabel(self, date_expr):
+        names = ",".join(f'"{n}"' for n in self.months())
+        return f"CHOOSE(MONTH({date_expr}),{names})"
 
     def months(self):
         return self.L(["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],

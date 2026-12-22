@@ -14,6 +14,7 @@ from v4 import V, sheet_head
 FIRST = 6                       # first data row (1-based) on the bank data sheet
 MAXROWS = 500000
 CATS = 15                       # category slots per direction
+ACCTS = 8                       # account slots on the bank analysis sheet
 
 
 def rng(b, col):
@@ -33,10 +34,12 @@ def build_bank_data(b):
                     "Open the Import Assistant (HTML file), check the bank CSV, choose “Copy for sheet Bank Data” and paste here into A6 (or the first free row). No formulas, room for 500,000 rows.",
                     10, nav=("start", "brep", "bank"))
     head = [L("Datum", "Date"), L("Betrag", "Amount"), L("Buchungstext", "Booking text"), L("Verwendungszweck", "Purpose"), L("Kategorie", "Category"),
-            L("Steuersatz", "Tax rate"), L("Netto", "Net"), "Status", L("Hinweis", "Note"), L("Zeile", "Line")]
-    widths = [13, 15, 34, 44, 24, 11, 14, 10, 36, 8]
+            L("Steuersatz", "Tax rate"), L("Netto", "Net"), "Status", L("Hinweis", "Note"), L("Zeile", "Line"),
+            L("Konto", "Account"), L("Originalbetrag", "Original amount"), L("Währung", "Currency"), L("Kurs", "Rate")]
+    widths = [13, 15, 34, 44, 24, 11, 14, 10, 36, 8, 22, 15, 9, 11]
     date_nf = "dd.mm.yyyy" if b.lang == "de" else "yyyy-mm-dd"
-    fmts = [b.f(num_format=date_nf), b.f(num_format=fw.MONEY), None, None, None, b.f(num_format="0.0%"), b.f(num_format=fw.MONEY), None, None, None]
+    fmts = [b.f(num_format=date_nf), b.f(num_format=fw.MONEY), None, None, None, b.f(num_format="0.0%"), b.f(num_format=fw.MONEY), None, None, None,
+            None, b.f(num_format=fw.MONEY), None, b.f(num_format="0.000000")]
     for j, (h, w) in enumerate(zip(head, widths)):
         ws.set_column(j, j, w, fmts[j])
         ws.write_string(FIRST - 2, j, h, b.F["th"])
@@ -55,6 +58,12 @@ def build_bank_data(b):
         ws.write_string(row, 7, review if r.get("note") or not r.get("cat") else ok)
         if r.get("note"):
             ws.write_string(row, 8, r["note"])
+        if r.get("account"):
+            ws.write_string(row, 10, r["account"])
+        if r.get("cur"):
+            ws.write_number(row, 11, r["orig"], fmts[11])
+            ws.write_string(row, 12, r["cur"])
+            ws.write_number(row, 13, r["fx"], fmts[13])
     ws.autofilter(FIRST - 2, 0, FIRST - 2 + MAXROWS, len(head) - 1)  # whole paste area
     ws.freeze_panes(FIRST - 1, 0)
     b.page(ws, landscape=True, repeat=(FIRST - 2, FIRST - 2))
@@ -75,15 +84,25 @@ def build_bank_report(b):
     d, amt, cat, note = rng(b, "A"), rng(b, "B"), rng(b, "E"), rng(b, "I")
     ws.set_column(0, 0, 34)
     ws.set_column(1, 5, 18)
+    acct_col = rng(b, "K")
+    # "<>§§" matches every row including blank account cells; "=name" matches exactly one account
+    acct = f'{acct_col},IF($D$4="","<>§§","="&$D$4)'
     ws.write(3, 0, L("Jahr (gelb = änderbar)", "Year (yellow = editable)"), F["lab"])
     b.wf(ws, "B4", "=BC_Year", inp, reg="brep_year")
+    ws.write(3, 2, L("Konto (leer = alle)", "Account (empty = all)"), F["lab"])
+    pick = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False)
+    chosen = V(b, "brep_account", "")
+    if chosen:
+        ws.write_string(3, 3, chosen, pick)
+    else:
+        ws.write_blank(3, 3, None, pick)
     for j, h in enumerate([L("Monat", "Month"), L("Einnahmen", "Income"), L("Ausgaben", "Expenses"), L("Saldo", "Balance"), L("Buchungen", "Transactions")]):
         ws.write(5, j, h, F["th"])
     for m in range(1, 13):
         x = 6 + m
-        s, e = f"DATE($B$4,{m},1)", f"DATE($B$4,{m + 1},1)"
-        crit = f'{d},">="&{s},{d},"<"&{e}'
-        ws.write(x - 1, 0, b.months()[m - 1], txt)
+        s, e = f"DATE($B$4,BC_FYMonth+{m - 1},1)", f"DATE($B$4,BC_FYMonth+{m},1)"
+        crit = f'{d},">="&{s},{d},"<"&{e},{acct}'
+        b.wf(ws, f"A{x}", f"={b.mlabel(s)}", txt)
         b.wf(ws, f"B{x}", f'=SUMIFS({amt},{crit},{amt},">0")', money, reg=f"brep_in{m}")
         b.wf(ws, f"C{x}", f'=-SUMIFS({amt},{crit},{amt},"<0")', money, reg=f"brep_out{m}")
         b.wf(ws, f"D{x}", f"=B{x}-C{x}", money, reg=f"brep_bal{m}")
@@ -100,6 +119,7 @@ def build_bank_report(b):
         (L("davon Datum nicht lesbar (Text)", "of which date not readable (text)"), f"=COUNTA({d})-COUNT({d})", "brep_baddate"),
         (L("davon Betrag nicht lesbar (Text/leer)", "of which amount not readable (text/blank)"), f"=COUNTA({d})-COUNT({amt})", "brep_badamt"),
         (L("ohne Kategorie", "without category"), f"=COUNTA({d})-COUNTA({cat})", "brep_nocat"),
+        (L("in Fremdwährung (umgerechnet)", "in foreign currency (converted)"), f'=COUNTIF({rng(b, "M")},"?*")', "brep_fx"),
         (L("als mögliche Dublette markiert", "flagged as possible duplicate"), f'=COUNTIF({note},"*{L("Dublette", "duplicate")}*")', "brep_dup"),
     ]
     for i, (lab, f, reg) in enumerate(checks):
@@ -109,7 +129,7 @@ def build_bank_report(b):
     ws.conditional_format("B23:B24", {"type": "cell", "criteria": "!=", "value": 0, "format": F["red"]})
 
     # category tables
-    r = 27
+    r = 28
     for key, lst, title, sign in (("ci", "lst_CatInc", L("Einnahmen je Kategorie", "Income by category"), ">0"),
                                   ("ce", "lst_CatExp", L("Ausgaben je Kategorie", "Expenses by category"), "<0")):
         minus = "-" if sign == "<0" else ""
@@ -119,12 +139,40 @@ def build_bank_report(b):
         for i in range(1, CATS + 1):
             x = r + 1 + i
             b.wf(ws, f"A{x}", f'=IF(ROWS({lst})<{i},"",IF(INDEX({lst},{i})="","",INDEX({lst},{i})))', txt)
-            b.wf(ws, f"B{x}", f'=IF(A{x}="",0,{minus}SUMIFS({amt},{cat},A{x},{d},">="&DATE($B$4,1,1),{d},"<"&DATE($B$4+1,1,1),{amt},"{sign}"))', money, reg=f"brep_{key}{i}")
+            b.wf(ws, f"B{x}", f'=IF(A{x}="",0,{minus}SUMIFS({amt},{cat},A{x},{d},">="&DATE($B$4,BC_FYMonth,1),{d},"<"&DATE($B$4+1,BC_FYMonth,1),{acct},{amt},"{sign}"))', money, reg=f"brep_{key}{i}")
         last = r + 1 + CATS
         ws.write(last, 0, L("übrige / ohne Kategorie", "other / no category"), txt)
         col = "B19" if sign == ">0" else "C19"
         b.wf(ws, f"B{last + 1}", f"={col}-SUM(B{first}:B{last})", money, reg=f"brep_{key}_other")
         r = last + 3
+
+    # per account: the names are inputs, so any account label from the import can be listed
+    ws.write(r, 0, L("Konto (gelb = änderbar)", "Account (yellow = editable)"), F["th"])
+    for j, h in enumerate([L("Einnahmen", "Income"), L("Ausgaben", "Expenses"), L("Saldo", "Balance"), L("Buchungen", "Transactions")]):
+        ws.write(r, 1 + j, h, F["th"])
+    names = []
+    for row in V(b, "bdata", []):
+        if row.get("account") and row["account"] not in names:
+            names.append(row["account"])
+    year = f'{d},">="&DATE($B$4,BC_FYMonth,1),{d},"<"&DATE($B$4+1,BC_FYMonth,1)'
+    first = r + 2
+    for i in range(1, ACCTS + 1):
+        x = r + 1 + i
+        if i <= len(names):
+            ws.write_string(x - 1, 0, names[i - 1], pick)
+        else:
+            ws.write_blank(x - 1, 0, None, pick)
+        who = f'{acct_col},"="&$A{x}'
+        b.wf(ws, f"B{x}", f'=IF($A{x}="",0,SUMIFS({amt},{year},{who},{amt},">0"))', money, reg=f"brep_acct{i}_in")
+        b.wf(ws, f"C{x}", f'=IF($A{x}="",0,-SUMIFS({amt},{year},{who},{amt},"<0"))', money, reg=f"brep_acct{i}_out")
+        b.wf(ws, f"D{x}", f"=B{x}-C{x}", money, reg=f"brep_acct{i}_bal")
+        b.wf(ws, f"E{x}", f'=IF($A{x}="",0,COUNTIFS({year},{who}))', num, reg=f"brep_acct{i}_cnt")
+    last = r + 1 + ACCTS
+    ws.write(last, 0, L("übrige / ohne Konto", "other / no account"), txt)
+    for col, total_cell in (("B", f'SUMIFS({amt},{year},{amt},">0")'), ("C", f'-SUMIFS({amt},{year},{amt},"<0")'), ("E", f"COUNTIFS({year})")):
+        key = {"B": "in", "C": "out", "E": "cnt"}[col]
+        b.wf(ws, f"{col}{last + 1}", f"={total_cell}-SUM({col}{first}:{col}{last})", num if col == "E" else money, reg=f"brep_acct_other_{key}")
+    b.wf(ws, f"D{last + 1}", f"=B{last + 1}-C{last + 1}", money, reg="brep_acct_other_bal")
     b.page(ws, landscape=False)
     b.protect(ws)
 

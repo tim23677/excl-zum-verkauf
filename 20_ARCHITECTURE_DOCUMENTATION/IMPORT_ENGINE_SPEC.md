@@ -93,7 +93,7 @@ Upper-casing = Unicode default upper case (JS toUpperCase, Python str.upper).
 - Delimiter detection prefers a delimiter that yields a usable header row.
 - Date detection counts only plausible day/month pairs; evidence for both orders sets `dateConflict` and `dateAmbiguous`.
 - Additional header fields: txid (transaktionsid, transactionid, transaktionsnummer, umsatzid, bankreferenz, transaktionscode),
-  fee (gebühr, gebuehr, fee), status (status, info), own (auftragskonto, ibanauftragskonto); currency also whg, wkz,
+  fee (gebühr, gebuehr, fee), status (status, info), own (auftragskonto, ibanauftragskonto, eigeneskonto, ownaccount); currency also whg, wkz,
   währungskennzeichen, waehrungskennzeichen.
 - Sign marker in the amount contradicting the sign column, both debit and credit non-zero, or a negative credit -> `sign_conflict`.
   A zero in the unused debit/credit column is allowed.
@@ -116,3 +116,8 @@ Upper-casing = Unicode default upper case (JS toUpperCase, Python str.upper).
 - `dup`, `reversal`, `formula_char` and `date_ambiguous` can also appear on error rows; `no_rule` only on non-error rows.
 - A matching rule with an empty `cat` counts as a match (no `no_rule`).
 - `net` is exact half-up rounding with the rate taken to 6 decimals.
+- Every row carries `account` (option `account`, else the cleaned own-account column, else "") and `fxRate` (rate used for a converted amount, else null).
+- Option `feeRows`: a valid row with a non-zero fee gets code `fee_split` instead of `fee` and is followed by one extra row with the
+  fee amount (sign as in the file, converted with the same rate), text `<feeLabel>: <text>`, category `feeCategory`, codes
+  `fee_row` (plus `no_rule` without category, plus the duplicate code of the main row), key `<main key>|fee`. `totals.read` counts file records only.
+- Transfer formats have 14 columns: date, amount, text, purpose, category, rate, net, status, note, line, account, original amount, currency, exchange rate.

@@ -202,7 +202,7 @@ def build_schema(b):
 
 
 # =============================================================== settings
-SET_ROWS = dict(company=4, currency=5, year=6, asof=7, terms=8, open=9, opendate=10)
+SET_ROWS = dict(company=4, currency=5, year=6, asof=7, terms=8, open=9, opendate=10, fymonth=11)
 
 
 def build_settings(b, sheet_order):
@@ -228,11 +228,12 @@ def build_settings(b, sheet_order):
     rows = [
         ("company", b.L("Firmenname", "Company name"), ds["company"], inp),
         ("currency", b.L("Währungscode (nur Anzeige – keine Umrechnung)", "Currency code (display only – no conversion)"), ds["currency"], inp),
-        ("year", b.L("Berichtsjahr (Geschäftsjahr = Kalenderjahr)", "Reporting year (fiscal year = calendar year)"), ds["year"], inp_i),
+        ("year", b.L("Berichtsjahr (Jahr, in dem das Geschäftsjahr beginnt)", "Reporting year (year in which the fiscal year starts)"), ds["year"], inp_i),
         ("asof", b.L("Stichtag (leer = heutiges Datum)", "As-of date (empty = today)"), ds.get("asof"), inp_d),
         ("terms", b.L("Standard-Zahlungsziel (Tage)", "Default payment terms (days)"), ds["terms"], inp_i),
         ("open", b.L("Kassen-/Bankbestand zum Anfangsdatum", "Cash/bank balance at opening date"), ds["open_cash"], inp_m),
         ("opendate", b.L("Anfangsdatum des Bestands (Beginn der Aufzeichnung)", "Opening date of the balance (start of records)"), ds["open_date"], inp_d),
+        ("fymonth", b.L("Beginn des Geschäftsjahres (Monat 1–12)", "First month of the fiscal year (1–12)"), ds.get("fy_month", 1), inp_i),
     ]
     for k, label, val, fmt in rows:
         r = SET_ROWS[k]
@@ -254,6 +255,8 @@ def build_settings(b, sheet_order):
     ws.data_validation(SET_ROWS["terms"], 1, SET_ROWS["terms"], 1,
                        {"validate": "integer", "criteria": "between", "minimum": 0, "maximum": 365})
     ws.data_validation(SET_ROWS["opendate"], 1, SET_ROWS["opendate"], 1, b.dv_date())
+    ws.data_validation(SET_ROWS["fymonth"], 1, SET_ROWS["fymonth"], 1,
+                       {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 12})
     # defined names
     sn = b.sref("set")
     b.define_name("BC_Company", f"={sn}!$B$5")
@@ -263,16 +266,18 @@ def build_settings(b, sheet_order):
     b.define_name("BC_Terms", f"={sn}!$B$9")
     b.define_name("BC_Open", f"={sn}!$B$10")
     b.define_name("BC_OpenDate", f"={sn}!$B$11")
-    b.define_name("BC_FYStart", "=DATE(BC_Year,1,1)")
-    b.define_name("BC_FYEnd", "=DATE(BC_Year,12,31)")
+    b.define_name("BC_FYMonth", f"=IF(AND(ISNUMBER({sn}!$B$12),N({sn}!$B$12)>=1,N({sn}!$B$12)<=12),INT(N({sn}!$B$12)),1)")
+    b.define_name("BC_FYStart", "=DATE(BC_Year,BC_FYMonth,1)")
+    b.define_name("BC_FYEnd", "=DATE(BC_Year+1,BC_FYMonth,1)-1")
     b.define_name("BC_YTD", "=IF(BC_AsOf<BC_FYStart,BC_FYStart-1,MIN(BC_AsOf,BC_FYEnd))")
-    b.define_name("BC_Months", "=IF(BC_AsOf<BC_FYStart,0,IF(BC_AsOf>BC_FYEnd,12,MONTH(BC_AsOf)))")
-    b.define_name("BC_PYStart", "=DATE(BC_Year-1,1,1)")
-    b.define_name("BC_PYEnd", "=DATE(BC_Year-1,12,31)")
+    b.define_name("BC_Months", "=IF(BC_AsOf<BC_FYStart,0,IF(BC_AsOf>BC_FYEnd,12,(YEAR(BC_AsOf)-BC_Year)*12+MONTH(BC_AsOf)-BC_FYMonth+1))")
+    b.define_name("BC_PYStart", "=DATE(BC_Year-1,BC_FYMonth,1)")
+    b.define_name("BC_PYEnd", "=DATE(BC_Year,BC_FYMonth,1)-1")
 
     # computed info
-    ws.write(11, 0, b.L("Hinweis", "Note"), b.F["lab"])
-    ws.merge_range(11, 1, 12, 2, b.L(
+    ws.write(12, 0, b.L("Hinweis", "Note"), b.F["lab"])
+    ws.set_row(12, 34)
+    ws.merge_range(12, 1, 12, 2, b.L(
         "Währung: reine Anzeige (Zahlenformat). Es findet keine automatische Umrechnung statt. Steuersätze sind Eingaben und keine Rechtsberatung.",
         "Currency: display only (number format). No automatic conversion takes place. Tax rates are inputs, not tax advice."), b.F["help"])
     ws.merge_range(13, 0, 13, 6, b.L("Listen (erweiterbar – einfach unter die letzte Zeile schreiben)",
@@ -340,8 +345,8 @@ def build_analysis(b):
     for m in range(1, 13):
         r = 4 + m  # 0-based row index of the month row
         xl = r + 1
-        s, e = f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)"
-        ws.write(r, 0, f"{mm[m - 1]}", txt)
+        s, e = b.fm(m), f"EOMONTH({b.fm(m)},0)"
+        b.wf(ws, f"A{xl}", f"={b.mlabel(s)}", txt)
         b.wf(ws, f"B{xl}", f"={revenue(b, s, e)}", money, reg=f"m{m}_rev")
         b.wf(ws, f"C{xl}", f"={expenses(b, s, e)}", money, reg=f"m{m}_exp")
         b.wf(ws, f"D{xl}", f"=B{xl}-C{xl}", money, reg=f"m{m}_sur")
@@ -375,7 +380,7 @@ def build_analysis(b):
             r = 22 + i
             xl = r + 1
             b.wf(ws, f"A{xl}", f"=BC_Year-{4 - i}", b.f(border=1, border_color=C.MID, bg_color=C.LIGHT, num_format="0", align="left"))
-            s, e = f"DATE(A{xl},1,1)", f"DATE(A{xl},12,31)"
+            s, e = f"DATE(A{xl},BC_FYMonth,1)", f"(DATE(A{xl}+1,BC_FYMonth,1)-1)"
             b.wf(ws, f"B{xl}", f"={revenue(b, s, e)}", money, reg=f"y{i}_rev")
             b.wf(ws, f"C{xl}", f"={expenses(b, s, e)}", money, reg=f"y{i}_exp")
             b.wf(ws, f"D{xl}", f"=B{xl}-C{xl}", money, reg=f"y{i}_sur")
@@ -589,7 +594,8 @@ def build_start(b):
     r += 1
     ws.merge_range(r, 1, r, 2, b.L("Navigation", "Navigation"), b.F["sec"])
     r += 1
-    nav = [("dash", b.L("Kennzahlen und Diagramme", "KPIs and charts")), ("inc", b.L("Einnahmen erfassen", "Record income")),
+    nav = [("setup", b.L("Einrichtung: erste Schritte mit Fortschrittsanzeige", "Setup: first steps with progress")),
+           ("dash", b.L("Kennzahlen und Diagramme", "KPIs and charts")), ("inc", b.L("Einnahmen erfassen", "Record income")),
            ("exp", b.L("Ausgaben erfassen", "Record expenses"))]
     if not b.lite:
         nav += [("fix", b.L("Fixkosten verwalten", "Manage fixed costs")), ("rcur", b.L("Wiederkehrende Posten und 12-Monats-Vorschau", "Recurring items and 12-month preview")),
@@ -624,10 +630,22 @@ def build_start(b):
                 ("fx", b.L("Fremdwährungen umrechnen (Rechenhilfe)", "Foreign currency converter (calculator)"))]
     nav += [("ana", b.L("Monats-, Jahres- und Kategorienübersicht", "Monthly, yearly and category overview")),
             ("dq", b.L("Datenqualität", "Data quality")), ("set", b.L("Einstellungen und Listen", "Settings and lists"))]
-    for key, desc in nav:
-        ws.write_url(r, 1, f"internal:{b.sref(key)}!A1", b.F["link"], b.sname(key))
-        ws.write(r, 2, desc, b.F["txt"])
+    group_fmt = b.f(bold=True, font_color=C.NAVY, bg_color="#E6ECF2", bottom=1, bottom_color=C.NAVY, indent=1)
+    descs = dict(nav)
+    grouped = set()
+    for de, en, colour, keys in NAV_GROUPS:
+        here = [k for k in keys if k in descs]
+        if not here:
+            continue
+        ws.merge_range(r, 1, r, 2, b.L(de, en), group_fmt)
         r += 1
+        for key in here:
+            ws.write_url(r, 1, f"internal:{b.sref(key)}!A1", b.F["link"], b.sname(key))
+            ws.write(r, 2, descs[key], b.F["txt"])
+            b.ws[key].set_tab_color(colour)
+            grouped.add(key)
+            r += 1
+    assert grouped == set(descs), set(descs) - grouped      # a new sheet must be put into a group
     write_start_texts(b, r + 1)
     return ws
 
@@ -642,12 +660,23 @@ def build_start(b):
     return ws
 
 
+# start page: navigation grouped by what the user wants to do; the tab colour repeats the group
+NAV_GROUPS = [
+    ("Loslegen", "Get going", C.NAVY, ["setup", "set", "dash"]),
+    ("Erfassen", "Record", C.EMERALD, ["inc", "exp", "fix", "rcur", "cust", "supp", "inv", "pay", "quote", "proj", "item", "move", "subs"]),
+    ("Bankumsätze", "Bank transactions", "#0E7490", ["bdata", "brep", "bank", "rules"]),
+    ("Auswerten und planen", "Analyse and plan", C.NAVY2, ["ana", "yc", "rec", "pab", "dun", "bbud", "bud", "sgoal", "goal", "tax", "res", "liq", "health",
+                                                           "rep", "close", "kpi", "fc", "stress", "dq"]),
+    ("Rechner", "Calculators", C.GREY, ["calc", "be", "scen", "ecom", "loan", "pers", "invest", "fx"]),
+]
+
+
 def write_start_texts(b, r):
     ws = b.ws["start"]
     ws.merge_range(r, 1, r, 2, b.L("So starten Sie", "Getting started"), b.F["sec"])
     steps = [
-        b.L("1. Blatt „Einstellungen“: Firmenname, Währung, Berichtsjahr, Stichtag und Anfangsbestand eintragen; Kategorien anpassen.",
-            "1. Sheet “Settings”: enter company name, currency, reporting year, as-of date and opening balance; adjust categories."),
+        b.L("1. Blatt „Einrichtung“ öffnen. Auf „Einstellungen“: Firmenname, Währung, Berichtsjahr, Stichtag und Anfangsbestand eintragen; Kategorien anpassen.",
+            "1. Open the sheet “Setup”. On “Settings”: enter company name, currency, reporting year, as-of date and opening balance; adjust categories."),
         b.L("2. Einnahmen und Ausgaben direkt unter der letzten Tabellenzeile erfassen – graue Spalten rechnen automatisch.",
             "2. Enter income and expenses directly below the last table row – grey columns calculate automatically."),
         b.L("3. Dashboard öffnen und das Blatt „Datenqualität“ prüfen.", "3. Open the dashboard and check the “Data Quality” sheet."),

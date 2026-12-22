@@ -114,7 +114,8 @@ def bank_data_rows(ds, lang):
             net = float(r["net"])
             rate = float(r.get("rate") or 0)
             rows.append({"date": r["date"], "amt": sign * round(net * (1 + rate) + 1e-9, 2), "text": str(r.get("desc") or r.get("cat") or ""),
-                         "purpose": str(r.get("id") or ""), "cat": r.get("cat") or "", "rate": rate, "net": net})
+                         "purpose": str(r.get("id") or ""), "cat": r.get("cat") or "", "rate": rate, "net": net,
+                         "account": ("Giro" if len(rows) % 5 else "PayPal")})
     rows = sorted(rows, key=lambda x: (x["date"], x["purpose"]))[-120:]
     if rows:
         rows.append(dict(rows[-1], note=note))

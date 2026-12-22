@@ -48,7 +48,7 @@ SYNONYMS = {  # dict order is the field assignment order
              "bankreferenz", "transaktionscode"],
     "fee": ["gebühr", "gebuehr", "fee"],
     "status": ["status", "info"],
-    "own": ["auftragskonto", "ibanauftragskonto"],
+    "own": ["auftragskonto", "ibanauftragskonto", "eigeneskonto", "ownaccount"],
 }
 
 SIGN_NEGATIVE = {"S", "SOLL", "D", "DR", "DEBIT", "-"}
@@ -576,6 +576,7 @@ def run(data: bytes, options: dict | None = None) -> dict:
     rates = options.get("fxRates") or {}
     account = str(options.get("account") or "")
     pair_candidates = []  # (row, upper text) of valid non-reversal rows
+    fee_row_count = 0
     for line, record, flag in data_rows:
         fix = overrides.get(str(line)) or {}
         if "date" in fix:
@@ -613,7 +614,7 @@ def run(data: bytes, options: dict | None = None) -> dict:
                     conflict = True
 
         errors = []
-        orig_cur, orig_cents = "", None
+        orig_cur, orig_cents, fx_rate = "", None, None
         if date is None:
             errors.append("date_invalid")
         if cents is None:
@@ -625,7 +626,7 @@ def run(data: bytes, options: dict | None = None) -> dict:
         elif found and "amount" not in fix and not currency_same(found, base_currency):
             rate = to_rate(rates.get(found))
             if cents is not None and rate is not None and 0 < rate <= 100000:
-                orig_cur, orig_cents = found, cents
+                orig_cur, orig_cents, fx_rate = found, cents, rate
                 cents = convert(cents, rate)
             else:
                 errors.append("currency")
@@ -668,7 +669,8 @@ def run(data: bytes, options: dict | None = None) -> dict:
                "text": description, "purpose": purpose, "cat": "",
                "rate": None, "net": None, "status": "ok", "dup": dup,
                "inj": inj, "codes": [], "pairLine": None, "key": key,
-               "origCur": orig_cur, "origCents": orig_cents}
+               "origCur": orig_cur, "origCents": orig_cents, "fxRate": fx_rate,
+               "account": account or clean_text(get_cell(record, mapping, "own"))[0].removeprefix("· ")}
 
         reversal = any(word in haystack for word in REVERSAL_WORDS)
         if not errors:
@@ -702,8 +704,9 @@ def run(data: bytes, options: dict | None = None) -> dict:
             warnings.append("dup_approved")
         fee_raw = trim(get_cell(record, mapping, "fee"))
         fee = parse_amount(fee_raw, decimal) if fee_raw else None
+        split_fee = bool(options.get("feeRows")) and not errors and bool(fee)
         if fee_raw and fee != 0:
-            warnings.append("fee")
+            warnings.append("fee_split" if split_fee else "fee")
         if fee:
             row["fee"] = fee
         if reversal:
@@ -730,10 +733,24 @@ def run(data: bytes, options: dict | None = None) -> dict:
                                 if "amount" in mapping
                                 else get_cell(record, mapping, "debit") + " | " + get_cell(record, mapping, "credit"))
         rows.append(row)
+        if split_fee:
+            category = str(options.get("feeCategory") or "")
+            codes = ([("dup_known" if known_dup else "dup")] if dup else []) + ["fee_row"] + ([] if category else ["no_rule"])
+            rows.append(dict(row, cents=fee if fx_rate is None else convert(fee, fx_rate),
+                             text=(options.get("feeLabel") or "Fee") + ": " + description, cat=category,
+                             rate=None, net=None, status="review" if len(codes) > 1 else "ok", codes=codes,
+                             pairLine=None, key=key + "|fee", origCents=fee if orig_cur else None))
+            fee_row_count += 1
+            rows[-1].pop("fee", None)
+            for name in ("rawDate", "rawAmount"):
+                rows[-1].pop(name, None)
 
+    if fee_row_count and len(rows) + used > max_rows:
+        return {"error": "too_many_rows", "rows": len(rows), "used": used, "max": max_rows,
+                "parts": -(-(len(rows) + used) // max_rows)}
     good = [r for r in rows if r["status"] != "error"]
     totals = {
-        "read": len(rows),
+        "read": len(rows) - fee_row_count,
         "ok": sum(1 for r in rows if r["status"] == "ok"),
         "review": sum(1 for r in rows if r["status"] == "review"),
         "error": sum(1 for r in rows if r["status"] == "error"),

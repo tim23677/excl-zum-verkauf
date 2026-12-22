@@ -2,6 +2,7 @@
 year comparison and management report."""
 import config as C
 import fw
+from xlsxwriter.utility import xl_rowcol_to_cell
 from core import NCAT, NRATE, cash_in, cash_net, cash_out, crit, expenses, msg, revenue
 from fw import HDR, Col, Table
 
@@ -192,7 +193,7 @@ def extend_schema(b):
     exp = TT["tblExp"]
     bud_cols = [Col("cat", "Kategorie", "Category", "text", 42, dv=lst("lst_CatExp"))]
     for i in range(12):
-        bud_cols.append(Col(f"m{i + 1}", mm_de[i], mm_en[i], "money", 10, dv=lambda bb, T: bb.dv_dec(-1e9, 1e9)))
+        bud_cols.append(Col(f"m{i + 1}", f"Monat {i + 1}", f"Month {i + 1}", "money", 10, dv=lambda bb, T: bb.dv_dec(-1e9, 1e9)))
     bud_cols += [
         Col("pfy", "Plan Jahr", "Plan year", "c_money", 13, f=lambda T: "=" + "+".join(f'N({T.r(f"m{i + 1}")})' for i in range(12))),
         Col("pytd", "Plan bis Stichtag (volle Monate)", "Plan to as-of (full months)", "c_money", 15, f=plan_ytd),
@@ -382,6 +383,11 @@ def build_budget(b):
     b.money_cf(ws, 5, 1, 9, 2)
     ws.merge_range(11, 0, 11, 3, "", b.F["warn"])
     b.wf(ws, "A12", f'=IF(ABS(B8)<0.005,"✔ {b.L("Alle Ausgaben sind durch Budgetzeilen abgedeckt.", "All expenses are covered by budget lines.")}","⚠ "&FIXED(B8,2)&" {b.L("der Ausgaben haben keine Budgetzeile.", "of expenses have no budget line.")}")', b.F["warn"])
+    # calendar month above each fiscal-month column of the table (follows the fiscal-year start)
+    ws.write(T.top - 1, 0, b.L("Kalendermonat der Spalte", "Calendar month of the column"), F["lab"])
+    for i in range(12):
+        b.wf(ws, xl_rowcol_to_cell(T.top - 1, i + 1), f"={b.mlabel(b.fm(i + 1))}&\" \"&YEAR({b.fm(i + 1)})",
+             b.f(bold=True, align="center", bg_color=C.LIGHT, border=1, border_color=C.MID))
     # chart data: top NB budget rows by plan + other
     ws.write(13, 0, b.L("Diagrammdaten (Top 12 nach Plan + Sonstige)", "Chart data (top 12 by plan + other)"), F["lab"])
     for j, h in enumerate([b.L("Kategorie", "Category"), b.L("Plan Jahr", "Plan year"), b.L("Ist Jahr", "Actual year")]):
@@ -423,8 +429,8 @@ def build_tax(b):
     ws = b.add_sheet("tax", C.NAVY2)
     inc, inv, pay, exp, rate = b.TT["tblInc"], b.TT["tblInv"], b.TT["tblPay"], b.TT["tblExp"], b.TT["tblRate"]
     b.banner(ws, 8, b.L("Steuerübersicht je Quartal (Information)", "Tax Overview per Quarter (information)"),
-             b.L("Umsatzsteuer aus Rechnungen/Einnahmen (nach Rechnungsdatum) und Vorsteuer aus Ausgaben. Keine Steuererklärung, keine Steuerberatung.",
-                 "Output tax from invoices/income (by invoice date) and input tax from expenses. Not a tax return, not tax advice."))
+             b.L("Umsatzsteuer aus Rechnungen/Einnahmen (nach Rechnungsdatum) und Vorsteuer aus Ausgaben. Q1–Q4 sind die Quartale des Geschäftsjahres. Keine Steuererklärung, keine Steuerberatung.",
+                 "Output tax from invoices/income (by invoice date) and input tax from expenses. Q1–Q4 are the quarters of the fiscal year. Not a tax return, not tax advice."))
     b.nav(ws, 2, ["start", "dash"])
     ws.set_column(0, 0, 40)
     ws.set_column(1, 6, 15)
@@ -435,8 +441,7 @@ def build_tax(b):
     qh = ["Q1", "Q2", "Q3", "Q4", b.L("Jahr", "Year")]
 
     def qrange(q):
-        s = f"DATE(BC_Year,{3 * q - 2},1)"
-        return s, f"EOMONTH(DATE(BC_Year,{3 * q},1),0)"
+        return b.fm(3 * q - 2), f"EOMONTH({b.fm(3 * q)},0)"
 
     def block(r0, title, vat_fn, tot_key):
         ws.merge_range(r0, 0, r0, 5, title, F["sec"])
@@ -587,9 +592,9 @@ def build_yearcomp(b):
     for m in range(1, 13):
         r = 12 + m
         xl = r + 1
-        ws.write(r, 0, mm[m - 1], txt)
-        b.wf(ws, f"B{xl}", f'={revenue(b, f"DATE(BC_Year-1,{m},1)", f"EOMONTH(DATE(BC_Year-1,{m},1),0)")}', money)
-        b.wf(ws, f"C{xl}", f'={revenue(b, f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)")}', money)
+        b.wf(ws, f"A{xl}", f"={b.mlabel(b.fm(m))}", txt)
+        b.wf(ws, f"B{xl}", f'={revenue(b, b.fm(m, -1), f"EOMONTH({b.fm(m, -1)},0)")}', money)
+        b.wf(ws, f"C{xl}", f'={revenue(b, b.fm(m), f"EOMONTH({b.fm(m)},0)")}', money)
     b.money_cf(ws, 13, 1, 24, 2)
     sn = b.sref("yc")
     b.wf(ws, "H4", f'="{b.L("Monatsumsatz netto: Vorjahr vs. Berichtsjahr", "Monthly net revenue: prior vs reporting year")} ("&BC_Cur&")"', b.f(font_size=8, font_color="#FFFFFF"))

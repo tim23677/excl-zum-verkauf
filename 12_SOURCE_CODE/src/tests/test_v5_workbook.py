@@ -49,5 +49,25 @@ def test_v5_sheets_match_reference(tmp_path, tier, lang, mode):
         checked += 1
         if (got != "OK") != on:
             mism.append((key, on, got))
-    assert checked == 106
+    assert checked == 143
     assert not mism, mism
+
+
+@pytest.mark.parametrize("chosen", ["PayPal", "Giro"])
+def test_bank_report_per_account_and_currency(tmp_path, chosen):
+    ds = demo.make("de", "pro", "demo")
+    rows = ds["v4"]["bdata"]
+    for i, row in enumerate(rows):
+        if i % 7 == 0:
+            row.pop("account", None)                      # rows pasted without an account label
+        if i % 11 == 0:
+            row.update(cur="USD", fx=0.9, orig=round(row["amt"] / 0.9, 2))
+    ds["v4"]["brep_account"] = chosen
+    src = tmp_path / "a.xlsx"
+    b = B.build(str(src), "pro", "de", "demo", ds=ds)
+    wb = openpyxl.load_workbook(recalc(str(src), str(tmp_path / "out")), data_only=True)
+    exp = reference_v5.compute(ds, "pro", today=dt.date.today())
+    mism = [(k, v, wb[b.out[k][0]][b.out[k][1]].value) for k, v in exp.items()
+            if k.startswith("brep_") and abs(wb[b.out[k][0]][b.out[k][1]].value - v) > 0.005]
+    assert not mism, mism[:10]
+    assert exp["brep_fx"] > 0 and exp["brep_acct_other_cnt"] > 0 and exp["brep_in_sum"] + exp["brep_out_sum"] > 0

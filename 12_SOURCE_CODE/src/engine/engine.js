@@ -18,7 +18,7 @@
     txid: ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid", "bankreferenz", "transaktionscode"],
     fee: ["gebühr", "gebuehr", "fee"],
     status: ["status", "info"],
-    own: ["auftragskonto", "ibanauftragskonto"],
+    own: ["auftragskonto", "ibanauftragskonto", "eigeneskonto", "ownaccount"],
   };
   const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency", "txid", "fee", "status", "own"];
   const SIGN_NEG = ["S", "SOLL", "D", "DR", "DEBIT", "-"], SIGN_POS = ["H", "HABEN", "C", "CR", "CREDIT", "+"];
@@ -339,6 +339,7 @@
     const approved = new Set(o.approved || []), overrides = o.overrides || {};
     const fx = o.fxRates || {}, account = String(o.account || "");
     const open = new Map(); // text|cents -> stack of unpaired row indices
+    const fees = []; // [index of the main row, extra fee row]
     const totals = { read: data.length, ok: 0, review: 0, error: 0, dup: 0, income: 0, expense: 0, checkedIncome: 0, checkedExpense: 0 };
 
     for (let i = 0; i < data.length; i++) {
@@ -385,7 +386,7 @@
         else if (curSame(found, c)) found = c;
         else conflict = true;
       }
-      let origCur = "", origCents = null;
+      let origCur = "", origCents = null, fxRate = null;
       if (date === null) codes.push("date_invalid");
       if (cents === null) codes.push(amountCode);
       else if (cents === 0) codes.push("amount_zero");
@@ -393,7 +394,7 @@
       else if (found && fix.amount === undefined && !curMatches(found, baseCur)) {
         const rate = Object.prototype.hasOwnProperty.call(fx, found) ? Number(fx[found]) : NaN;
         if (cents !== null && Number.isFinite(rate) && rate > 0 && rate <= 100000) {
-          origCur = found; origCents = cents; cents = convert(cents, rate);
+          origCur = found; origCents = cents; fxRate = rate; cents = convert(cents, rate);
         } else codes.push("currency");
       }
       if (flag === "quote") codes.push("quote");
@@ -444,7 +445,8 @@
       if (dup) codes.push(knownDup ? "dup_known" : "dup");
       if (approvedDup) codes.push("dup_approved");
       const feeRaw = get(cells, "fee").trim(), fee = feeRaw === "" ? null : parseAmount(feeRaw, decimal);
-      if (feeRaw !== "" && fee !== 0) codes.push("fee");
+      const splitFee = !!o.feeRows && !errors && !!fee;
+      if (feeRaw !== "" && fee !== 0) codes.push(splitFee ? "fee_split" : "fee");
       if (reversal) codes.push("reversal");
       if (origCur) codes.push("converted");
       if (fix.date !== undefined || fix.amount !== undefined) codes.push("corrected");
@@ -458,15 +460,37 @@
         if (cents > 0) { totals.income += cents; if (!dup) totals.checkedIncome += cents; }
         else { totals.expense -= cents; if (!dup) totals.checkedExpense -= cents; }
       }
-      const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine, key, origCur, origCents };
+      const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine, key, origCur, origCents, fxRate, account: account || clean(get(cells, "own")) };
       if (fee) row.fee = fee;
       if (date === null) row.rawDate = rawDate;
       if (cents === null) row.rawAmount = fix.amount !== undefined ? String(fix.amount) : useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
       rows[i] = row;
+      if (splitFee) {
+        /* the fee keeps the sign of the file; it is only correct if the amount column is the gross amount */
+        const fc = fxRate === null ? fee : convert(fee, fxRate), fcat = String(o.feeCategory || "");
+        const fcodes = (dup ? [knownDup ? "dup_known" : "dup"] : []).concat(["fee_row"], fcat ? [] : ["no_rule"]);
+        const extra = { line: ln, date, cents: fc, text: (o.feeLabel || "Fee") + ": " + text, purpose, cat: fcat, rate: null, net: null,
+          status: fcodes.length > 1 ? "review" : "ok", dup, inj, codes: fcodes, pairLine: null, key: key + "|fee",
+          origCur, origCents: origCur ? fee : null, fxRate, account: row.account };
+        fees.push([i, extra]);
+        totals[extra.status]++;
+        totals.dup += dup;
+        if (fc > 0) { totals.income += fc; if (!dup) totals.checkedIncome += fc; }
+        else { totals.expense -= fc; if (!dup) totals.checkedExpense -= fc; }
+      }
       data[i] = null;
       if (o.onProgress && (i & 4095) === 4095) o.onProgress(i + 1, data.length);
     }
-    return { delimiter, dateOrder, decimal, dateAmbiguous, dateConflict, capacityWarning: count + used >= maxRows * 0.8, headerRow, preamble, skippedEmpty, rows, totals, mapping };
+    let outRows = rows;
+    if (fees.length) {
+      if (rows.length + fees.length + used > maxRows) return { error: "too_many_rows", rows: rows.length + fees.length, used, max: maxRows, parts: Math.ceil((rows.length + fees.length + used) / maxRows) };
+      outRows = [];
+      for (let i = 0, k = 0; i < rows.length; i++) {
+        outRows.push(rows[i]);
+        while (k < fees.length && fees[k][0] === i) outRows.push(fees[k++][1]);
+      }
+    }
+    return { delimiter, dateOrder, decimal, dateAmbiguous, dateConflict, capacityWarning: count + used >= maxRows * 0.8, headerRow, preamble, skippedEmpty, rows: outRows, totals, mapping };
   }
 
   const E = { MAX_ROWS, validRate, run, decode, parseCSV, detectDelimiter, parseDate, parseAmount, mapHeader };

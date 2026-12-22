@@ -34,9 +34,10 @@ def compute(ds, tier, today=None, base=None):
     out = {}
     asof = ds.get("asof") or today or D.today()
     y = ds["year"]
-    fy0, fy1 = D(y, 1, 1), D(y, 12, 31)
+    fm = ds.get("fy_month", 1)
+    fy0, fy1 = D(y, fm, 1), D(y + 1, fm, 1) - dt.timedelta(days=1)
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
-    months = 0 if asof < fy0 else (12 if asof > fy1 else asof.month)
+    months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - y) * 12 + asof.month - fm + 1)
     # ---- fixed costs
     tm = ty_ = tg = 0.0
     for i, r in enumerate(v["fix"]):
@@ -266,7 +267,7 @@ def compute_pro(ds, v, base, asof):
                 out[f"dun_s{k}_{suf}"] = None
     # ---- tax reserve
     ytd, months = base["_ytd"], base["_months"]
-    fy0 = D(ds["year"], 1, 1)
+    fy0 = D(ds["year"], ds.get("fy_month", 1), 1)
     sur = base["_rev"](fy0, ytd) - base["_exp"](fy0, ytd)
     cfg = v["res_cfg"]
     reserve = max(sur, 0) * cfg["rate"]
@@ -275,8 +276,9 @@ def compute_pro(ds, v, base, asof):
     out.update(res_surplus=sur, res_reserve=reserve, res_short=short, res_months=float(left), res_monthly=short / left, res_vat=base["taxbal_fy"])
     # ---- month-end close
     y, m = ds["year"], v["close_cfg"]["month"]
-    s, e = D(y, m, 1), D(y, m, calendar.monthrange(y, m)[1])
-    sp, ep = D(y - 1, m, 1), D(y - 1, m, calendar.monthrange(y - 1, m)[1])
+    yc = y + (m < ds.get("fy_month", 1))
+    s, e = D(yc, m, 1), D(yc, m, calendar.monthrange(yc, m)[1])
+    sp, ep = D(yc - 1, m, 1), D(yc - 1, m, calendar.monthrange(yc - 1, m)[1])
     rv, ex = base["_rev"](s, e), base["_exp"](s, e)
     rvp, exp_ = base["_rev"](sp, ep), base["_exp"](sp, ep)
     out.update(cl_rev=rv, cl_exp=ex, cl_sur=rv - ex, cl_rev_py=rvp, cl_exp_py=exp_, cl_sur_py=rvp - exp_)

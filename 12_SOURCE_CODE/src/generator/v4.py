@@ -373,9 +373,9 @@ def build_yc_basic(b):
     for m in range(1, 13):
         r = 10 + m
         xl = r + 1
-        ws.write(r, 0, mm[m - 1], txt)
-        b.wf(ws, f"B{xl}", f'={revenue(b, f"DATE(BC_Year-1,{m},1)", f"EOMONTH(DATE(BC_Year-1,{m},1),0)")}', money)
-        b.wf(ws, f"C{xl}", f'={revenue(b, f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)")}', money)
+        b.wf(ws, f"A{xl}", f"={b.mlabel(b.fm(m))}", txt)
+        b.wf(ws, f"B{xl}", f'={revenue(b, b.fm(m, -1), f"EOMONTH({b.fm(m, -1)},0)")}', money)
+        b.wf(ws, f"C{xl}", f'={revenue(b, b.fm(m), f"EOMONTH({b.fm(m)},0)")}', money)
     b.money_cf(ws, 11, 1, 22, 2)
     sn = b.sref("yc")
     b.wf(ws, "H4", f'="{b.L("Monatsumsatz netto: Vorjahr vs. Berichtsjahr", "Monthly net revenue: prior vs reporting year")} ("&BC_Cur&")"', b.f(font_size=8, font_color="#FFFFFF"))

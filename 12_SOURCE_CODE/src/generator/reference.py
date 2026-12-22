@@ -26,9 +26,10 @@ def compute(ds, tier, today=None):
     pro, ult = tier in ("pro", "ultimate"), tier == "ultimate"
     y = ds["year"]
     asof = ds.get("asof") or today or D.today()
-    fy0, fy1 = D(y, 1, 1), D(y, 12, 31)
+    fm = ds.get("fy_month", 1)
+    fy0, fy1 = D(y, fm, 1), D(y + 1, fm, 1) - dt.timedelta(days=1)
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
-    months = 0 if asof < fy0 else (12 if asof > fy1 else asof.month)
+    months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - y) * 12 + asof.month - fm + 1)
     open_cash, open_date = ds["open_cash"], ds["open_date"]
     terms_default = ds["terms"]
     out = {}
@@ -129,7 +130,8 @@ def compute(ds, tier, today=None):
     run = open_fy
     sums = dict(rev=0, exp=0, cin=0, cout=0)
     for m in range(1, 13):
-        s, e = D(y, m, 1), eomonth(y, m)
+        yy, mm_ = y + (fm + m - 2) // 12, (fm + m - 2) % 12 + 1
+        s, e = D(yy, mm_, 1), eomonth(yy, mm_)
         rv, ex, ci, co = revenue(s, e), expenses(s, e), cash_in(s, e), cash_out(s, e)
         run += ci - co
         out.update({f"m{m}_rev": rv, f"m{m}_exp": ex, f"m{m}_sur": rv - ex, f"m{m}_cin": ci, f"m{m}_cout": co, f"m{m}_net": ci - co, f"m{m}_cash": run})
@@ -140,7 +142,7 @@ def compute(ds, tier, today=None):
     # five-year overview
     for k in range(5):
         yy = y - 4 + k
-        a, b_ = D(yy, 1, 1), D(yy, 12, 31)
+        a, b_ = D(yy, fm, 1), D(yy + 1, fm, 1) - dt.timedelta(days=1)
         rv, ex = revenue(a, b_), expenses(a, b_)
         out[f"y{k}_rev"], out[f"y{k}_exp"], out[f"y{k}_sur"] = rv, ex, rv - ex
     # ---- pro
@@ -169,7 +171,8 @@ def compute(ds, tier, today=None):
         out["liq_payover"] = sum(e["open"] for e in exp if e["dover"] > 0)
         # tax by quarter
         for q in range(1, 5):
-            s, e = D(y, 3 * q - 2, 1), eomonth(y, 3 * q)
+            m0, m1 = fm + 3 * q - 4, fm + 3 * q - 2
+            s, e = D(y + m0 // 12, m0 % 12 + 1, 1), eomonth(y + m1 // 12, m1 % 12 + 1)
             out[f"taxout_q{q}"] = (sum(r["vat"] for r in inc if inr(r["date"], s, e)) + sum(i["vatw"] for i in invs if inr(i["date"], s, e))
                                    - sum(p["skv"] for p in pays if inr(p["date"], s, e)))
             out[f"taxin_q{q}"] = sum(r["vat"] for r in exp if inr(r["date"], s, e))
@@ -188,7 +191,7 @@ def compute(ds, tier, today=None):
                     "bud_unbudgeted_fy": tot_fy - cov_fy, "bud_unbudgeted_ytd": tot_ytd - cov_ytd, "bud_plan_fy": plan_fy, "bud_plan_ytd": plan_ytd,
                     "bud_var_fy": cov_fy - plan_fy, "bud_var_ytd": cov_ytd - plan_ytd})
         # year comparison
-        py0, py1 = D(y - 1, 1, 1), D(y - 1, 12, 31)
+        py0, py1 = D(y - 1, fm, 1), fy0 - dt.timedelta(days=1)
         out["yc_rev_py"], out["yc_rev_fy"] = revenue(py0, py1), revenue(fy0, fy1)
         out["yc_exp_py"], out["yc_exp_fy"] = expenses(py0, py1), expenses(fy0, fy1)
         out["yc_sur_py"], out["yc_sur_fy"] = out["yc_rev_py"] - out["yc_exp_py"], out["yc_rev_fy"] - out["yc_exp_fy"]

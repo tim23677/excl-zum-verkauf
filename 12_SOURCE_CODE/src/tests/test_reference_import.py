@@ -476,7 +476,7 @@ def test_full_result_shape():
                   "purpose": "B", "cat": "", "rate": None, "net": None,
                   "status": "review", "dup": 0, "inj": 0,
                   "codes": ["no_rule"], "pairLine": None,
-                  "key": "|2024-01-02|-150|A B", "origCur": "", "origCents": None}],
+                  "key": "|2024-01-02|-150|A B", "origCur": "", "origCents": None, "fxRate": None, "account": ""}],
         "totals": {"read": 1, "ok": 0, "review": 1, "error": 0, "dup": 0,
                    "income": 0, "expense": 150,
                    "checkedIncome": 0, "checkedExpense": 150},

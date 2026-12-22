@@ -21,14 +21,17 @@ def compute(ds, tier, today=None):
     rows = v4.get("bdata", [])
     y = ds["year"]
     asof = ds.get("asof") or today or D.today()
-    fy0, fy1 = D(y, 1, 1), D(y, 12, 31)
+    fm = ds.get("fy_month", 1)
+    fy0, fy1 = D(y, fm, 1), D(y + 1, fm, 1) - dt.timedelta(days=1)
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
     out = {"brep_year": y}
 
     # ---- bank analysis
-    year = [r for r in rows if r["date"].year == y]
+    every = [r for r in rows if fy0 <= r["date"] <= fy1]
+    chosen = v4.get("brep_account", "")
+    year = [r for r in every if not chosen or r.get("account") == chosen]
     for m in range(1, 13):
-        sel = [r["amt"] for r in year if r["date"].month == m]
+        sel = [r["amt"] for r in year if r["date"].month == (fm + m - 2) % 12 + 1]
         inc, exp = sum(a for a in sel if a > 0), -sum(a for a in sel if a < 0)
         out.update({f"brep_in{m}": inc, f"brep_out{m}": exp, f"brep_bal{m}": inc - exp, f"brep_cnt{m}": len(sel)})
     out["brep_in_sum"] = sum(r["amt"] for r in year if r["amt"] > 0)
@@ -39,6 +42,21 @@ def compute(ds, tier, today=None):
     out["brep_baddate"] = 0
     out["brep_badamt"] = 0
     out["brep_nocat"] = sum(1 for r in rows if not r.get("cat"))
+    out["brep_fx"] = sum(1 for r in rows if r.get("cur"))
+    names = []
+    for r in rows:
+        if r.get("account") and r["account"] not in names:
+            names.append(r["account"])
+    listed_rows = []
+    for i in range(1, 9):
+        name = names[i - 1] if i <= len(names) else None
+        sel = [r for r in every if name and r.get("account") == name]
+        listed_rows += sel
+        inc, exp = sum(r["amt"] for r in sel if r["amt"] > 0), -sum(r["amt"] for r in sel if r["amt"] < 0)
+        out.update({f"brep_acct{i}_in": inc, f"brep_acct{i}_out": exp, f"brep_acct{i}_bal": inc - exp, f"brep_acct{i}_cnt": len(sel)})
+    other = [r for r in every if not r.get("account") or r.get("account") not in names[:8]]
+    inc, exp = sum(r["amt"] for r in other if r["amt"] > 0), -sum(r["amt"] for r in other if r["amt"] < 0)
+    out.update(brep_acct_other_in=inc, brep_acct_other_out=exp, brep_acct_other_bal=inc - exp, brep_acct_other_cnt=len(other))
     out["brep_dup"] = sum(1 for r in rows if "ublette" in (r.get("note") or "") or "uplicate" in (r.get("note") or ""))
     for key, cats, sign, total in (("ci", ds["cat_inc"], 1, "brep_in_sum"), ("ce", ds["cat_exp"], -1, "brep_out_sum")):
         listed = 0.0

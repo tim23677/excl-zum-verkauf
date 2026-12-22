@@ -5,25 +5,27 @@
 
   const L = {
     de: {
-      head: ["Datum", "Betrag", "Buchungstext", "Verwendungszweck", "Kategorie", "Steuersatz", "Netto", "Status", "Hinweis", "Zeile"],
+      head: ["Datum", "Betrag", "Buchungstext", "Verwendungszweck", "Kategorie", "Steuersatz", "Netto", "Status", "Hinweis", "Zeile", "Konto", "Originalbetrag", "Währung", "Kurs"],
       status: { ok: "OK", review: "Prüfen", error: "Fehler" }, sheet: "Bankdaten", log: "Protokoll",
       codes: { date_invalid: "Datum ungültig", amount_invalid: "Betrag ungültig", amount_zero: "Betrag ist 0", currency: "Fremdwährung",
         dup: "mögliche Dublette", reversal: "Storno/Rückbuchung", no_rule: "keine Regel", formula_char: "Formelzeichen entschärft", date_ambiguous: "Datumsformat mehrdeutig",
         sign_conflict: "widersprüchliches Vorzeichen", currency_conflict: "widersprüchliche Währungsangaben", rate_invalid: "Steuersatz der Regel ungültig",
         quote: "Anführungszeichen fehlerhaft", broken_quote: "Zeile defekt (Anführungszeichen)", columns: "Spaltenzahl passt nicht", dup_known: "bereits früher importiert",
         dup_approved: "Dublette manuell freigegeben", converted: "Fremdwährung umgerechnet", corrected: "manuell korrigiert",
-        not_booked: "nicht gebucht (vorgemerkt/abgelehnt)", balance_line: "Saldozeile, keine Buchung", fee: "Gebühr nicht mitgebucht – separat erfassen" },
+        not_booked: "nicht gebucht (vorgemerkt/abgelehnt)", balance_line: "Saldozeile, keine Buchung", fee: "Gebühr nicht mitgebucht – separat erfassen",
+        fee_split: "Gebühr als eigene Zeile gebucht", fee_row: "Gebührenzeile" },
       changes: "Änderungen", changeHead: ["Zeitpunkt", "Datei", "Zeile", "Aktion", "Vorher", "Nachher"],
     },
     en: {
-      head: ["Date", "Amount", "Booking text", "Purpose", "Category", "Tax rate", "Net", "Status", "Note", "Line"],
+      head: ["Date", "Amount", "Booking text", "Purpose", "Category", "Tax rate", "Net", "Status", "Note", "Line", "Account", "Original amount", "Currency", "Rate"],
       status: { ok: "OK", review: "Review", error: "Error" }, sheet: "Bank Data", log: "Log",
       codes: { date_invalid: "invalid date", amount_invalid: "invalid amount", amount_zero: "amount is 0", currency: "foreign currency",
         dup: "possible duplicate", reversal: "reversal/chargeback", no_rule: "no rule", formula_char: "formula character neutralised", date_ambiguous: "ambiguous date format",
         sign_conflict: "contradicting sign", currency_conflict: "contradicting currencies", rate_invalid: "invalid tax rate in rule",
         quote: "malformed quotes", broken_quote: "broken line (quotes)", columns: "column count mismatch", dup_known: "imported before",
         dup_approved: "duplicate approved manually", converted: "foreign currency converted", corrected: "corrected manually",
-        not_booked: "not booked (pending/declined)", balance_line: "balance line, not a transaction", fee: "fee not booked – record it separately" },
+        not_booked: "not booked (pending/declined)", balance_line: "balance line, not a transaction", fee: "fee not booked – record it separately",
+        fee_split: "fee booked as a separate row", fee_row: "fee row" },
       changes: "Changes", changeHead: ["Time", "File", "Line", "Action", "Before", "After"],
     },
   };
@@ -49,13 +51,15 @@
     const date = (d) => d; /* ISO dates are read as dates in every Excel locale */
     const txt = (s) => { const v = s.replace(/[\t\r\n]+/g, " "); return /^[=+\-@"]/.test(v) ? "· " + v : v; };
     const rate = (r) => (r === null ? "" : (comma ? String(Math.round(r * 1000) / 10).replace(".", ",") : String(Math.round(r * 1000) / 10)) + " %");
+    const fx = (r) => (r === null || r === undefined ? "" : comma ? String(r).replace(".", ",") : String(r));
     return usableRows(res, includeDup).map((r) => [date(r.date), num(r.cents), txt(r.text), txt(r.purpose), txt(r.cat), rate(r.rate), num(r.net),
-      t.status[r.status], txt(note(r, t)), r.line].join("\t")).join("\r\n");
+      t.status[r.status], txt(note(r, t)), r.line,
+      txt(r.account || ""), num(r.origCents === undefined ? null : r.origCents), txt(r.origCur || ""), fx(r.fxRate)].join("\t")).join("\r\n");
   }
 
   const esc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu, "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const COL = "ABCDEFGHIJ";
+  const COL = "ABCDEFGHIJKLMN";
   const serial = (d) => (Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000;
 
   /* Styles: 0 default, 1 header, 2 date, 3 money, 4 percent */
@@ -120,7 +124,7 @@
     for (const r of res.rows) {
       if (r.status === "ok") continue;
       lines.push([r.date || r.rawDate, r.cents === null ? r.rawAmount : num(r.cents), r.text, r.purpose, r.cat,
-        r.rate === null ? "" : dec(String(r.rate)), r.net === null ? "" : num(r.net), t.status[r.status], note(r, t), r.line].map(q).join(";"));
+        r.rate === null ? "" : dec(String(r.rate)), r.net === null ? "" : num(r.net), t.status[r.status], note(r, t), r.line, r.account || "", r.origCur ? num(r.origCents) : "", r.origCur || "", r.origCur ? dec(String(r.fxRate)) : ""].map(q).join(";"));
     }
     return lines.join("\r\n");
   }
@@ -129,11 +133,12 @@
     const t = L[lang] || L.de;
     const money = (c) => (c === null ? null : { v: c / 100, s: 3 });
     const cellsOf = (r) => [r.date ? { v: serial(r.date), s: 2 } : (r.rawDate || ""), r.cents === null ? (r.rawAmount || "") : money(r.cents),
-      r.text, r.purpose, r.cat, r.rate === null ? null : { v: r.rate, s: 4 }, money(r.net), t.status[r.status], note(r, t), { v: r.line }];
+      r.text, r.purpose, r.cat, r.rate === null ? null : { v: r.rate, s: 4 }, money(r.net), t.status[r.status], note(r, t), { v: r.line },
+      r.account || "", r.origCur ? money(r.origCents) : null, r.origCur || "", r.origCur ? { v: r.fxRate } : null];
     /* sheet 1 is what may be transferred; the log keeps every finding, errors included */
     const rows = usableRows(res, includeDup === true).map(cellsOf);
     const logRows = res.rows.filter((r) => r.status !== "ok").map(cellsOf);
-    const widths = [12, 14, 34, 44, 20, 11, 14, 10, 40, 8];
+    const widths = [12, 14, 34, 44, 20, 11, 14, 10, 40, 8, 22, 14, 9, 10];
     const names = [t.sheet, t.log], sheets = [sheetXML(t.head, rows, widths), sheetXML(t.head, logRows, widths)];
     if (res.changes && res.changes.length) {
       names.push(t.changes);

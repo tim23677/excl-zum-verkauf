@@ -10,10 +10,10 @@ import demo
 from fw import Builder
 
 ORDER = {
-    "lite": ["start", "dash", "inc", "exp", "ana", "dq", "set"],
-    "basic": ["start", "dash", "inc", "exp", "fix", "rcur", "bbud", "sgoal", "yc", "ana", "dq", "set"],
-    "pro": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote", "ana", "dq", "set"],
-    "ultimate": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote",
+    "lite": ["start", "setup", "dash", "inc", "exp", "ana", "dq", "set"],
+    "basic": ["start", "setup", "dash", "inc", "exp", "fix", "rcur", "bbud", "sgoal", "yc", "ana", "dq", "set"],
+    "pro": ["start", "setup", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote", "ana", "dq", "set"],
+    "ultimate": ["start", "setup", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote",
                  "proj", "item", "move", "calc", "be", "scen", "fc", "goal", "kpi", "ecom", "loan", "pers", "invest", "stress", "subs", "fx", "ana", "dq", "set"],
 }
 
@@ -55,6 +55,8 @@ def build(path, tier, lang, mode, ds=None, cache=None, render=False):
     if b.ult:
         ultimate.build(b)
         v4_ult.build(b)
+    import setup_sheet
+    setup_sheet.build(b)
     core.build_analysis(b)
     import v4_dash
     v4_dash.build(b)
