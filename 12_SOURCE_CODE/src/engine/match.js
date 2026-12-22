@@ -71,6 +71,7 @@
   }
 
   /* Invoice numbers written in the text. "RE-2026-0012", "RE 2026 0012" and "RE20260012" are the same number. */
+  const standsIn = (raw, id) => { for (let p = raw.indexOf(id); p >= 0; p = raw.indexOf(id, p + 1)) if (!/[A-Z0-9ÄÖÜß]/.test((raw[p - 1] || " ") + (raw[p + id.length] || " "))) return true; return false; };
   function findInvoices(text, book) {
     const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set(), raw = up(text);
     found.unclear = [];
@@ -90,7 +91,7 @@
       if (!hits) continue;
       i = end;
       /* the longer number counts only if it is written exactly like that: in "RE-7 12.03.2026" the 12 is a day */
-      if (nested.length > hits.length && !(hits.length === 1 && raw.includes(same(hits[0].id)))) hits = nested;
+      if (nested.length > hits.length && !(hits.length === 1 && standsIn(raw, same(hits[0].id)))) hits = nested;
       if (hits.length !== 1) found.unclear.push(...hits); else if (!seen.has(hits[0])) { seen.add(hits[0]); found.push(hits[0]); }
     }
     return found;

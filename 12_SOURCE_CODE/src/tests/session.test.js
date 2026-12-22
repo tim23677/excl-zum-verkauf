@@ -129,3 +129,34 @@ test("a decision to leave a transaction out survives new rules and undo restores
   s.addFile("b.csv", enc([["03.03.2026", "-1.190,00", "Vermieter", "MIETE", ""]]));
   assert.deepEqual([s.rows[2].take, s.rows[2].reasons[0][0]], [1, "rule"], "the entry made by hand already explains the first transaction");
 });
+
+test("refund amounts, private contributions, texts and currency are written exactly", async () => {
+  const [s] = await open([["10.04.2026", "300,00", "Inhaber", "Privateinlage", ""], ["11.04.2026", "-40,00", "Bergmann", "G4 Teil", ""]]);
+  s.edit([1], { post: "pay", invoice: "G4" });
+  assert.deepEqual([s.rows[0].kind, s.rows[1].parts], [0, [{ inv: "G4", amt: 4000, type: "ref" }]]);
+  const { bytes, protocol } = await s.takeover(), wb = await Z.Workbook.open(bytes, S);
+  assert.deepEqual([protocol.incomplete, protocol.cash, protocol.payments], [0, 1, 1]);
+  const cash = (await wb.tableRows("tblCash")).filter((r) => !r.empty).at(-1).values, pay = (await wb.tableRows("tblPay")).filter((r) => !r.empty).at(-1).values;
+  assert.deepEqual([cash.Beschreibung, cash.Art], ["Inhaber – Privateinlage", "Privateinlage"]);
+  assert.deepEqual([pay.Art, pay["Betrag brutto (positiv)"]], ["Rückerstattung", 40]);
+});
+
+test("currencies: the workbook decides the base, open questions are listed, the log holds what was not taken", async () => {
+  const s = new Session(S), csv = (rows) => new TextEncoder().encode("Datum;Betrag;Währung;Name\n" + rows.join("\n"));
+  s.addFile("a.csv", csv(["01.02.2026;1,00;USD;A", "02.02.2026;2,00;$;B", "03.02.2026;3,00;EUR;C"]));
+  assert.deepEqual([s.summary().currencyNeeds, s.summary().income], [{ symbols: ["$"], codes: ["USD"] }, 300]);
+  s.edit([2], { cat: "Beratung", rate: 0 });
+  assert.deepEqual([(await s.export("log", "de", ",")).rows, (await s.export("csv", "de", ",")).rows], [2, 1]);
+  s.edit([2], { take: 0 });
+  assert.deepEqual([(await s.export("log", "de", ",")).rows, (await s.export("csv", "de", ",")).rows], [3, 0]);
+  assert.throws(() => s.edit([2], { rate: 0.31 }), { code: "rate_invalid" });
+});
+
+test("changing the category keeps the posting the user has chosen; a payment needs no category", async () => {
+  const [s] = await open(ROWS);
+  s.edit([3], { post: "cash", kind: 1 });
+  s.edit([3], { cat: "Material" });
+  assert.deepEqual([s.rows[3].post, s.rows[3].kind], ["cash", 1]);
+  s.edit([4], { post: "pay", invoice: "R2" });
+  assert.deepEqual([s.rows[4].codes, s.rows[4].status], [[], "ok"]);
+});

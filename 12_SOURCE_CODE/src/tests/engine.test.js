@@ -324,7 +324,29 @@ test("the longest invoice number wins", () => {
   const b = book({ invoices: [inv("RE-2026-002", 10000), inv("RE-2026-002-1", 20000)] });
   assert.deepEqual(M.findInvoices("RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002-1"]);
   assert.deepEqual(M.findInvoices("RE-2026-002 und RE-2026-002-1", b).map((i) => i.id), ["RE-2026-002", "RE-2026-002-1"]);
+  const three = book({ invoices: [inv("RE-7", 10000), inv("RE-7-1", 20000), inv("RE-7-10", 30000)] });
+  assert.equal(M.findInvoices("RE-7 1 / RE-7-10", three).unclear.length, 2, "RE-7-1 is only a part of RE-7-10 here");
+  assert.deepEqual(M.findInvoices("RE-7-1, RE-7-10", three).map((i) => i.id), ["RE-7-1", "RE-7-10"]);
   const day = book({ invoices: [inv("RE-7", 10000), inv("RE-7-12", 20000, { cust: "Brandt" })] });
   assert.deepEqual(post(row(11900, "Muster Handel", { purpose: "Zahlung RE-7 12.03.2026" }), day).slice(0, 3), ["open", 0, "number_unclear"], "the 12 is a day, not a part of the number");
   assert.equal(post(row(5000, "Unbekannt 2026-0044"), book({ invoices: [inv("2026-0044", 10000)] }))[2], "invoice_in_text,partial", "an exactly written number is enough");
+});
+
+test("refund amount of a settled invoice, smallest amounts, entries of the same day", () => {
+  const paid = book({ payments: [{ inv: "RE-2026-0001", type: "pay", amt: 11900, bank: "" }] });
+  assert.equal(post(row(-11900, "RE-2026-0001"), paid)[3], "RE-2026-0001:11900:ref");
+  const cent = book({ invoices: [inv("RE-1", 1, { rate: 0 })] });
+  assert.equal(post(row(1, "RE-1"), cent)[3], "RE-1:1:pay");
+  assert.equal(post(row(1, "Muster Handel"), cent)[3], "RE-1:1:pay");
+  assert.equal(post(row(1, "Fremd"), cent)[2], "amount_candidates");
+  const b = book({ recorded: ["A", "B"].map((id) => ({ id, date: "2026-02-01", cents: 700 })) });
+  M.reserve({ parts: [], exp: 0, known: { id: "B", day: M.propose(row(700, "x"), b).known.day }, cents: 700 }, b);
+  assert.deepEqual(b.recorded.get(700).map((e) => e.id), ["A"]);
+});
+
+test("OFX amounts and leap days", () => {
+  const P = require("../engine/parse.js"), F = require("../engine/formats.js");
+  assert.deepEqual(["29.02.2000", "29.02.2100", "29.02.2024", "29.02.2023"].map((d) => P.parseDate(d, "DMY")), ["2000-02-29", null, "2024-02-29", null]);
+  const ofx = (a) => F.readOfx(`<OFX><STMTRS><CURDEF>EUR<STMTTRN><DTPOSTED>20260401<TRNAMT>${a}<FITID>1</STMTTRN></STMTRS></OFX>`).records[0].amount;
+  assert.deepEqual(["12.50", "-12,50", "1x", "5.00 S", "5.00 USD"].map(ofx), [1250, -1250, null, null, null]);
 });

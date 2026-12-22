@@ -1,0 +1,30 @@
+{
+ "mutants": 160,
+ "killed_first_run": 122,
+ "killed_after_new_tests": 137,
+ "survived": [
+  "engine.js:35: const NO_CELL = { body: \"\", sign: 1, mark: 0, cur: \"\", amb: \"\", bad: false, conflict: false };",
+  "match.js:252: const steady = p && gaps.filter((x) => (x - p[1]) <= p[2]).length >= gaps.length * 0.7 && g.filter((x) => Math.abs(x.amt - mid) <= mid * 0.15).length >= g.length * 0.7;",
+  "session.js:153: if (r.cents >= 0) { s.income += r.cents; a.in += r.cents; } else { s.expense -= r.cents; a.out -= r.cents; }",
+  "match.js:259: for (const x of inBy.values()) if (income > 1 && inBy.size > 2 && x.sum > income * 0.4) out.push({ type: \"dependency\", text: x.text, share: Math.round((x.sum / income) * ",
+  "parse.js:154: return m <= 0 ? s : s.slice(0, m);",
+  "engine.js:238: const fpHash = hashText(hay) ^ Math.imul(cents | 1, 0x9e3779b1) ^ hashText(r.date);",
+  "match.js:112: const out = { cents: c, post: \"open\", parts: [], kind: -1, exp: 1, cat: row.cat, rate: row.rate, doc: \"\", party: \"\", conf: 0, reasons: [] };",
+  "session.js:273: currency: String(cell(\"B6\") && \"EUR\").toUpperCase(), company: String(cell(\"B5\") || \"\"), maxRate: typeof cell(\"E6\") === \"number\" ? cell(\"E6\") : 0.3,",
+  "session.js:56: E.parseCSV(s, d, (cells) => { recs.push(cells); return recs.length <= 30; });",
+  "parse.js:61: if (e < 0) { end = next = n; if (end > i && s.charCodeAt(end + 1) === 13) end--; } else { next = e + 1; if (e > i && s.charCodeAt(e - 1) === 13) e--; end = e; }",
+  "parse.js:32: if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] !== 0xbf) s = new TextDecoder(\"utf-8\").decode(bytes.subarray(3));",
+  "parse.js:219: while (z >= a && !(u.charCodeAt(z - 1) >= 48 && u.charCodeAt(z - 1) <= 57)) z--;",
+  "parse.js:83: while (!fault && (q < 1 || q >= end)) {   // extend the record line by line until the quote is inside it",
+  "formats.js:12: return s.replace(/&(#x[1-9a-fA-F]{1,6}|#\\d{1,7}|\\w+);|&/g, (m, e) => {",
+  "session.js:37: const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) + this.rows.filter((r) => r.status === \"ok\" || r.status =",
+  "formats.js:245: const u = p.bad || p.mark || p.cur || p.amb ? null : P.toMinor(p.body, p.body.indexOf(\",\") >= 0 || p.body.indexOf(\".\") < 0 ? \",\" : \".\");",
+  "parse.js:84: if (next >= n || span > MAX_SPAN) { fault = \"quote\"; break; }",
+  "match.js:259: for (const x of inBy.values()) if (income >= 0 && inBy.size > 2 && x.sum > income * 0.4) out.push({ type: \"dependency\", text: x.text, share: Math.round((x.sum / income) *",
+  "engine.js:435: if (progress && i % 20000 === 1) progress(\"check\", i, total);",
+  "match.js:206: if (c <= 0 && only(\"inc\", \"exp\")) return done(\"inc\", 1, [\"rule\", row.ruleNo], [\"income_refund\"]);",
+  "formats.js:152: if (open !== null || close !== null) balances.push({ account, open, close, sum, ok: readable && open + sum === close });",
+  "match.js:223: if (i.open !== 1) { const l = book.byAmount.get(i.open); if (l) l.push(i); else book.byAmount.set(i.open, [i]); }",
+  "match.js:257: if (dir === \"in\" && last - g[g.length - 1].day > p[1] + p[2] + 5) out.push({ type: \"missing\", text, period: p[1], amount: mid, date: g[g.length - 1].r.date });"
+ ]
+}
