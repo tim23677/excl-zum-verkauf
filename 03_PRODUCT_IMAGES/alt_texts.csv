@@ -35,73 +35,81 @@ lite_en_91_contents.png,en,lite,Business Control Pro Lite: What you get.
 lite_en_92_comparison.png,en,lite,Business Control Pro Lite: Edition comparison.
 pro_de_00_hero.png,de,pro,Business Control Pro Professional von Optivance Digital: Excel-Vorlage mit Dashboard.
 pro_de_01_dashboard.png,de,pro,"Business Control Pro Professional: Dashboard – Einnahmen, Ausgaben, Forderungen und Liquidität. Screenshot mit fiktiven Demodaten."
-pro_de_02_receivables.png,de,pro,Business Control Pro Professional: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig. Screenshot mit fiktiven Demodaten.
-pro_de_03_dunning.png,de,pro,Business Control Pro Professional: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten.
-pro_de_04_bank.png,de,pro,"Business Control Pro Professional: CSV-Bankimport – Vorschau, Regeln, Dubletten- und Fehlerprotokoll. Screenshot mit fiktiven Demodaten."
-pro_de_05_budget.png,de,pro,Business Control Pro Professional: Budget und Abweichungen – Plan gegen Ist. Screenshot mit fiktiven Demodaten.
-pro_de_06_liquidity.png,de,pro,Business Control Pro Professional: Liquiditätsübersicht – Zahlungsein- und -ausgänge im Blick. Screenshot mit fiktiven Demodaten.
-pro_de_07_quote.png,de,pro,Business Control Pro Professional: Angebots- und Rechnungsvorlage – Druckfertig – ohne automatischen Versand. Screenshot mit fiktiven Demodaten.
-pro_de_08_closing.png,de,pro,Business Control Pro Professional: Monatsabschluss-Bericht – Kennzahlen und Prüfpunkte je Monat. Screenshot mit fiktiven Demodaten.
+pro_de_02_assistant.png,de,pro,Business Control Pro Professional: Import-Assistent: Bankexport offline prüfen. Screenshot mit erfundenen Daten.
+pro_de_02_bankanalysis.png,de,pro,Business Control Pro Professional: Bankauswertung – Monats- und Kategoriesummen aus Ihren Bankdaten. Screenshot mit fiktiven Demodaten.
+pro_de_03_health.png,de,pro,Business Control Pro Professional: Unternehmensgesundheit – Kennzahlen und Warnhinweise auf Basis Ihrer Daten. Screenshot mit fiktiven Demodaten.
+pro_de_04_receivables.png,de,pro,Business Control Pro Professional: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig. Screenshot mit fiktiven Demodaten.
+pro_de_05_dunning.png,de,pro,Business Control Pro Professional: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten.
+pro_de_06_budget.png,de,pro,Business Control Pro Professional: Budget und Abweichungen – Plan gegen Ist. Screenshot mit fiktiven Demodaten.
+pro_de_07_liquidity.png,de,pro,Business Control Pro Professional: Liquiditätsübersicht – Zahlungsein- und -ausgänge im Blick. Screenshot mit fiktiven Demodaten.
+pro_de_08_quote.png,de,pro,Business Control Pro Professional: Angebots- und Rechnungsvorlage – Druckfertig – ohne automatischen Versand. Screenshot mit fiktiven Demodaten.
+pro_de_09_closing.png,de,pro,Business Control Pro Professional: Monatsabschluss-Bericht – Kennzahlen und Prüfpunkte je Monat. Screenshot mit fiktiven Demodaten.
 pro_de_90_laptop.png,de,pro,Business Control Pro Professional: Darstellung am Laptop.
 pro_de_91_contents.png,de,pro,Business Control Pro Professional: Lieferumfang.
 pro_de_92_comparison.png,de,pro,Business Control Pro Professional: Editionsvergleich.
 pro_en_00_hero.png,en,pro,Business Control Pro Professional by Optivance Digital: Excel template with dashboard.
 pro_en_01_dashboard.png,en,pro,"Business Control Pro Professional: Dashboard – Income, expenses, receivables and liquidity. Screenshot with fictional demo data."
-pro_en_02_receivables.png,en,pro,Business Control Pro Professional: Receivables and aging – Open items by days overdue. Screenshot with fictional demo data.
-pro_en_03_dunning.png,en,pro,Business Control Pro Professional: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data.
-pro_en_04_bank.png,en,pro,"Business Control Pro Professional: CSV bank import – Preview, rules, duplicate and error log. Screenshot with fictional demo data."
-pro_en_05_budget.png,en,pro,Business Control Pro Professional: Budget and variances – Plan versus actual. Screenshot with fictional demo data.
-pro_en_06_liquidity.png,en,pro,Business Control Pro Professional: Liquidity overview – Cash in and out at a glance. Screenshot with fictional demo data.
-pro_en_07_quote.png,en,pro,Business Control Pro Professional: Quote and invoice template – Print-ready – no automatic sending. Screenshot with fictional demo data.
-pro_en_08_closing.png,en,pro,Business Control Pro Professional: Month-end closing report – Key figures and checks per month. Screenshot with fictional demo data.
+pro_en_02_assistant.png,en,pro,Business Control Pro Professional: Import Assistant: check bank exports offline. Screenshot with invented data.
+pro_en_02_bankanalysis.png,en,pro,Business Control Pro Professional: Bank analysis – Totals by month and category from your bank data. Screenshot with fictional demo data.
+pro_en_03_health.png,en,pro,Business Control Pro Professional: Company health – Key figures and warnings based on your data. Screenshot with fictional demo data.
+pro_en_04_receivables.png,en,pro,Business Control Pro Professional: Receivables and aging – Open items by days overdue. Screenshot with fictional demo data.
+pro_en_05_dunning.png,en,pro,Business Control Pro Professional: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data.
+pro_en_06_budget.png,en,pro,Business Control Pro Professional: Budget and variances – Plan versus actual. Screenshot with fictional demo data.
+pro_en_07_liquidity.png,en,pro,Business Control Pro Professional: Liquidity overview – Cash in and out at a glance. Screenshot with fictional demo data.
+pro_en_08_quote.png,en,pro,Business Control Pro Professional: Quote and invoice template – Print-ready – no automatic sending. Screenshot with fictional demo data.
+pro_en_09_closing.png,en,pro,Business Control Pro Professional: Month-end closing report – Key figures and checks per month. Screenshot with fictional demo data.
 pro_en_90_laptop.png,en,pro,Business Control Pro Professional: Shown on a laptop.
 pro_en_91_contents.png,en,pro,Business Control Pro Professional: What you get.
 pro_en_92_comparison.png,en,pro,Business Control Pro Professional: Edition comparison.
 ultimate_de_00_hero.png,de,ultimate,Business Control Pro Ultimate von Optivance Digital: Excel-Vorlage mit Dashboard.
 ultimate_de_01_dashboard.png,de,ultimate,"Business Control Pro Ultimate: Management-Dashboard – 20 Kennzahlen, Diagramme und Prognose auf einen Blick. Screenshot mit fiktiven Demodaten."
-ultimate_de_02_receivables.png,de,ultimate,"Business Control Pro Ultimate: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig, je Kunde. Screenshot mit fiktiven Demodaten."
-ultimate_de_03_dunning.png,de,ultimate,Business Control Pro Ultimate: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten.
-ultimate_de_04_bank.png,de,ultimate,"Business Control Pro Ultimate: CSV-Bankimport ohne Bankverbindung – Vorschau, Regeln, Dubletten- und Fehlerprotokoll. Screenshot mit fiktiven Demodaten."
-ultimate_de_05_budget.png,de,ultimate,Business Control Pro Ultimate: Budget und Abweichungen – Plan gegen Ist je Kategorie und Monat. Screenshot mit fiktiven Demodaten.
-ultimate_de_06_report.png,de,ultimate,Business Control Pro Ultimate: Managementbericht – Kennzahlen und Auswertung für Entscheidungen. Screenshot mit fiktiven Demodaten.
-ultimate_de_07_quote.png,de,ultimate,Business Control Pro Ultimate: Angebots- und Rechnungsvorlage – Druckfertig – ohne automatischen Versand. Screenshot mit fiktiven Demodaten.
-ultimate_de_08_projects.png,de,ultimate,"Business Control Pro Ultimate: Projektcontrolling – Budget, Ist und Marge je Projekt. Screenshot mit fiktiven Demodaten."
-ultimate_de_09_breakeven.png,de,ultimate,Business Control Pro Ultimate: Break-even-Analyse – Ab welchem Umsatz sich das Geschäft trägt. Screenshot mit fiktiven Demodaten.
-ultimate_de_10_scenarios.png,de,ultimate,Business Control Pro Ultimate: Szenarien – Annahmen vergleichen – keine Prognose. Screenshot mit fiktiven Demodaten.
-ultimate_de_11_outlook.png,de,ultimate,Business Control Pro Ultimate: 12-Monats-Liquiditätsprognose – Kassenbestand je Monat aus Ihren Annahmen. Screenshot mit fiktiven Demodaten.
-ultimate_de_12_kpi.png,de,ultimate,"Business Control Pro Ultimate: Erweiterte Kennzahlen – Rentabilität, Kundenkonzentration, DSO und mehr. Screenshot mit fiktiven Demodaten."
-ultimate_de_13_loan.png,de,ultimate,Business Control Pro Ultimate: Darlehens- und Tilgungsrechner – Tilgungsplan mit Sondertilgung. Screenshot mit fiktiven Demodaten.
-ultimate_de_14_invest.png,de,ultimate,"Business Control Pro Ultimate: Investitionsrechnung – Kapitalwert, interner Zins und Amortisation. Screenshot mit fiktiven Demodaten."
-ultimate_de_15_stress.png,de,ultimate,"Business Control Pro Ultimate: Liquiditäts-Stresstest – Was passiert, wenn Kunden später zahlen?. Screenshot mit fiktiven Demodaten."
-ultimate_de_16_subs.png,de,ultimate,Business Control Pro Ultimate: Abo- und Vertragsverwaltung – Laufende Verträge und Kündigungsfristen im Blick. Screenshot mit fiktiven Demodaten.
-ultimate_de_17_quality.png,de,ultimate,Business Control Pro Ultimate: Datenqualität – Formel- und Datenprüfungen vor dem Abschluss. Screenshot mit fiktiven Demodaten.
-ultimate_de_18_income.png,de,ultimate,Business Control Pro Ultimate: Einnahmen und Ausgaben – Erfassung in Tabellen mit Auswahllisten. Screenshot mit fiktiven Demodaten.
-ultimate_de_19_invoices.png,de,ultimate,Business Control Pro Ultimate: Rechnungsverwaltung – Rechnungen und Gutschriften mit Status. Screenshot mit fiktiven Demodaten.
-ultimate_de_20_customers.png,de,ultimate,Business Control Pro Ultimate: Kunden und Lieferanten – Stammdaten mit Umsatz und offenen Posten. Screenshot mit fiktiven Demodaten.
+ultimate_de_02_assistant.png,de,ultimate,Business Control Pro Ultimate: Import-Assistent: Bankexport offline prüfen. Screenshot mit erfundenen Daten.
+ultimate_de_02_bankanalysis.png,de,ultimate,Business Control Pro Ultimate: Bankauswertung – Monats- und Kategoriesummen aus Ihren Bankdaten. Screenshot mit fiktiven Demodaten.
+ultimate_de_03_health.png,de,ultimate,Business Control Pro Ultimate: Unternehmensgesundheit – Kennzahlen und Warnhinweise auf Basis Ihrer Daten. Screenshot mit fiktiven Demodaten.
+ultimate_de_04_receivables.png,de,ultimate,"Business Control Pro Ultimate: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig, je Kunde. Screenshot mit fiktiven Demodaten."
+ultimate_de_05_dunning.png,de,ultimate,Business Control Pro Ultimate: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten.
+ultimate_de_06_budget.png,de,ultimate,Business Control Pro Ultimate: Budget und Abweichungen – Plan gegen Ist je Kategorie und Monat. Screenshot mit fiktiven Demodaten.
+ultimate_de_07_report.png,de,ultimate,Business Control Pro Ultimate: Managementbericht – Kennzahlen und Auswertung für Entscheidungen. Screenshot mit fiktiven Demodaten.
+ultimate_de_08_quote.png,de,ultimate,Business Control Pro Ultimate: Angebots- und Rechnungsvorlage – Druckfertig – ohne automatischen Versand. Screenshot mit fiktiven Demodaten.
+ultimate_de_09_projects.png,de,ultimate,"Business Control Pro Ultimate: Projektcontrolling – Budget, Ist und Marge je Projekt. Screenshot mit fiktiven Demodaten."
+ultimate_de_10_breakeven.png,de,ultimate,Business Control Pro Ultimate: Break-even-Analyse – Ab welchem Umsatz sich das Geschäft trägt. Screenshot mit fiktiven Demodaten.
+ultimate_de_11_scenarios.png,de,ultimate,Business Control Pro Ultimate: Szenarien – Annahmen vergleichen – keine Prognose. Screenshot mit fiktiven Demodaten.
+ultimate_de_12_outlook.png,de,ultimate,Business Control Pro Ultimate: 12-Monats-Liquiditätsprognose – Kassenbestand je Monat aus Ihren Annahmen. Screenshot mit fiktiven Demodaten.
+ultimate_de_13_kpi.png,de,ultimate,"Business Control Pro Ultimate: Erweiterte Kennzahlen – Rentabilität, Kundenkonzentration, DSO und mehr. Screenshot mit fiktiven Demodaten."
+ultimate_de_14_loan.png,de,ultimate,Business Control Pro Ultimate: Darlehens- und Tilgungsrechner – Tilgungsplan mit Sondertilgung. Screenshot mit fiktiven Demodaten.
+ultimate_de_15_invest.png,de,ultimate,"Business Control Pro Ultimate: Investitionsrechnung – Kapitalwert, interner Zins und Amortisation. Screenshot mit fiktiven Demodaten."
+ultimate_de_16_stress.png,de,ultimate,"Business Control Pro Ultimate: Liquiditäts-Stresstest – Was passiert, wenn Kunden später zahlen?. Screenshot mit fiktiven Demodaten."
+ultimate_de_17_subs.png,de,ultimate,Business Control Pro Ultimate: Abo- und Vertragsverwaltung – Laufende Verträge und Kündigungsfristen im Blick. Screenshot mit fiktiven Demodaten.
+ultimate_de_18_quality.png,de,ultimate,Business Control Pro Ultimate: Datenqualität – Formel- und Datenprüfungen vor dem Abschluss. Screenshot mit fiktiven Demodaten.
+ultimate_de_19_income.png,de,ultimate,Business Control Pro Ultimate: Einnahmen und Ausgaben – Erfassung in Tabellen mit Auswahllisten. Screenshot mit fiktiven Demodaten.
+ultimate_de_20_invoices.png,de,ultimate,Business Control Pro Ultimate: Rechnungsverwaltung – Rechnungen und Gutschriften mit Status. Screenshot mit fiktiven Demodaten.
+ultimate_de_21_customers.png,de,ultimate,Business Control Pro Ultimate: Kunden und Lieferanten – Stammdaten mit Umsatz und offenen Posten. Screenshot mit fiktiven Demodaten.
 ultimate_de_90_laptop.png,de,ultimate,Business Control Pro Ultimate: Darstellung am Laptop.
 ultimate_de_91_contents.png,de,ultimate,Business Control Pro Ultimate: Lieferumfang.
 ultimate_de_92_comparison.png,de,ultimate,Business Control Pro Ultimate: Editionsvergleich.
 ultimate_en_00_hero.png,en,ultimate,Business Control Pro Ultimate by Optivance Digital: Excel template with dashboard.
 ultimate_en_01_dashboard.png,en,ultimate,"Business Control Pro Ultimate: Management dashboard – 20 KPIs, charts and outlook at a glance. Screenshot with fictional demo data."
-ultimate_en_02_receivables.png,en,ultimate,"Business Control Pro Ultimate: Receivables and aging – Open items by days overdue, per customer. Screenshot with fictional demo data."
-ultimate_en_03_dunning.png,en,ultimate,Business Control Pro Ultimate: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data.
-ultimate_en_04_bank.png,en,ultimate,"Business Control Pro Ultimate: CSV bank import without a bank connection – Preview, rules, duplicate and error log. Screenshot with fictional demo data."
-ultimate_en_05_budget.png,en,ultimate,Business Control Pro Ultimate: Budget and variances – Plan versus actual per category and month. Screenshot with fictional demo data.
-ultimate_en_06_report.png,en,ultimate,Business Control Pro Ultimate: Management report – Key figures and analysis for decisions. Screenshot with fictional demo data.
-ultimate_en_07_quote.png,en,ultimate,Business Control Pro Ultimate: Quote and invoice template – Print-ready – no automatic sending. Screenshot with fictional demo data.
-ultimate_en_08_projects.png,en,ultimate,"Business Control Pro Ultimate: Project controlling – Budget, actual and margin per project. Screenshot with fictional demo data."
-ultimate_en_09_breakeven.png,en,ultimate,Business Control Pro Ultimate: Break-even analysis – The revenue at which the business breaks even. Screenshot with fictional demo data.
-ultimate_en_10_scenarios.png,en,ultimate,Business Control Pro Ultimate: Scenarios – Compare assumptions – not a forecast. Screenshot with fictional demo data.
-ultimate_en_11_outlook.png,en,ultimate,Business Control Pro Ultimate: 12-month liquidity outlook – Cash position per month from your assumptions. Screenshot with fictional demo data.
-ultimate_en_12_kpi.png,en,ultimate,"Business Control Pro Ultimate: Extended KPIs – Profitability, customer concentration, DSO and more. Screenshot with fictional demo data."
-ultimate_en_13_loan.png,en,ultimate,Business Control Pro Ultimate: Loan and repayment calculator – Repayment schedule with extra payments. Screenshot with fictional demo data.
-ultimate_en_14_invest.png,en,ultimate,"Business Control Pro Ultimate: Investment appraisal – Net present value, internal rate of return and payback. Screenshot with fictional demo data."
-ultimate_en_15_stress.png,en,ultimate,Business Control Pro Ultimate: Liquidity stress test – What happens if customers pay later?. Screenshot with fictional demo data.
-ultimate_en_16_subs.png,en,ultimate,Business Control Pro Ultimate: Subscription manager – Running contracts and notice periods at a glance. Screenshot with fictional demo data.
-ultimate_en_17_quality.png,en,ultimate,Business Control Pro Ultimate: Data quality – Formula and data checks before closing. Screenshot with fictional demo data.
-ultimate_en_18_income.png,en,ultimate,Business Control Pro Ultimate: Income and expenses – Entry in tables with dropdown lists. Screenshot with fictional demo data.
-ultimate_en_19_invoices.png,en,ultimate,Business Control Pro Ultimate: Invoice management – Invoices and credit notes with status. Screenshot with fictional demo data.
-ultimate_en_20_customers.png,en,ultimate,Business Control Pro Ultimate: Customers and suppliers – Master data with revenue and open items. Screenshot with fictional demo data.
+ultimate_en_02_assistant.png,en,ultimate,Business Control Pro Ultimate: Import Assistant: check bank exports offline. Screenshot with invented data.
+ultimate_en_02_bankanalysis.png,en,ultimate,Business Control Pro Ultimate: Bank analysis – Totals by month and category from your bank data. Screenshot with fictional demo data.
+ultimate_en_03_health.png,en,ultimate,Business Control Pro Ultimate: Company health – Key figures and warnings based on your data. Screenshot with fictional demo data.
+ultimate_en_04_receivables.png,en,ultimate,"Business Control Pro Ultimate: Receivables and aging – Open items by days overdue, per customer. Screenshot with fictional demo data."
+ultimate_en_05_dunning.png,en,ultimate,Business Control Pro Ultimate: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data.
+ultimate_en_06_budget.png,en,ultimate,Business Control Pro Ultimate: Budget and variances – Plan versus actual per category and month. Screenshot with fictional demo data.
+ultimate_en_07_report.png,en,ultimate,Business Control Pro Ultimate: Management report – Key figures and analysis for decisions. Screenshot with fictional demo data.
+ultimate_en_08_quote.png,en,ultimate,Business Control Pro Ultimate: Quote and invoice template – Print-ready – no automatic sending. Screenshot with fictional demo data.
+ultimate_en_09_projects.png,en,ultimate,"Business Control Pro Ultimate: Project controlling – Budget, actual and margin per project. Screenshot with fictional demo data."
+ultimate_en_10_breakeven.png,en,ultimate,Business Control Pro Ultimate: Break-even analysis – The revenue at which the business breaks even. Screenshot with fictional demo data.
+ultimate_en_11_scenarios.png,en,ultimate,Business Control Pro Ultimate: Scenarios – Compare assumptions – not a forecast. Screenshot with fictional demo data.
+ultimate_en_12_outlook.png,en,ultimate,Business Control Pro Ultimate: 12-month liquidity outlook – Cash position per month from your assumptions. Screenshot with fictional demo data.
+ultimate_en_13_kpi.png,en,ultimate,"Business Control Pro Ultimate: Extended KPIs – Profitability, customer concentration, DSO and more. Screenshot with fictional demo data."
+ultimate_en_14_loan.png,en,ultimate,Business Control Pro Ultimate: Loan and repayment calculator – Repayment schedule with extra payments. Screenshot with fictional demo data.
+ultimate_en_15_invest.png,en,ultimate,"Business Control Pro Ultimate: Investment appraisal – Net present value, internal rate of return and payback. Screenshot with fictional demo data."
+ultimate_en_16_stress.png,en,ultimate,Business Control Pro Ultimate: Liquidity stress test – What happens if customers pay later?. Screenshot with fictional demo data.
+ultimate_en_17_subs.png,en,ultimate,Business Control Pro Ultimate: Subscription manager – Running contracts and notice periods at a glance. Screenshot with fictional demo data.
+ultimate_en_18_quality.png,en,ultimate,Business Control Pro Ultimate: Data quality – Formula and data checks before closing. Screenshot with fictional demo data.
+ultimate_en_19_income.png,en,ultimate,Business Control Pro Ultimate: Income and expenses – Entry in tables with dropdown lists. Screenshot with fictional demo data.
+ultimate_en_20_invoices.png,en,ultimate,Business Control Pro Ultimate: Invoice management – Invoices and credit notes with status. Screenshot with fictional demo data.
+ultimate_en_21_customers.png,en,ultimate,Business Control Pro Ultimate: Customers and suppliers – Master data with revenue and open items. Screenshot with fictional demo data.
 ultimate_en_90_laptop.png,en,ultimate,Business Control Pro Ultimate: Shown on a laptop.
 ultimate_en_91_contents.png,en,ultimate,Business Control Pro Ultimate: What you get.
 ultimate_en_92_comparison.png,en,ultimate,Business Control Pro Ultimate: Edition comparison.

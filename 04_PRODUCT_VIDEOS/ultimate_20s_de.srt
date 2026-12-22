@@ -8,13 +8,13 @@ Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
 00:00:08,000 --> 00:00:12,000
-Forderungen mit Altersstruktur und je Kunde.
+Bankexport offline prüfen
 
 4
 00:00:12,000 --> 00:00:16,000
-Mahnübersicht mit Textentwürfen.
+Bankdaten nach Monat und Kategorie
 
 5
 00:00:16,000 --> 00:00:20,000
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+Unternehmensgesundheit auf einer Seite
 

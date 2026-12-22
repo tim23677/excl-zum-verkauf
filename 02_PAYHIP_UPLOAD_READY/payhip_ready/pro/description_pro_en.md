@@ -10,7 +10,9 @@ For freelancers, the self-employed and small businesses who want to manage incom
 - Customers, suppliers, invoices, payments
 - Receivables and payables with aging
 - Dunning overview with text drafts (nothing is sent)
-- Bank import of CSV data with checks, duplicate detection and category rules, no macros, no bank connection
+- Offline Import Assistant for CSV bank exports (in the browser) with format detection, duplicate and error log and category rules
+- Sheets Bank Data, Bank Analysis and Company Health
+- Formula-based quick import for small files
 - Liquidity and tax overview, tax reserve (planning aid), month-end report, quote/invoice template
 - Manual (PDF, DE+EN)
 

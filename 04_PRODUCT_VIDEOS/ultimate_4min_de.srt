@@ -7,138 +7,162 @@ Business Control Pro: Controlling in Excel, makrofrei und lokal.
 Smart Tools. Better Business.
 
 3
-00:00:08,000 --> 00:00:14,824
+00:00:08,000 --> 00:00:13,800
 Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 4
-00:00:14,824 --> 00:00:21,647
+00:00:13,800 --> 00:00:19,600
 Alle Werte sind Formeln und rechnen automatisch.
 
 5
-00:00:21,647 --> 00:00:28,471
-Forderungen mit Altersstruktur und je Kunde.
+00:00:19,600 --> 00:00:25,400
+Bankexport offline prüfen
 
 6
-00:00:28,471 --> 00:00:35,294
-Stichtag aus den Einstellungen.
+00:00:25,400 --> 00:00:31,200
+Fehler und Duplikate sichtbar
 
 7
-00:00:35,294 --> 00:00:42,118
-Mahnübersicht mit Textentwürfen.
+00:00:31,200 --> 00:00:37,000
+Bankdaten nach Monat und Kategorie
 
 8
-00:00:42,118 --> 00:00:48,941
-Es wird nichts automatisch versendet.
+00:00:37,000 --> 00:00:42,800
+Summen aus Ihren eigenen Daten
 
 9
-00:00:48,941 --> 00:00:55,765
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+00:00:42,800 --> 00:00:48,600
+Unternehmensgesundheit auf einer Seite
 
 10
-00:00:55,765 --> 00:01:02,588
-Ohne Makros, ohne Bankverbindung.
+00:00:48,600 --> 00:00:54,400
+Warnschwellen passen Sie selbst an
 
 11
-00:01:02,588 --> 00:01:09,412
-Budget je Kategorie und Monat planen.
+00:00:54,400 --> 00:01:00,200
+Forderungen mit Altersstruktur und je Kunde.
 
 12
-00:01:09,412 --> 00:01:16,235
-Ist-Werte kommen aus Ihren Ausgaben.
+00:01:00,200 --> 00:01:06,000
+Stichtag aus den Einstellungen.
 
 13
-00:01:16,235 --> 00:01:23,059
-Druckfertiger Managementbericht.
+00:01:06,000 --> 00:01:11,800
+Mahnübersicht mit Textentwürfen.
 
 14
-00:01:23,059 --> 00:01:29,882
-Aus Ihren Daten, ohne Handarbeit.
+00:01:11,800 --> 00:01:17,600
+Es wird nichts automatisch versendet.
 
 15
-00:01:29,882 --> 00:01:36,706
-Angebots- und Rechnungsvorlage zum Ausfüllen.
+00:01:17,600 --> 00:01:23,400
+Budget je Kategorie und Monat planen.
 
 16
-00:01:36,706 --> 00:01:43,529
-Pflichtangaben tragen Sie selbst ein.
+00:01:23,400 --> 00:01:29,200
+Ist-Werte kommen aus Ihren Ausgaben.
 
 17
-00:01:43,529 --> 00:01:50,353
-Projektcontrolling: Budget, Ist und Marge.
+00:01:29,200 --> 00:01:35,000
+Druckfertiger Managementbericht.
 
 18
-00:01:50,353 --> 00:01:57,176
-Zuordnung über die Spalte Projekt.
+00:01:35,000 --> 00:01:40,800
+Aus Ihren Daten, ohne Handarbeit.
 
 19
-00:01:57,176 --> 00:02:04,000
-Break-even aus Ihren Annahmen.
+00:01:40,800 --> 00:01:46,600
+Angebots- und Rechnungsvorlage zum Ausfüllen.
 
 20
-00:02:04,000 --> 00:02:10,824
-Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
+00:01:46,600 --> 00:01:52,400
+Pflichtangaben tragen Sie selbst ein.
 
 21
-00:02:10,824 --> 00:02:17,647
-Szenarien vergleichen: Worst, Basis, Best Case.
+00:01:52,400 --> 00:01:58,200
+Projektcontrolling: Budget, Ist und Marge.
 
 22
-00:02:17,647 --> 00:02:24,471
-Annahmen, keine Prognose.
+00:01:58,200 --> 00:02:04,000
+Zuordnung über die Spalte Projekt.
 
 23
-00:02:24,471 --> 00:02:31,294
-12-Monats-Liquiditätsprognose.
+00:02:04,000 --> 00:02:09,800
+Break-even aus Ihren Annahmen.
 
 24
-00:02:31,294 --> 00:02:38,118
-Fortschreibung des Durchschnitts mit Ihren Faktoren.
+00:02:09,800 --> 00:02:15,600
+Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
 
 25
-00:02:38,118 --> 00:02:44,941
-Kennzahlen mit Zeitraumangabe.
+00:02:15,600 --> 00:02:21,400
+Szenarien vergleichen: Worst, Basis, Best Case.
 
 26
-00:02:44,941 --> 00:02:51,765
-Bei Nenner 0 steht „nicht definiert“.
+00:02:21,400 --> 00:02:27,200
+Annahmen, keine Prognose.
 
 27
-00:02:51,765 --> 00:02:58,588
-Darlehensrechner mit konstanter Rate.
+00:02:27,200 --> 00:02:33,000
+12-Monats-Liquiditätsprognose.
 
 28
-00:02:58,588 --> 00:03:05,412
-Planungshilfe, kein Bankangebot.
+00:02:33,000 --> 00:02:38,800
+Fortschreibung des Durchschnitts mit Ihren Faktoren.
 
 29
-00:03:05,412 --> 00:03:12,235
-Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+00:02:38,800 --> 00:02:44,600
+Kennzahlen mit Zeitraumangabe.
 
 30
-00:03:12,235 --> 00:03:19,059
-Die Zahlungsströme sind Ihre Annahmen.
+00:02:44,600 --> 00:02:50,400
+Bei Nenner 0 steht „nicht definiert“.
 
 31
-00:03:19,059 --> 00:03:25,882
-Liquiditäts-Stresstest über 12 Monate.
+00:02:50,400 --> 00:02:56,200
+Darlehensrechner mit konstanter Rate.
 
 32
-00:03:25,882 --> 00:03:32,706
-Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+00:02:56,200 --> 00:03:02,000
+Planungshilfe, kein Bankangebot.
 
 33
-00:03:32,706 --> 00:03:39,529
-Abo-Verwaltung als Erinnerung.
+00:03:02,000 --> 00:03:07,800
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
 
 34
-00:03:39,529 --> 00:03:46,353
-Es wird nichts gekündigt oder gebucht.
+00:03:07,800 --> 00:03:13,600
+Die Zahlungsströme sind Ihre Annahmen.
 
 35
-00:03:46,353 --> 00:03:53,176
-Datenqualität: dauerhafte Prüfungen.
+00:03:13,600 --> 00:03:19,400
+Liquiditäts-Stresstest über 12 Monate.
 
 36
-00:03:53,176 --> 00:04:00,000
+00:03:19,400 --> 00:03:25,200
+Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+
+37
+00:03:25,200 --> 00:03:31,000
+Abo-Verwaltung als Erinnerung.
+
+38
+00:03:31,000 --> 00:03:36,800
+Es wird nichts gekündigt oder gebucht.
+
+39
+00:03:36,800 --> 00:03:42,600
+Datenqualität: dauerhafte Prüfungen.
+
+40
+00:03:42,600 --> 00:03:48,400
 Alle Daten im Video sind fiktiv.
+
+41
+00:03:48,400 --> 00:03:54,200
+Einnahmen erfassen, Kategorien per Auswahlliste.
+
+42
+00:03:54,200 --> 00:04:00,000
+Graue Spalten rechnen automatisch.
 

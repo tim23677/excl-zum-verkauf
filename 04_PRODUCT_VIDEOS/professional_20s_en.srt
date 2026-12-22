@@ -8,13 +8,13 @@ The dashboard: KPIs and charts from your data.
 
 3
 00:00:08,000 --> 00:00:12,000
-Receivables with aging and per customer.
+Check bank exports offline
 
 4
 00:00:12,000 --> 00:00:16,000
-Dunning overview with text drafts.
+Bank data by month and category
 
 5
 00:00:16,000 --> 00:00:20,000
-Bank import via CSV: check, categorise, flag duplicates.
+Company health on one page
 

@@ -103,15 +103,15 @@ Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
 00:00:08,000 --> 00:00:12,000
-Forderungen mit Altersstruktur und je Kunde.
+Bankexport offline prüfen
 
 4
 00:00:12,000 --> 00:00:16,000
-Mahnübersicht mit Textentwürfen.
+Bankdaten nach Monat und Kategorie
 
 5
 00:00:16,000 --> 00:00:20,000
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+Unternehmensgesundheit auf einer Seite
 ```
 
 ## professional_20s_en
@@ -127,15 +127,15 @@ The dashboard: KPIs and charts from your data.
 
 3
 00:00:08,000 --> 00:00:12,000
-Receivables with aging and per customer.
+Check bank exports offline
 
 4
 00:00:12,000 --> 00:00:16,000
-Dunning overview with text drafts.
+Bank data by month and category
 
 5
 00:00:16,000 --> 00:00:20,000
-Bank import via CSV: check, categorise, flag duplicates.
+Company health on one page
 ```
 
 ## ultimate_20s_de
@@ -151,15 +151,15 @@ Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
 00:00:08,000 --> 00:00:12,000
-Forderungen mit Altersstruktur und je Kunde.
+Bankexport offline prüfen
 
 4
 00:00:12,000 --> 00:00:16,000
-Mahnübersicht mit Textentwürfen.
+Bankdaten nach Monat und Kategorie
 
 5
 00:00:16,000 --> 00:00:20,000
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+Unternehmensgesundheit auf einer Seite
 ```
 
 ## ultimate_20s_en
@@ -175,15 +175,15 @@ The dashboard: KPIs and charts from your data.
 
 3
 00:00:08,000 --> 00:00:12,000
-Receivables with aging and per customer.
+Check bank exports offline
 
 4
 00:00:12,000 --> 00:00:16,000
-Dunning overview with text drafts.
+Bank data by month and category
 
 5
 00:00:16,000 --> 00:00:20,000
-Bank import via CSV: check, categorise, flag duplicates.
+Company health on one page
 ```
 
 ## ultimate_4min_de
@@ -198,140 +198,164 @@ Business Control Pro: Controlling in Excel, makrofrei und lokal.
 Smart Tools. Better Business.
 
 3
-00:00:08,000 --> 00:00:14,824
+00:00:08,000 --> 00:00:13,800
 Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 4
-00:00:14,824 --> 00:00:21,647
+00:00:13,800 --> 00:00:19,600
 Alle Werte sind Formeln und rechnen automatisch.
 
 5
-00:00:21,647 --> 00:00:28,471
-Forderungen mit Altersstruktur und je Kunde.
+00:00:19,600 --> 00:00:25,400
+Bankexport offline prüfen
 
 6
-00:00:28,471 --> 00:00:35,294
-Stichtag aus den Einstellungen.
+00:00:25,400 --> 00:00:31,200
+Fehler und Duplikate sichtbar
 
 7
-00:00:35,294 --> 00:00:42,118
-Mahnübersicht mit Textentwürfen.
+00:00:31,200 --> 00:00:37,000
+Bankdaten nach Monat und Kategorie
 
 8
-00:00:42,118 --> 00:00:48,941
-Es wird nichts automatisch versendet.
+00:00:37,000 --> 00:00:42,800
+Summen aus Ihren eigenen Daten
 
 9
-00:00:48,941 --> 00:00:55,765
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+00:00:42,800 --> 00:00:48,600
+Unternehmensgesundheit auf einer Seite
 
 10
-00:00:55,765 --> 00:01:02,588
-Ohne Makros, ohne Bankverbindung.
+00:00:48,600 --> 00:00:54,400
+Warnschwellen passen Sie selbst an
 
 11
-00:01:02,588 --> 00:01:09,412
-Budget je Kategorie und Monat planen.
+00:00:54,400 --> 00:01:00,200
+Forderungen mit Altersstruktur und je Kunde.
 
 12
-00:01:09,412 --> 00:01:16,235
-Ist-Werte kommen aus Ihren Ausgaben.
+00:01:00,200 --> 00:01:06,000
+Stichtag aus den Einstellungen.
 
 13
-00:01:16,235 --> 00:01:23,059
-Druckfertiger Managementbericht.
+00:01:06,000 --> 00:01:11,800
+Mahnübersicht mit Textentwürfen.
 
 14
-00:01:23,059 --> 00:01:29,882
-Aus Ihren Daten, ohne Handarbeit.
+00:01:11,800 --> 00:01:17,600
+Es wird nichts automatisch versendet.
 
 15
-00:01:29,882 --> 00:01:36,706
-Angebots- und Rechnungsvorlage zum Ausfüllen.
+00:01:17,600 --> 00:01:23,400
+Budget je Kategorie und Monat planen.
 
 16
-00:01:36,706 --> 00:01:43,529
-Pflichtangaben tragen Sie selbst ein.
+00:01:23,400 --> 00:01:29,200
+Ist-Werte kommen aus Ihren Ausgaben.
 
 17
-00:01:43,529 --> 00:01:50,353
-Projektcontrolling: Budget, Ist und Marge.
+00:01:29,200 --> 00:01:35,000
+Druckfertiger Managementbericht.
 
 18
-00:01:50,353 --> 00:01:57,176
-Zuordnung über die Spalte Projekt.
+00:01:35,000 --> 00:01:40,800
+Aus Ihren Daten, ohne Handarbeit.
 
 19
-00:01:57,176 --> 00:02:04,000
-Break-even aus Ihren Annahmen.
+00:01:40,800 --> 00:01:46,600
+Angebots- und Rechnungsvorlage zum Ausfüllen.
 
 20
-00:02:04,000 --> 00:02:10,824
-Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
+00:01:46,600 --> 00:01:52,400
+Pflichtangaben tragen Sie selbst ein.
 
 21
-00:02:10,824 --> 00:02:17,647
-Szenarien vergleichen: Worst, Basis, Best Case.
+00:01:52,400 --> 00:01:58,200
+Projektcontrolling: Budget, Ist und Marge.
 
 22
-00:02:17,647 --> 00:02:24,471
-Annahmen, keine Prognose.
+00:01:58,200 --> 00:02:04,000
+Zuordnung über die Spalte Projekt.
 
 23
-00:02:24,471 --> 00:02:31,294
-12-Monats-Liquiditätsprognose.
+00:02:04,000 --> 00:02:09,800
+Break-even aus Ihren Annahmen.
 
 24
-00:02:31,294 --> 00:02:38,118
-Fortschreibung des Durchschnitts mit Ihren Faktoren.
+00:02:09,800 --> 00:02:15,600
+Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
 
 25
-00:02:38,118 --> 00:02:44,941
-Kennzahlen mit Zeitraumangabe.
+00:02:15,600 --> 00:02:21,400
+Szenarien vergleichen: Worst, Basis, Best Case.
 
 26
-00:02:44,941 --> 00:02:51,765
-Bei Nenner 0 steht „nicht definiert“.
+00:02:21,400 --> 00:02:27,200
+Annahmen, keine Prognose.
 
 27
-00:02:51,765 --> 00:02:58,588
-Darlehensrechner mit konstanter Rate.
+00:02:27,200 --> 00:02:33,000
+12-Monats-Liquiditätsprognose.
 
 28
-00:02:58,588 --> 00:03:05,412
-Planungshilfe, kein Bankangebot.
+00:02:33,000 --> 00:02:38,800
+Fortschreibung des Durchschnitts mit Ihren Faktoren.
 
 29
-00:03:05,412 --> 00:03:12,235
-Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+00:02:38,800 --> 00:02:44,600
+Kennzahlen mit Zeitraumangabe.
 
 30
-00:03:12,235 --> 00:03:19,059
-Die Zahlungsströme sind Ihre Annahmen.
+00:02:44,600 --> 00:02:50,400
+Bei Nenner 0 steht „nicht definiert“.
 
 31
-00:03:19,059 --> 00:03:25,882
-Liquiditäts-Stresstest über 12 Monate.
+00:02:50,400 --> 00:02:56,200
+Darlehensrechner mit konstanter Rate.
 
 32
-00:03:25,882 --> 00:03:32,706
-Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+00:02:56,200 --> 00:03:02,000
+Planungshilfe, kein Bankangebot.
 
 33
-00:03:32,706 --> 00:03:39,529
-Abo-Verwaltung als Erinnerung.
+00:03:02,000 --> 00:03:07,800
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
 
 34
-00:03:39,529 --> 00:03:46,353
-Es wird nichts gekündigt oder gebucht.
+00:03:07,800 --> 00:03:13,600
+Die Zahlungsströme sind Ihre Annahmen.
 
 35
-00:03:46,353 --> 00:03:53,176
-Datenqualität: dauerhafte Prüfungen.
+00:03:13,600 --> 00:03:19,400
+Liquiditäts-Stresstest über 12 Monate.
 
 36
-00:03:53,176 --> 00:04:00,000
+00:03:19,400 --> 00:03:25,200
+Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+
+37
+00:03:25,200 --> 00:03:31,000
+Abo-Verwaltung als Erinnerung.
+
+38
+00:03:31,000 --> 00:03:36,800
+Es wird nichts gekündigt oder gebucht.
+
+39
+00:03:36,800 --> 00:03:42,600
+Datenqualität: dauerhafte Prüfungen.
+
+40
+00:03:42,600 --> 00:03:48,400
 Alle Daten im Video sind fiktiv.
+
+41
+00:03:48,400 --> 00:03:54,200
+Einnahmen erfassen, Kategorien per Auswahlliste.
+
+42
+00:03:54,200 --> 00:04:00,000
+Graue Spalten rechnen automatisch.
 ```
 
 ## ultimate_4min_en
@@ -346,140 +370,164 @@ Business Control Pro: controlling in Excel, macro-free and local.
 Smart Tools. Better Business.
 
 3
-00:00:08,000 --> 00:00:14,824
+00:00:08,000 --> 00:00:13,800
 The dashboard: KPIs and charts from your data.
 
 4
-00:00:14,824 --> 00:00:21,647
+00:00:13,800 --> 00:00:19,600
 All values are formulas and calculate automatically.
 
 5
-00:00:21,647 --> 00:00:28,471
-Receivables with aging and per customer.
+00:00:19,600 --> 00:00:25,400
+Check bank exports offline
 
 6
-00:00:28,471 --> 00:00:35,294
-As-of date from the settings.
+00:00:25,400 --> 00:00:31,200
+Errors and duplicates visible
 
 7
-00:00:35,294 --> 00:00:42,118
-Dunning overview with text drafts.
+00:00:31,200 --> 00:00:37,000
+Bank data by month and category
 
 8
-00:00:42,118 --> 00:00:48,941
-Nothing is sent automatically.
+00:00:37,000 --> 00:00:42,800
+Totals from your own data
 
 9
-00:00:48,941 --> 00:00:55,765
-Bank import via CSV: check, categorise, flag duplicates.
+00:00:42,800 --> 00:00:48,600
+Company health on one page
 
 10
-00:00:55,765 --> 00:01:02,588
-No macros, no bank connection.
+00:00:48,600 --> 00:00:54,400
+You set the warning thresholds
 
 11
-00:01:02,588 --> 00:01:09,412
-Plan budgets per category and month.
+00:00:54,400 --> 00:01:00,200
+Receivables with aging and per customer.
 
 12
-00:01:09,412 --> 00:01:16,235
-Actuals come from your expenses.
+00:01:00,200 --> 00:01:06,000
+As-of date from the settings.
 
 13
-00:01:16,235 --> 00:01:23,059
-Print-ready management report.
+00:01:06,000 --> 00:01:11,800
+Dunning overview with text drafts.
 
 14
-00:01:23,059 --> 00:01:29,882
-From your data, no manual work.
+00:01:11,800 --> 00:01:17,600
+Nothing is sent automatically.
 
 15
-00:01:29,882 --> 00:01:36,706
-Quote and invoice template to fill in.
+00:01:17,600 --> 00:01:23,400
+Plan budgets per category and month.
 
 16
-00:01:36,706 --> 00:01:43,529
-You enter the mandatory details yourself.
+00:01:23,400 --> 00:01:29,200
+Actuals come from your expenses.
 
 17
-00:01:43,529 --> 00:01:50,353
-Project controlling: budget, actual and margin.
+00:01:29,200 --> 00:01:35,000
+Print-ready management report.
 
 18
-00:01:50,353 --> 00:01:57,176
-Assigned through the Project column.
+00:01:35,000 --> 00:01:40,800
+From your data, no manual work.
 
 19
-00:01:57,176 --> 00:02:04,000
-Break-even from your assumptions.
+00:01:40,800 --> 00:01:46,600
+Quote and invoice template to fill in.
 
 20
-00:02:04,000 --> 00:02:10,824
-Without a positive contribution margin there is none.
+00:01:46,600 --> 00:01:52,400
+You enter the mandatory details yourself.
 
 21
-00:02:10,824 --> 00:02:17,647
-Compare scenarios: worst, base, best case.
+00:01:52,400 --> 00:01:58,200
+Project controlling: budget, actual and margin.
 
 22
-00:02:17,647 --> 00:02:24,471
-Assumptions, not a forecast.
+00:01:58,200 --> 00:02:04,000
+Assigned through the Project column.
 
 23
-00:02:24,471 --> 00:02:31,294
-12-month liquidity outlook.
+00:02:04,000 --> 00:02:09,800
+Break-even from your assumptions.
 
 24
-00:02:31,294 --> 00:02:38,118
-Extends the average with your factors.
+00:02:09,800 --> 00:02:15,600
+Without a positive contribution margin there is none.
 
 25
-00:02:38,118 --> 00:02:44,941
-KPIs with their period stated.
+00:02:15,600 --> 00:02:21,400
+Compare scenarios: worst, base, best case.
 
 26
-00:02:44,941 --> 00:02:51,765
-“Not defined” appears when the denominator is 0.
+00:02:21,400 --> 00:02:27,200
+Assumptions, not a forecast.
 
 27
-00:02:51,765 --> 00:02:58,588
-Loan calculator with a constant payment.
+00:02:27,200 --> 00:02:33,000
+12-month liquidity outlook.
 
 28
-00:02:58,588 --> 00:03:05,412
-Planning aid, not a bank quote.
+00:02:33,000 --> 00:02:38,800
+Extends the average with your factors.
 
 29
-00:03:05,412 --> 00:03:12,235
-Investment appraisal: NPV, IRR, payback.
+00:02:38,800 --> 00:02:44,600
+KPIs with their period stated.
 
 30
-00:03:12,235 --> 00:03:19,059
-The cash flows are your assumptions.
+00:02:44,600 --> 00:02:50,400
+“Not defined” appears when the denominator is 0.
 
 31
-00:03:19,059 --> 00:03:25,882
-Liquidity stress test over 12 months.
+00:02:50,400 --> 00:02:56,200
+Loan calculator with a constant payment.
 
 32
-00:03:25,882 --> 00:03:32,706
-Revenue drop, late payments, higher fixed costs.
+00:02:56,200 --> 00:03:02,000
+Planning aid, not a bank quote.
 
 33
-00:03:32,706 --> 00:03:39,529
-Subscription manager as a reminder.
+00:03:02,000 --> 00:03:07,800
+Investment appraisal: NPV, IRR, payback.
 
 34
-00:03:39,529 --> 00:03:46,353
-Nothing is cancelled or posted.
+00:03:07,800 --> 00:03:13,600
+The cash flows are your assumptions.
 
 35
-00:03:46,353 --> 00:03:53,176
-Data quality: permanent checks.
+00:03:13,600 --> 00:03:19,400
+Liquidity stress test over 12 months.
 
 36
-00:03:53,176 --> 00:04:00,000
+00:03:19,400 --> 00:03:25,200
+Revenue drop, late payments, higher fixed costs.
+
+37
+00:03:25,200 --> 00:03:31,000
+Subscription manager as a reminder.
+
+38
+00:03:31,000 --> 00:03:36,800
+Nothing is cancelled or posted.
+
+39
+00:03:36,800 --> 00:03:42,600
+Data quality: permanent checks.
+
+40
+00:03:42,600 --> 00:03:48,400
 All data in this video is fictional.
+
+41
+00:03:48,400 --> 00:03:54,200
+Record income, categories via drop-down.
+
+42
+00:03:54,200 --> 00:04:00,000
+Grey columns calculate automatically.
 ```
 
 ## ultimate_90s_de
@@ -494,72 +542,84 @@ Business Control Pro: Controlling in Excel, makrofrei und lokal.
 Smart Tools. Better Business.
 
 3
-00:00:05,000 --> 00:00:10,000
+00:00:05,000 --> 00:00:09,250
 Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 4
-00:00:10,000 --> 00:00:15,000
-Forderungen mit Altersstruktur und je Kunde.
+00:00:09,250 --> 00:00:13,500
+Bankexport offline prüfen
 
 5
-00:00:15,000 --> 00:00:20,000
-Mahnübersicht mit Textentwürfen.
+00:00:13,500 --> 00:00:17,750
+Bankdaten nach Monat und Kategorie
 
 6
-00:00:20,000 --> 00:00:25,000
-Bankimport per CSV: prüfen, kategorisieren, Duplikate markieren.
+00:00:17,750 --> 00:00:22,000
+Unternehmensgesundheit auf einer Seite
 
 7
-00:00:25,000 --> 00:00:30,000
-Budget je Kategorie und Monat planen.
+00:00:22,000 --> 00:00:26,250
+Forderungen mit Altersstruktur und je Kunde.
 
 8
-00:00:30,000 --> 00:00:35,000
-Druckfertiger Managementbericht.
+00:00:26,250 --> 00:00:30,500
+Mahnübersicht mit Textentwürfen.
 
 9
-00:00:35,000 --> 00:00:40,000
-Angebots- und Rechnungsvorlage zum Ausfüllen.
+00:00:30,500 --> 00:00:34,750
+Budget je Kategorie und Monat planen.
 
 10
-00:00:40,000 --> 00:00:45,000
-Projektcontrolling: Budget, Ist und Marge.
+00:00:34,750 --> 00:00:39,000
+Druckfertiger Managementbericht.
 
 11
-00:00:45,000 --> 00:00:50,000
-Break-even aus Ihren Annahmen.
+00:00:39,000 --> 00:00:43,250
+Angebots- und Rechnungsvorlage zum Ausfüllen.
 
 12
-00:00:50,000 --> 00:00:55,000
-Szenarien vergleichen: Worst, Basis, Best Case.
+00:00:43,250 --> 00:00:47,500
+Projektcontrolling: Budget, Ist und Marge.
 
 13
-00:00:55,000 --> 00:01:00,000
-12-Monats-Liquiditätsprognose.
+00:00:47,500 --> 00:00:51,750
+Break-even aus Ihren Annahmen.
 
 14
-00:01:00,000 --> 00:01:05,000
-Kennzahlen mit Zeitraumangabe.
+00:00:51,750 --> 00:00:56,000
+Szenarien vergleichen: Worst, Basis, Best Case.
 
 15
-00:01:05,000 --> 00:01:10,000
-Darlehensrechner mit konstanter Rate.
+00:00:56,000 --> 00:01:00,250
+12-Monats-Liquiditätsprognose.
 
 16
-00:01:10,000 --> 00:01:15,000
-Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+00:01:00,250 --> 00:01:04,500
+Kennzahlen mit Zeitraumangabe.
 
 17
-00:01:15,000 --> 00:01:20,000
-Liquiditäts-Stresstest über 12 Monate.
+00:01:04,500 --> 00:01:08,750
+Darlehensrechner mit konstanter Rate.
 
 18
-00:01:20,000 --> 00:01:25,000
-Abo-Verwaltung als Erinnerung.
+00:01:08,750 --> 00:01:13,000
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
 
 19
-00:01:25,000 --> 00:01:30,000
+00:01:13,000 --> 00:01:17,250
+Liquiditäts-Stresstest über 12 Monate.
+
+20
+00:01:17,250 --> 00:01:21,500
+Abo-Verwaltung als Erinnerung.
+
+21
+00:01:21,500 --> 00:01:25,750
 Datenqualität: dauerhafte Prüfungen.
+
+22
+00:01:25,750 --> 00:01:30,000
+Einnahmen erfassen, Kategorien per Auswahlliste.
 ```
 
 ## ultimate_90s_en
@@ -574,70 +634,82 @@ Business Control Pro: controlling in Excel, macro-free and local.
 Smart Tools. Better Business.
 
 3
-00:00:05,000 --> 00:00:10,000
+00:00:05,000 --> 00:00:09,250
 The dashboard: KPIs and charts from your data.
 
 4
-00:00:10,000 --> 00:00:15,000
-Receivables with aging and per customer.
+00:00:09,250 --> 00:00:13,500
+Check bank exports offline
 
 5
-00:00:15,000 --> 00:00:20,000
-Dunning overview with text drafts.
+00:00:13,500 --> 00:00:17,750
+Bank data by month and category
 
 6
-00:00:20,000 --> 00:00:25,000
-Bank import via CSV: check, categorise, flag duplicates.
+00:00:17,750 --> 00:00:22,000
+Company health on one page
 
 7
-00:00:25,000 --> 00:00:30,000
-Plan budgets per category and month.
+00:00:22,000 --> 00:00:26,250
+Receivables with aging and per customer.
 
 8
-00:00:30,000 --> 00:00:35,000
-Print-ready management report.
+00:00:26,250 --> 00:00:30,500
+Dunning overview with text drafts.
 
 9
-00:00:35,000 --> 00:00:40,000
-Quote and invoice template to fill in.
+00:00:30,500 --> 00:00:34,750
+Plan budgets per category and month.
 
 10
-00:00:40,000 --> 00:00:45,000
-Project controlling: budget, actual and margin.
+00:00:34,750 --> 00:00:39,000
+Print-ready management report.
 
 11
-00:00:45,000 --> 00:00:50,000
-Break-even from your assumptions.
+00:00:39,000 --> 00:00:43,250
+Quote and invoice template to fill in.
 
 12
-00:00:50,000 --> 00:00:55,000
-Compare scenarios: worst, base, best case.
+00:00:43,250 --> 00:00:47,500
+Project controlling: budget, actual and margin.
 
 13
-00:00:55,000 --> 00:01:00,000
-12-month liquidity outlook.
+00:00:47,500 --> 00:00:51,750
+Break-even from your assumptions.
 
 14
-00:01:00,000 --> 00:01:05,000
-KPIs with their period stated.
+00:00:51,750 --> 00:00:56,000
+Compare scenarios: worst, base, best case.
 
 15
-00:01:05,000 --> 00:01:10,000
-Loan calculator with a constant payment.
+00:00:56,000 --> 00:01:00,250
+12-month liquidity outlook.
 
 16
-00:01:10,000 --> 00:01:15,000
-Investment appraisal: NPV, IRR, payback.
+00:01:00,250 --> 00:01:04,500
+KPIs with their period stated.
 
 17
-00:01:15,000 --> 00:01:20,000
-Liquidity stress test over 12 months.
+00:01:04,500 --> 00:01:08,750
+Loan calculator with a constant payment.
 
 18
-00:01:20,000 --> 00:01:25,000
-Subscription manager as a reminder.
+00:01:08,750 --> 00:01:13,000
+Investment appraisal: NPV, IRR, payback.
 
 19
-00:01:25,000 --> 00:01:30,000
+00:01:13,000 --> 00:01:17,250
+Liquidity stress test over 12 months.
+
+20
+00:01:17,250 --> 00:01:21,500
+Subscription manager as a reminder.
+
+21
+00:01:21,500 --> 00:01:25,750
 Data quality: permanent checks.
+
+22
+00:01:25,750 --> 00:01:30,000
+Record income, categories via drop-down.
 ```

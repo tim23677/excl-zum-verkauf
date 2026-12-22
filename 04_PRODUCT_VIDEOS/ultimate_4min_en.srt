@@ -7,138 +7,162 @@ Business Control Pro: controlling in Excel, macro-free and local.
 Smart Tools. Better Business.
 
 3
-00:00:08,000 --> 00:00:14,824
+00:00:08,000 --> 00:00:13,800
 The dashboard: KPIs and charts from your data.
 
 4
-00:00:14,824 --> 00:00:21,647
+00:00:13,800 --> 00:00:19,600
 All values are formulas and calculate automatically.
 
 5
-00:00:21,647 --> 00:00:28,471
-Receivables with aging and per customer.
+00:00:19,600 --> 00:00:25,400
+Check bank exports offline
 
 6
-00:00:28,471 --> 00:00:35,294
-As-of date from the settings.
+00:00:25,400 --> 00:00:31,200
+Errors and duplicates visible
 
 7
-00:00:35,294 --> 00:00:42,118
-Dunning overview with text drafts.
+00:00:31,200 --> 00:00:37,000
+Bank data by month and category
 
 8
-00:00:42,118 --> 00:00:48,941
-Nothing is sent automatically.
+00:00:37,000 --> 00:00:42,800
+Totals from your own data
 
 9
-00:00:48,941 --> 00:00:55,765
-Bank import via CSV: check, categorise, flag duplicates.
+00:00:42,800 --> 00:00:48,600
+Company health on one page
 
 10
-00:00:55,765 --> 00:01:02,588
-No macros, no bank connection.
+00:00:48,600 --> 00:00:54,400
+You set the warning thresholds
 
 11
-00:01:02,588 --> 00:01:09,412
-Plan budgets per category and month.
+00:00:54,400 --> 00:01:00,200
+Receivables with aging and per customer.
 
 12
-00:01:09,412 --> 00:01:16,235
-Actuals come from your expenses.
+00:01:00,200 --> 00:01:06,000
+As-of date from the settings.
 
 13
-00:01:16,235 --> 00:01:23,059
-Print-ready management report.
+00:01:06,000 --> 00:01:11,800
+Dunning overview with text drafts.
 
 14
-00:01:23,059 --> 00:01:29,882
-From your data, no manual work.
+00:01:11,800 --> 00:01:17,600
+Nothing is sent automatically.
 
 15
-00:01:29,882 --> 00:01:36,706
-Quote and invoice template to fill in.
+00:01:17,600 --> 00:01:23,400
+Plan budgets per category and month.
 
 16
-00:01:36,706 --> 00:01:43,529
-You enter the mandatory details yourself.
+00:01:23,400 --> 00:01:29,200
+Actuals come from your expenses.
 
 17
-00:01:43,529 --> 00:01:50,353
-Project controlling: budget, actual and margin.
+00:01:29,200 --> 00:01:35,000
+Print-ready management report.
 
 18
-00:01:50,353 --> 00:01:57,176
-Assigned through the Project column.
+00:01:35,000 --> 00:01:40,800
+From your data, no manual work.
 
 19
-00:01:57,176 --> 00:02:04,000
-Break-even from your assumptions.
+00:01:40,800 --> 00:01:46,600
+Quote and invoice template to fill in.
 
 20
-00:02:04,000 --> 00:02:10,824
-Without a positive contribution margin there is none.
+00:01:46,600 --> 00:01:52,400
+You enter the mandatory details yourself.
 
 21
-00:02:10,824 --> 00:02:17,647
-Compare scenarios: worst, base, best case.
+00:01:52,400 --> 00:01:58,200
+Project controlling: budget, actual and margin.
 
 22
-00:02:17,647 --> 00:02:24,471
-Assumptions, not a forecast.
+00:01:58,200 --> 00:02:04,000
+Assigned through the Project column.
 
 23
-00:02:24,471 --> 00:02:31,294
-12-month liquidity outlook.
+00:02:04,000 --> 00:02:09,800
+Break-even from your assumptions.
 
 24
-00:02:31,294 --> 00:02:38,118
-Extends the average with your factors.
+00:02:09,800 --> 00:02:15,600
+Without a positive contribution margin there is none.
 
 25
-00:02:38,118 --> 00:02:44,941
-KPIs with their period stated.
+00:02:15,600 --> 00:02:21,400
+Compare scenarios: worst, base, best case.
 
 26
-00:02:44,941 --> 00:02:51,765
-“Not defined” appears when the denominator is 0.
+00:02:21,400 --> 00:02:27,200
+Assumptions, not a forecast.
 
 27
-00:02:51,765 --> 00:02:58,588
-Loan calculator with a constant payment.
+00:02:27,200 --> 00:02:33,000
+12-month liquidity outlook.
 
 28
-00:02:58,588 --> 00:03:05,412
-Planning aid, not a bank quote.
+00:02:33,000 --> 00:02:38,800
+Extends the average with your factors.
 
 29
-00:03:05,412 --> 00:03:12,235
-Investment appraisal: NPV, IRR, payback.
+00:02:38,800 --> 00:02:44,600
+KPIs with their period stated.
 
 30
-00:03:12,235 --> 00:03:19,059
-The cash flows are your assumptions.
+00:02:44,600 --> 00:02:50,400
+“Not defined” appears when the denominator is 0.
 
 31
-00:03:19,059 --> 00:03:25,882
-Liquidity stress test over 12 months.
+00:02:50,400 --> 00:02:56,200
+Loan calculator with a constant payment.
 
 32
-00:03:25,882 --> 00:03:32,706
-Revenue drop, late payments, higher fixed costs.
+00:02:56,200 --> 00:03:02,000
+Planning aid, not a bank quote.
 
 33
-00:03:32,706 --> 00:03:39,529
-Subscription manager as a reminder.
+00:03:02,000 --> 00:03:07,800
+Investment appraisal: NPV, IRR, payback.
 
 34
-00:03:39,529 --> 00:03:46,353
-Nothing is cancelled or posted.
+00:03:07,800 --> 00:03:13,600
+The cash flows are your assumptions.
 
 35
-00:03:46,353 --> 00:03:53,176
-Data quality: permanent checks.
+00:03:13,600 --> 00:03:19,400
+Liquidity stress test over 12 months.
 
 36
-00:03:53,176 --> 00:04:00,000
+00:03:19,400 --> 00:03:25,200
+Revenue drop, late payments, higher fixed costs.
+
+37
+00:03:25,200 --> 00:03:31,000
+Subscription manager as a reminder.
+
+38
+00:03:31,000 --> 00:03:36,800
+Nothing is cancelled or posted.
+
+39
+00:03:36,800 --> 00:03:42,600
+Data quality: permanent checks.
+
+40
+00:03:42,600 --> 00:03:48,400
 All data in this video is fictional.
+
+41
+00:03:48,400 --> 00:03:54,200
+Record income, categories via drop-down.
+
+42
+00:03:54,200 --> 00:04:00,000
+Grey columns calculate automatically.
 
