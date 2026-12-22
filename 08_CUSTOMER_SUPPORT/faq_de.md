@@ -82,7 +82,7 @@ Datum oder Betrag sind nicht lesbar oder außerhalb des gültigen Bereichs. Form
 
 **21. Was sind „mögliche Duplikate“?**
 
-Zeilen mit gleichem Datum, Betrag und Text. Prüfen Sie, ob es echte Doppelbuchungen sind.
+Zeilen mit gleichem Datum, Betrag und Text (oder gleicher Transaktionsnummer). Sie werden erst nach Ihrer Freigabe übernommen.
 
 **22. Was passiert mit Inhalten, die mit = + - @ beginnen?**
 

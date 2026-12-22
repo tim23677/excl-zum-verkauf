@@ -82,7 +82,7 @@ Date or amount is unreadable or out of range. Check format and separator; do not
 
 **21. What are “possible duplicates”?**
 
-Rows with the same date, amount and text. Check whether they are real double entries.
+Rows with the same date, amount and text (or the same transaction ID). They are transferred only after you approve them.
 
 **22. What happens with content starting with = + - @?**
 

@@ -459,7 +459,7 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
 8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
 9. **Marken-/Namensrecherche** nicht durchgeführt.
 10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
-11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
+11. **Release-Blocker: Repository ist öffentlich** und enthält noch die bezahlten Kunden-ZIPs von V4/V5 (auch in der Git-Historie). Jeder kann sie kostenlos laden. Manueller Schritt für den Inhaber: GitHub → Settings → General → Danger Zone → Change visibility → Private. V6-Pakete werden nicht ins Repository geschrieben.
 12. **Gebührenspalten** (z. B. PayPal) werden gemeldet, aber nicht als eigene Buchung erzeugt. Saldo- und Status-Erkennung arbeitet mit festen deutschen und englischen Begriffen.
 13. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.
 14. **Nicht umgesetzt:** Einrichtungsassistent, abweichende Geschäftsjahre, mehrere Konten in der Arbeitsmappe, Fremdwährungsbuchführung in der Arbeitsmappe (der Assistent rechnet nur mit eingegebenen Kursen um), Überarbeitung des Mappen-Designs, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).

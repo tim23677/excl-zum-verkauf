@@ -1,0 +1,4 @@
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+Found 1 known vulnerability in 1 package

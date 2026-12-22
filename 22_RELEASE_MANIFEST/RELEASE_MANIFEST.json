@@ -1,40 +1,48 @@
 {
- "version": "5.0.0",
- "built_utc": "2026-12-22T12:40:55+00:00",
+ "version": "6.0.0",
+ "built_utc": "2026-12-22T14:43:38+00:00",
  "artifacts": [
   {
-   "file": "OPTIVANCE_BASIC_V5.zip",
-   "bytes": 1521338,
-   "sha256": "34383a8e41782715ecf80c21527071325a9a78996e0249b996a198e63508fb65",
-   "in_git": true
+   "file": "OPTIVANCE_BASIC_V6.zip",
+   "bytes": 1543657,
+   "sha256": "e3772c9bafae3b2e72c96288fec9f801cf8c7153de0c85af0ca74947a1660b5f",
+   "in_git": false
   },
   {
-   "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip",
-   "bytes": 150317799,
-   "sha256": "8f18ec5021b8b613980c856781eca9e813996fe967a4738f90561e06b3a74304",
-   "in_git": true,
-   "parts": [
-    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part01",
-    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part02"
-   ]
+   "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V6_PLATINUM_COMMERCIAL_MASTER.zip",
+   "bytes": 150206866,
+   "sha256": "5cc4d4e1813187e02671b8197ef088f3320e462c79732cc7bd8b7c6b5f62c92f",
+   "in_git": false
   },
   {
-   "file": "OPTIVANCE_LITE_V5.zip",
-   "bytes": 317881,
-   "sha256": "c21643629774cdd1748c99d6f9b87e412d46cbf8eb5f3d6f5d8ff005c766aaf6",
-   "in_git": true
+   "file": "OPTIVANCE_LITE_V6.zip",
+   "bytes": 329039,
+   "sha256": "61f57e8b9d23d7b4ca10cae9291c59be38eb55162dc174e4b18c480657a7f828",
+   "in_git": false
   },
   {
-   "file": "OPTIVANCE_PROFESSIONAL_V5.zip",
-   "bytes": 3062429,
-   "sha256": "b35dae072b7847081b8b49028d7382bece6c81c836b885feb32305d69d6a5c83",
-   "in_git": true
+   "file": "OPTIVANCE_MARKETING_COMPLETE_V6.zip",
+   "bytes": 104341520,
+   "sha256": "04fb16e9fa144517f7bf13a39a493cf83e248c61cd9bad1011cb6d384a1a92d6",
+   "in_git": false
   },
   {
-   "file": "OPTIVANCE_ULTIMATE_V5.zip",
-   "bytes": 4321481,
-   "sha256": "6da6927a49d3c7dd36ab48280547197c58fe76fa3f1d07bda3cd40a366704f16",
-   "in_git": true
+   "file": "OPTIVANCE_PAYHIP_UPLOAD_READY_V6.zip",
+   "bytes": 35158409,
+   "sha256": "31f2f7e46bf06a50812cf82e306885b1ce8a2e8b647999721ac312f7b2b76a4d",
+   "in_git": false
+  },
+  {
+   "file": "OPTIVANCE_PROFESSIONAL_V6.zip",
+   "bytes": 3103435,
+   "sha256": "6dfa0589a7b390dbd75c5e7290032c3ab89036f22f96b34d19282c1b3e63bc94",
+   "in_git": false
+  },
+  {
+   "file": "OPTIVANCE_ULTIMATE_V6.zip",
+   "bytes": 4362109,
+   "sha256": "53d3240bbebf6e9bdd55f6797a9fcf8fcfb9ae81c21ff652943ad6af50c06cd2",
+   "in_git": false
   }
  ]
 }
