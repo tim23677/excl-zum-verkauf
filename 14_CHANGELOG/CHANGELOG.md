@@ -10,9 +10,14 @@ Behoben (Import-Assistent):
 - Ungültige Steuersätze (z. B. -100 %) erzeugen keine gültigen Zeilen.
 - Verschluckte Zeilen durch fehlende Anführungszeichen, Saldozeilen, vorgemerkte/abgelehnte Umsätze und Platzhalter-Referenzen werden erkannt; Gebühren werden gemeldet (nicht automatisch gebucht).
 - Gemischte Datumsformate sperren die Übernahme; Zeilennummern sind echte Dateizeilen.
-- Textexport hat jetzt wie das Blatt 10 Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
+- Textexport und Blatt haben dieselben Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
 
 Neu:
+- Frei wählbarer Beginn des Geschäftsjahres; Monats-, Quartals- und Jahresauswertungen folgen ihm.
+- Blatt „Einrichtung“ mit Fortschrittsanzeige in allen Editionen; Startseite nach Themen gegliedert.
+- Mehrere Bankkonten (Kontobezeichnung je Datei), Konto, Originalbetrag, Währung und Kurs im Blatt „Bankdaten“ (14 Spalten), Kontofilter und Summen je Konto in der Bankauswertung.
+- Gebühren wahlweise als eigene Buchungszeile.
+- Browsertests in Chromium, Firefox und WebKit; Videos mit selbst erzeugter Hintergrundmusik.
 - Mehrere Dateien, Importregister, Importprofile, Freigaben und Korrekturen mit Änderungsprotokoll, Suche, Fehlerliste, Saldenabstimmung, Kurse, Fortschritt und Abbruch, strengere Content-Security-Policy.
 
 ## 5.0.0

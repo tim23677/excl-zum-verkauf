@@ -3,7 +3,7 @@
   "exit": 0
  },
  "ruff": {
-  "exit": 1
+  "exit": 0
  },
  "pip_audit": {
   "exit": 1
@@ -11,6 +11,10 @@
  "detect_secrets": {
   "exit": 0,
   "findings": {
+   "10_QUALITY_ASSURANCE/v6/detect_secrets.txt": [
+    "Hex High Entropy String",
+    "Secret Keyword"
+   ],
    "22_RELEASE_MANIFEST/RELEASE_MANIFEST.json": [
     "Hex High Entropy String"
    ]

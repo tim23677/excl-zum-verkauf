@@ -1,47 +1,47 @@
 {
  "version": "6.0.0",
- "built_utc": "2026-12-22T14:43:38+00:00",
+ "built_utc": "2026-12-22T16:32:07+00:00",
  "artifacts": [
   {
    "file": "OPTIVANCE_BASIC_V6.zip",
-   "bytes": 1543657,
-   "sha256": "e3772c9bafae3b2e72c96288fec9f801cf8c7153de0c85af0ca74947a1660b5f",
+   "bytes": 1586265,
+   "sha256": "c7ac07e31dc36e27d59c7f4f04a507b1eaeef1e835dc369caef07578f1dfd934",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V6_PLATINUM_COMMERCIAL_MASTER.zip",
-   "bytes": 150206866,
-   "sha256": "5cc4d4e1813187e02671b8197ef088f3320e462c79732cc7bd8b7c6b5f62c92f",
+   "bytes": 157437126,
+   "sha256": "289de1951dca8d97ce5b5e606dd556dbd06121d4ea9316034d6ef05ecaa27ba6",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_LITE_V6.zip",
-   "bytes": 329039,
-   "sha256": "61f57e8b9d23d7b4ca10cae9291c59be38eb55162dc174e4b18c480657a7f828",
+   "bytes": 340430,
+   "sha256": "f1ecbf525e2ded975f7358fbc9e9cf7f572f0aec1d13db7416eb3ad8655eca9a",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_MARKETING_COMPLETE_V6.zip",
-   "bytes": 104341520,
-   "sha256": "04fb16e9fa144517f7bf13a39a493cf83e248c61cd9bad1011cb6d384a1a92d6",
+   "bytes": 111309400,
+   "sha256": "b8268d453b56441e43966d07b079b8c6a00b5fe761ea0a008456d84b922edacd",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_PAYHIP_UPLOAD_READY_V6.zip",
-   "bytes": 35158409,
-   "sha256": "31f2f7e46bf06a50812cf82e306885b1ce8a2e8b647999721ac312f7b2b76a4d",
+   "bytes": 35398687,
+   "sha256": "bcaf22d54c4033ef00e53b7596c2e6a77f312eb5e0a0dd7b82b1f7dff90c280a",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_PROFESSIONAL_V6.zip",
-   "bytes": 3103435,
-   "sha256": "6dfa0589a7b390dbd75c5e7290032c3ab89036f22f96b34d19282c1b3e63bc94",
+   "bytes": 3185755,
+   "sha256": "06c537a78b5529db59dc652cdef2a67a4500f46748917591199a182538354708",
    "in_git": false
   },
   {
    "file": "OPTIVANCE_ULTIMATE_V6.zip",
-   "bytes": 4362109,
-   "sha256": "53d3240bbebf6e9bdd55f6797a9fcf8fcfb9ae81c21ff652943ad6af50c06cd2",
+   "bytes": 4445085,
+   "sha256": "8b79b745d91f146b29598983935d2942bbe52c2a0b180eef9c8dcb5f83f489b2",
    "in_git": false
   }
  ]

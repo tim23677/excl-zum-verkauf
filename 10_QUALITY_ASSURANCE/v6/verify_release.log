@@ -1,47 +1,235 @@
-bcp_basic_de_blank.xlsx cells 764 cache!=recalc 0 errors 0
-bcp_basic_de_demo.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_de_industry_agency.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_de_industry_ecommerce.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_de_industry_freelancer.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_de_industry_services.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_de_industry_trade.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_blank.xlsx cells 764 cache!=recalc 0 errors 0
-bcp_basic_en_demo.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_industry_agency.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_industry_ecommerce.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_industry_freelancer.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_industry_services.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_basic_en_industry_trade.xlsx cells 3672 cache!=recalc 0 errors 0
-bcp_lite_de_blank.xlsx cells 403 cache!=recalc 0 errors 0
-bcp_lite_de_demo.xlsx cells 1085 cache!=recalc 0 errors 0
-bcp_lite_en_blank.xlsx cells 403 cache!=recalc 0 errors 0
-bcp_lite_en_demo.xlsx cells 1085 cache!=recalc 0 errors 0
-bcp_pro_de_blank.xlsx cells 1778 cache!=recalc 0 errors 0
-bcp_pro_de_demo.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_de_industry_agency.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_de_industry_ecommerce.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_de_industry_freelancer.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_de_industry_services.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_de_industry_trade.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_blank.xlsx cells 1778 cache!=recalc 0 errors 0
-bcp_pro_en_demo.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_industry_agency.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_industry_ecommerce.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_industry_freelancer.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_industry_services.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_pro_en_industry_trade.xlsx cells 9145 cache!=recalc 0 errors 0
-bcp_ultimate_de_blank.xlsx cells 2537 cache!=recalc 0 errors 0
-bcp_ultimate_de_demo.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_de_industry_agency.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_de_industry_ecommerce.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_de_industry_freelancer.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_de_industry_services.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_de_industry_trade.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_blank.xlsx cells 2537 cache!=recalc 0 errors 0
-bcp_ultimate_en_demo.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_industry_agency.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_industry_ecommerce.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_industry_freelancer.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_industry_services.xlsx cells 11674 cache!=recalc 0 errors 0
-bcp_ultimate_en_industry_trade.xlsx cells 11674 cache!=recalc 0 errors 0
+bcp_basic_de_blank.xlsx cells 810 cache!=recalc 0 errors 0
+bcp_basic_de_demo.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_de_industry_agency.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_de_industry_ecommerce.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_de_industry_freelancer.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_de_industry_services.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_de_industry_trade.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_blank.xlsx cells 810 cache!=recalc 0 errors 0
+bcp_basic_en_demo.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_industry_agency.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_industry_ecommerce.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_industry_freelancer.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_industry_services.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_basic_en_industry_trade.xlsx cells 3718 cache!=recalc 0 errors 0
+bcp_lite_de_blank.xlsx cells 449 cache!=recalc 0 errors 0
+bcp_lite_de_demo.xlsx cells 1131 cache!=recalc 0 errors 0
+bcp_lite_en_blank.xlsx cells 449 cache!=recalc 0 errors 0
+bcp_lite_en_demo.xlsx cells 1131 cache!=recalc 0 errors 0
+bcp_pro_de_blank.xlsx cells 1900 cache!=recalc 0 errors 0
+bcp_pro_de_demo.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_de_industry_agency.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_de_industry_ecommerce.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_de_industry_freelancer.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_de_industry_services.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_de_industry_trade.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_blank.xlsx cells 1900 cache!=recalc 0 errors 0
+bcp_pro_en_demo.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_industry_agency.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_industry_ecommerce.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_industry_freelancer.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_industry_services.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_pro_en_industry_trade.xlsx cells 9390 cache!=recalc 0 errors 0
+bcp_ultimate_de_blank.xlsx cells 2660 cache!=recalc 0 errors 0
+bcp_ultimate_de_demo.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_de_industry_agency.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_de_industry_ecommerce.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_de_industry_freelancer.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_de_industry_services.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_de_industry_trade.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_blank.xlsx cells 2660 cache!=recalc 0 errors 0
+bcp_ultimate_en_demo.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_industry_agency.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_industry_ecommerce.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_industry_freelancer.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_industry_services.xlsx cells 11920 cache!=recalc 0 errors 0
+bcp_ultimate_en_industry_trade.xlsx cells 11920 cache!=recalc 0 errors 0
 TOTAL cache mismatches 0 errors 0
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+  warn(msg)
+/home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+  warn(msg)

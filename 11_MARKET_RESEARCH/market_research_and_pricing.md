@@ -4,6 +4,15 @@ Stand der Recherche: 2026-12-21. Quelle: öffentliche Suchergebnisse (Web-Suche)
 
 Erfasst: 36 kostenpflichtige Vergleichsprodukte und 5 kostenlose Angebote (zusammen 41). Tabelle: `comparable_products.csv` (Trennzeichen Semikolon).
 
+## Am 2026-12-22 auf den Produktseiten geöffnet
+
+- Digistore24: Excel Tool: RS Controlling System für EÜR – 159,00 € (https://www.digistore24.com/add/281527)
+- Digistore24: Finanzmanagement Paket mit 15 Excel Vorlagen – 163,19 € (https://www.digistore24.com/add/251568)
+- FinancialAha: Small Business Ultimate Pack (10 Vorlagen) – $109 (Seite nennt $250 regulär); Einzelvorlagen $19–29 (https://www.financialaha.com/de/spreadsheet-templates/small-business-ultimate-pack/)
+- Payhip: The Ultimate Financial Dashboard – $15.00 (https://payhip.com/b/kPFKw)
+
+Damit liegen auch Einzelprodukte deutlich über 100 € im Markt (deutschsprachige Controlling-Werkzeuge).
+
 ## Beobachtungen (nur aus den erfassten Fundstellen)
 
 - Einfache Einnahmen-/Ausgaben- und Rechnungs-Tracker liegen bei den erfassten Angeboten überwiegend zwischen ca. 3 und 25 (Währungseinheiten laut Fundstelle).
@@ -24,6 +33,6 @@ Das sind Annahmen, keine belegte Zahlungsbereitschaft. Empfehlung: zum Start bei
 
 ## Grenzen dieser Recherche
 
-- Wenige Suchanfragen, nur Suchauszüge; die Produktseiten wurden nicht einzeln geöffnet.
+- Wenige Suchanfragen; nur die oben genannten Produktseiten wurden einzeln geöffnet, alle anderen Preise sind Suchauszüge.
 - Keine Aussage über Funktionsumfang der Wettbewerber über die Titel/Auszüge hinaus.
 - Vor Veröffentlichung Preise stichprobenartig neu prüfen.

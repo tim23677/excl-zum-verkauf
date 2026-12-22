@@ -11,7 +11,7 @@ Status: **RELEASE CANDIDATE** – nicht RELEASE READY, solange ein Gate offen is
 | Sicherheits- und Codeprüfungen | n/a |
 | Handbücher DE/EN visuell geprüft | erfüllt (Stichproben, Selbstprüfung) |
 | Produktbilder aus echten Renderings | erfüllt |
-| Videos mit Untertiteln | erfüllt (ohne Ton) |
+| Videos mit Untertiteln | erfüllt (Musik, kein Sprecher) |
 | **Test in Microsoft Excel (alle Plattformen)** | **OFFEN – NICHT GETESTET** |
 | **Rechtsprüfung der Texte (Lizenz, Widerruf, Datenschutz)** | **OFFEN** |
 | **Anbieterdaten (Name, Anschrift, Support, Steuern)** | **OFFEN** |

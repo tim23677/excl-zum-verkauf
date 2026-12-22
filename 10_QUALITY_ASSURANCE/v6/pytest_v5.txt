@@ -1,5 +1,22 @@
-........................................................................ [ 31%]
-........................................................................ [ 63%]
-........................................................................ [ 94%]
-............                                                             [100%]
-228 passed in 30.33s
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 97%]
+........                                                                 [100%]
+=============================== warnings summary ===============================
+test_fiscal_year.py: 4 warnings
+test_review_fixes.py: 4 warnings
+test_setup_sheet.py: 6 warnings
+test_v5_workbook.py: 10 warnings
+  /home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+    warn(msg)
+
+test_fiscal_year.py: 4 warnings
+test_review_fixes.py: 4 warnings
+test_setup_sheet.py: 6 warnings
+test_v5_workbook.py: 10 warnings
+  /home/claude/venv/lib/python3.13/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+    warn(msg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+296 passed, 48 warnings in 119.11s (0:01:59)
