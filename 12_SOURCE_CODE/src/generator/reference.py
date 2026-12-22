@@ -1,4 +1,4 @@
-"""Independent reference calculator for Business Control Pro V2.
+"""Independent reference calculator for Business Control Pro.
 
 It re-implements the documented business rules in plain Python (decimal arithmetic) directly from the input
 dataset `ds` – it shares NO code with the Excel formula generator. Test runner compares its results with the
@@ -22,22 +22,40 @@ def eomonth(y, m):
     return (D(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1))
 
 
+def shift(d, k):
+    """First day of the month k months after the month of d."""
+    t = d.year * 12 + d.month - 1 + k
+    return D(t // 12, t % 12 + 1, 1)
+
+
+def fiscal_year(y, fym):
+    """First and last day of the fiscal year that starts in month fym of calendar year y."""
+    start = D(y, fym, 1)
+    return start, shift(start, 12) - dt.timedelta(days=1)
+
+
+def ledger_row(r):
+    """Tax and gross of an income/expense row. A receipt gross amount wins over net x rate."""
+    net = float(r.get("net") or 0)
+    vat = r2(net * float(r.get("rate") or 0)) if r.get("gin") is None else r2(Decimal(str(r["gin"])) - Decimal(str(net)))
+    return dict(r, vat=vat, gross=net + vat)
+
+
 def compute(ds, tier, today=None):
     pro, ult = tier in ("pro", "ultimate"), tier == "ultimate"
     y = ds["year"]
     asof = ds.get("asof") or today or D.today()
-    fy0, fy1 = D(y, 1, 1), D(y, 12, 31)
+    fym = ds.get("fym", 1)
+    fy0, fy1 = fiscal_year(y, fym)
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
-    months = 0 if asof < fy0 else (12 if asof > fy1 else asof.month)
+    months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - fy0.year) * 12 + asof.month - fy0.month + 1)
     open_cash, open_date = ds["open_cash"], ds["open_date"]
     terms_default = ds["terms"]
     out = {}
-    inc = [dict(r, vat=r2(float(r.get("net") or 0) * float(r.get("rate") or 0))) for r in ds["income"]]
-    for r in inc:
-        r["gross"] = float(r.get("net") or 0) + r["vat"]
-    exp = [dict(r, vat=r2(float(r.get("net") or 0) * float(r.get("rate") or 0))) for r in ds["expense"]]
-    for r in exp:
-        r["gross"] = float(r.get("net") or 0) + r["vat"]
+    inc = [ledger_row(r) for r in ds["income"]]
+    exp = [ledger_row(r) for r in ds["expense"]]
+    # private, loan and tax movements change cash; internal transfers do not count
+    moves = [(r["date"], float(r["amt"])) for r in ds.get("cashm", []) if r["kind"] not in ("Interner Transfer", "Internal transfer")] if pro else []
 
     def inr(d, s, e):
         return d is not None and s <= d <= e
@@ -115,11 +133,11 @@ def compute(ds, tier, today=None):
         x = sum(r["gross"] for r in inc if inr(r["date"], s, e))
         if pro:
             x += sum(p["cash"] for p in pays if inr(p["date"], s, e))
-        return x
+        return x + sum(a for d, a in moves if a > 0 and inr(d, s, e))
 
     def cash_out(s, e):
         key = "paid" if pro else "date"
-        return sum(r["gross"] for r in exp if inr(r.get(key), s, e))
+        return sum(r["gross"] for r in exp if inr(r.get(key), s, e)) - sum(a for d, a in moves if a < 0 and inr(d, s, e))
 
     def cash_net(s, e):
         return cash_in(s, e) - cash_out(s, e)
@@ -129,7 +147,8 @@ def compute(ds, tier, today=None):
     run = open_fy
     sums = dict(rev=0, exp=0, cin=0, cout=0)
     for m in range(1, 13):
-        s, e = D(y, m, 1), eomonth(y, m)
+        s = shift(fy0, m - 1)
+        e = eomonth(s.year, s.month)
         rv, ex, ci, co = revenue(s, e), expenses(s, e), cash_in(s, e), cash_out(s, e)
         run += ci - co
         out.update({f"m{m}_rev": rv, f"m{m}_exp": ex, f"m{m}_sur": rv - ex, f"m{m}_cin": ci, f"m{m}_cout": co, f"m{m}_net": ci - co, f"m{m}_cash": run})
@@ -140,7 +159,7 @@ def compute(ds, tier, today=None):
     # five-year overview
     for k in range(5):
         yy = y - 4 + k
-        a, b_ = D(yy, 1, 1), D(yy, 12, 31)
+        a, b_ = fiscal_year(yy, fym)
         rv, ex = revenue(a, b_), expenses(a, b_)
         out[f"y{k}_rev"], out[f"y{k}_exp"], out[f"y{k}_sur"] = rv, ex, rv - ex
     # ---- pro
@@ -169,7 +188,7 @@ def compute(ds, tier, today=None):
         out["liq_payover"] = sum(e["open"] for e in exp if e["dover"] > 0)
         # tax by quarter
         for q in range(1, 5):
-            s, e = D(y, 3 * q - 2, 1), eomonth(y, 3 * q)
+            s, e = shift(fy0, 3 * q - 3), shift(fy0, 3 * q) - dt.timedelta(days=1)
             out[f"taxout_q{q}"] = (sum(r["vat"] for r in inc if inr(r["date"], s, e)) + sum(i["vatw"] for i in invs if inr(i["date"], s, e))
                                    - sum(p["skv"] for p in pays if inr(p["date"], s, e)))
             out[f"taxin_q{q}"] = sum(r["vat"] for r in exp if inr(r["date"], s, e))
@@ -183,12 +202,13 @@ def compute(ds, tier, today=None):
         cov_fy = sum(r["net"] for r in exp if inr(r["date"], fy0, fy1) and r["cat"] in bud)
         cov_ytd = sum(r["net"] for r in exp if inr(r["date"], fy0, ytd) and r["cat"] in bud)
         plan_fy = sum(sum(v) for v in bud.values())
-        plan_ytd = sum(sum(v[:months]) for v in bud.values())
+        due = {shift(fy0, k).month for k in range(months)}       # calendar months of the fiscal year up to the as-of date
+        plan_ytd = sum(x for v in bud.values() for m, x in enumerate(v, 1) if m in due)
         out.update({"bud_total_fy": tot_fy, "bud_total_ytd": tot_ytd, "bud_covered_fy": cov_fy, "bud_covered_ytd": cov_ytd,
                     "bud_unbudgeted_fy": tot_fy - cov_fy, "bud_unbudgeted_ytd": tot_ytd - cov_ytd, "bud_plan_fy": plan_fy, "bud_plan_ytd": plan_ytd,
                     "bud_var_fy": cov_fy - plan_fy, "bud_var_ytd": cov_ytd - plan_ytd})
         # year comparison
-        py0, py1 = D(y - 1, 1, 1), D(y - 1, 12, 31)
+        py0, py1 = fiscal_year(y - 1, fym)
         out["yc_rev_py"], out["yc_rev_fy"] = revenue(py0, py1), revenue(fy0, fy1)
         out["yc_exp_py"], out["yc_exp_fy"] = expenses(py0, py1), expenses(fy0, fy1)
         out["yc_sur_py"], out["yc_sur_fy"] = out["yc_rev_py"] - out["yc_exp_py"], out["yc_rev_fy"] - out["yc_exp_fy"]

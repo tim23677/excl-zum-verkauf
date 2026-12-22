@@ -1,544 +1,1376 @@
-"""Reference implementation of IMPORT_ENGINE_SPEC.md (test oracle only).
+"""Reference implementation of IMPORT_ENGINE_SPEC.md, V6 (test oracle only).
 
-Written from the specification alone. Favours clarity over speed, stdlib only.
+Written from the specification alone, without looking at the shipped engine.
+Clarity over speed, standard library only, money never in floating point.
+
 Public API: run(data: bytes, options: dict | None = None) -> dict
 
-Where the spec leaves a choice open, the chosen reading is marked "SPEC:".
+Where the specification leaves a choice open, the reading taken is marked "SPEC:".
 """
 
 import datetime
 import json
+import math
 import re
 import sys
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from decimal import Decimal
 from fractions import Fraction
 
-# SPEC: "trim" and "whitespace" follow ECMAScript (String.prototype.trim / \s),
-# which differs slightly from Python's str.strip().
-WHITESPACE = (
+# White space as in ECMAScript (\s and String.trim); str.strip() differs slightly.
+WS = (
     "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
     "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 )
-WHITESPACE_RUN = re.compile("[" + re.escape(WHITESPACE) + "]+")
+WS_RUN = re.compile(f"[{re.escape(WS)}]+")
 
-DELIMITERS = [";", "\t", ",", "|"]  # candidate order matters for ties
+DELIMITERS = [";", "\t", ",", "|"]  # order decides ties
+MAX_RECORD_LINES = 50
+SCAN_RECORDS = 30
+DEFAULT_MAX_ROWS = 1048571
+DEFAULT_MAX_RATE = 0.30
+RAW_LIMIT = 500
+MAX_CENTS = 10**12 * 100  # SPEC: the limit of 1e12 units is inclusive
 
-SYNONYMS = {  # dict order is the field assignment order
-    "date": ["buchungstag", "buchungsdatum", "datum", "date", "bookingdate",
-             "transactiondate", "postingdate", "valutadatum", "wertstellung",
-             "valuta"],
-    "amount": ["betrag", "umsatz", "amount", "betrageur", "betrag€",
-               "umsatzeur", "value", "amounteur", "amount€", "brutto", "gross"],
-    "debit": ["soll", "lastschrift", "debit", "ausgang", "paidout"],
-    "credit": ["haben", "gutschrift", "credit", "eingang", "paidin"],
-    "sign": ["sollhaben", "sollhabenkennzeichen", "sollhabenkz", "sh",
-             "debitcredit", "creditdebit", "drcr", "crdr"],
-    "text": ["beguenstigterzahlungspflichtiger",
-             "begünstigterzahlungspflichtiger", "namezahlungsbeteiligter",
-             "auftraggeberempfänger", "zahlungsempfängerin",
-             "zahlungsempfänger", "empfänger", "auftraggeber", "name", "payee",
-             "counterparty", "partnername", "description", "beschreibung",
-             "text", "buchungstext"],
-    "payer": ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
-    "purpose": ["verwendungszweck", "purpose", "reference", "memo", "details",
-                "referenz"],
-    "currency": ["währung", "waehrung", "currency"],
+ISO_CODES = frozenset(
+    "EUR USD GBP CHF CAD AUD NZD SEK NOK DKK ISK PLN CZK HUF RON BGN TRY RSD UAH "
+    "RUB ILS AED SAR EGP ZAR JPY CNY HKD SGD KRW INR THB IDR MYR PHP TWD VND BRL "
+    "MXN ARS CLP COP".split())
+SYMBOLS = {
+    "€": "EUR", "£": "GBP", "US$": "USD", "CA$": "CAD", "C$": "CAD", "AU$": "AUD",
+    "A$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD", "R$": "BRL", "₺": "TRY",
+    "₹": "INR", "₽": "RUB", "₩": "KRW", "₪": "ILS", "zł": "PLN", "Kč": "CZK",
+    "Ft": "HUF", "Fr.": "CHF", "SFr.": "CHF",
+}
+AMBIGUOUS = {
+    "$": frozenset({"USD", "CAD", "AUD", "NZD", "HKD", "SGD", "MXN"}),
+    "¥": frozenset({"JPY", "CNY"}),
+    "kr": frozenset({"SEK", "NOK", "DKK", "ISK"}),
 }
 
-SIGN_NEGATIVE = {"S", "SOLL", "D", "DR", "DEBIT", "-"}
-SIGN_POSITIVE = {"H", "HABEN", "C", "CR", "CREDIT", "+"}
+SYNONYMS = {  # the order of the fields and of the names both matter
+    "date": "buchungstag buchungsdatum datum date bookingdate transactiondate "
+            "postingdate valutadatum wertstellung valuta",
+    "valueDate": "valutadatum wertstellung wertstellungsdatum valuta valuedate",
+    "amount": "betrag umsatz amount value brutto gross",
+    "debit": "soll lastschrift debit ausgang paidout",
+    "credit": "haben gutschrift credit eingang paidin",
+    "sign": "sollhaben sollhabenkennzeichen sollhabenkz sh debitcredit creditdebit "
+            "drcr crdr",
+    "text": "beguenstigterzahlungspflichtiger begünstigterzahlungspflichtiger "
+            "namezahlungsbeteiligter auftraggeberempfänger zahlungsempfängerin "
+            "zahlungsempfänger empfänger auftraggeber name payee counterparty "
+            "partnername description beschreibung text buchungstext",
+    "payer": "zahlungspflichtiger zahlungspflichtigerin payer",
+    "purpose": "verwendungszweck purpose reference memo details referenz",
+    "currency": "währung waehrung currency",
+    "id": "transaktionsid transaktionsnummer umsatzid transactionid transactionno "
+          "fitid uniqueid",
+    "e2e": "endtoendreferenz endtoendid endtoendref kundenreferenzendtoend",
+    "ref": "bankreferenz bankreference umsatzreferenz buchungsreferenz "
+           "referenznummer",
+    "account": "auftragskonto eigeneskonto ibanauftragskonto account accountname",
+    "iban": "kontonummeriban ibanzahlungsbeteiligter gegenkonto counterpartyiban "
+            "iban kontonummer",
+}
+SYNONYMS = {name: words.split() for name, words in SYNONYMS.items()}
+MONEY_FIELDS = ("amount", "debit", "credit")
+NEEDED_FIELDS = ("date", "amount", "debit", "credit", "sign")
+HEADER_CURRENCIES = {"€": "EUR", **{code.lower(): code for code in ISO_CODES}}
 
-REVERSAL_WORDS = ["STORNO", "RÜCKBUCHUNG", "RUECKBUCHUNG", "RÜCKLASTSCHRIFT",
-                  "RUECKLASTSCHRIFT", "REVERSAL", "CHARGEBACK"]
+MARKERS = {**dict.fromkeys(["S", "SOLL", "D", "DR", "DEBIT", "-"], -1),
+           **dict.fromkeys(["H", "HABEN", "C", "CR", "CREDIT", "+"], 1)}
 
+MISSING_IDS = frozenset({"", "NOTPROVIDED", "NONREF", "NICHT ANGEGEBEN"})
+REVERSAL_WORDS = ("STORNO", "RÜCKBUCHUNG", "RUECKBUCHUNG", "RÜCKLASTSCHRIFT",
+                  "RUECKLASTSCHRIFT", "REVERSAL", "CHARGEBACK")
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 
-# SPEC: "Absolute value limit 1e12" is read as currency units, inclusive.
-MAX_CENTS = 10**12 * 100
+
+class ImportFailure(Exception):
+    """The file as a whole is refused; args[0] is the error code."""
 
 
-def trim(value):
-    return value.strip(WHITESPACE)
+def trim(value: str) -> str:
+    return value.strip(WS)
 
 
-# ---------------------------------------------------------------- decoding
+def clean(value: str) -> str:
+    return trim(WS_RUN.sub(" ", value))
 
-def decode(data):
+
+def round_half_up(value: Fraction) -> int:
+    """Round a non-negative fraction."""
+    return math.floor(value + Fraction(1, 2))
+
+
+# ------------------------------------------------------------ 2 decoding
+
+def decode(data: bytes) -> str:
+    # SPEC: after a BOM, undecodable bytes become U+FFFD (as in a browser).
     if data.startswith(b"\xef\xbb\xbf"):
-        text = data[3:].decode("utf-8", errors="replace")
+        text = data[3:].decode("utf-8", "replace")
     elif data.startswith(b"\xff\xfe"):
-        text = data[2:].decode("utf-16-le", errors="replace")
+        text = data[2:].decode("utf-16-le", "replace")
     elif data.startswith(b"\xfe\xff"):
-        text = data[2:].decode("utf-16-be", errors="replace")
+        text = data[2:].decode("utf-16-be", "replace")
     else:
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
             text = decode_windows_1252(data)
-    return text.replace("\x00", "")
+    text = text.replace("\0", "")
+    if re.search(r"\r(?!\n)", text):  # any lone CR: one line end for the whole file
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return text
 
 
-def decode_windows_1252(data):
-    # SPEC: the five bytes cp1252 leaves undefined (81 8D 8F 90 9D) map to the
-    # same-numbered control characters, as browsers' TextDecoder does.
-    chars = []
-    for byte in data:
-        try:
-            chars.append(bytes([byte]).decode("cp1252"))
-        except UnicodeDecodeError:
-            chars.append(chr(byte))
-    return "".join(chars)
+def decode_windows_1252(data: bytes) -> str:
+    # The five unassigned bytes map to the C1 controls, as in the WHATWG table.
+    table = [bytes([b]).decode("cp1252", "ignore") or chr(b) for b in range(256)]
+    return "".join(table[b] for b in data)
 
 
-# ---------------------------------------------------------------- CSV
+# ---------------------------------------------------- 3 format detection
 
-def parse_csv(text, delimiter, max_non_empty=None):
-    """Split text into records (lists of cells).
-
-    With max_non_empty, stop after that many non-empty records.
-    """
-    records = []
-    record = []
-    non_empty = 0
-    i = 0
-    length = len(text)
-    while i < length:
-        # one field
-        parts = []
-        if text[i] == '"':
-            i += 1
-            while i < length:
-                if text[i] == '"':
-                    if i + 1 < length and text[i + 1] == '"':
-                        parts.append('"')
-                        i += 2
-                        continue
-                    i += 1  # closing quote
-                    break
-                parts.append(text[i])
-                i += 1
-        # unquoted field, or literal rest after a closing quote
-        start = i
-        while i < length and text[i] != delimiter and text[i] not in "\r\n":
-            i += 1
-        parts.append(text[start:i])
-        record.append("".join(parts))
-
-        if i < length and text[i] == delimiter:
-            i += 1
-            if i == length:  # trailing delimiter: one more empty field
-                record.append("")
-            else:
-                continue
-        elif i < length:  # line end
-            i += 2 if text[i:i + 2] == "\r\n" else 1
-
-        records.append(record)
-        if not is_empty(record):
-            non_empty += 1
-            if max_non_empty is not None and non_empty >= max_non_empty:
-                return records
-        record = []
-    return records
+def detect_format(text: str) -> str:
+    start = text.lstrip(WS)
+    if start.startswith("<") and ("BkToCstmrStmt" in text
+                                  or "BkToCstmrAcctRpt" in text):
+        return "camt"
+    if re.search(r"<OFX>", text, re.IGNORECASE):
+        return "ofx"
+    if re.search(r"(^|\n):20:", text) and re.search(r"(^|\n):6[01]", text):
+        return "mt940"
+    return "csv"
 
 
-def is_empty(record):
-    return all(trim(cell) == "" for cell in record)
+# --------------------------------------------------------- 4 CSV reading
+
+@dataclass
+class Record:
+    first_line: int  # 1-based physical line
+    line_count: int
+    cells: list[str]
+    raw: str  # first physical line without its line end
+    fault: str = ""  # "", "quote" or "multiline"
+
+    @property
+    def is_empty(self) -> bool:
+        return all(trim(cell) == "" for cell in self.cells)
 
 
-def detect_delimiter(text):
-    best_key = None
-    best = ";"
-    for candidate in DELIMITERS:
-        frequency = {}
-        for record in parse_csv(text, candidate, max_non_empty=30):
-            if not is_empty(record) and len(record) > 1:
-                frequency[len(record)] = frequency.get(len(record), 0) + 1
-        if not frequency:
+def split_lines(text: str) -> list[tuple[str, str]]:
+    """Physical lines as (content, line end); a final line end starts no new line."""
+    parts = re.split(r"(\r\n|\n)", text)
+    lines = list(zip(parts[0::2], parts[1::2] + [""]))
+    if lines[-1] == ("", ""):
+        lines.pop()
+    return lines
+
+
+def read_cells(lines: list[tuple[str, str]], start: int,
+               delimiter: str) -> tuple[list[str], int] | None:
+    """Cells of the record starting at line index `start` and the index of its
+    last line, or None for a quote fault."""
+    cells: list[str] = []
+    current = start
+    line = lines[current][0]
+    pos = 0
+    while True:
+        if line[pos:pos + 1] != '"':
+            end = line.find(delimiter, pos)
+            if end < 0:
+                cells.append(line[pos:])
+                return cells, current
+            cells.append(line[pos:end])
+            pos = end + 1
             continue
-        cells, score = max(frequency.items(), key=lambda kv: (kv[1], kv[0]))
-        # strictly greater only, so the earlier candidate wins a full tie
-        if best_key is None or (score, cells) > best_key:
-            best_key = (score, cells)
-            best = candidate
+
+        pos += 1
+        parts: list[str] = []
+        while True:  # up to the closing quote
+            quote = line.find('"', pos)
+            if quote < 0:
+                parts.append(line[pos:] + lines[current][1])
+                current += 1
+                if current == len(lines) or current - start >= MAX_RECORD_LINES:
+                    return None
+                line, pos = lines[current][0], 0
+            elif line[quote + 1:quote + 2] == '"':
+                parts.append(line[pos:quote + 1])
+                pos = quote + 2
+            else:
+                parts.append(line[pos:quote])
+                pos = quote + 1
+                break
+        cells.append("".join(parts))
+        if pos == len(line):
+            return cells, current
+        if line[pos] != delimiter:
+            return None
+        pos += 1
+
+
+DATE_FORM = r"(?:[0-9]{1,4}([.\-/])[0-9]{1,2}\1[0-9]{1,4}|[0-9]{8}(?![0-9]))"
+
+
+def looks_like_record(line: str, delimiter: str) -> bool:
+    # SPEC: all leading quotes are removed; "blank" is any white space character.
+    candidate = trim(line).lstrip('"')
+    follow = f'[T{re.escape(delimiter)}"{re.escape(WS)}]'
+    return re.match(DATE_FORM + follow, candidate) is not None
+
+
+def read_records(lines: list[tuple[str, str]], delimiter: str):
+    """Yield every record of the file."""
+    start = 0
+    while start < len(lines):
+        raw = lines[start][0]
+        result = read_cells(lines, start, delimiter)
+        if result is None:
+            fault = "quote"
+        elif any(looks_like_record(lines[i][0], delimiter)
+                 for i in range(start + 1, result[1] + 1)):
+            fault = "multiline"
+        else:
+            cells, last = result
+            yield Record(start + 1, last - start + 1, cells, raw)
+            start = last + 1
+            continue
+        yield Record(start + 1, 1, raw.split(delimiter), raw, fault)
+        start += 1
+
+
+def detect_delimiter(lines: list[tuple[str, str]]) -> str:
+    best, best_key = ";", (0, 0)
+    for delimiter in DELIMITERS:
+        # SPEC: faulty records take part with their raw split.
+        counts: Counter[int] = Counter()
+        taken = 0
+        for record in read_records(lines, delimiter):
+            if record.is_empty:
+                continue
+            taken += 1
+            if len(record.cells) > 1:
+                counts[len(record.cells)] += 1
+            if taken == SCAN_RECORDS:
+                break
+        key = max(((score, cells) for cells, score in counts.items()),
+                  default=(0, 0))
+        if key > best_key:
+            best, best_key = delimiter, key
     return best
 
 
-# ---------------------------------------------------------------- header
+# -------------------------------------------------- 5 header and columns
 
-def normalise_header(name):
-    return re.sub(r"[^a-z0-9äöüß]", "", trim(name.lower()))
+def normalise_header(name: str) -> str:
+    return re.sub(r"[^a-z0-9äöüß€]", "", name.lower())
 
 
-def map_header(record):
-    names = [normalise_header(cell) for cell in record]
-    mapping = {}
-    used = set()
-    for field, synonyms in SYNONYMS.items():
+def header_currency(name: str, synonyms: list[str]) -> str:
+    """Currency of a header such as "betragineur", else ""."""
+    for synonym in synonyms:
+        if name.startswith(synonym):
+            rest = name[len(synonym):]
+            for unit in (rest, rest[2:] if rest.startswith("in") else ""):
+                if unit in HEADER_CURRENCIES:
+                    return HEADER_CURRENCIES[unit]
+    return ""
+
+
+def map_header(cells: list[str]) -> dict[str, int]:
+    names = [normalise_header(cell) for cell in cells]
+    used: set[int] = set()
+    mapping: dict[str, int] = {}
+    for name, synonyms in SYNONYMS.items():
         for synonym in synonyms:
-            columns = [i for i, name in enumerate(names)
-                       if name == synonym and i not in used]
-            if columns:
-                mapping[field] = columns[0]
-                used.add(columns[0])
+            free = [i for i in range(len(names)) if i not in used]
+            hits = [i for i in free if names[i] == synonym]
+            if not hits and name in MONEY_FIELDS:
+                hits = [i for i in free if header_currency(names[i], [synonym])]
+            if hits:
+                mapping[name] = hits[0]
+                used.add(hits[0])
                 break
     return mapping
 
 
-def is_header_mapping(mapping):
-    return "date" in mapping and any(
-        f in mapping for f in ("amount", "debit", "credit"))
+def is_usable(mapping: dict[str, int]) -> bool:
+    return "date" in mapping and any(f in mapping for f in MONEY_FIELDS)
 
 
-def find_header(records, options):
-    """Return (header_row, mapping), or None when there is no header."""
-    given_mapping = options.get("mapping")
-    header_row = options.get("headerRow")
-
-    if header_row is None:
-        seen = 0
-        for index, record in enumerate(records):
-            if is_empty(record):
-                continue
-            seen += 1
-            if is_header_mapping(map_header(record)):
-                header_row = index
+def find_header(records: list[Record], options: dict) -> tuple[int, dict[str, int]]:
+    """Header index (-1 = none) and column mapping."""
+    given = options.get("mapping")
+    index = options.get("headerRow")
+    if index is None:
+        # SPEC: the search also runs when a mapping is given, so that a header
+        # record is not read as a transaction.
+        index = -1
+        candidates = [i for i, r in enumerate(records)
+                      if not r.is_empty and not r.fault][:SCAN_RECORDS]
+        for i in candidates:
+            if is_usable(map_header(records[i].cells)):
+                index = i
                 break
-            if seen == 30:
-                break
-
-    if given_mapping is not None:
-        # SPEC: a given mapping replaces the header-derived one completely.
-        mapping = {f: c for f, c in given_mapping.items()
-                   if f in SYNONYMS and isinstance(c, int) and c >= 0}
-        return (-1 if header_row is None else header_row), mapping
-
-    if header_row is None or not 0 <= header_row < len(records):
-        return None
-    mapping = map_header(records[header_row])
-    if not is_header_mapping(mapping):
-        return None
-    return header_row, mapping
-
-
-# ---------------------------------------------------------------- dates
-
-DATE_PARTS = re.compile(r"([0-9]+)([./-])([0-9]+)\2([0-9]+)")
-
-
-def date_string(cell):
-    """Trim and cut off a time part."""
-    return re.split(r"[ T]", trim(cell), maxsplit=1)[0]
-
-
-def detect_date_order(cells):
-    """Return (order, ambiguous)."""
-    found = []
-    for cell in cells:
-        match = DATE_PARTS.fullmatch(date_string(cell))
-        if match and len(match.group(1)) != 4:
-            found.append(match)
-    if not found:
-        return "YMD", False
-    if any(int(m.group(1)) > 12 for m in found):
-        return "DMY", False
-    if any(int(m.group(3)) > 12 for m in found):
-        return "MDY", False
-    return "DMY", found[0].group(2) != "."
-
-
-def parse_date(cell, order):
-    """Return "YYYY-MM-DD" or None."""
-    value = date_string(cell)
-    if re.fullmatch(r"[0-9]{8}", value):
-        year, month, day = value[:4], value[4:6], value[6:]
+    if index >= len(records):
+        raise ImportFailure("no_header")
+    if given is not None:
+        # SPEC: a given mapping replaces the derived one completely.
+        mapping = {f: c for f, c in given.items()
+                   if f in SYNONYMS and type(c) is int and c >= 0}
+    elif index >= 0:
+        mapping = map_header(records[index].cells)
     else:
-        match = DATE_PARTS.fullmatch(value)
-        if not match:
-            return None
-        a, b, c = match.group(1), match.group(3), match.group(4)
-        if len(a) == 4:
-            year, month, day = a, b, c
-        elif order in ("DMY", "MDY") and len(c) in (2, 4):
-            day, month = (a, b) if order == "DMY" else (b, a)
-            year = c if len(c) == 4 else "20" + c
-        else:
-            # SPEC: with dateOrder YMD a non-4-digit first part is invalid.
-            return None
-        if len(month) > 2 or len(day) > 2:
-            return None
-    if not 1990 <= int(year) <= 2100:
+        mapping = {}
+    if not is_usable(mapping):
+        raise ImportFailure("no_header")
+    return max(index, -1), mapping
+
+
+def find_unnamed_sign(header: Record, rows: list[Record],
+                      mapping: dict[str, int]) -> int | None:
+    if "sign" in mapping or "amount" not in mapping:
+        return None
+    index = mapping["amount"] + 1
+    if index >= len(header.cells) or trim(header.cells[index]) != "":
+        return None
+    values = {trim(r.cells[index]).upper() for r in rows
+              if not r.fault and index < len(r.cells)} - {""}
+    return index if values and values <= {"S", "H"} else None
+
+
+# --------------------------------------------------------------- 6 dates
+
+SHORT_DATE = re.compile(r"([0-9]{1,2})([.\-/])([0-9]{1,2})\2([0-9]{4}|[0-9]{2})")
+YEAR_FIRST = re.compile(r"([0-9]{4})([.\-/])([0-9]{1,2})\2([0-9]{1,2})")
+COMPACT_DATE = re.compile(r"([0-9]{4})([0-9]{2})([0-9]{2})")
+
+
+def cut_date(cell: str) -> str:
+    return re.split("[ T]", trim(cell), maxsplit=1)[0]
+
+
+def detect_date_order(cells: list[str]) -> tuple[str, bool]:
+    """(order, ambiguous)"""
+    hits = [m for m in map(SHORT_DATE.fullmatch, map(cut_date, cells)) if m]
+    if not hits:
+        return "YMD", False
+    if any(int(m[1]) > 12 for m in hits):
+        return "DMY", False
+    if any(int(m[3]) > 12 for m in hits):
+        return "MDY", False
+    return "DMY", hits[0][2] != "."
+
+
+def iso_date(year: int, month: int, day: int) -> str | None:
+    if not 1990 <= year <= 2100:
         return None
     try:
-        return datetime.date(int(year), int(month), int(day)).isoformat()
+        return datetime.date(year, month, day).isoformat()
     except ValueError:
         return None
 
 
-# ---------------------------------------------------------------- amounts
-
-def strip_amount(cell):
-    """Remove spaces, apostrophes, currency signs and one sign marker.
-
-    Returns (body, negative). A second sign marker stays in the body and so
-    makes the amount invalid.
-    """
-    value = trim(cell)
-    value = re.sub("[ \u00a0\u2007\u2009\u202f'€$£]", "", value)
-    value = re.sub(r"(?i:EUR|USD|GBP|CHF)", "", value, flags=re.ASCII)
-    if len(value) >= 2 and value[0] == "(" and value[-1] == ")":
-        return value[1:-1], True
-    if value[:1] in ("+", "-", "\u2212"):
-        return value[1:], value[0] != "+"
-    if value[-1:] in ("+", "-", "\u2212"):
-        return value[:-1], value[-1] != "+"
-    if value[-1:] in ("S", "s", "H", "h"):
-        return value[:-1], value[-1] in "Ss"
-    return value, False
-
-
-def parse_amount(cell, decimal):
-    """Return signed integer cents, or None if invalid."""
-    body, negative = strip_amount(cell)
-    thousands = "." if decimal == "," else ","
-    d, t = re.escape(decimal), re.escape(thousands)
-    pattern = (rf"((?:[0-9]{{1,3}}(?:{t}[0-9]{{3}})+)|[0-9]+)?"
-               rf"(?:{d}([0-9]{{1,2}}))?")
-    match = re.fullmatch(pattern, body)
-    if not match or (match.group(1) is None and match.group(2) is None):
+def parse_date(cell: str, order: str) -> str | None:
+    value = cut_date(cell)
+    if m := COMPACT_DATE.fullmatch(value):
+        return iso_date(int(m[1]), int(m[2]), int(m[3]))
+    if m := YEAR_FIRST.fullmatch(value):
+        return iso_date(int(m[1]), int(m[3]), int(m[4]))
+    m = SHORT_DATE.fullmatch(value)
+    if m is None or order not in ("DMY", "MDY"):
         return None
-    units = (match.group(1) or "0").replace(thousands, "").lstrip("0") or "0"
-    if len(units) > 13:  # certainly over the limit
-        return None
-    cents = int(units) * 100 + int((match.group(2) or "").ljust(2, "0"))
-    if cents > MAX_CENTS:
-        return None
-    return -cents if negative else cents
+    first, second, year = int(m[1]), int(m[3]), int(m[4])
+    if len(m[4]) == 2:
+        year += 2000
+    day, month = (first, second) if order == "DMY" else (second, first)
+    return iso_date(year, month, day)
 
 
-def detect_decimal(cells):
-    bodies = [strip_amount(cell)[0] for cell in cells]
-    commas = sum(1 for b in bodies if re.search(r",[0-9]{1,2}\Z", b))
-    points = sum(1 for b in bodies if re.search(r"\.[0-9]{1,2}\Z", b))
-    if commas or points:
-        return "." if points > commas else ","
-    if any(re.search(r"\.[0-9]{3}", b) for b in bodies):
-        return ","
-    if any(re.search(r",[0-9]{3}", b) for b in bodies):
-        return "."
-    return ","
+# ------------------------------------------------------------- 7 amounts
+
+_literals = sorted([*SYMBOLS, *AMBIGUOUS], key=len, reverse=True)
+TOKEN = re.compile(
+    "(?P<iso>(?i:EURO|" + "|".join(sorted(ISO_CODES)) + "))"
+    "|(?P<symbol>" + "|".join(map(re.escape, _literals)) + ")"
+    r"|(?P<sign>[+\-−])|(?P<paren>[()])|(?P<sh>[SH])", re.IGNORECASE)
+_SYMBOL_BY_CASE = {name.casefold(): name for name in _literals}
 
 
-def row_amount(record, mapping, decimal):
-    """Return signed cents or None."""
-    if "amount" in mapping:
-        cents = parse_amount(get_cell(record, mapping, "amount"), decimal)
-        if "sign" not in mapping or cents is None:
-            return cents
-        marker = trim(get_cell(record, mapping, "sign")).upper()
-        if marker in SIGN_NEGATIVE:
-            return -abs(cents)
-        if marker in SIGN_POSITIVE:
-            return abs(cents)
-        return None
-    debit = get_cell(record, mapping, "debit")
-    credit = get_cell(record, mapping, "credit")
-    has_debit, has_credit = trim(debit) != "", trim(credit) != ""
-    if has_debit == has_credit:
-        return None
-    cents = parse_amount(credit if has_credit else debit, decimal)
-    if cents is None:
-        return None
-    return abs(cents) if has_credit else -abs(cents)
+def currency_name(token: str, symbol_map: dict[str, str]) -> str | None:
+    """ISO code, or an undecided ambiguous symbol, or None when unknown."""
+    if token.isascii() and token.upper() in ISO_CODES:
+        return token.upper()
+    if token.upper() == "EURO":
+        return "EUR"
+    symbol = _SYMBOL_BY_CASE.get(token.casefold(), "")  # symbols are read in any case
+    if symbol in AMBIGUOUS:
+        chosen = symbol_map.get(symbol, symbol)
+        return chosen if chosen in ISO_CODES else symbol
+    return SYMBOLS.get(symbol)
 
 
-# ---------------------------------------------------------------- rows
-
-def get_cell(record, mapping, field):
-    index = mapping.get(field)
-    if index is None or index >= len(record):
-        return ""
-    return record[index]
-
-
-def clean_text(raw):
-    """Return (cleaned value, injection flag)."""
-    cleaned = trim(WHITESPACE_RUN.sub(" ", raw))
-    if raw.startswith(FORMULA_STARTS):
-        return "· " + cleaned, 1
-    return cleaned, 0
-
-
-def match_rule(rules, haystack, cents):
-    for rule in rules:
-        keyword = rule.get("kw") or ""
-        scope = rule.get("scope") or "both"
-        if not keyword or keyword.upper() not in haystack:
+def tokenise(affix: str) -> list[tuple[str, str]] | None:
+    """(kind, token) list, or None when anything else is present."""
+    tokens = []
+    pos = 0
+    while pos < len(affix):
+        if affix[pos] in WS:
+            pos += 1
             continue
-        if (scope == "both" or (scope == "in" and cents > 0)
-                or (scope == "out" and cents < 0)):
-            return rule
+        m = TOKEN.match(affix, pos)
+        if m is None:
+            return None
+        # SPEC: two words need a blank between them: "EURS" is not EUR + S.
+        if m[0][-1].isalpha() and affix[m.end():m.end() + 1].isalpha():
+            return None
+        tokens.append((m.lastgroup, m[0]))
+        pos = m.end()
+    return tokens
+
+
+def split_amount(cell: str) -> tuple[str, str, str] | None:
+    """(prefix, number, suffix), or None when the cell holds no number."""
+    value = re.sub(f"(?<=[0-9])['{re.escape(WS)}]+(?=[0-9]{{3}}(?![0-9]))", "", trim(cell))
+    m = re.search(r"[0-9](?:.*[0-9])?", value, re.DOTALL)
+    if m is None or not re.fullmatch(r"[0-9.,]+", m[0]):
+        return None
+    prefix, number, suffix = value[:m.start()], m[0], value[m.end():]
+    # ",5": the character before the first digit belongs to the number, unless it
+    # is the end of a readable token.  SPEC: "Fr.5" is 5 francs.
+    if prefix.endswith((".", ",")) and tokenise(prefix) is None:
+        prefix, number = prefix[:-1], prefix[-1] + number
+    return prefix, number, suffix
+
+
+def parse_number(number: str, decimal: str) -> int | None:
+    """Minor units of an unsigned number."""
+    point = re.escape(decimal)
+    group = re.escape("." if decimal == "," else ",")
+    m = re.fullmatch(rf"([0-9]+|[0-9]{{1,3}}(?:{group}[0-9]{{3}})+)?"
+                     rf"(?:{point}([0-9]{{1,2}}))?", number)
+    if m is None or (m[1] is None and m[2] is None):
+        return None
+    units = int(re.sub(r"[.,]", "", m[1] or "0"))
+    cents = units * 100 + int((m[2] or "0").ljust(2, "0"))
+    return cents if cents <= MAX_CENTS else None
+
+
+@dataclass
+class Money:
+    """A readable amount cell."""
+    magnitude: int
+    sign: int = 0  # explicit sign or parentheses: +1, -1, 0 = none
+    marker: int = 0  # suffix S (-1) or H (+1), 0 = none
+    names: tuple[str, ...] = ()  # currencies and undecided symbols
+    conflict: bool = False  # names two different currencies
+
+    def contradicts(self, direction: int) -> bool:
+        return self.magnitude != 0 and -direction in (self.sign, self.marker)
+
+
+def parse_money(cell: str, decimal: str, symbol_map: dict[str, str]) -> Money | None:
+    parts = split_amount(cell)
+    if parts is None:
+        return None
+    before, after = tokenise(parts[0]), tokenise(parts[2])
+    magnitude = parse_number(parts[1], decimal)
+    if before is None or after is None or magnitude is None:
+        return None
+
+    def pick(tokens, kind):
+        return [token for k, token in tokens if k == kind]
+
+    signs = [1 if s == "+" else -1 for s in pick(before + after, "sign")]
+    parens = (pick(before, "paren"), pick(after, "paren"))
+    if parens == (["("], [")"]):
+        signs.append(-1)
+    elif parens != ([], []):
+        return None
+    markers = pick(after, "sh")
+    if len(signs) > 1 or len(markers) > 1 or pick(before, "sh"):
+        return None
+
+    names = [currency_name(token, symbol_map) for kind, token in before + after
+             if kind in ("iso", "symbol")]
+    if len(names) > 2:
+        return None
+    distinct = tuple(dict.fromkeys(names))
+    same_kind = len({name in AMBIGUOUS for name in distinct}) == 1
+    return Money(magnitude, signs[0] if signs else 0,
+                 MARKERS[markers[0]] if markers else 0, distinct,
+                 conflict=len(distinct) == 2 and same_kind)
+
+
+def detect_decimal(cells: list[str]) -> tuple[str, bool]:
+    """(decimal character, mixed evidence)"""
+    numbers = [parts[1] for parts in map(split_amount, cells) if parts]
+    comma = sum(bool(re.search(r",[0-9]{1,2}$", n)) for n in numbers)
+    point = sum(bool(re.search(r"\.[0-9]{1,2}$", n)) for n in numbers)
+    if comma or point:
+        return ("." if point > comma else ","), bool(comma and point)
+    if any(re.search(r"\.[0-9]{3}", n) for n in numbers):
+        return ",", False
+    if any(re.search(r",[0-9]{3}", n) for n in numbers):
+        return ".", False
+    return ",", False
+
+
+def resolve_currency(column: str, names: tuple[str, ...], header: str, base: str,
+                     symbol_map: dict[str, str]) -> tuple[str, str, bool]:
+    """(currency, error code, assumed)"""
+    # "5 $ USD": inside one cell the code settles its own symbol
+    sure = [n for n in names if n not in AMBIGUOUS]
+    named = [n for n in names if n not in AMBIGUOUS or not any(c in AMBIGUOUS[n] for c in sure)]
+    unknown = False
+    if trim(column):
+        name = currency_name(trim(column), symbol_map)
+        if name is None:
+            unknown = True
+        else:
+            named.append(name)
+    symbols = {name for name in named if name in AMBIGUOUS}
+    codes = set(named) - symbols
+    if header:
+        codes.add(header)
+    if len(codes) > 1 or len(symbols) > 1:
+        return "", "currency_conflict", False
+    if unknown:
+        return "", "currency_unknown", False
+    if symbols:
+        if not codes or not codes <= AMBIGUOUS[symbols.pop()]:
+            return "", "currency_ambiguous", False
+    if codes:
+        return codes.pop(), "", False
+    return base, "", True
+
+
+# ---------------------------------------------------- 8 sign conventions
+
+@dataclass
+class Amount:
+    """Signed minor units, or an error code."""
+    cents: int | None = None
+    code: str = ""
+    names: tuple[str, ...] = ()
+    side: str = "amount"  # column that supplied the amount
+
+
+def signed_amount(money: Money | None, invert: bool) -> Amount:
+    if money is None:
+        return Amount(code="amount_invalid")
+    if money.conflict:
+        return Amount(code="currency_conflict")
+    direction = money.sign or money.marker or 1
+    if money.contradicts(direction):
+        return Amount(code="sign_conflict", names=money.names)
+    cents = direction * money.magnitude
+    return Amount(-cents if invert else cents, names=money.names)
+
+
+def marked_amount(money: Money | None, marker: str) -> Amount:
+    if money is None:
+        return Amount(code="amount_invalid")
+    if money.conflict:
+        return Amount(code="currency_conflict")
+    direction = MARKERS.get(trim(marker).upper())
+    if direction is None:
+        return Amount(code="sign_invalid", names=money.names)
+    if money.contradicts(direction):
+        return Amount(code="sign_conflict", names=money.names)
+    return Amount(direction * money.magnitude, names=money.names)
+
+
+def two_column_amount(cells: dict[str, str], decimal: str,
+                      symbol_map: dict[str, str]) -> Amount:
+    """`cells` maps "debit" and "credit" to their texts."""
+    filled = {side: parse_money(cell, decimal, symbol_map)
+              for side, cell in cells.items() if trim(cell)}
+    if not filled or None in filled.values():
+        return Amount(code="amount_invalid")
+    non_zero = {side: m for side, m in filled.items() if m.magnitude}
+    if len(non_zero) == 2:
+        return Amount(code="amount_invalid")
+    side, money = next(iter((non_zero or filled).items()))
+    if money.conflict:
+        return Amount(code="currency_conflict", side=side)
+    direction = -1 if side == "debit" else 1
+    if money.contradicts(direction):
+        return Amount(code="sign_conflict", names=money.names, side=side)
+    return Amount(direction * money.magnitude, names=money.names, side=side)
+
+
+# ----------------------------------------- 9 to 12 rows, format-independent
+
+@dataclass
+class Movement:
+    """One transaction as read from the file, before any judgement."""
+    line: int
+    fault: str = ""  # csv_* code
+    raw: str = ""
+    date: str | None = None
+    raw_date: str = ""
+    value_date: str = ""
+    amount: Amount = field(default_factory=Amount)
+    raw_amount: str = ""
+    currency: str = ""  # currency column or attribute
+    header_currency: str = ""
+    text: str = ""
+    payer: str = ""
+    purpose: str = ""
+    id: str = ""
+    e2e: str = ""
+    ref: str = ""
+    account: str = ""
+    iban: str = ""
+    batch: int = 0
+    reversal: bool = False
+
+
+def id_key(value: object) -> str:
+    key = trim(str(value or "")).upper()
+    return "" if key in MISSING_IDS else key
+
+
+class DuplicateMemory:
+    """Section 10.  All lookups are dictionary lookups."""
+
+    def __init__(self, known: list[dict]):
+        self.ids: dict[tuple, tuple] = {}  # account, id -> date, cents, origin
+        self.seen: dict[tuple, dict] = {}  # fingerprint -> origin, this file
+        self.used = [False] * len(known)
+        self.by_ref: dict[tuple, list[int]] = defaultdict(list)
+        self.by_print: dict[tuple, list[int]] = defaultdict(list)
+        # account, date, cents, text -> first index for up to two fingerprints
+        self.similar: dict[tuple, dict[tuple, int]] = defaultdict(dict)
+        for index, entry in enumerate(known):
+            keys = self.keys(entry)
+            origin = {"known": index}
+            if keys["id"]:
+                self.ids.setdefault((keys["account"], keys["id"]),
+                                    (keys["date"], keys["cents"], origin))
+            if keys["ref"]:
+                self.by_ref[self.ref_key(keys)].append(index)
+            self.by_print[self.fingerprint(keys)].append(index)
+            prints = self.similar[self.similar_key(keys)]
+            if len(prints) < 2:
+                prints.setdefault(self.fingerprint(keys), index)
+        for queues in (self.by_ref, self.by_print):
+            for queue in queues.values():
+                queue.reverse()  # the first entry is popped first
+
+    @staticmethod
+    def keys(entry: dict) -> dict:
+        return {"account": str(entry.get("account") or "").upper(),
+                "date": entry.get("date"), "cents": entry.get("cents"),
+                "text": str(entry.get("text") or "").upper(),
+                "purpose": str(entry.get("purpose") or "").upper(),
+                "id": id_key(entry.get("id")), "ref": id_key(entry.get("ref")),
+                # SPEC: a missing-marker in e2e counts as no e2e.
+                "e2e": id_key(entry.get("e2e"))}
+
+    @staticmethod
+    def fingerprint(k: dict) -> tuple:
+        return (k["account"], k["date"], k["cents"], k["text"], k["purpose"], k["e2e"])
+
+    @staticmethod
+    def similar_key(k: dict) -> tuple:
+        return (k["account"], k["date"], k["cents"], k["text"])
+
+    @staticmethod
+    def ref_key(k: dict) -> tuple:
+        return (k["account"], k["ref"], k["date"], k["cents"])
+
+    def take_unused(self, queue: list[int] | None) -> dict | None:
+        while queue:
+            index = queue.pop()
+            if not self.used[index]:
+                self.used[index] = True
+                return {"known": index}
+        return None
+
+    def judge(self, row: dict) -> tuple[str, dict | None]:
+        """(code, dupOf); code "" when nothing was found."""
+        k = self.keys(row)
+        if k["id"]:
+            first = self.ids.get((k["account"], k["id"]))
+            if first is None:
+                return "", None
+            same = first[:2] == (k["date"], k["cents"])
+            # SPEC: a conflict also names its counterpart in dupOf.
+            return ("dup_id" if same else "id_conflict"), first[2]
+        if k["ref"] and (hit := self.take_unused(self.by_ref.get(self.ref_key(k)))):
+            return "dup_ref", hit
+        fingerprint = self.fingerprint(k)
+        if hit := self.take_unused(self.by_print.get(fingerprint)):
+            return "dup_repeat", hit
+        if fingerprint in self.seen:
+            return "dup_possible", self.seen[fingerprint]
+        for other, index in self.similar.get(self.similar_key(k), {}).items():
+            if other != fingerprint:
+                return "dup_possible", {"known": index}
+        return "", None
+
+    def remember(self, row: dict) -> None:
+        k = self.keys(row)
+        origin = {"line": row["line"]}
+        if k["id"]:
+            self.ids.setdefault((k["account"], k["id"]),
+                                (k["date"], k["cents"], origin))
+        self.seen.setdefault(self.fingerprint(k), origin)
+
+
+def is_number(value: object) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and (isinstance(value, int) or math.isfinite(value)))
+
+
+@dataclass
+class Settings:
+    base: str
+    symbol_map: dict[str, str]
+    rates: dict[str, Fraction]
+    rules: list[dict]
+    max_rate: float
+    max_rows: int
+    account: str
+
+    @classmethod
+    def read(cls, options: dict) -> "Settings":
+        # Invalid option values count as not given.
+        symbol_map = {symbol: str(code).strip().upper()
+                      for symbol, code in (options.get("symbolMap") or {}).items()
+                      if symbol in AMBIGUOUS
+                      and str(code).strip().upper() in ISO_CODES}
+        rates = {}
+        for code, text in (options.get("rates") or {}).items():
+            if (isinstance(text, str)
+                    and re.fullmatch(r"[0-9]+(\.[0-9]{1,8})?", text)
+                    and Fraction(text) > 0):
+                rates[code.upper()] = Fraction(text)
+        max_rate = options.get("maxRate")
+        if not is_number(max_rate) or not 0 <= max_rate <= 1:
+            max_rate = DEFAULT_MAX_RATE
+        max_rows = options.get("maxRows")
+        if type(max_rows) is not int or max_rows < 0:
+            max_rows = DEFAULT_MAX_ROWS
+        return cls(trim(str(options.get("baseCurrency") or "")).upper() or "EUR",
+                   symbol_map, rates, options.get("rules") or [], max_rate,
+                   max_rows, clean(str(options.get("account") or "")))
+
+
+def protect(raw: str) -> tuple[str, int]:
+    """Cleaned text and injection flag."""
+    if raw.startswith(FORMULA_STARTS) or clean(raw).startswith(FORMULA_STARTS):
+        return "· " + clean(raw), 1
+    return clean(raw), 0
+
+
+def match_rule(rules: list[dict], haystack: str, cents: int) -> tuple[int, dict]:
+    """1-based number and rule, or (0, {})."""
+    for number, rule in enumerate(rules, 1):
+        keyword = trim(str(rule.get("kw") or "")).upper()
+        # SPEC: no scope means "both"; an unknown scope never matches.
+        scope = rule.get("scope") or "both"
+        fits = (scope == "both" or (scope == "in" and cents > 0)
+                or (scope == "out" and cents < 0))
+        if keyword and fits and keyword in haystack:
+            return number, rule
+    return 0, {}
+
+
+class RowBuilder:
+    """Turns movements into result rows, in file order."""
+
+    def __init__(self, settings: Settings, known: list[dict],
+                 date_ambiguous: bool = False):
+        self.settings = settings
+        self.date_ambiguous = date_ambiguous
+        self.memory = DuplicateMemory(known)
+        self.unpaired: dict[tuple[int, str], list[dict]] = defaultdict(list)
+        self.accepted = 0
+        self.assumed = 0
+        self.rows: list[dict] = []
+
+    def add(self, m: Movement) -> None:
+        row = {"line": m.line, "date": m.date, "valueDate": m.value_date,
+               "cents": m.amount.cents, "cur": "", "orig": None, "text": "",
+               "purpose": "", "cat": "", "rate": None, "net": None,
+               "status": "error", "dup": 0, "dupOf": None, "inj": 0, "codes": [],
+               "pairLine": None, "id": clean(m.id), "e2e": clean(m.e2e),
+               "ref": clean(m.ref), "account": "", "iban": clean(m.iban),
+               "ruleNo": 0, "batch": m.batch}
+        self.rows.append(row)
+        if m.fault:
+            row["codes"] = [m.fault]
+            row["raw"] = m.raw[:RAW_LIMIT]
+            return
+
+        row["account"] = clean(m.account) or self.settings.account
+        errors = self.judge_values(row, m)
+        payer_wins = (row["cents"] or 0) > 0 and trim(m.payer) != ""
+        row["text"], text_flag = protect(m.payer if payer_wins else m.text)
+        row["purpose"], purpose_flag = protect(m.purpose)
+        row["inj"] = text_flag | purpose_flag
+        if errors:
+            row["codes"] = errors
+            return
+
+        dup_code, origin = self.memory.judge(row)
+        certain = dup_code in ("dup_id", "dup_ref", "dup_repeat")
+        if not certain and self.accepted >= self.settings.max_rows:
+            row["codes"] = ["capacity"]
+            return
+        row["dupOf"] = origin
+        row["dup"] = 2 if certain else 1 if dup_code == "dup_possible" else 0
+
+        codes = [dup_code] if dup_code else []
+        if row["orig"] is not None:
+            codes.append("converted")
+        haystack = (row["text"] + " " + row["purpose"]).upper()
+        reversal = m.reversal or any(word in haystack for word in REVERSAL_WORDS)
+        if reversal:
+            codes.append("reversal")
+        codes += self.categorise(row, haystack)
+        if row["inj"]:
+            codes.append("formula_char")
+        if self.date_ambiguous:  # SPEC: the file-wide doubt marks every row
+            codes.append("date_ambiguous")
+        row["codes"] = codes
+        row["status"] = "dup" if certain else "review" if codes else "ok"
+        if not certain:
+            self.accepted += 1
+            self.memory.remember(row)
+            self.pair(row, reversal)
+
+    def judge_values(self, row: dict, m: Movement) -> list[str]:
+        """Errors of date, amount and currency; fills cur, cents, orig, raw*."""
+        errors = []
+        if m.date is None:
+            errors.append("date_invalid")
+            row["rawDate"] = m.raw_date
+        if row["cents"] is None:
+            errors.append(m.amount.code)
+            row["rawAmount"] = m.raw_amount
+            if m.amount.code == "currency_conflict":
+                return errors
+        currency, problem, assumed = resolve_currency(
+            m.currency, m.amount.names, m.header_currency, self.settings.base,
+            self.settings.symbol_map)
+        row["cur"] = currency
+        self.assumed += assumed
+        if currency and currency != self.settings.base:
+            rate = self.settings.rates.get(currency)
+            if rate is None:
+                problem = "currency"
+            elif row["cents"] is not None:
+                row["orig"] = row["cents"]
+                size = round_half_up(abs(row["orig"]) * rate)
+                row["cents"] = -size if row["orig"] < 0 else size
+        if row["cents"] == 0:
+            errors.append("amount_zero")
+        if problem:
+            errors.append(problem)
+        return errors
+
+    def categorise(self, row: dict, haystack: str) -> list[str]:
+        codes = []
+        number, rule = match_rule(self.settings.rules, haystack, row["cents"])
+        row["ruleNo"] = number
+        row["cat"] = trim(str(rule.get("cat") or ""))
+        if not row["cat"]:
+            codes.append("no_rule")
+        if number:
+            rate = rule.get("rate")
+            if is_number(rate) and 0 <= rate <= self.settings.max_rate:
+                millionths = round_half_up(Fraction(Decimal(repr(rate))) * 10**6)
+                row["rate"] = millionths / 10**6
+                row["net"] = round_half_up(
+                    Fraction(abs(row["cents"]) * 10**6, 10**6 + millionths))
+            elif rate is not None and rate != "":
+                codes.append("rate_invalid")
+        return codes
+
+    def pair(self, row: dict, reversal: bool) -> None:
+        text = row["text"].upper()
+        if not reversal:
+            self.unpaired[row["cents"], text].append(row)
+        elif partners := self.unpaired.get((-row["cents"], text)):
+            partner = partners.pop()
+            row["pairLine"], partner["pairLine"] = partner["line"], row["line"]
+
+    def totals(self) -> dict:
+        by_status = Counter(row["status"] for row in self.rows)
+        good = [r["cents"] for r in self.rows if r["status"] in ("ok", "review")]
+        income = sum(c for c in good if c > 0)
+        expense = -sum(c for c in good if c < 0)
+        return {"read": len(self.rows), "ok": by_status["ok"],
+                "review": by_status["review"], "error": by_status["error"],
+                "dup": by_status["dup"],
+                "possible": sum(r["dup"] == 1 for r in self.rows),
+                "income": income, "expense": expense,
+                "net": income - expense,  # SPEC: read as the balance of both
+                "dupSum": sum(r["cents"] for r in self.rows if r["status"] == "dup")}
+
+
+def make_result(builder: RowBuilder, format_name: str, convention: str,
+                **details) -> dict:
+    result = {"format": format_name, "delimiter": "", "dateOrder": "",
+              "decimal": "", "decimalMixed": False, "dateAmbiguous": False,
+              "signConvention": convention, "headerRow": -1, "preamble": 0,
+              "skippedEmpty": 0, "lines": 0, "lineCheck": True,
+              "currencyAssumed": builder.assumed, "pending": 0, "balances": [],
+              "rows": builder.rows, "totals": builder.totals()}
+    result.update(details)
+    return result
+
+
+# --------------------------------------------------------------- CSV import
+
+def import_csv(text: str, options: dict, settings: Settings) -> dict:
+    lines = split_lines(text)
+    delimiter = options.get("delimiter")
+    if delimiter not in DELIMITERS:
+        delimiter = detect_delimiter(lines)
+    records = list(read_records(lines, delimiter))
+    header_row, mapping = find_header(records, options)
+    before = records[:max(header_row, 0)]
+    data = [r for r in records[header_row + 1:] if not r.is_empty]
+    header = records[header_row] if header_row >= 0 else None
+
+    if header and options.get("mapping") is None:
+        index = find_unnamed_sign(header, data, mapping)
+        if index is not None:
+            mapping["sign"] = index
+    if "amount" in mapping:
+        convention = "marker" if "sign" in mapping else "signed"
+        money_fields = ["amount"]
+    else:
+        convention = "debit_credit"
+        money_fields = ["debit", "credit"]
+
+    currencies = {f: "" for f in MONEY_FIELDS}
+    if header:
+        for name in money_fields:
+            if mapping.get(name, len(header.cells)) < len(header.cells):
+                currencies[name] = header_currency(
+                    normalise_header(header.cells[mapping[name]]), SYNONYMS[name])
+
+    needed = 1 + max(mapping[f] for f in NEEDED_FIELDS if f in mapping)
+
+    def fault_of(record: Record) -> str:
+        if record.fault:
+            return "csv_" + record.fault
+        extra = record.cells[len(header.cells):] if header else []
+        if len(record.cells) < needed or any(trim(cell) for cell in extra):
+            return "csv_columns"
+        return ""
+
+    def cell(record: Record, name: str) -> str:
+        index = mapping.get(name, len(record.cells))
+        return record.cells[index] if index < len(record.cells) else ""
+
+    # SPEC: rows with a wrong width give no evidence for date order or decimal.
+    faults = [fault_of(record) for record in data]
+    sound = [r for r, fault in zip(data, faults) if not fault]
+    date_order, date_ambiguous = options.get("dateOrder"), False
+    if date_order not in ("DMY", "MDY", "YMD"):
+        date_order, date_ambiguous = detect_date_order(
+            [cell(r, "date") for r in sound])
+    # SPEC: decimalMixed is reported even when the decimal character is given.
+    decimal, decimal_mixed = detect_decimal(
+        [cell(r, f) for r in sound for f in money_fields])
+    if options.get("decimal") in (",", "."):
+        decimal = options["decimal"]
+
+    def read_amount(record: Record) -> tuple[Amount, str]:
+        if convention == "debit_credit":
+            cells = {side: cell(record, side) for side in ("debit", "credit")}
+            return (two_column_amount(cells, decimal, settings.symbol_map),
+                    " | ".join(cells.values()))
+        raw = cell(record, "amount")
+        money = parse_money(raw, decimal, settings.symbol_map)
+        if convention == "signed":
+            return signed_amount(money, options.get("invert") is True), raw
+        marker = cell(record, "sign")
+        return marked_amount(money, marker), f"{raw} | {marker}"
+
+    builder = RowBuilder(settings, options.get("known") or [], date_ambiguous)
+    for record, fault in zip(data, faults):
+        if fault:
+            builder.add(Movement(record.first_line, fault=fault, raw=record.raw))
+            continue
+        amount, raw_amount = read_amount(record)
+        builder.add(Movement(
+            line=record.first_line,
+            date=parse_date(cell(record, "date"), date_order),
+            raw_date=cell(record, "date"),
+            value_date=parse_date(cell(record, "valueDate"), date_order) or "",
+            amount=amount, raw_amount=raw_amount,
+            header_currency=currencies[amount.side],
+            **{name: cell(record, name) for name in (
+                "currency", "text", "payer", "purpose", "id", "e2e", "ref",
+                "account", "iban")}))
+
+    preamble = [r for r in before if not r.is_empty]
+    empty = [r for r in records if r.is_empty and r is not header]
+    covered = sum(r.line_count for group in (preamble, empty, data)
+                  for r in group) + (header.line_count if header else 0)
+    return make_result(
+        builder, "csv", convention, delimiter=delimiter, dateOrder=date_order,
+        decimal=decimal, decimalMixed=decimal_mixed, dateAmbiguous=date_ambiguous,
+        headerRow=header_row, preamble=len(preamble), skippedEmpty=len(empty),
+        lines=len(lines), lineCheck=covered == len(lines))
+
+
+# ------------------------------------------------------ 13 shared helpers
+
+@dataclass
+class Statement:
+    """Balance check of one account statement."""
+    account: str = ""
+    opening: int | None = None
+    total: int = 0
+    readable: bool = True
+
+    def book(self, cents: int | None) -> None:
+        self.total += cents or 0
+        self.readable = self.readable and cents is not None
+
+    def close(self, closing: int, settings: Settings) -> dict:
+        return {"account": clean(self.account) or settings.account,
+                "open": self.opening, "close": closing, "sum": self.total,
+                "ok": self.readable and self.opening + self.total == closing}
+
+
+def plain_amount(text: str, decimal: str) -> int | None:
+    """Unsigned amount without grouping, tokens or blanks inside."""
+    number = trim(text)
+    if not re.fullmatch(rf"[0-9]*(?:{re.escape(decimal)}[0-9]*)?", number):
+        return None
+    return parse_number(number, decimal)
+
+
+# -------------------------------------------------------------- CAMT.053/052
+
+def local_name(element: ET.Element) -> str:
+    return element.tag.rpartition("}")[2]
+
+
+def nodes(element: ET.Element | None, path: str) -> list[ET.Element]:
+    """All descendants reached by a /-separated path of local names."""
+    found = [] if element is None else [element]
+    for step in path.split("/"):
+        found = [child for parent in found for child in parent
+                 if local_name(child) == step]
+    return found
+
+
+def node_text(element: ET.Element | None, *paths: str) -> str:
+    """Text of the first non-blank node of the given alternatives."""
+    for path in paths:
+        for node in nodes(element, path):
+            if trim(node.text or ""):
+                return node.text
+    return ""
+
+
+def first_node(element: ET.Element | None, *paths: str) -> ET.Element | None:
+    for path in paths:
+        if hits := nodes(element, path):
+            return hits[0]
     return None
 
 
-def net_amount(cents, rate):
-    """Round half up of |cents| / (1 + rate), in exact arithmetic."""
-    exact = Fraction(abs(cents)) / (1 + Fraction(str(rate)))
-    return (2 * exact.numerator + exact.denominator) // (2 * exact.denominator)
+def camt_direction(element: ET.Element) -> int | None:
+    return {"CRDT": 1, "DBIT": -1}.get(trim(node_text(element, "CdtDbtInd")))
 
+
+def camt_balance(statement: ET.Element, *codes: str) -> int | None:
+    for code in codes:
+        for balance in nodes(statement, "Bal"):
+            if trim(node_text(balance, "Tp/CdOrPrtry/Cd")) == code:
+                size = plain_amount(node_text(balance, "Amt"), ".")
+                direction = camt_direction(balance)
+                if size is not None and direction is not None:
+                    return size * direction
+    return None
+
+
+def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
+    """Movements of one booked entry, `line` still 0."""
+    direction = camt_direction(entry)
+    amount_node = first_node(entry, "Amt")
+    currency = amount_node.get("Ccy", "") if amount_node is not None else ""
+    raw_amount = node_text(entry, "Amt")
+    size = plain_amount(raw_amount, ".")
+    details = nodes(entry, "NtryDtls/TxDtls")
+    raw_date = node_text(entry, "BookgDt/Dt", "BookgDt/DtTm")
+    value_date = node_text(entry, "ValDt/Dt", "ValDt/DtTm")
+    flag = trim(node_text(entry, "RvslInd")).lower() in ("true", "1")
+    party, other = ("Dbtr", "DbtrAcct") if direction == 1 else ("Cdtr", "CdtrAcct")
+
+    def movement(detail: ET.Element | None, magnitude: int | None, raw: str,
+                 suffix: str) -> Movement:
+        if magnitude is None:
+            amount = Amount(code="amount_invalid")
+        elif direction is None:
+            amount = Amount(code="sign_invalid")
+        else:
+            amount = Amount(direction * magnitude)
+        ref = (node_text(detail, "Refs/AcctSvcrRef")
+               or node_text(entry, "AcctSvcrRef"))
+        return Movement(
+            line=0, date=parse_date(raw_date, "YMD"), raw_date=raw_date,
+            value_date=parse_date(value_date, "YMD") or "",
+            amount=amount, raw_amount=raw, currency=currency,
+            text=node_text(detail, f"RltdPties/{party}/Nm",
+                           f"RltdPties/{party}/Pty/Nm"),
+            purpose=trim(" ".join(n.text or "" for n in nodes(detail, "RmtInf/Ustrd"))) or node_text(entry, "AddtlNtryInf"),
+            e2e=node_text(detail, "Refs/EndToEndId"),
+            ref=trim(ref) + suffix if trim(ref) else "",
+            iban=node_text(detail, f"RltdPties/{other}/Id/IBAN"),
+            account=account, batch=len(details), reversal=flag)
+
+    parts = [first_node(d, "Amt", "AmtDtls/TxAmt/Amt") for d in details]
+    if len(parts) > 1 and size is not None and all(
+            p is not None and p.get("Ccy", "") == currency for p in parts):
+        sizes = [plain_amount(p.text or "", ".") for p in parts]
+        if None not in sizes and sum(sizes) == size:
+            return [movement(d, s, p.text or "", f"/{n}") for n, (d, s, p)
+                    in enumerate(zip(details, sizes, parts), 1)]
+    return [movement(details[0] if details else None, size, raw_amount, "")]
+
+
+def import_camt(text: str, options: dict, settings: Settings) -> dict:
+    if re.search(r"<!\s*(DOCTYPE|ENTITY)", text, re.IGNORECASE):
+        raise ImportFailure("xml_forbidden")
+    try:
+        root = ET.fromstring(text.lstrip(WS))
+    except (ET.ParseError, ValueError):
+        raise ImportFailure("xml_invalid") from None
+
+    builder = RowBuilder(settings, options.get("known") or [])
+    balances = []
+    pending = 0
+    for statement in root.iter():
+        if local_name(statement) not in ("Stmt", "Rpt"):
+            continue
+        account = node_text(statement, "Acct/Id/IBAN", "Acct/Id/Othr/Id")
+        check = Statement(account, camt_balance(statement, "OPBD", "PRCD"))
+        for entry in nodes(statement, "Ntry"):
+            status = trim(node_text(entry, "Sts", "Sts/Cd", "Sts/Prtry"))
+            if status not in ("", "BOOK"):
+                pending += 1
+                continue
+            size = plain_amount(node_text(entry, "Amt"), ".")
+            direction = camt_direction(entry)
+            check.book(None if None in (size, direction) else size * direction)
+            for movement in camt_movements(entry, account):
+                movement.line = len(builder.rows) + 1
+                builder.add(movement)
+        closing = camt_balance(statement, "CLBD")
+        if check.opening is not None and closing is not None:
+            balances.append(check.close(closing, settings))
+    return make_result(builder, "camt", "camt", pending=pending, balances=balances)
+
+
+# -------------------------------------------------------------------- MT940
+
+def mt940_fields(text: str):
+    """Yield (tag, lines) for every field."""
+    tag, content = "", []
+    for line, _ in split_lines(text):
+        m = re.match(r":([0-9]{2}[A-Z]?):", line)
+        if m or line == "-" or line.startswith("-}"):
+            if tag:
+                yield tag, content
+            tag, content = (m[1], [line[m.end():]]) if m else ("", [])
+        elif tag:
+            content.append(line)
+    if tag:
+        yield tag, content
+
+
+def mt940_balance(value: str) -> tuple[int | None, str]:
+    """(signed minor units, currency) of a :60x: or :62F: field."""
+    m = re.fullmatch(r"([CD])[0-9]{6}([A-Z]{3})([0-9]+,[0-9]{0,2})", trim(value))
+    if m is None:
+        return None, ""
+    size = mt940_amount(m[3])
+    return (None if size is None else size if m[1] == "C" else -size), m[2]
+
+
+def mt940_amount(text: str) -> int | None:
+    if not re.fullmatch(r"[0-9]+,[0-9]{0,2}", text):
+        return None
+    return parse_number(text.rstrip(","), ",")
+
+
+def mt940_entry_date(value_date: str, month: int, day: int) -> str | None:
+    """MMDD in the year that brings it closest to the value date."""
+    anchor = datetime.date.fromisoformat(value_date)
+    options = [iso_date(anchor.year + shift, month, day) for shift in (0, -1, 1)]
+    return min((o for o in options if o), default=None, key=lambda o: abs(
+        datetime.date.fromisoformat(o) - anchor))
+
+
+def mt940_movement(content: list[str], account: str, currency: str) -> Movement:
+    line = trim(content[0])
+    m = re.match(r"([0-9]{6})([0-9]{4})?(RC|RD|C|D)?([A-Z])?([0-9.,]*)(.*)", line)
+    result = Movement(line=0, account=account, currency=currency,
+                      raw_date=line[:6], raw_amount=line,
+                      amount=Amount(code="amount_invalid"))
+    if m is None:
+        return result
+    value_date = iso_date(2000 + int(m[1][:2]), int(m[1][2:4]), int(m[1][4:]))
+    result.value_date = value_date or ""
+    if value_date and m[2]:
+        result.date = mt940_entry_date(value_date, int(m[2][:2]), int(m[2][2:]))
+        result.raw_date = m[1] + m[2]
+    else:
+        result.date = value_date
+    size = mt940_amount(m[5])
+    if size is not None:
+        direction = {"C": 1, "RD": 1, "D": -1, "RC": -1}.get(m[3])
+        result.amount = (Amount(code="sign_invalid") if direction is None
+                         else Amount(direction * size))
+    result.reversal = m[3] in ("RC", "RD")
+    # SPEC: ref = the bank reference behind "//"; the customer reference before
+    # it is not unique enough and is left out.
+    result.ref = m[6].partition("//")[2]
+    return result
+
+
+def mt940_details(movement: Movement, content: list[str]) -> None:
+    """Add the :86: field to a movement."""
+    joined = "".join(content)
+    parts = re.split(r"\?([0-9]{2})", joined)
+    if len(parts) > 1:
+        subfields: dict[str, str] = defaultdict(str)
+        for number, value in zip(parts[1::2], parts[2::2]):
+            subfields[number] += value
+        purpose = "".join(value for number, value in zip(parts[1::2], parts[2::2])
+                          if "20" <= number <= "29" or "60" <= number <= "63")
+        movement.text = subfields["32"] + subfields["33"]
+        movement.iban = subfields["31"]
+    else:
+        purpose = "\n".join(content)
+    tagged = re.split(r"(EREF|KREF|MREF|SVWZ)\+", purpose)
+    values: dict[str, str] = {}
+    for name, value in zip(tagged[1::2], tagged[2::2]):
+        values.setdefault(name, value)
+    movement.e2e = values.get("EREF", "")
+    movement.purpose = values.get("SVWZ", tagged[0])
+
+
+def import_mt940(text: str, options: dict, settings: Settings) -> dict:
+    movements: list[Movement] = []
+    balances = []
+    account = currency = ""
+    current: Movement | None = None
+    check = Statement()
+    for tag, content in mt940_fields(text):
+        if tag == "20":
+            account = currency = ""
+        elif tag == "25":
+            account = content[0]
+        elif tag in ("60F", "60M"):
+            opening, currency = mt940_balance(content[0])
+            # SPEC: a later page (:60M:) continues the open statement.
+            if tag == "60F" or check.opening is None:
+                check = Statement(account, opening)
+        elif tag == "61":
+            current = mt940_movement(content, account, currency)
+            movements.append(current)
+            check.book(current.amount.cents)
+        elif tag == "86" and current is not None:
+            mt940_details(current, content)
+        elif tag == "62F":
+            closing, _ = mt940_balance(content[0])
+            if check.opening is not None and closing is not None:
+                balances.append(check.close(closing, settings))
+            check = Statement()
+        if tag != "61":
+            current = None  # :86: belongs to the :61: directly before it
+    return import_movements(movements, "mt940", balances, options, settings)
+
+
+# ---------------------------------------------------------------------- OFX
+
+def unescape(value: str) -> str:
+    for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'),
+                         ("&apos;", "'"), ("&amp;", "&")):
+        value = value.replace(entity, char)
+    return value
+
+
+def ofx_movement(values: dict[str, str], account: str, currency: str) -> Movement:
+    raw_date, raw_amount = values.get("DTPOSTED", ""), values.get("TRNAMT", "")
+    m = re.fullmatch(r"([+-]?)([0-9]*(?:[.,][0-9]*)?)", trim(raw_amount))
+    size = plain_amount(m[2].replace(",", "."), ".") if m else None
+    amount = (Amount(code="amount_invalid") if size is None
+              else Amount(-size if m[1] == "-" else size))
+    return Movement(line=0, date=parse_date(trim(raw_date)[:8], "YMD"),
+                    raw_date=raw_date, amount=amount, raw_amount=raw_amount,
+                    currency=values.get("CURSYM", "") if "CURRENCY" in values and "CURSYM" in values else currency, account=account, id=values.get("FITID", ""),
+                    text=values.get("NAME", ""), purpose=values.get("MEMO", ""))
+
+
+def import_ofx(text: str, options: dict, settings: Settings) -> dict:
+    movements = []
+    account = currency = ""
+    values: dict[str, str] | None = None  # inside a STMTTRN block
+    for m in re.finditer(r"<(/?)([A-Za-z0-9._]+)>([^<]*)", text):
+        closing, name = m[1] == "/", m[2].upper()
+        if name == "STMTTRN" or (closing and name in ("BANKTRANLIST", "OFX")):
+            if values is not None:
+                movements.append(ofx_movement(values, account, currency))
+            values = {} if name == "STMTTRN" and not closing else None
+        elif closing:
+            continue
+        elif values is not None:
+            values.setdefault(name, unescape(trim(m[3])))
+        elif name in ("STMTRS", "CCSTMTRS"):
+            account = currency = ""
+        elif name == "CURDEF":
+            currency = unescape(trim(m[3]))
+        elif name == "ACCTID":
+            account = unescape(trim(m[3]))
+    if values is not None:
+        movements.append(ofx_movement(values, account, currency))
+    return import_movements(movements, "ofx", [], options, settings)
+
+
+def import_movements(movements: list[Movement], name: str, balances: list[dict],
+                     options: dict, settings: Settings) -> dict:
+    builder = RowBuilder(settings, options.get("known") or [])
+    for number, movement in enumerate(movements, 1):
+        movement.line = number
+        builder.add(movement)
+    return make_result(builder, name, name, balances=balances)
+
+
+# --------------------------------------------------------------------- API
 
 def run(data: bytes, options: dict | None = None) -> dict:
-    # SPEC: "lang" has no effect, the result holds only codes and fixed words.
     options = options or {}
+    settings = Settings.read(options)
     text = decode(data)
-
-    delimiter = options.get("delimiter")
-    if delimiter not in DELIMITERS:
-        delimiter = detect_delimiter(text)
-    records = parse_csv(text, delimiter)
-
-    header = find_header(records, options)
-    if header is None:
-        return {"error": "no_header"}
-    header_row, mapping = header
-
-    # SPEC: preamble counts only non-empty records before the header;
-    # skippedEmpty counts every empty record of the file.
-    preamble = sum(1 for r in records[:max(header_row, 0)] if not is_empty(r))
-    skipped_empty = sum(1 for r in records if is_empty(r))
-    data_rows = [(index + 1, record) for index, record in enumerate(records)
-                 if index > header_row and not is_empty(record)]
-
-    if ("sign" not in mapping and "amount" in mapping and header_row >= 0
-            and options.get("mapping") is None):
-        index = mapping["amount"] + 1
-        head = records[header_row]
-        if index < len(head) and trim(head[index]) == "":
-            values = [trim(r[index]).upper() for _, r in data_rows
-                      if index < len(r)]
-            values = [v for v in values if v]
-            if values and all(v in ("S", "H") for v in values):
-                mapping["sign"] = index
-
-    date_order = options.get("dateOrder")
-    date_ambiguous = False
-    if date_order not in ("DMY", "MDY", "YMD"):
-        date_order, date_ambiguous = detect_date_order(
-            [get_cell(r, mapping, "date") for _, r in data_rows])
-
-    decimal = options.get("decimal")
-    if decimal not in (",", "."):
-        fields = ["amount"] if "amount" in mapping else ["debit", "credit"]
-        decimal = detect_decimal(
-            [get_cell(r, mapping, f) for _, r in data_rows for f in fields])
-
-    base_currency = (options.get("baseCurrency") or "EUR").upper()
-    rules = options.get("rules") or []
-
-    rows = []
-    seen_keys = set()
-    pair_candidates = []  # (row, upper text) of valid non-reversal rows
-    for line, record in data_rows:
-        date = parse_date(get_cell(record, mapping, "date"), date_order)
-        cents = row_amount(record, mapping, decimal)
-        raw_text = get_cell(record, mapping, "text")
-        payer = get_cell(record, mapping, "payer")
-        if cents is not None and cents > 0 and trim(payer) != "":
-            raw_text = payer
-        description, inj_text = clean_text(raw_text)
-        purpose, inj_purpose = clean_text(get_cell(record, mapping, "purpose"))
-        inj = inj_text | inj_purpose
-        currency = trim(get_cell(record, mapping, "currency"))
-        currency = currency.upper().replace("€", "EUR")
-
-        errors = []
-        if date is None:
-            errors.append("date_invalid")
-        if cents is None:
-            errors.append("amount_invalid")
-        elif cents == 0:
-            errors.append("amount_zero")
-        if currency and currency != base_currency:
-            errors.append("currency")
-
-        haystack = (description + " " + purpose).upper()
-
-        dup = 0
-        if date is not None and cents is not None:
-            key = (date, cents, haystack)
-            if key in seen_keys:
-                dup = 1
-            seen_keys.add(key)
-
-        row = {"line": line, "date": date, "cents": cents,
-               "text": description, "purpose": purpose, "cat": "",
-               "rate": None, "net": None, "status": "ok", "dup": dup,
-               "inj": inj, "codes": [], "pairLine": None}
-
-        reversal = any(word in haystack for word in REVERSAL_WORDS)
-        if not errors:
-            if reversal:
-                for earlier, earlier_text in reversed(pair_candidates):
-                    if (earlier["pairLine"] is None
-                            and earlier["cents"] == -cents
-                            and earlier_text == description.upper()):
-                        # SPEC: pairLine is set on both rows of the pair.
-                        row["pairLine"] = earlier["line"]
-                        earlier["pairLine"] = line
-                        break
-            else:
-                pair_candidates.append((row, description.upper()))
-
-        no_rule = False
-        if not errors:
-            rule = match_rule(rules, haystack, cents)
-            if rule is None:
-                no_rule = True
-            else:
-                row["cat"] = rule.get("cat") or ""
-                if rule.get("rate") is not None:
-                    row["rate"] = rule["rate"]
-                    row["net"] = net_amount(cents, rule["rate"])
-
-        warnings = []
-        if dup:
-            warnings.append("dup")
-        if reversal:
-            warnings.append("reversal")
-        if no_rule:
-            warnings.append("no_rule")
-        if inj:
-            warnings.append("formula_char")
-        if date_ambiguous:
-            warnings.append("date_ambiguous")
-
-        row["codes"] = errors + warnings
-        row["status"] = "error" if errors else "review" if warnings else "ok"
-        if date is None:
-            row["rawDate"] = get_cell(record, mapping, "date")
-        if cents is None:
-            row["rawAmount"] = (get_cell(record, mapping, "amount")
-                                + (" | " + get_cell(record, mapping, "sign") if "sign" in mapping else "")
-                                if "amount" in mapping
-                                else get_cell(record, mapping, "debit") + " | " + get_cell(record, mapping, "credit"))
-        rows.append(row)
-
-    good = [r for r in rows if r["status"] != "error"]
-    totals = {
-        "read": len(rows),
-        "ok": sum(1 for r in rows if r["status"] == "ok"),
-        "review": sum(1 for r in rows if r["status"] == "review"),
-        "error": sum(1 for r in rows if r["status"] == "error"),
-        "dup": sum(r["dup"] for r in rows),
-        "income": sum(r["cents"] for r in good if r["cents"] > 0),
-        "expense": -sum(r["cents"] for r in good if r["cents"] < 0),
-    }
-    return {"delimiter": delimiter, "dateOrder": date_order,
-            "decimal": decimal, "dateAmbiguous": date_ambiguous,
-            "headerRow": header_row, "preamble": preamble,
-            "skippedEmpty": skipped_empty, "rows": rows, "totals": totals}
+    importers = {"csv": import_csv, "camt": import_camt,
+                 "mt940": import_mt940, "ofx": import_ofx}
+    try:
+        return importers[detect_format(text)](text, options, settings)
+    except ImportFailure as failure:
+        return {"error": failure.args[0]}
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     if len(argv) not in (2, 3):
         print("usage: python reference_import.py FILE [options-json]",
               file=sys.stderr)

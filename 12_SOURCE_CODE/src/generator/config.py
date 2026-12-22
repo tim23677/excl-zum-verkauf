@@ -1,8 +1,9 @@
-"""Central project configuration for Business Control Pro V2 (no environment-specific paths)."""
+"""Central project configuration for Business Control Pro (no environment-specific paths)."""
 import os
 from pathlib import Path
 
-VERSION = "5.0.0"
+VERSION = "6.0.0"
+MAX_TAX_RATE = 0.30          # default of the editable upper limit for tax rates (highest standard VAT rate in the EU: 27 %)
 PRODUCT = "Business Control Pro"
 BRAND = "Optivance Digital"
 SLOGAN = "Smart Tools. Better Business."

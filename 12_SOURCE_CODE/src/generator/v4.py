@@ -82,7 +82,7 @@ def extend_schema(b):
         Col("name", "Fixkosten", "Fixed cost", "text", 28),
         Col("cat", "Kategorie", "Category", "text", 22, dv=lambda bb, T: bb.dv_list("lst_CatExp")),
         Col("net", "Betrag netto je Intervall", "Net amount per interval", "money", 16, dv=lambda bb, T: bb.dv_dec(0, 1e9)),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_pct()),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_rate()),
         Col("iv", "Intervall", "Interval", "text", 15, dv=lambda bb, T: lst_dv(ivn)),
         Col("start", "Beginn", "Start", "date", 12, dv=dvd),
         Col("end", "Ende (optional)", "End (optional)", "date", 13, dv={**dvd, "ignore_blank": True}),
@@ -124,7 +124,7 @@ def extend_schema(b):
         Col("typ", "Typ", "Type", "text", 11, dv=lambda bb, T: lst_dv(tyn)),
         Col("cat", "Kategorie", "Category", "text", 22),
         Col("net", "Betrag netto", "Net amount", "money", 13, dv=lambda bb, T: bb.dv_dec(0, 1e9)),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_pct()),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_rate()),
         Col("iv", "Intervall", "Interval", "text", 15, dv=lambda bb, T: lst_dv(ivn)),
         Col("first", "Erste Fälligkeit", "First due date", "date", 13, dv=dvd),
         Col("last", "Letzte Fälligkeit (optional)", "Last due date (optional)", "date", 15, dv={**dvd, "ignore_blank": True}),
@@ -369,13 +369,12 @@ def build_yc_basic(b):
     ws.write(9, 0, b.L("Monatlicher Umsatz netto", "Monthly revenue net"), F["lab"])
     for j, h in enumerate([b.L("Monat", "Month"), b.L("Vorjahr", "Prior year"), b.L("Berichtsjahr", "Reporting year")]):
         ws.write(10, j, h, F["th"])
-    mm = b.months()
     for m in range(1, 13):
         r = 10 + m
         xl = r + 1
-        ws.write(r, 0, mm[m - 1], txt)
-        b.wf(ws, f"B{xl}", f'={revenue(b, f"DATE(BC_Year-1,{m},1)", f"EOMONTH(DATE(BC_Year-1,{m},1),0)")}', money)
-        b.wf(ws, f"C{xl}", f'={revenue(b, f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)")}', money)
+        b.wf(ws, f"A{xl}", "=" + b.month_name(m), txt)
+        b.wf(ws, f"B{xl}", f'={revenue(b, f"EDATE(BC_FYStart,{m - 13})", f"(EDATE(BC_FYStart,{m - 12})-1)")}', money)
+        b.wf(ws, f"C{xl}", f'={revenue(b, f"EDATE(BC_FYStart,{m - 1})", f"(EDATE(BC_FYStart,{m})-1)")}', money)
     b.money_cf(ws, 11, 1, 22, 2)
     sn = b.sref("yc")
     b.wf(ws, "H4", f'="{b.L("Monatsumsatz netto: Vorjahr vs. Berichtsjahr", "Monthly net revenue: prior vs reporting year")} ("&BC_Cur&")"', b.f(font_size=8, font_color="#FFFFFF"))

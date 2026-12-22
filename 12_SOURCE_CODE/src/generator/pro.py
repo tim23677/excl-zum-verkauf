@@ -67,7 +67,7 @@ def extend_schema(b):
             f'IF({r("cust")}="","{b.t("q_nocust")}; ",IF(COUNTIF(lst_Cust,{r("cust")})=0,"{b.t("q_unkparty")}; ",""))',
             msg(b, f'NOT(ISNUMBER({r("net")}))', "q_nonet"),
             msg(b, f'AND(ISNUMBER({r("net")}),{r("net")}<0)', "q_negsale"),
-            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>1),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
+            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>BC_MaxRate),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
             msg(b, f'AND({r("type")}="{t_cn}",COUNTIF({T.c("id")},{r("ref")})=0)', "q_cnref"),
             msg(b, f'AND({r("canc")}<>"",{r("canc")}<>"{yes}",{r("canc")}<>"{no}")', "q_badyn"),
             msg(b, f'NOT(_xlfn.ISFORMULA({r("gross")}))', "q_formula"),
@@ -95,7 +95,7 @@ def extend_schema(b):
         Col("desc", "Beschreibung", "Description", "text", 28),
         *([Col("proj", "Projekt", "Project", "text", 18, dv=lst("lst_Proj"))] if b.ult else []),
         Col("net", "Netto (positiv)", "Net (positive)", "money", 14, dv=lambda bb, T: bb.dv_dec(0, 1e9)),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_pct()),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_rate()),
         Col("ref", "Bezug (Gutschrift zu Rechnung)", "Reference (credit note for invoice)", "text", 18),
         Col("canc", "Storniert", "Cancelled", "text", 10, dv=lambda bb, T: {"validate": "list", "source": [yes, no], "ignore_blank": True}),
         Col("duee", "Fälligkeit (wirksam)", "Due date (effective)", "c_date", 13,
@@ -165,7 +165,7 @@ def extend_schema(b):
         Col("skg", "Skonto brutto", "Discount gross", "c_money", 13, f=lambda T: f'=IF({T.r("type")}="{p_disc}",N({T.r("amt")}),0)'),
         Col("prate", "Satz der Rechnung", "Invoice tax rate", "c_pct", 10,
             f=lambda T: f'=IFERROR(INDEX({TT["tblInv"].c("rate")},MATCH({T.r("inv")},{TT["tblInv"].c("id")},0)),0)'),
-        Col("skn", "Skonto netto", "Discount net", "c_money", 13, f=lambda T: f'=IF({T.r("skg")}=0,0,ROUND({T.r("skg")}/(1+{T.r("prate")}),2))'),
+        Col("skn", "Skonto netto", "Discount net", "c_money", 13, f=lambda T: f'=IF({T.r("skg")}=0,0,ROUND({T.r("skg")}/(1+MAX(0,N({T.r("prate")}))),2))'),
         Col("skv", "Skonto Steuer", "Discount tax", "c_money", 13, f=lambda T: f'={T.r("skg")}-{T.r("skn")}'),
         Col("chk", "Prüfung", "Check", "c_text", 40, f=pay_chk),
     ]
@@ -173,12 +173,12 @@ def extend_schema(b):
     b.define_name_later.append(("lst_InvNo", f"=tblInv[[{TT['tblInv'].h('id')}]]"))
 
     # ---------------- budget
-    mm = b.months()
     mm_en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     mm_de = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
     def plan_ytd(T):
-        return "=" + "+".join(f'IF(BC_Months>={i + 1},N({T.r(f"m{i + 1}")}),0)' for i in range(12))
+        # columns are calendar months; their position inside the fiscal year decides whether they are due
+        return "=" + "+".join(f'IF(BC_Months>MOD({i + 1}-BC_FYM,12),N({T.r(f"m{i + 1}")}),0)' for i in range(12))
 
     def bud_chk(T):
         r = T.r
@@ -435,8 +435,7 @@ def build_tax(b):
     qh = ["Q1", "Q2", "Q3", "Q4", b.L("Jahr", "Year")]
 
     def qrange(q):
-        s = f"DATE(BC_Year,{3 * q - 2},1)"
-        return s, f"EOMONTH(DATE(BC_Year,{3 * q},1),0)"
+        return f"EDATE(BC_FYStart,{3 * q - 3})", f"(EDATE(BC_FYStart,{3 * q})-1)"
 
     def block(r0, title, vat_fn, tot_key):
         ws.merge_range(r0, 0, r0, 5, title, F["sec"])
@@ -583,13 +582,12 @@ def build_yearcomp(b):
     ws.write(11, 0, b.L("Monatlicher Umsatz netto", "Monthly revenue net"), F["lab"])
     for j, h in enumerate([b.L("Monat", "Month"), b.L("Vorjahr", "Prior year"), b.L("Berichtsjahr", "Reporting year")]):
         ws.write(12, j, h, F["th"])
-    mm = b.months()
     for m in range(1, 13):
         r = 12 + m
         xl = r + 1
-        ws.write(r, 0, mm[m - 1], txt)
-        b.wf(ws, f"B{xl}", f'={revenue(b, f"DATE(BC_Year-1,{m},1)", f"EOMONTH(DATE(BC_Year-1,{m},1),0)")}', money)
-        b.wf(ws, f"C{xl}", f'={revenue(b, f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)")}', money)
+        b.wf(ws, f"A{xl}", "=" + b.month_name(m), txt)
+        b.wf(ws, f"B{xl}", f'={revenue(b, f"EDATE(BC_FYStart,{m - 13})", f"(EDATE(BC_FYStart,{m - 12})-1)")}', money)
+        b.wf(ws, f"C{xl}", f'={revenue(b, f"EDATE(BC_FYStart,{m - 1})", f"(EDATE(BC_FYStart,{m})-1)")}', money)
     b.money_cf(ws, 13, 1, 24, 2)
     sn = b.sref("yc")
     b.wf(ws, "H4", f'="{b.L("Monatsumsatz netto: Vorjahr vs. Berichtsjahr", "Monthly net revenue: prior vs reporting year")} ("&BC_Cur&")"', b.f(font_size=8, font_color="#FFFFFF"))

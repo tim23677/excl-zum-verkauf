@@ -7,13 +7,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config as C
 import core
 import demo
+import v6
 from fw import Builder
 
 ORDER = {
     "lite": ["start", "dash", "inc", "exp", "ana", "dq", "set"],
     "basic": ["start", "dash", "inc", "exp", "fix", "rcur", "bbud", "sgoal", "yc", "ana", "dq", "set"],
-    "pro": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote", "ana", "dq", "set"],
-    "ultimate": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote",
+    "pro": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "cashm", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote", "ana", "dq", "set"],
+    "ultimate": ["start", "dash", "inc", "exp", "fix", "rcur", "sgoal", "cust", "supp", "inv", "pay", "rec", "pab", "dun", "cashm", "bdata", "brep", "bank", "rules", "bud", "tax", "res", "liq", "health", "yc", "rep", "close", "quote",
                  "proj", "item", "move", "calc", "be", "scen", "fc", "goal", "kpi", "ecom", "loan", "pers", "invest", "stress", "subs", "fx", "ana", "dq", "set"],
 }
 
@@ -34,12 +35,13 @@ def build(path, tier, lang, mode, ds=None, cache=None, render=False):
         pro.extend_schema(b)
         import v4_pro
         v4_pro.extend_schema(b)
+        v6.extend_schema(b)
     if b.ult:
         import ultimate
         ultimate.extend_schema(b)
         import v4_ult
         v4_ult.extend_schema(b)
-    core.build_start(b)
+    v6.build_start(b)
     core.build_settings(b, ORDER[tier])
     core.build_ledger(b, "inc", "tblInc", "Einnahmen", "Income", ds["income"],
                       "Einnahmen ohne Rechnung (z. B. Barverkauf). Rechnungen gehören auf das Blatt Rechnungen." if b.pro else "Alle Einnahmen erfassen.",
@@ -50,6 +52,7 @@ def build(path, tier, lang, mode, ds=None, cache=None, render=False):
     if b.pro:
         pro.build(b)
         v4_pro.build(b)
+        v6.build(b)
         import v5
         v5.build(b)
     if b.ult:

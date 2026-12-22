@@ -1,22 +1,27 @@
-"""Browser test of the built Import Assistant in headless Chromium: CSP, no network, rendering, XSS, downloads."""
-import io
+"""Browser tests of the built Import Assistant in headless Chromium: privacy, rendering, decisions, takeover, move, backup check."""
+import json
+import os
+import re
 import sys
-import zipfile
+import time
 from pathlib import Path
 
+import openpyxl
 import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
-import build_assistant  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "engine"))
+import build_assistant  # noqa: E402 - needs the path above
 
+XLSX = Path(os.environ.get("BCP_XLSX", HERE.parents[1] / "out_xlsx"))
 CSV = ("Buchungstag;Betrag;Buchungstext;Verwendungszweck\r\n"
-       "02.03.2026;1.190,00;Kunde Muster GmbH;RE-1001\r\n"
+       "02.03.2026;1.190,00;Kunde Muster GmbH;Zahlung\r\n"
        "03.03.2026;-850,00;Miete Buero;Maerz\r\n"
        "03.03.2026;-850,00;Miete Buero;Maerz\r\n"
        "04.03.2026;-12,50;<img src=x onerror=window.__xss=1>;=HYPERLINK(\"x\")\r\n"
+       "05.03.2026;$ -99,00;Hosting;Cloud\r\n"
        "99.99.2026;abc;kaputt;kaputt\r\n")
-BIG_ROWS = 100_000
 
 
 @pytest.fixture(scope="module")
@@ -33,80 +38,273 @@ def files(tmp_path_factory):
     de, en = build_assistant.build(str(d))
     (d / "bank.csv").write_bytes(CSV.encode("cp1252"))
     big = ["Buchungstag;Betrag;Buchungstext;Verwendungszweck"]
-    big += [f"{1 + i % 28:02d}.03.2026;{'-' if i % 3 else ''}{i % 900 + 1},{i % 100:02d};Kunde {i % 500};RE-{i}" for i in range(BIG_ROWS)]
+    big += [f"{1 + i % 28:02d}.03.2026;{'-' if i % 3 else ''}{i % 900 + 1},{i % 100:02d};Kunde {i % 500};RE-{i}" for i in range(400_000)]
     (d / "big.csv").write_text("\n".join(big), encoding="utf-8")
     return {"de": de, "en": en, "dir": d}
 
 
-def open_page(browser, path):
-    ctx = browser.new_context(accept_downloads=True)
-    page = ctx.new_page()
-    log = {"console": [], "net": [], "errors": []}
-    page.on("console", lambda m: log["console"].append(m.text) if m.type in ("error", "warning") else None)
-    page.on("pageerror", lambda e: log["errors"].append(str(e)))
-    page.on("request", lambda r: log["net"].append(r.url) if r.url.startswith(("http:", "https:", "ws:")) else None)
-    page.goto(Path(path).as_uri())
-    return ctx, page, log
+class Page:
+    def __init__(self, browser, path, **ctx):
+        self.ctx = browser.new_context(accept_downloads=True, **ctx)
+        self.page = self.ctx.new_page()
+        self.log = []
+        self.page.on("console", lambda m: self.log.append(m.text) if m.type in ("error", "warning") else None)
+        self.page.on("pageerror", lambda e: self.log.append(str(e)))
+        self.page.on("request", lambda r: None if r.url.startswith(("file:", "blob:")) else self.log.append(r.url))
+        self.page.on("dialog", lambda d: d.accept())
+        self.page.goto(Path(path).as_uri())
+
+    def bank(self, *paths):
+        self.page.set_input_files("#fileBank", [str(p) for p in paths])
+        self.page.wait_for_selector("#rows tbody tr", timeout=120_000)
+        self.idle()
+
+    def book(self, path):
+        self.page.set_input_files("#fileBook", str(path))
+        self.page.wait_for_selector("#dropBook.set", timeout=60_000)
+        self.idle()
+
+    def idle(self):
+        self.page.wait_for_timeout(300)
+        self.page.wait_for_selector("#bar.hide", state="attached", timeout=120_000)
+        self.page.wait_for_timeout(100)
+
+    def until(self, condition, seconds=120):
+        """Own polling: page.wait_for_function needs eval, which the page's CSP forbids."""
+        end = time.time() + seconds
+        while not condition():
+            assert time.time() < end, "condition not met in time"
+            self.page.wait_for_timeout(100)
+
+    def kpis(self):
+        """Order: read, ok, review, error, duplicate."""
+        return [int(re.sub(r"\D", "", b.inner_text())) for b in self.page.query_selector_all("#kpis b")[:5]]
+
+    def click(self, selector):
+        self.page.click(selector)
+        self.idle()
+
+    def save(self, selector, target):
+        with self.page.expect_download(timeout=60_000) as dl:
+            self.page.click(selector)
+        dl.value.save_as(target)
+        self.idle()
+        return dl.value.suggested_filename
 
 
-def process(page, csv_path):
-    page.set_input_files("#file", str(csv_path))
-    page.wait_for_selector("#run:not([disabled])")
-    page.click("#run")
-    page.wait_for_selector("#out:not(.hide)", timeout=120_000)
+@pytest.fixture
+def make(browser):
+    pages = []
+
+    def _make(path, **ctx):
+        pages.append(Page(browser, path, **ctx))
+        return pages[-1]
+    yield _make
+    for p in pages:
+        p.ctx.close()
 
 
-def kpis(page):
-    return [b.inner_text() for b in page.query_selector_all("#kpis b")]
+def workbook(tier, lang, kind):
+    hits = sorted(XLSX.glob(f"*_{tier}_{lang}_{kind}*.xlsx"))
+    if not hits:
+        pytest.skip(f"no built workbook for {tier} {lang} {kind} in {XLSX}")
+    return hits[0]
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_processes_file_offline_without_csp_errors(browser, files, lang):
-    ctx, page, log = open_page(browser, files[lang])
-    process(page, files["dir"] / "bank.csv")
-    read, ok, review, error, dup = [int(x) for x in kpis(page)[:5]]
-    assert (read, error, dup) == (5, 1, 1)
-    assert ok + review + error == read
-    assert page.evaluate("window.__xss") is None
-    assert page.query_selector("#tbody img") is None
-    assert "<img src=x" in page.inner_text("#tbody")
-    assert log == {"console": [], "net": [], "errors": []}
-    ctx.close()
+def test_reads_offline_and_shows_text_only_as_text(make, files, lang):
+    p = make(files[lang])
+    p.bank(files["dir"] / "bank.csv")
+    read, ok, review, error, dup = p.kpis()
+    assert (read, error, dup) == (6, 2, 0) and ok + review + error == read
+    assert p.page.evaluate("window.__xss") is None and p.page.query_selector("#rows img") is None
+    assert "<img src=x" in p.page.inner_text("#rows")
+    assert "{" not in p.page.inner_text("body"), "unfilled placeholder in the interface"
+    assert p.log == []
 
 
-def test_downloads(browser, files):
-    ctx, page, log = open_page(browser, files["de"])
-    process(page, files["dir"] / "bank.csv")
-    with page.expect_download() as dl:
-        page.click("#xlsx")
-    data = Path(dl.value.path()).read_bytes()
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        assert z.testzip() is None
-        sheet = z.read("xl/worksheets/sheet1.xml").decode()
-    assert "<f>" not in sheet
-    with page.expect_download() as dl:
-        page.click("#dltsv")
-    text = Path(dl.value.path()).read_text(encoding="utf-8-sig")
-    assert "kaputt" not in text
-    assert "\t=HYPERLINK" not in text
-    assert log["errors"] == [] and log["net"] == []
-    ctx.close()
+def test_network_is_blocked_by_the_page_itself(make, files):
+    p = make(files["de"])
+    assert p.page.evaluate("fetch('https://example.com').then(() => 'open', () => 'blocked')") == "blocked"
+    csp = p.page.get_attribute("meta[http-equiv=Content-Security-Policy]", "content")
+    assert "default-src 'none'" in csp and "connect-src 'none'" in csp
+    assert "unsafe-inline" not in csp.split("script-src")[1].split(";")[0] and "unsafe-eval" not in csp
 
 
-def test_language_switch(browser, files):
-    ctx, page, _ = open_page(browser, files["de"])
-    page.select_option("#lang", "en")
-    assert page.inner_text("#run") == "Process file"
-    ctx.close()
+def test_no_unsafe_dom_access_in_source():
+    ui = (HERE.parent / "engine" / "ui.js").read_text(encoding="utf-8")
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function", ui)
 
 
-def test_100k_rows_in_browser(browser, files, record_property):
-    ctx, page, log = open_page(browser, files["de"])
-    process(page, files["dir"] / "big.csv")
-    assert kpis(page)[0] == str(BIG_ROWS)
-    shown = page.inner_text("#msg")
-    record_property("message", shown)
-    print("Browser:", shown)
-    assert len(page.query_selector_all("#tbody tr")) == 200
-    assert log["errors"] == []
-    ctx.close()
+def test_ambiguous_currency_needs_symbol_and_rate(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    assert p.kpis()[3] == 2
+    p.click("#ask button")                      # $ = USD
+    assert "USD" in p.page.inner_text("#ask") and p.kpis()[3] == 2, "without a rate the row must stay an error"
+    p.page.fill("#ask input", "0,92")
+    p.click("#ask button")
+    assert p.kpis()[3] == 1
+    assert "-91,08" in p.page.inner_text("#rows")
+
+
+def test_edit_undo_redo_filter_and_bulk(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    first = "#rows tbody tr:first-child td.cat input"
+    p.page.fill(first, "Beratung")
+    p.page.press(first, "Tab")
+    p.idle()
+    assert p.page.input_value(first) == "Beratung"
+    p.click("#undo")
+    assert p.page.input_value(first) == ""
+    p.click("#redo")
+    assert p.page.input_value(first) == "Beratung"
+    p.page.fill("#q", "miete")
+    p.page.wait_for_timeout(600)
+    assert len(p.page.query_selector_all("#rows tbody tr")) == 2
+    p.page.check("#rows thead input")
+    p.click("#bulk button:nth-of-type(2)")      # leave out
+    assert p.page.inner_text("#rows tbody").count("Miete Buero") == 2
+    assert len(p.page.query_selector_all("#rows tbody tr.out")) == 2
+
+
+def test_takeover_into_workbook_and_repeat_import(make, files, tmp_path):
+    p = make(files["de"])
+    source = workbook("pro", "de", "demo")
+    before = source.read_bytes()
+    p.book(source)
+    p.bank(files["dir"] / "bank.csv")
+    assert p.page.is_disabled("#takeover"), "an open decision must block the takeover"
+    p.page.select_option("#rows tbody tr:nth-child(3) td:last-child select", "0")
+    p.idle()
+    out = tmp_path / "neu.xlsx"
+    p.save("#takeover", out)
+    assert source.read_bytes() == before
+    assert "stimmt überein" in p.page.inner_text("#done")
+    old, new = ([r for r in openpyxl.load_workbook(f)["Bankdaten"].iter_rows(min_row=6, values_only=True) if any(r)] for f in (source, out))
+    assert new[:len(old)] == old, "existing bank rows must stay as they were"
+    refs = new[len(old):]
+    assert len(refs) == 4 + 1, "four taken rows and the one left out, which is kept as ignored"
+    texts = [str(v) for r in refs for v in r if v]
+    assert not any(t.startswith("=") for t in texts), "bank text must never become a formula"
+    q = make(files["de"])
+    q.book(out)
+    q.bank(files["dir"] / "bank.csv")
+    assert q.kpis()[1] == 0
+    assert q.page.inner_text("#rows").count("Bankdaten, Zeile") >= 3
+    assert p.log == [] and q.log == []
+
+
+def test_exports_open_and_contain_no_formulas(make, files, tmp_path):
+    p = make(files["en"])
+    p.bank(files["dir"] / "bank.csv")
+    p.page.select_option("#rows tbody tr:nth-child(3) td:last-child select", "1")
+    p.idle()
+    p.save("#xXlsx", tmp_path / "a.xlsx")
+    wb = openpyxl.load_workbook(tmp_path / "a.xlsx")
+    assert wb.worksheets[0].max_row == 5
+    assert all(c.data_type != "f" for ws in wb for row in ws for c in row)
+    p.save("#xLog", tmp_path / "log.csv")
+    assert "abc" in (tmp_path / "log.csv").read_text(encoding="utf-8-sig")
+
+
+@pytest.mark.parametrize("tier,word", [("pro", "Alle Eingaben wurden übertragen"), ("basic", "Budgetplanung: Tabelle ohne Gegenstück")])
+def test_move_to_a_larger_edition(make, files, tmp_path, tier, word):
+    p = make(files["de"])
+    p.page.click("#tab-move")
+    p.page.set_input_files("#fileOld", str(workbook(tier, "de", "demo")))
+    p.page.set_input_files("#fileNew", str(workbook("ultimate", "de", "blank")))
+    p.page.wait_for_selector("#migrate:not([disabled])")
+    p.save("#migrate", tmp_path / "m.xlsx")
+    assert word in p.page.inner_text("#moveOut")
+    p.page.click("#tab-check")
+    p.page.set_input_files("#fileA", str(tmp_path / "m.xlsx"))
+    p.page.wait_for_selector("#checkOut table")
+    p.page.set_input_files("#fileB", str(workbook("ultimate", "de", "blank")))
+    p.until(lambda: "unterscheiden" in p.page.inner_text("#checkOut"))
+    assert p.log == []
+
+
+@pytest.mark.parametrize("payload,word", [(b"PK\x03\x04broken", "Excel"), (b"hello", "Excel")])
+def test_damaged_workbook_gives_a_plain_message(make, files, tmp_path, payload, word):
+    (tmp_path / "x.xlsx").write_bytes(payload)
+    p = make(files["de"])
+    p.page.set_input_files("#fileBook", str(tmp_path / "x.xlsx"))
+    p.page.wait_for_selector("#toast.bad")
+    text = p.page.inner_text("#toast")
+    assert "Unerwartet" not in text and len(text) > 20
+
+
+def test_unknown_columns_can_be_mapped(make, files, tmp_path):
+    (tmp_path / "x.csv").write_text("Wann;Wieviel;Wer\n01.03.2026;-5,00;Kiosk\n02.03.2026;7,00;Kunde\n", encoding="utf-8")
+    p = make(files["de"])
+    p.page.set_input_files("#fileBank", str(tmp_path / "x.csv"))
+    p.page.wait_for_selector("#format[open]")
+    maps = p.page.query_selector_all("#format .grid:nth-of-type(2) select")
+    maps[0].select_option("0")
+    maps[2].select_option("1")
+    maps[6].select_option("2")
+    p.click("#format .row button")
+    assert p.kpis()[0] == 2 and "Kiosk" in p.page.inner_text("#rows")
+
+
+def test_nothing_is_stored_without_consent(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    p.click("#rulesCard summary")
+    p.click("#applyRules")
+    assert p.page.evaluate("localStorage.length") == 0
+    p.page.check("#remember")
+    stored = p.page.evaluate("JSON.stringify(localStorage)")
+    assert "Miete" in stored and "Muster" not in stored and "1190" not in stored and "1.190" not in stored
+    p.page.click("#forget")
+    assert p.page.evaluate("localStorage.length") == 0
+
+
+def test_diagnostic_report_has_no_financial_data(make, files, tmp_path):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    p.save("#diag", tmp_path / "d.json")
+    text = (tmp_path / "d.json").read_text(encoding="utf-8")
+    assert json.loads(text)["files"][0]["rows"] == 6
+    assert not re.search(r"Muster|Miete|1190|bank\.csv", text)
+
+
+def test_large_file_keeps_page_responsive_and_can_be_cancelled(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    p.page.set_input_files("#fileBank", str(files["dir"] / "big.csv"))
+    p.page.wait_for_selector("#bar:not(.hide)")
+    start = time.time()
+    p.page.evaluate("1+1")
+    assert time.time() - start < 0.5, "the page must not freeze while the worker runs"
+    p.page.click("#cancel")
+    p.page.wait_for_selector("#toast:not(.hide)")
+    p.idle()
+    assert p.kpis()[0] == 6
+    p.page.set_input_files("#fileBank", str(files["dir"] / "big.csv"))
+    p.until(lambda: p.kpis()[0] > 6)
+    assert p.kpis()[0] == 400_006
+    assert len(p.page.query_selector_all("#rows tbody tr")) == 100
+
+
+def test_works_with_keyboard_and_on_a_phone(make, files):
+    p = make(files["de"], viewport={"width": 390, "height": 800})
+    p.bank(files["dir"] / "bank.csv")
+    assert p.page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "page must not scroll sideways"
+    p.page.focus("#tab-import")
+    p.page.keyboard.press("ArrowRight")
+    assert p.page.is_visible("#p-move") and not p.page.is_visible("#p-import")
+    unnamed = p.page.evaluate("""[...document.querySelectorAll('input,select,textarea,button')].filter(e => e.offsetParent && !e.labels?.length
+        && !e.getAttribute('aria-label') && !e.textContent.trim()).map(e => e.outerHTML.slice(0, 90))""")
+    assert unnamed == []
+
+
+def test_language_switch(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    p.page.select_option("#lang", "en")
+    p.idle()
+    text = p.page.inner_text("body")
+    assert "Review transactions" in text and "Umsätze" not in text

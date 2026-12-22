@@ -1,23 +1,11 @@
-"""V5 Professional modules: value-only bank data sheet, bank analysis and company health.
+"""Company health and early-warning system (Professional and Ultimate).
 
-Callers: build.py (tiers pro/ultimate). Bank rows arrive as values from the offline Import Assistant,
-so these sheets need a fixed number of formulas regardless of the number of transactions.
 No IFERROR: every division is guarded explicitly, so real errors stay visible.
 """
-import datetime as dt
-
 import config as C
 import fw
 from core import cash_in, cash_out, expenses, revenue
-from v4 import V, sheet_head
-
-FIRST = 6                       # first data row (1-based) on the bank data sheet
-MAXROWS = 500000
-CATS = 15                       # category slots per direction
-
-
-def rng(b, col):
-    return f"{b.sref('bdata')}!${col}${FIRST}:${col}${FIRST + MAXROWS - 1}"
+from v4 import sheet_head
 
 
 def box(b, **kw):
@@ -26,115 +14,12 @@ def box(b, **kw):
     return b.f(**base)
 
 
-def build_bank_data(b):
-    L = b.L
-    ws = sheet_head(b, "bdata", C.EMERALD, "Bankdaten (Werte aus dem Import-Assistenten)", "Bank Data (values from the Import Assistant)",
-                    "Import-Assistent (HTML-Datei) öffnen, Bank-CSV prüfen, „Für Blatt Bankdaten kopieren“, hier in A6 (bzw. die erste freie Zeile) einfügen. Keine Formeln, Platz für 500.000 Zeilen.",
-                    "Open the Import Assistant (HTML file), check the bank CSV, choose “Copy for sheet Bank Data” and paste here into A6 (or the first free row). No formulas, room for 500,000 rows.",
-                    10, nav=("start", "brep", "bank"))
-    head = [L("Datum", "Date"), L("Betrag", "Amount"), L("Buchungstext", "Booking text"), L("Verwendungszweck", "Purpose"), L("Kategorie", "Category"),
-            L("Steuersatz", "Tax rate"), L("Netto", "Net"), "Status", L("Hinweis", "Note"), L("Zeile", "Line")]
-    widths = [13, 15, 34, 44, 24, 11, 14, 10, 36, 8]
-    date_nf = "dd.mm.yyyy" if b.lang == "de" else "yyyy-mm-dd"
-    fmts = [b.f(num_format=date_nf), b.f(num_format=fw.MONEY), None, None, None, b.f(num_format="0.0%"), b.f(num_format=fw.MONEY), None, None, None]
-    for j, (h, w) in enumerate(zip(head, widths)):
-        ws.set_column(j, j, w, fmts[j])
-        ws.write_string(FIRST - 2, j, h, b.F["th"])
-    rows = V(b, "bdata", [])
-    ok, review = "OK", L("Prüfen", "Review")
-    for i, r in enumerate(rows):
-        row = FIRST - 1 + i
-        ws.write_datetime(row, 0, dt.datetime.combine(r["date"], dt.time()), fmts[0])
-        ws.write_number(row, 1, r["amt"], fmts[1])
-        for j, key in ((2, "text"), (3, "purpose"), (4, "cat")):
-            if r.get(key):
-                ws.write_string(row, j, r[key])
-        if r.get("rate") is not None:
-            ws.write_number(row, 5, r["rate"], fmts[5])
-            ws.write_number(row, 6, r["net"], fmts[6])
-        ws.write_string(row, 7, review if r.get("note") or not r.get("cat") else ok)
-        if r.get("note"):
-            ws.write_string(row, 8, r["note"])
-    ws.autofilter(FIRST - 2, 0, FIRST - 2 + max(len(rows), 1), len(head) - 1)
-    ws.freeze_panes(FIRST - 1, 0)
-    b.page(ws, landscape=True, repeat=(FIRST - 2, FIRST - 2))
-
-
-def build_bank_report(b):
-    L = b.L
-    ws = sheet_head(b, "brep", C.NAVY2, "Bankauswertung", "Bank Analysis",
-                    "Monats- und Kategoriensummen aus dem Blatt Bankdaten für das gewählte Jahr. Reine Kontosicht (brutto) – keine Buchhaltung.",
-                    "Monthly and category totals from the Bank Data sheet for the selected year. Cash view (gross) – not bookkeeping.",
-                    6, nav=("start", "bdata", "dash"))
-    F = b.F
-    money = box(b, num_format=fw.MONEY)
-    total = box(b, num_format=fw.MONEY, bold=True)
-    num = box(b, num_format="0")
-    txt = box(b)
-    inp = b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, num_format="0")
-    d, amt, cat, note = rng(b, "A"), rng(b, "B"), rng(b, "E"), rng(b, "I")
-    ws.set_column(0, 0, 34)
-    ws.set_column(1, 5, 18)
-    ws.write(3, 0, L("Jahr (gelb = änderbar)", "Year (yellow = editable)"), F["lab"])
-    b.wf(ws, "B4", "=BC_Year", inp, reg="brep_year")
-    for j, h in enumerate([L("Monat", "Month"), L("Einnahmen", "Income"), L("Ausgaben", "Expenses"), L("Saldo", "Balance"), L("Buchungen", "Transactions")]):
-        ws.write(5, j, h, F["th"])
-    for m in range(1, 13):
-        x = 6 + m
-        s, e = f"DATE($B$4,{m},1)", f"DATE($B$4,{m + 1},1)"
-        crit = f'{d},">="&{s},{d},"<"&{e}'
-        ws.write(x - 1, 0, b.months()[m - 1], txt)
-        b.wf(ws, f"B{x}", f'=SUMIFS({amt},{crit},{amt},">0")', money, reg=f"brep_in{m}")
-        b.wf(ws, f"C{x}", f'=-SUMIFS({amt},{crit},{amt},"<0")', money, reg=f"brep_out{m}")
-        b.wf(ws, f"D{x}", f"=B{x}-C{x}", money, reg=f"brep_bal{m}")
-        b.wf(ws, f"E{x}", f"=COUNTIFS({crit})", num, reg=f"brep_cnt{m}")
-    ws.write(18, 0, L("Summe Jahr", "Year total"), total)
-    for col, key in (("B", "in"), ("C", "out"), ("D", "bal")):
-        b.wf(ws, f"{col}19", f"=SUM({col}7:{col}18)", total, reg=f"brep_{key}_sum")
-    b.wf(ws, "E19", "=SUM(E7:E18)", box(b, num_format="0", bold=True), reg="brep_cnt_sum")
-
-    # completeness checks: pasted text instead of real numbers/dates would be silently ignored by SUMIFS
-    ws.write(20, 0, L("Kontrolle der Daten", "Data check"), F["sec"])
-    checks = [
-        (L("Zeilen im Blatt Bankdaten", "Rows on the Bank Data sheet"), f"=COUNTA({d})", "brep_rows"),
-        (L("davon Datum nicht lesbar (Text)", "of which date not readable (text)"), f"=COUNTA({d})-COUNT({d})", "brep_baddate"),
-        (L("davon Betrag nicht lesbar (Text/leer)", "of which amount not readable (text/blank)"), f"=COUNTA({d})-COUNT({amt})", "brep_badamt"),
-        (L("ohne Kategorie", "without category"), f"=COUNTA({d})-COUNTA({cat})", "brep_nocat"),
-        (L("als mögliche Dublette markiert", "flagged as possible duplicate"), f'=COUNTIF({note},"*{L("Dublette", "duplicate")}*")', "brep_dup"),
-    ]
-    for i, (lab, f, reg) in enumerate(checks):
-        x = 22 + i
-        ws.write(x - 1, 0, lab, txt)
-        b.wf(ws, f"B{x}", f, num, reg=reg)
-    ws.conditional_format("B23:B24", {"type": "cell", "criteria": "!=", "value": 0, "format": F["red"]})
-
-    # category tables
-    r = 27
-    for key, lst, title, sign in (("ci", "lst_CatInc", L("Einnahmen je Kategorie", "Income by category"), ">0"),
-                                  ("ce", "lst_CatExp", L("Ausgaben je Kategorie", "Expenses by category"), "<0")):
-        minus = "-" if sign == "<0" else ""
-        ws.write(r, 0, title, F["th"])
-        ws.write(r, 1, L("Betrag im Jahr", "Amount in year"), F["th"])
-        first = r + 2
-        for i in range(1, CATS + 1):
-            x = r + 1 + i
-            b.wf(ws, f"A{x}", f'=IF(ROWS({lst})<{i},"",IF(INDEX({lst},{i})="","",INDEX({lst},{i})))', txt)
-            b.wf(ws, f"B{x}", f'=IF(A{x}="",0,{minus}SUMIFS({amt},{cat},A{x},{d},">="&DATE($B$4,1,1),{d},"<"&DATE($B$4+1,1,1),{amt},"{sign}"))', money, reg=f"brep_{key}{i}")
-        last = r + 1 + CATS
-        ws.write(last, 0, L("übrige / ohne Kategorie", "other / no category"), txt)
-        col = "B19" if sign == ">0" else "C19"
-        b.wf(ws, f"B{last + 1}", f"={col}-SUM(B{first}:B{last})", money, reg=f"brep_{key}_other")
-        r = last + 3
-    b.page(ws, landscape=False)
-    b.protect(ws)
-
-
 def build_health(b):
     L = b.L
-    ws = sheet_head(b, "health", C.EMERALD, "Unternehmensgesundheit", "Company Health",
+    ws = sheet_head(b, "health", C.EMERALD, "Unternehmensgesundheit und Frühwarnsystem", "Company Health and Early Warnings",
                     "Liquiditätsreichweite, Zahlungsziele, Abhängigkeiten und Warnungen zum Stichtag. Grenzwerte sind gelb und änderbar. Orientierungshilfe, keine Beratung.",
                     "Cash runway, payment periods, concentration and warnings at the as-of date. Thresholds are yellow and editable. Guidance only, not advice.",
-                    4, nav=("start", "dash", "liq", "rec"))
+                    6, nav=("start", "dash", "liq", "rec"))
     F = b.F
     inv, exp, cust = b.TT["tblInv"], b.TT["tblExp"], b.TT["tblCust"]
     money = box(b, num_format=fw.MONEY)
@@ -193,35 +78,55 @@ def build_health(b):
     b.money_cf(ws, 4, 1, 8, 1)
 
     r += 1
-    for j, h in enumerate([L("Warnung", "Warning"), L("Grenzwert", "Threshold"), "Status", L("Was tun?", "What to do?")]):
+    for j, h in enumerate([L("Frühwarnsystem", "Early-warning system"), L("Grenzwert", "Threshold"), "Status", L("Was tun?", "What to do?"), L("Rang", "Rank"), L("Kurztext", "Short text")]):
         ws.write(r, j, h, F["th"])
     warn, ok = L("WARNUNG", "WARNING"), "OK"
-    warnings = [
+    out = lambda key: "'{}'!{}".format(*b.out[key])
+    c3, cy3 = expenses(b, s3, e3), expenses(b, "(EOMONTH(BC_AsOf,-16)+1)", "EOMONTH(BC_AsOf,-13)")
+    warnings = [  # key, label, threshold, number format, condition, advice, short text; order = priority on the dashboard
+        ("w_cover", L("Bestand deckt Fälligkeiten der nächsten 30 Tage weniger als (Faktor)", "Cash covers payables due in 30 days less than (factor)"), 1.0, "0.0",
+         lambda t: f"AND({liq}!B11>0,{liq}!B5<{liq}!B11*{t})", L("Zahlungsreihenfolge planen, mit Lieferanten sprechen.", "Plan payment order, talk to suppliers."),
+         L("Bestand deckt die nächsten 30 Tage nicht", "Cash does not cover the next 30 days")),
         ("w_runway", L("Liquiditätsreichweite unter (Monate)", "Cash runway below (months)"), 3, "0.0",
          lambda t: f"AND(ISNUMBER({cells['h_runway']}),N({cells['h_runway']})<{t})",
-         L("Einzahlungen beschleunigen, Ausgaben prüfen, Finanzierung früh klären.", "Speed up collections, review costs, arrange funding early.")),
+         L("Einzahlungen beschleunigen, Ausgaben prüfen, Finanzierung früh klären.", "Speed up collections, review costs, arrange funding early."), L("Liquidität reicht nur kurz", "Short cash runway")),
+        ("w_ctrl", L("Bankabgleich: Differenz zwischen Bankdaten und Buchungen über", "Bank reconciliation: difference between bank data and ledgers above"), 0.0, "0.00",
+         lambda t: f"ABS({out('bx_diff')})>{t}", L("Blatt Bankauswertung öffnen und die Differenz klären.", "Open the Bank Analysis sheet and clarify the difference."), L("Bankabgleich geht nicht auf", "Bank reconciliation does not match")),
         ("w_overdue", L("Überfällige Forderungen über", "Overdue receivables above"), 0.25, "0%",
-         lambda t: f"{cells['h_overdue']}>{t}", L("Mahnübersicht öffnen und nachfassen.", "Open the dunning overview and follow up.")),
-        ("w_top1", L("Größter Kunde über", "Largest customer above"), 0.4, "0%",
-         lambda t: f"AND(ISNUMBER({cells['h_top1']}),N({cells['h_top1']})>{t})", L("Abhängigkeit verringern, weitere Kunden aufbauen.", "Reduce dependency, win more customers.")),
+         lambda t: f"{cells['h_overdue']}>{t}", L("Mahnübersicht öffnen und nachfassen.", "Open the dunning overview and follow up."), L("Viele überfällige Forderungen", "Many overdue receivables")),
         ("w_margin", L("Ergebnismarge unter", "Profit margin below"), 0.0, "0%",
-         lambda t: f"AND(ISNUMBER({cells['h_margin']}),N({cells['h_margin']})<{t})", L("Preise und größte Kostenarten prüfen.", "Review prices and the largest cost categories.")),
-        ("w_cover", L("Bestand deckt Fälligkeiten der nächsten 30 Tage weniger als (Faktor)", "Cash covers payables due in 30 days less than (factor)"), 1.0, "0.0",
-         lambda t: f"AND({liq}!B11>0,{liq}!B5<{liq}!B11*{t})", L("Zahlungsreihenfolge planen, mit Lieferanten sprechen.", "Plan payment order, talk to suppliers.")),
+         lambda t: f"AND(ISNUMBER({cells['h_margin']}),N({cells['h_margin']})<{t})", L("Preise und größte Kostenarten prüfen.", "Review prices and the largest cost categories."), L("Ergebnismarge zu niedrig", "Profit margin too low")),
+        ("w_budget", L("Budget bis Stichtag überschritten um mehr als", "Budget to date exceeded by more than"), 0.1, "0%",
+         lambda t: f"AND({out('bud_plan_ytd')}>0,{out('bud_var_ytd')}>{out('bud_plan_ytd')}*{t})", L("Blatt Budget: Kategorien mit Status „Über Budget“ prüfen.", "Budget sheet: review categories with status “Over budget”."), L("Budget überschritten", "Budget exceeded")),
+        ("w_cost", L("Ausgaben der letzten 3 vollen Monate höher als im Vorjahreszeitraum um mehr als", "Expenses of the last 3 full months above the same period last year by more than"), 0.2, "0%",
+         lambda t: f"AND(({cy3})>0,({c3})>({cy3})*(1+{t}))", L("Kostenarten im Blatt Auswertung vergleichen, Verträge prüfen.", "Compare cost categories on the Analysis sheet, review contracts."), L("Ausgaben steigen deutlich", "Expenses are rising")),
+        ("w_fix", L("Monatliche Fixkosten (brutto) über diesem Anteil der Ø Einzahlungen", "Monthly fixed costs (gross) above this share of avg. cash in"), 0.5, "0%",
+         lambda t: f"AND({out('fix_month_gross')}>0,{out('fix_month_gross')}>{cells['h_in3']}*{t})", L("Fixkosten prüfen, kündbare Verträge beenden.", "Review fixed costs, cancel contracts you do not need."), L("Fixkosten binden zu viel Liquidität", "Fixed costs tie up too much cash")),
+        ("w_top1", L("Größter Kunde über", "Largest customer above"), 0.4, "0%",
+         lambda t: f"AND(ISNUMBER({cells['h_top1']}),N({cells['h_top1']})>{t})", L("Abhängigkeit verringern, weitere Kunden aufbauen.", "Reduce dependency, win more customers."), L("Abhängig von einem Kunden", "Dependent on one customer")),
+        ("w_bank", L("Nicht zugeordnete Bankumsätze über (Anzahl)", "Unassigned bank transactions above (count)"), 0, "0",
+         lambda t: f"{out('bx_n_open')}>{t}", L("Im Import-Assistenten zuordnen oder von Hand erfassen.", "Assign in the Import Assistant or record by hand."), L("Bankumsätze noch nicht zugeordnet", "Bank transactions not assigned yet")),
     ]
-    for i, (key, label, threshold, nf, cond, hint) in enumerate(warnings):
-        x = r + 2 + i
+    first = r + 2
+    helper = box(b, num_format="0", font_color=C.GREY)
+    for i, (key, label, threshold, nf, cond, hint, short) in enumerate(warnings):
+        x = first + i
         ws.write(x - 1, 0, label, txt)
         ws.write_number(x - 1, 1, threshold, b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, num_format=nf))
         b.wf(ws, f"C{x}", f'=IF({cond(f"B{x}")},"{warn}","{ok}")', box(b, bold=True, align="center"), reg=key)
         ws.write(x - 1, 3, hint, txt)
-    rg = f"C{r + 2}:C{r + 1 + len(warnings)}"
-    ws.conditional_format(rg, {"type": "cell", "criteria": "==", "value": f'"{warn}"', "format": F["red"]})
-    b.page(ws, landscape=True)
+        b.wf(ws, f"E{x}", f'=IF(C{x}="{warn}",COUNTIF(C${first}:C{x},"{warn}"),0)', helper)
+        ws.write(x - 1, 5, short, box(b, font_color=C.GREY))
+    last = first + len(warnings) - 1
+    ws.set_column(4, 4, 7)
+    ws.set_column(5, 5, 36)
+    ws.conditional_format(f"C{first}:C{last}", {"type": "cell", "criteria": "==", "value": f'"{warn}"', "format": F["red"]})
+    ws.conditional_format(f"C{first}:C{last}", {"type": "cell", "criteria": "==", "value": f'"{ok}"', "format": F["grn"]})
+    sn = b.sref("health")
+    b.health_ranges = tuple(f"{sn}!${c}${first}:${c}${last}" for c in ("F", "E", "D"))
+    b.page(ws, landscape=True, area=(0, 0, last, 5))
     b.protect(ws)
 
 
 def build(b):
-    build_bank_data(b)
-    build_bank_report(b)
     build_health(b)

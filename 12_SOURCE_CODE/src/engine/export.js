@@ -1,132 +1,149 @@
-/* Values-only exports for the Import Engine: clipboard TSV and a minimal XLSX (ZIP + SpreadsheetML).
- * Text is always written as inline string, never as formula. */
+/* Values-only exports in the column layout of the sheet "Bankdaten": clipboard TSV, CSV and XLSX.
+ * Text is always written as text, never as a formula. */
 (function (root) {
   "use strict";
+  const Z = typeof module !== "undefined" && module.exports ? require("./xlsx.js") : root.OptiXlsx;
 
   const L = {
     de: {
-      head: ["Datum", "Betrag", "Buchungstext", "Verwendungszweck", "Kategorie", "Steuersatz", "Netto", "Status", "Hinweis", "Zeile"],
-      status: { ok: "OK", review: "Prüfen", error: "Fehler" }, sheet: "Bankdaten", log: "Protokoll",
-      codes: { date_invalid: "Datum ungültig", amount_invalid: "Betrag ungültig", amount_zero: "Betrag ist 0", currency: "Fremdwährung",
-        dup: "mögliche Dublette", reversal: "Storno/Rückbuchung", no_rule: "keine Regel", formula_char: "Formelzeichen entschärft", date_ambiguous: "Datumsformat mehrdeutig" },
+      status: { ok: "OK", review: "Prüfen", error: "Fehler", dup: "Dublette" }, sheet: "Bankdaten", log: "Protokoll", sum: "Kontrolle", decision: ["ausgelassen", "übernommen", "offen"], decisionHead: "Entscheidung", fileHead: "Datei",
+      codes: { csv_quote: "Anführungszeichen nicht geschlossen", csv_multiline: "Zeilenumbruch in Anführungszeichen enthält eine weitere Buchung", csv_columns: "Spaltenzahl passt nicht zur Kopfzeile",
+        date_invalid: "Datum ungültig", amount_invalid: "Betrag ungültig", sign_invalid: "Soll/Haben-Kennzeichen fehlt oder ungültig", sign_conflict: "Vorzeichen widerspricht Soll/Haben", amount_zero: "Betrag ist 0",
+        currency_conflict: "widersprüchliche Währungsangaben", currency_unknown: "Währung unbekannt", currency_ambiguous: "Währungssymbol mehrdeutig – bitte festlegen", currency: "Fremdwährung ohne Wechselkurs", capacity: "Blatt Bankdaten ist voll",
+        dup_id: "Dublette: gleiche Transaktions-ID", dup_ref: "Dublette: gleiche Bankreferenz, Datum und Betrag", dup_repeat: "Dublette: Umsatz wurde schon importiert", id_conflict: "gleiche Transaktions-ID, aber anderer Betrag oder anderes Datum",
+        dup_possible: "mögliche Dublette", converted: "umgerechnet", reversal: "Storno/Rückbuchung", no_rule: "keine Regel", rate_invalid: "Steuersatz der Regel ungültig", formula_char: "Formelzeichen entschärft", date_ambiguous: "Datumsformat mehrdeutig" },
+      control: ["Datei", "gelesen", "OK", "Prüfen", "Fehler", "Dubletten", "Eingänge", "Ausgänge", "Zeilen geprüft", "Übernommen", "Ausgelassen"],
     },
     en: {
-      head: ["Date", "Amount", "Booking text", "Purpose", "Category", "Tax rate", "Net", "Status", "Note", "Line"],
-      status: { ok: "OK", review: "Review", error: "Error" }, sheet: "Bank Data", log: "Log",
-      codes: { date_invalid: "invalid date", amount_invalid: "invalid amount", amount_zero: "amount is 0", currency: "foreign currency",
-        dup: "possible duplicate", reversal: "reversal/chargeback", no_rule: "no rule", formula_char: "formula character neutralised", date_ambiguous: "ambiguous date format" },
+      status: { ok: "OK", review: "Review", error: "Error", dup: "Duplicate" }, sheet: "Bank Data", log: "Log", sum: "Control", decision: ["left out", "taken over", "open"], decisionHead: "Decision", fileHead: "File",
+      codes: { csv_quote: "quotation mark not closed", csv_multiline: "line break inside quotes contains another transaction", csv_columns: "number of columns does not match the header",
+        date_invalid: "invalid date", amount_invalid: "invalid amount", sign_invalid: "debit/credit marker missing or invalid", sign_conflict: "sign contradicts debit/credit marker", amount_zero: "amount is 0",
+        currency_conflict: "contradicting currencies", currency_unknown: "unknown currency", currency_ambiguous: "ambiguous currency symbol – please decide", currency: "foreign currency without exchange rate", capacity: "Bank Data sheet is full",
+        dup_id: "duplicate: same transaction ID", dup_ref: "duplicate: same bank reference, date and amount", dup_repeat: "duplicate: transaction was imported before", id_conflict: "same transaction ID but different amount or date",
+        dup_possible: "possible duplicate", converted: "converted", reversal: "reversal/chargeback", no_rule: "no rule", rate_invalid: "tax rate of the rule is invalid", formula_char: "formula character neutralised", date_ambiguous: "ambiguous date format" },
+      control: ["File", "read", "OK", "Review", "Error", "Duplicates", "Money in", "Money out", "Lines checked", "Taken over", "Left out"],
     },
   };
 
-  const note = (row, t) => {
-    let s = row.codes.map((c) => t.codes[c]).join("; ");
-    if (row.pairLine) s += " (→ " + row.pairLine + ")";
-    if (row.rawDate !== undefined) s += " [" + row.rawDate + "]";
-    if (row.rawAmount !== undefined) s += " [" + row.rawAmount + "]";
-    return s;
-  };
-
-  /* Status values that may be transferred into the workbook: errors are excluded. */
-  const usableRows = (res, includeDup) => res.rows.filter((r) => r.status !== "error" && (includeDup || !r.dup));
-
-  function toTSV(res, lang, includeDup, decimalSep) {
-    const t = L[lang] || L.de;
-    const comma = decimalSep ? decimalSep === "," : lang !== "en";
-    const num = (c) => { if (c === null) return ""; const s = (c / 100).toFixed(2); return comma ? s.replace(".", ",") : s; };
-    const date = (d) => d; /* ISO dates are read as dates in every Excel locale */
-    const txt = (s) => { const v = s.replace(/[\t\r\n]+/g, " "); return /^[=+\-@"]/.test(v) ? "· " + v : v; };
-    const rate = (r) => (r === null ? "" : (comma ? String(Math.round(r * 1000) / 10).replace(".", ",") : String(Math.round(r * 1000) / 10)) + " %");
-    return usableRows(res, includeDup).map((r) => [date(r.date), num(r.cents), txt(r.text), txt(r.purpose), txt(r.cat), rate(r.rate), num(r.net),
-      t.status[r.status], txt(note(r, t))].join("\t")).join("\r\n");
+  /* A leading formula character would be executed by spreadsheet programs when pasted */
+  function safeText(s) {
+    const v = String(s === null || s === undefined ? "" : s).replace(/[\t\r\n]+/g, " ");
+    return /^\s*[=+\-@]/.test(v) ? "· " + v.trim() : v;
   }
 
-  const esc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/gu, "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const COL = "ABCDEFGHIJ";
-  const serial = (d) => (Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000;
+  function note(row, t) {
+    let s = row.codes.map((c) => t.codes[c] || c).join("; ");
+    if (row.orig !== null && row.orig !== undefined) s += ` (${row.cur} ${(row.orig / 100).toFixed(2)})`;
+    if (row.pairLine) s += " (→ " + row.pairLine + ")";
+    for (const k of ["rawDate", "rawAmount", "raw"]) if (row[k] !== undefined) s += " [" + row[k] + "]";
+    return s;
+  }
+
+  function valueOf(r, key, t, cur) {
+    switch (key) {
+      case "date": return r.date ? { date: r.date } : safeText(r.rawDate);
+      case "amt": return r.cents === null ? safeText(r.rawAmount) : r.cents / 100;
+      case "text": case "purpose": case "cat": case "account": case "e2e": return safeText(r[key]);
+      case "rate": return r.rate;
+      case "net": return r.net === null ? null : r.net / 100;
+      case "status": return t.status[r.status];
+      case "note": return safeText(note(r, t));
+      case "line": return r.line;
+      case "txid": return safeText(r.id);
+      case "bankref": return safeText(r.ref);
+      case "cur": return r.orig === null || r.orig === undefined ? r.cur || cur : cur;
+      default: return "";                       // assignment, document and reference are filled by the takeover
+    }
+  }
+
+  function lineOf(r, schema, t, cur, comma) {
+    return schema.bank.map((c) => {
+      const v = valueOf(r, c.key, t, cur);
+      if (v === null || v === undefined || v === "") return "";
+      if (typeof v === "object") return v.date;                    // ISO dates are read as dates in every Excel locale
+      if (typeof v !== "number") return v;
+      if (c.key === "line") return String(v);
+      const x = c.key === "rate" ? Math.round(v * 1e6) / 1e4 + "%" : v.toFixed(2);
+      return comma ? x.replace(".", ",") : x;
+    });
+  }
+
+  const isComma = (decimal, lang) => (decimal || (lang === "en" ? "." : ",")) === ",";
+
+  function toTSV(rows, schema, lang, decimal, cur) {
+    return rows.map((r) => lineOf(r, schema, L[lang], cur, isComma(decimal, lang)).map((x) => (x[0] === '"' ? "· " + x : x)).join("\t")).join("\r\n");
+  }
+
+  function toCSV(rows, schema, lang, decimal, cur) {
+    const comma = isComma(decimal, lang), sep = comma ? ";" : ",", enc = new TextEncoder();
+    const q = (x) => (x.indexOf('"') >= 0 || x.indexOf(sep) >= 0 ? '"' + x.replace(/"/g, '""') + '"' : x);
+    const parts = [enc.encode("\ufeff" + schema.bank.map((c) => q(c[lang])).join(sep) + "\r\n")];
+    let buf = "";
+    for (const r of rows) {
+      buf += lineOf(r, schema, L[lang], cur, comma).map(q).join(sep) + "\r\n";
+      if (buf.length > 1 << 20) { parts.push(enc.encode(buf)); buf = ""; }
+    }
+    parts.push(enc.encode(buf));
+    return Z.join(parts);
+  }
 
   /* Styles: 0 default, 1 header, 2 date, 3 money, 4 percent */
-  function sheetXML(head, rows, widths) {
-    const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
-      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>',
-      "<cols>", widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join(""), "</cols><sheetData>",
-      '<row r="1">', head.map((h, i) => `<c r="${COL[i]}1" t="inlineStr" s="1"><is><t>${esc(h)}</t></is></c>`).join(""), "</row>"];
-    let n = 1;
+  const STYLE = { date: 2, amt: 3, net: 3, rate: 4 };
+  function* sheetXml(heads, widths, rows) {
+    const letters = heads.map((_, i) => Z.colName(i + 1));
+    yield '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+      widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + '</cols><sheetData><row r="1">' +
+      heads.map((h, i) => Z.cellXml(letters[i] + "1", { v: h }, 1)).join("") + "</row>";
+    let n = 1, buf = "";
     for (const cells of rows) {
       n++;
-      let x = `<row r="${n}">`;
+      buf += `<row r="${n}">`;
       for (let i = 0; i < cells.length; i++) {
         const c = cells[i];
-        if (c === null || c === "") continue;
-        const ref = COL[i] + n;
-        if (typeof c === "string") x += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(c.slice(0, 32000))}</t></is></c>`;
-        else x += `<c r="${ref}"${c.s ? ` s="${c.s}"` : ""}><v>${c.v}</v></c>`;
+        if (c.v !== null && c.v !== undefined && c.v !== "") buf += Z.cellXml(letters[i] + n, c, c.s && typeof c.v !== "string" ? c.s : null);
       }
-      out.push(x + "</row>");
+      buf += "</row>";
+      if (buf.length > 1 << 20) { yield buf; buf = ""; }
     }
-    out.push("</sheetData>", rows.length ? `<autoFilter ref="A1:${COL[head.length - 1]}${n}"/>` : "", "</worksheet>");
-    return out.join("");
+    yield buf + "</sheetData>" + (n > 1 ? `<autoFilter ref="A1:${letters[letters.length - 1]}${n}"/>` : "") + "</worksheet>";
   }
 
-  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-
-  async function deflate(bytes) {
-    if (typeof CompressionStream === "undefined") return null;
-    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  }
-
-  async function zip(files) {
-    const enc = new TextEncoder(), parts = [], central = [];
-    let off = 0;
-    const header = (size, fill) => { const b = new Uint8Array(size), d = new DataView(b.buffer); fill((o, v) => d.setUint16(o, v, true), (o, v) => d.setUint32(o, v, true)); return b; };
-    for (const [name, text] of files) {
-      const nb = enc.encode(name), raw = enc.encode(text), comp = await deflate(raw);
-      const data = comp || raw, method = comp ? 8 : 0, crc = crc32(raw);
-      parts.push(header(30, (s, l) => { l(0, 0x04034b50); s(4, 20); s(8, method); s(12, 0x21); l(14, crc); l(18, data.length); l(22, raw.length); s(26, nb.length); }), nb, data);
-      central.push(header(46, (s, l) => { l(0, 0x02014b50); s(4, 20); s(6, 20); s(10, method); s(14, 0x21); l(16, crc); l(20, data.length); l(24, raw.length); s(28, nb.length); l(42, off); }), nb);
-      off += 30 + nb.length + data.length;
-    }
-    const csize = central.reduce((a, b) => a + b.length, 0);
-    const end = header(22, (s, l) => { l(0, 0x06054b50); s(8, files.length); s(10, files.length); l(12, csize); l(16, off); });
-    const all = [...parts, ...central, end];
-    const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
-    let p = 0;
-    for (const a of all) { out.set(a, p); p += a.length; }
-    return out;
-  }
-
-  async function toXLSX(res, lang, includeDup) {
-    const t = L[lang] || L.de;
-    const money = (c) => (c === null ? null : { v: c / 100, s: 3 });
-    const cellsOf = (r) => [r.date ? { v: serial(r.date), s: 2 } : (r.rawDate || ""), r.cents === null ? (r.rawAmount || "") : money(r.cents),
-      r.text, r.purpose, r.cat, r.rate === null ? null : { v: r.rate, s: 4 }, money(r.net), t.status[r.status], note(r, t), { v: r.line }];
-    /* sheet 1 is what may be transferred; the log keeps every finding, errors included */
-    const rows = usableRows(res, includeDup !== false).map(cellsOf);
-    const logRows = res.rows.filter((r) => r.status !== "ok").map(cellsOf);
-    const widths = [12, 14, 34, 44, 20, 11, 14, 10, 40, 8];
-    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-    const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const ct = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
-    const files = [
-      ["[Content_Types].xml", head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
-        `<Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>` +
-        [1, 2].map((i) => `<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="${ct}worksheet+xml"/>`).join("") + "</Types>"],
-      ["_rels/.rels", head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-      ["xl/workbook.xml", head + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${rel}"><sheets><sheet name="${t.sheet}" sheetId="1" r:id="rId1"/><sheet name="${t.log}" sheetId="2" r:id="rId2"/></sheets></workbook>`],
-      ["xl/_rels/workbook.xml.rels", head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        [1, 2].map((i) => `<Relationship Id="rId${i}" Type="${rel}/worksheet" Target="worksheets/sheet${i}.xml"/>`).join("") + `<Relationship Id="rId3" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
-      ["xl/styles.xml", head + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="' + (lang === "en" ? "yyyy-mm-dd" : "dd.mm.yyyy") + '"/><numFmt numFmtId="165" formatCode="#,##0.00;[Red]-#,##0.00"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts>' +
-        '<fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2545"/></patternFill></fill></fills>' +
+  async function toXLSX(rows, log, summary, schema, lang, cur) {
+    const t = L[lang], LIMIT = 1048575;
+    const cellsOf = function* (list, extra) {
+      for (const r of list) {
+        const a = schema.bank.map((c) => ({ v: valueOf(r, c.key, t, cur), s: STYLE[c.key] || 0 }));
+        if (extra) a.push({ v: t.decision[r.take] }, { v: summary.files[r.file] ? safeText(summary.files[r.file].name) : "" });
+        yield a;
+      }
+    };
+    const heads = schema.bank.map((c) => c[lang]), widths = schema.bank.map((c) => c.width), sheets = [];
+    /* more rows than one sheet can hold are split over several sheets, never cut off */
+    for (let i = 0, k = 1; i === 0 || i < rows.length; i += LIMIT, k++) sheets.push([t.sheet + (k > 1 ? " " + k : ""), heads, widths, cellsOf(rows.slice(i, i + LIMIT), false)]);
+    for (let i = 0, k = 1; i === 0 || i < log.length; i += LIMIT, k++) sheets.push([t.log + (k > 1 ? " " + k : ""), [...heads, t.decisionHead, t.fileHead], [...widths, 14, 30], cellsOf(log.slice(i, i + LIMIT), true)]);
+    const line = (list) => list.map((v, j) => ({ v, s: j === 6 || j === 7 ? 3 : 0 }));
+    const control = summary.files.map((f) => { const x = f.totals; return line([safeText(f.name), x.read, x.ok, x.review, x.error, x.dup, x.income / 100, x.expense / 100, f.format !== "csv" ? "–" : f.lineCheck ? "OK" : "!"]); });
+    control.push(line(["Σ", summary.read, summary.ok, summary.review, summary.error, summary.dup, summary.income / 100, summary.expense / 100, "", summary.taken, summary.skipped]));
+    sheets.push([t.sum, t.control, [34, 10, 10, 10, 10, 12, 16, 16, 14, 14, 14], control]);
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", pkg = "http://schemas.openxmlformats.org/package/2006/";
+    const ct = "application/vnd.openxmlformats-officedocument.spreadsheetml.", nf = lang === "en" ? "yyyy-mm-dd" : "dd.mm.yyyy";
+    const each = (fn) => sheets.map((s, i) => fn(i + 1, s)).join("");
+    return Z.writeZip([
+      ["[Content_Types].xml", head + `<Types xmlns="${pkg}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>` + each((i) => `<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="${ct}worksheet+xml"/>`) + "</Types>"],
+      ["_rels/.rels", head + `<Relationships xmlns="${pkg}relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", head + `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>` + each((i, s) => `<sheet name="${Z.esc(s[0])}" sheetId="${i}" r:id="rId${i}"/>`) + "</sheets></workbook>"],
+      ["xl/_rels/workbook.xml.rels", head + `<Relationships xmlns="${pkg}relationships">` + each((i) => `<Relationship Id="rId${i}" Type="${rel}/worksheet" Target="worksheets/sheet${i}.xml"/>`) + `<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml", head + `<styleSheet xmlns="${main}"><numFmts count="3"><numFmt numFmtId="164" formatCode="${nf}"/><numFmt numFmtId="165" formatCode="#,##0.00;[Red]-#,##0.00"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts>` +
+        '<fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2545"/></patternFill></fill></fills>' +
         '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/><xf xfId="0" numFmtId="165" applyNumberFormat="1"/><xf xfId="0" numFmtId="166" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-      ["xl/worksheets/sheet1.xml", sheetXML(t.head, rows, widths)],
-      ["xl/worksheets/sheet2.xml", sheetXML(t.head, logRows, widths)],
-    ];
-    return zip(files);
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s[1], s[2], s[3])]),
+    ]);
   }
 
-  const X = { toTSV, toXLSX, usableRows, labels: L, note };
+  const X = { labels: L, note, safeText, toTSV, toCSV, toXLSX };
   if (typeof module !== "undefined" && module.exports) module.exports = X;
   else root.OptivanceExport = X;
 })(typeof self !== "undefined" ? self : this);

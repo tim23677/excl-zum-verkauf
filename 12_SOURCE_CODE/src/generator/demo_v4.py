@@ -104,21 +104,51 @@ def bank_rows(fmt_key="de"):
 
 
 def bank_data_rows(ds, lang):
-    """Value rows for the V5 bank data sheet: the last 120 demo ledger entries as a bank account would show them."""
-    note = "mögliche Dublette" if lang == "de" else "possible duplicate"
-    rows = []
-    for sign, src in ((1, ds["income"]), (-1, ds["expense"])):
-        for r in src:
-            if not r.get("date") or r.get("net") in (None, ""):
-                continue
-            net = float(r["net"])
-            rate = float(r.get("rate") or 0)
-            rows.append({"date": r["date"], "amt": sign * round(net * (1 + rate) + 1e-9, 2), "text": str(r.get("desc") or r.get("cat") or ""),
-                         "purpose": str(r.get("id") or ""), "cat": r.get("cat") or "", "rate": rate, "net": net})
-    rows = sorted(rows, key=lambda x: (x["date"], x["purpose"]))[-120:]
-    if rows:
-        rows.append(dict(rows[-1], note=note))
-    return rows
+    """Bank sheet of the demo: built from the booked payments, income, expenses and cash movements, so the reconciliation matches.
+
+    Adds the shared bank reference to the ledger rows (as the Import Assistant does) and two rows that are still open."""
+    import v6
+    ix = 0 if lang == "de" else 1
+    acc = ("Geschäftskonto", "Business account")[ix]
+    name = {k: v[ix] for k, v in v6.ASSIGN.items()}
+    since = D(2026, 1, 1)
+    out, invoices = [], {r["id"]: r for r in ds["invoices"]}
+
+    def add(d, amt, text, purpose, kind, doc, src, key, cat="", rate=None, net=None):
+        if d is None or d < since or d > ds["asof"] or not amt:
+            return
+        ref = f"{v6.IMPORT_PREFIX}D{len(out) + 1:05d}"
+        src[key] = ref
+        out.append({"date": d, "amt": round(amt, 2), "text": text, "purpose": purpose, "cat": cat, "rate": rate, "net": net, "status": "OK", "account": acc,
+                    "cur": ds["currency"], "assign": name[kind], "doc": doc, "ref": ref})
+
+    def gross(r):
+        return float(r["net"]) + _r2(float(r["net"]) * float(r.get("rate") or 0))
+
+    for p in ds["payments"]:
+        sign = 1 if p["type"] in ("Zahlung", "Payment") else -1 if p["type"] in ("Rückerstattung", "Refund") else 0
+        cust = invoices.get(p["inv"], {}).get("cust", "")
+        add(p["date"], sign * p["amt"], cust, p["inv"], "pay", p["inv"], p, "bank")
+    for r in ds["income"]:
+        add(r["date"], gross(r), r.get("cust") or r["desc"], r["desc"], "inc", r["id"], r, "bank", r["cat"], r["rate"], r["net"])
+    for r in ds["expense"]:
+        add(r.get("paid"), -gross(r), r.get("supp") or r["desc"], r["desc"], "exp", r["id"], r, "bank", r["cat"], r["rate"], r["net"])
+    for r in ds.get("cashm", []):
+        add(r["date"], r["amt"], r["desc"], r["kind"], "cash", r["id"], r, "bank")
+    for d, amt, text, purpose in ((D(2026, 9, 28), 238.0, ("Unbekannter Einzahler", "Unknown payer")[ix], ("Danke", "Thank you")[ix]),
+                                  (D(2026, 9, 29), -59.5, ("Kartenzahlung 4711", "Card payment 4711")[ix], ("ohne Beleg", "no receipt")[ix])):
+        out.append({"date": d, "amt": amt, "text": text, "purpose": purpose, "status": ("Prüfen", "Review")[ix], "note": ("keine Regel", "no rule")[ix], "account": acc,
+                    "cur": ds["currency"], "assign": name["open"], "ref": f"{v6.IMPORT_PREFIX}D{len(out) + 1:05d}"})
+    out.sort(key=lambda x: (x["date"], x["ref"]))
+    for i, r in enumerate(out, 2):
+        r["line"] = i
+    ds.setdefault("v4", {})["accounts"] = [acc]
+    return out
+
+
+def _r2(x):
+    from decimal import ROUND_HALF_UP, Decimal
+    return float(Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def pro_data(ds, lang):
@@ -140,7 +170,8 @@ def pro_data(ds, lang):
              "lines": [{"desc": "Beratung" if de else "Consulting", "qty": 12.0, "price": 95.0, "rate": top},
                        {"desc": "Schulung" if de else "Training", "qty": 2.0, "price": 450.0, "rate": top},
                        {"desc": "Fachbuch" if de else "Textbook", "qty": 3.0, "price": 24.9, "rate": ds["rates"][1]}]}
-    return {"bank": bank_rows("de"), "bdata": bank_data_rows(ds, lang), "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
+    bdata = bank_data_rows(ds, lang)
+    return {"accounts": ds.get("v4", {}).get("accounts", []), "bank": bank_rows("de"), "bdata": bdata, "bank_cfg": dict(BANK_FORMATS["de"]), "rules": rules,
             "dun_cfg": {"t": [7, 21, 35]}, "res_cfg": {"rate": 0.25, "held": 3000.0},
             "close_cfg": {"month": 3, "checks": [True, True, False, False]}, "quote_cfg": quote}
 

@@ -1,4 +1,4 @@
-"""Datasets for Business Control Pro V2: empty (blank) and invented demo data (DE/EN).
+"""Datasets for Business Control Pro: empty (blank) and invented demo data (DE/EN).
 Demo data is fictitious. Names are invented; no real persons or companies are meant."""
 import datetime as dt
 import random
@@ -22,7 +22,7 @@ def base(lang, mode):
                     else ["Cost of goods", "Materials", "Rent", "Payroll", "Marketing", "Software", "Insurance", "Vehicle", "Office", "Fees", "Other"]),
         "rates": [0.0, 0.07, 0.19] if de else [0.0, 0.05, 0.0825],
         "methods": ["Überweisung", "Lastschrift", "Karte", "PayPal", "Bar"] if de else ["Bank transfer", "Direct debit", "Card", "PayPal", "Cash"],
-        "income": [], "expense": [],
+        "income": [], "expense": [], "cashm": [],
         "ult": {}, "customers": [], "suppliers": [], "invoices": [], "payments": [], "budget": [], "projects": [], "items": [], "moves": [], "calc": [],
     }
     return ds
@@ -55,13 +55,16 @@ def demo_basic(ds, lang, seed=7):
     return ds
 
 
-def make(lang, tier, mode, seed=7):
+def make(lang, tier, mode, seed=7, scale=1.0, supplier_of=None):
+    """scale and supplier_of adapt the demo to an industry before anything is derived from it (budget, bank rows)."""
     ds = base(lang, mode)
     if mode == "demo":
         demo_basic(ds, lang, seed)
+        for r in ds["income"] + ds["expense"]:
+            r["net"] = round(r["net"] * scale, 2)
         if tier in ("pro", "ultimate"):
             import demo_pro
-            demo_pro.extend(ds, lang, tier, seed)
+            demo_pro.extend(ds, lang, tier, seed, supplier_of or demo_pro.SUPPLIER_OF)
         if tier == "lite":
             # V3: Lite-Demo bewusst klein (3 Monate), damit sie sich klar von Basic unterscheidet
             keep = lambda r: r["date"] >= D(2026, 7, 1)

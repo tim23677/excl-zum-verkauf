@@ -1,4 +1,4 @@
-"""Core (Basic) modules of Business Control Pro V2: Settings, Start, ledgers, analysis, dashboard, data quality.
+"""Core (Basic) modules of Business Control Pro: Settings, Start, ledgers, analysis, dashboard, data quality.
 
 Design rules
 - All amounts of the ledgers live in native Excel tables (no fixed row limits for the data itself).
@@ -46,14 +46,19 @@ def cash_in(b, s, e):
     x = f"SUMIFS({inc.c('gross')},{crit(inc, 'date', s, e)})"
     if b.pro:
         pay = b.TT["tblPay"]
-        x += f"+SUMIFS({pay.c('cash')},{crit(pay, 'date', s, e)})"
+        csh = b.TT["tblCash"]
+        x += f"+SUMIFS({pay.c('cash')},{crit(pay, 'date', s, e)})+SUMIFS({csh.c('eff')},{crit(csh, 'date', s, e)},{csh.c('eff')},\">0\")"
     return x
 
 
 def cash_out(b, s, e):
     exp = b.TT["tblExp"]
     key = "paid" if b.pro else "date"
-    return f"SUMIFS({exp.c('gross')},{crit(exp, key, s, e)})"
+    x = f"SUMIFS({exp.c('gross')},{crit(exp, key, s, e)})"
+    if b.pro:
+        csh = b.TT["tblCash"]
+        x += f"-SUMIFS({csh.c('eff')},{crit(csh, 'date', s, e)},{csh.c('eff')},\"<0\")"
+    return x
 
 
 def cash_net(b, s, e):
@@ -80,11 +85,6 @@ def build_schema(b):
                     "error_message": bb.L("Diese ID gibt es bereits.", "This ID already exists.")}
         return _dv
 
-    def _unused_dv_id(name):
-        return lambda bb, T: {"validate": "custom", "value": f"=COUNTIF({T.c('id')},{T.a1('id')})=1",
-                              "error_type": "warning", "error_title": bb.L("Doppelte ID", "Duplicate ID"),
-                              "error_message": bb.L("Diese ID gibt es bereits.", "This ID already exists.")}
-
     def dv_amt(bb, T):
         return bb.dv_dec(-1e9, 1e9)
 
@@ -96,6 +96,11 @@ def build_schema(b):
     TT["tblCatExp"] = Table(b, "tblCatExp", "set", [Col("cat", "Ausgabekategorie", "Expense category", "text", 30)], left=2, top=15)
     TT["tblRate"] = Table(b, "tblRate", "set", [Col("rate", "Steuersatz", "Tax rate", "pct", 14, dv=dvp)], left=4, top=15)
     TT["tblMethod"] = Table(b, "tblMethod", "set", [Col("m", "Zahlungsart", "Payment method", "text", 22)], left=6, top=15)
+
+    def vat_formula(T):
+        """Tax = receipt gross - net when the gross amount is given (keeps bank and ledger equal to the cent), else net x rate."""
+        plain = f'ROUND(N({T.r("net")})*N({T.r("rate")}),2)'
+        return "=" + plain if b.lite else f'=IF(ISNUMBER({T.r("gin")}),ROUND({T.r("gin")}-N({T.r("net")}),2),{plain})'
 
     def lst(name):
         return lambda bb, T: bb.dv_list(name)
@@ -110,10 +115,12 @@ def build_schema(b):
             f'IF(NOT(ISNUMBER({r("date")})),"{b.t("q_nodate")}; ",IF(OR({r("date")}<DATE(2000,1,1),{r("date")}>DATE(2100,12,31)),"{b.t("q_baddate")}; ",""))',
             f'IF({r("cat")}="","{b.t("q_nocat")}; ",IF(COUNTIF(lst_CatInc,{r("cat")})=0,"{b.t("q_unkcat")}; ",""))',
             msg(b, f'NOT(ISNUMBER({r("net")}))', "q_nonet"),
-            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>1),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
+            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>BC_MaxRate),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
             msg(b, f'AND(ISNUMBER({r("net")}),{r("net")}<0)', "q_negval"),
             msg(b, f'NOT(_xlfn.ISFORMULA({r("vat")}))', "q_formula"),
         ]
+        if not b.lite:
+            parts.append(msg(b, f'AND(ISNUMBER({r("gin")}),ABS(N({r("gin")})-N({r("net")})*(1+N({r("rate")})))>0.02)', "q_grossdiff"))
         if b.pro:
             parts.append(msg(b, f'AND({r("cust")}<>"",COUNTIF(lst_Cust,{r("cust")})=0)', "q_unkparty"))
             parts.append(msg(b, f'AND({r("ref")}<>"",COUNTIF({b.TT["tblInv"].c("id")},{r("ref")})>0)', "q_dblinv"))
@@ -133,10 +140,12 @@ def build_schema(b):
         cols.append(Col("proj", "Projekt", "Project", "text", 18, dv=lst("lst_Proj")))
     cols += [
         Col("net", "Netto", "Net", "money", 14, dv=dv_amt),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_pct()),
-        Col("vat", "MwSt", "VAT", "c_money", 13, f=lambda T: f'=ROUND(N({T.r("net")})*N({T.r("rate")}),2)'),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_rate()),
+        *([] if b.lite else [Col("gin", "Brutto lt. Beleg (optional)", "Gross per receipt (optional)", "money", 15, dv=dv_amt)]),
+        Col("vat", "MwSt", "VAT", "c_money", 13, f=vat_formula),
         Col("gross", "Brutto", "Gross", "c_money", 14, f=lambda T: f'=N({T.r("net")})+N({T.r("vat")})'),
         Col("ref", "Referenz", "Reference", "text", 16),
+        *([Col("bank", "Bankreferenz", "Bank reference", "text", 16)] if b.pro else []),
         Col("chk", "Prüfung", "Check", "c_text", 38, f=inc_check),
     ]
     TT["tblInc"] = Table(b, "tblInc", "inc", cols)
@@ -151,10 +160,12 @@ def build_schema(b):
             f'IF(NOT(ISNUMBER({r("date")})),"{b.t("q_nodate")}; ",IF(OR({r("date")}<DATE(2000,1,1),{r("date")}>DATE(2100,12,31)),"{b.t("q_baddate")}; ",""))',
             f'IF({r("cat")}="","{b.t("q_nocat")}; ",IF(COUNTIF(lst_CatExp,{r("cat")})=0,"{b.t("q_unkcat")}; ",""))',
             msg(b, f'NOT(ISNUMBER({r("net")}))', "q_nonet"),
-            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>1),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
+            f'IF(NOT(ISNUMBER({r("rate")})),"{b.t("q_norate")}; ",IF(OR({r("rate")}<0,{r("rate")}>BC_MaxRate),"{b.t("q_badrate")}; ",IF(COUNTIF(lst_Rate,{r("rate")})=0,"{b.t("q_unkrate")}; ","")))',
             msg(b, f'AND(ISNUMBER({r("net")}),{r("net")}<0)', "q_negval"),
             msg(b, f'NOT(_xlfn.ISFORMULA({r("vat")}))', "q_formula"),
         ]
+        if not b.lite:
+            parts.append(msg(b, f'AND(ISNUMBER({r("gin")}),ABS(N({r("gin")})-N({r("net")})*(1+N({r("rate")})))>0.02)', "q_grossdiff"))
         if b.pro:
             parts.append(msg(b, f'AND({r("supp")}<>"",COUNTIF(lst_Supp,{r("supp")})=0)', "q_unkparty"))
             parts.append(msg(b, f'AND(ISNUMBER({r("paid")}),ISNUMBER({r("date")}),{r("paid")}<{r("date")})', "q_prebill"))
@@ -172,8 +183,9 @@ def build_schema(b):
         cols.append(Col("supp", "Lieferant", "Supplier", "text", 24, dv=lst("lst_Supp")))
     cols += [
         Col("net", "Netto", "Net", "money", 14, dv=dv_amt),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_pct()),
-        Col("vat", "Vorsteuer", "Input VAT", "c_money", 13, f=lambda T: f'=ROUND(N({T.r("net")})*N({T.r("rate")}),2)'),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 10, dv=lambda bb, T: bb.dv_rate()),
+        *([] if b.lite else [Col("gin", "Brutto lt. Beleg (optional)", "Gross per receipt (optional)", "money", 15, dv=dv_amt)]),
+        Col("vat", "Vorsteuer", "Input VAT", "c_money", 13, f=vat_formula),
         Col("gross", "Brutto", "Gross", "c_money", 14, f=lambda T: f'=N({T.r("net")})+N({T.r("vat")})'),
         Col("ref", "Referenz", "Reference", "text", 16),
     ]
@@ -181,6 +193,7 @@ def build_schema(b):
         cols += [
             Col("due", "Fällig am", "Due date", "date", 12, dv=dvd),
             Col("paid", "Bezahlt am", "Paid on", "date", 12, dv=dvd),
+            Col("bank", "Bankreferenz", "Bank reference", "text", 16),
         ]
     if b.ult:
         cols.append(Col("proj", "Projekt", "Project", "text", 18, dv=lst("lst_Proj")))
@@ -228,7 +241,7 @@ def build_settings(b, sheet_order):
     rows = [
         ("company", b.L("Firmenname", "Company name"), ds["company"], inp),
         ("currency", b.L("Währungscode (nur Anzeige – keine Umrechnung)", "Currency code (display only – no conversion)"), ds["currency"], inp),
-        ("year", b.L("Berichtsjahr (Geschäftsjahr = Kalenderjahr)", "Reporting year (fiscal year = calendar year)"), ds["year"], inp_i),
+        ("year", b.L("Berichtsjahr (Jahr, in dem das Geschäftsjahr beginnt)", "Reporting year (year in which the fiscal year starts)"), ds["year"], inp_i),
         ("asof", b.L("Stichtag (leer = heutiges Datum)", "As-of date (empty = today)"), ds.get("asof"), inp_d),
         ("terms", b.L("Standard-Zahlungsziel (Tage)", "Default payment terms (days)"), ds["terms"], inp_i),
         ("open", b.L("Kassen-/Bankbestand zum Anfangsdatum", "Cash/bank balance at opening date"), ds["open_cash"], inp_m),
@@ -263,12 +276,22 @@ def build_settings(b, sheet_order):
     b.define_name("BC_Terms", f"={sn}!$B$9")
     b.define_name("BC_Open", f"={sn}!$B$10")
     b.define_name("BC_OpenDate", f"={sn}!$B$11")
-    b.define_name("BC_FYStart", "=DATE(BC_Year,1,1)")
-    b.define_name("BC_FYEnd", "=DATE(BC_Year,12,31)")
+    b.define_name("BC_FYStart", "=DATE(BC_Year,BC_FYM,1)")
+    b.define_name("BC_FYEnd", "=EDATE(BC_FYStart,12)-1")
     b.define_name("BC_YTD", "=IF(BC_AsOf<BC_FYStart,BC_FYStart-1,MIN(BC_AsOf,BC_FYEnd))")
-    b.define_name("BC_Months", "=IF(BC_AsOf<BC_FYStart,0,IF(BC_AsOf>BC_FYEnd,12,MONTH(BC_AsOf)))")
-    b.define_name("BC_PYStart", "=DATE(BC_Year-1,1,1)")
-    b.define_name("BC_PYEnd", "=DATE(BC_Year-1,12,31)")
+    b.define_name("BC_Months", "=IF(BC_AsOf<BC_FYStart,0,IF(BC_AsOf>BC_FYEnd,12,(YEAR(BC_AsOf)-YEAR(BC_FYStart))*12+MONTH(BC_AsOf)-MONTH(BC_FYStart)+1))")
+    b.define_name("BC_PYStart", "=EDATE(BC_FYStart,-12)")
+    b.define_name("BC_PYEnd", "=BC_FYStart-1")
+
+    # V6: fiscal year and tax-rate limit
+    ws.write(4, 2, b.L("Geschäftsjahr beginnt im Monat (1–12)", "Fiscal year starts in month (1–12)"), b.F["lab"])
+    ws.write_number(4, 4, ds.get("fym", 1), inp_i)
+    ws.data_validation(4, 4, 4, 4, {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 12, "error_message": "1–12"})
+    ws.write(5, 2, b.L("Höchster zulässiger Steuersatz", "Highest permitted tax rate"), b.F["lab"])
+    ws.write_number(5, 4, ds.get("max_rate", C.MAX_TAX_RATE), b.f(bg_color=C.PALE_YEL, border=1, border_color=C.MID, locked=False, align="left", num_format="0%"))
+    ws.data_validation(5, 4, 5, 4, b.dv_pct())
+    b.define_name("BC_FYM", f"=IF(AND(ISNUMBER({sn}!$E$5),{sn}!$E$5>=1,{sn}!$E$5<=12),INT({sn}!$E$5),1)")
+    b.define_name("BC_MaxRate", f"=IF(AND(ISNUMBER({sn}!$E$6),{sn}!$E$6>=0,{sn}!$E$6<=1),{sn}!$E$6,{C.MAX_TAX_RATE})")
 
     # computed info
     ws.write(11, 0, b.L("Hinweis", "Note"), b.F["lab"])
@@ -330,7 +353,6 @@ def build_analysis(b):
     ws.set_row(4, 32)
     for j, h in enumerate(heads):
         ws.write(4, j, h, th)
-    mm = b.months()
     money = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
     txt = b.f(border=1, border_color=C.MID, bg_color=C.LIGHT)
     # opening cash at FY start (computed row, shown above table)
@@ -340,8 +362,8 @@ def build_analysis(b):
     for m in range(1, 13):
         r = 4 + m  # 0-based row index of the month row
         xl = r + 1
-        s, e = f"DATE(BC_Year,{m},1)", f"EOMONTH(DATE(BC_Year,{m},1),0)"
-        ws.write(r, 0, f"{mm[m - 1]}", txt)
+        s, e = f"EDATE(BC_FYStart,{m - 1})", f"(EDATE(BC_FYStart,{m})-1)"
+        b.wf(ws, f"A{xl}", "=" + b.month_name(m), txt)
         b.wf(ws, f"B{xl}", f"={revenue(b, s, e)}", money, reg=f"m{m}_rev")
         b.wf(ws, f"C{xl}", f"={expenses(b, s, e)}", money, reg=f"m{m}_exp")
         b.wf(ws, f"D{xl}", f"=B{xl}-C{xl}", money, reg=f"m{m}_sur")
@@ -375,7 +397,7 @@ def build_analysis(b):
             r = 22 + i
             xl = r + 1
             b.wf(ws, f"A{xl}", f"=BC_Year-{4 - i}", b.f(border=1, border_color=C.MID, bg_color=C.LIGHT, num_format="0", align="left"))
-            s, e = f"DATE(A{xl},1,1)", f"DATE(A{xl},12,31)"
+            s, e = f"DATE(A{xl},BC_FYM,1)", f"(DATE(A{xl}+1,BC_FYM,1)-1)"
             b.wf(ws, f"B{xl}", f"={revenue(b, s, e)}", money, reg=f"y{i}_rev")
             b.wf(ws, f"C{xl}", f"={expenses(b, s, e)}", money, reg=f"y{i}_exp")
             b.wf(ws, f"D{xl}", f"=B{xl}-C{xl}", money, reg=f"y{i}_sur")
@@ -441,76 +463,6 @@ def build_analysis(b):
     return ws
 
 
-# =============================================================== dashboard
-def build_dashboard(b):
-    ws = b.add_sheet("dash", C.EMERALD)
-    b.banner(ws, 12, b.L("Dashboard", "Dashboard"), b.L("Alle Kennzahlen mit Zeitraum. Werte sind Formeln – Eingaben erfolgen auf den Datenblättern.",
-                                                     "All KPIs with their period. Values are formulas – enter data on the ledger sheets."))
-    b.nav(ws, 2, ["start", "inc", "exp", "ana", "dq", "set"])
-    ws.set_column(0, 11, 14)
-    # info line
-    info = b.f(font_size=9, font_color=C.GREY, italic=True)
-    b.wf(ws, "A4", f'="{b.L("Berichtsjahr", "Reporting year")} "&BC_Year&"  ·  {b.L("Stichtag", "As-of date")} "&{b.dtx("BC_AsOf")}&"  ·  {b.L("Währung", "Currency")} "&BC_Cur&" ({b.L("nur Anzeige, keine Umrechnung", "display only, no conversion")})"', info)
-    # cards
-    K = lambda s, e: (s, e)
-    FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
-    S = lambda de, en: b.L(de, en)
-    cards = [
-        (5, 0, S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "rev_fy"),
-        (5, 3, S("UMSATZ – IST BIS STICHTAG", "REVENUE – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "rev_ytd"),
-        (5, 6, S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "exp_fy"),
-        (5, 9, S("AUSGABEN – IST BIS STICHTAG", "EXPENSES – ACTUAL TO AS-OF"), f"={expenses(b, *YTD)}", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "exp_ytd"),
-        (10, 0, S("ÜBERSCHUSS – GESAMTES JAHR", "SURPLUS – FULL YEAR"), f"={revenue(b, *FY)}-{expenses(b, *FY)}", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_fy"),
-        (10, 3, S("ÜBERSCHUSS – IST BIS STICHTAG", "SURPLUS – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}-{expenses(b, *YTD)}", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_ytd"),
-        (10, 6, S("UMSATZ – VORJAHR (GANZ)", "REVENUE – PRIOR YEAR (FULL)"), f"={revenue(b, 'BC_PYStart', 'BC_PYEnd')}", S("netto · volles Vorjahr", "net · full prior year"), "rev_py"),
-        (10, 9, S("KASSENBESTAND ZUM STICHTAG", "CASH POSITION AT AS-OF DATE"), None, S("Anfangsbestand + Cashflow (kein Prognosewert)", "opening balance + cash flow (not a forecast)"), "cash"),
-    ]
-    for r, c, lab, f, sub, reg in cards:
-        if reg == "cash":
-            f = f"=IF(BC_YTD<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_YTD')}))"
-        b.card(ws, r, c, c + 2, lab, f, "#,##0", sub, reg=reg, money=True)
-    # margin card
-    r = 15
-    b.card(ws, r, 0, 2, S("MARGE – IST BIS STICHTAG", "MARGIN – ACTUAL TO AS-OF"),
-           f'=IF(({revenue(b, *YTD)})=0,"{b.L("nicht definiert", "not defined")}",(({revenue(b, *YTD)})-({expenses(b, *YTD)}))/({revenue(b, *YTD)}))',
-           "0.0%", S("Überschuss ÷ Umsatz (bei Umsatz 0: nicht definiert)", "surplus ÷ revenue (not defined when revenue is 0)"), reg="margin_ytd")
-    b.card(ws, r, 3, 5, S("MARGE – GESAMTES JAHR", "MARGIN – FULL YEAR"),
-           f'=IF(({revenue(b, *FY)})=0,"{b.L("nicht definiert", "not defined")}",(({revenue(b, *FY)})-({expenses(b, *FY)}))/({revenue(b, *FY)}))',
-           "0.0%", S("Überschuss ÷ Umsatz, ganzes Jahr", "surplus ÷ revenue, full year"), reg="margin_fy")
-    # data-quality status
-    dq = b.TT
-    ws.merge_range(15, 6, 18, 11, "", b.F["okbox"])
-    b.wf(ws, "G16", f'=IF(dq_Total=0,"✔ {b.L("Datenqualität: keine Auffälligkeiten", "Data quality: no findings")}","⚠ {b.L("Datenqualität", "Data quality")}: "&dq_Total&" {b.L("Hinweise – Blatt „Datenqualität“ prüfen", "findings – see sheet “Data Quality”")}")',
-         b.f(bold=True, font_color="#7C2D12", bg_color=C.PALE_YEL, text_wrap=True, indent=1, valign="vcenter"))
-    ws.conditional_format(15, 6, 18, 11, {"type": "formula", "criteria": "=dq_Total=0", "format": b.F["grn"]})
-    # charts
-    ana = b.sref("ana")
-    t1, t2 = b.chart_title_cells
-    ch = b.wb.add_chart({"type": "column"})
-    ch.add_series({"name": b.L("Umsatz netto", "Revenue net"), "categories": f"={ana}!$A$6:$A$17", "values": f"={ana}!$B$6:$B$17",
-                   "fill": {"color": C.EMERALD}, "gap": 80})
-    ch.add_series({"name": b.L("Ausgaben netto", "Expenses net"), "categories": f"={ana}!$A$6:$A$17", "values": f"={ana}!$C$6:$C$17",
-                   "fill": {"color": C.NAVY2}})
-    b.style_chart(ch, f"={ana}!${t1[0]}${t1[1:]}", 620, 300)
-    ch.set_y_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}, "num_font": {"size": 9}})
-    ch.set_x_axis({"num_font": {"size": 9}})
-    ws.insert_chart(19, 0, ch, {"x_offset": 4, "y_offset": 6})
-    a, z = b.cat_chart_rows
-    # chart ends with "Other" row so it covers 100%: extend range by one row
-    c2 = b.wb.add_chart({"type": "bar"})
-    c2.add_series({"name": b.L("Ausgaben", "Expenses"), "categories": f"={ana}!$A${a + 1}:$A${z + 2}",
-                   "values": f"={ana}!$B${a + 1}:$B${z + 2}", "fill": {"color": C.NAVY2}, "gap": 50})
-    b.style_chart(c2, f"={ana}!${t2[0]}${t2[1:]}", 520, 300, legend=False)
-    c2.set_x_axis({"num_format": "#,##0", "major_gridlines": {"visible": True, "line": {"color": C.MID}}, "num_font": {"size": 9}})
-    c2.set_y_axis({"reverse": True, "num_font": {"size": 9}})
-    ws.insert_chart(19, 6, c2, {"x_offset": 40, "y_offset": 6})
-    ws.write(35, 0, b.L("Hinweis: Zeitraum jeder Kennzahl steht in ihrer Karte. Marge = „nicht definiert“, wenn der Umsatz 0 ist.",
-                        "Note: each KPI card states its period. Margin shows “not defined” when revenue is 0."), b.F["help"])
-    b.page(ws, landscape=True)
-    b.protect(ws)
-    return ws
-
-
 # =============================================================== data quality
 def build_dq(b):
     ws = b.add_sheet("dq", C.AMBER)
@@ -530,7 +482,7 @@ def build_dq(b):
     rows = []
     for tname, key in (("tblInc", "inc"), ("tblExp", "exp"), ("tblInv", "inv"), ("tblPay", "pay"), ("tblCust", "cust"), ("tblSupp", "supp"),
                        ("tblProj", "proj"), ("tblItem", "item"), ("tblMove", "move"),
-                       ("tblFix", "fix"), ("tblRecur", "rcur"), ("tblBBud", "bbud"), ("tblSGoal", "sgoal"), ("tblBank", "bank"), ("tblRule", "rules")):
+                       ("tblFix", "fix"), ("tblRecur", "rcur"), ("tblBBud", "bbud"), ("tblSGoal", "sgoal"), ("tblCash", "cashm"), ("tblBank", "bank"), ("tblRule", "rules")):
         if tname not in b.TT or "chk" not in [c.key for c in b.TT[tname].cols]:
             continue
         T = b.TT[tname]
@@ -550,6 +502,14 @@ def build_dq(b):
         rate = b.TT["tblRate"]
         rows.append((b.L("Steuersätze über der Grenze der Steuerübersicht (12)", "Tax rates beyond the limit of the tax overview (12)"),
                      f"=MAX(0,ROWS({rate.c('rate')})-{NRATE})", b.L("Steuerübersicht zeigt max. 12 Sätze; Rest in „nicht zugeordnet“", "Tax overview shows max. 12 rates; the rest goes to “unassigned”"), True))
+        cell = lambda key: "'{}'!{}".format(*b.out[key])
+        bd, br = b.sname("bdata"), b.sname("brep")
+        rows += [
+            (b.L("Bankdaten: Datum oder Betrag nicht lesbar", "Bank data: date or amount not readable"), f'={cell("brep_baddate")}+{cell("brep_badamt")}', b.L(f"Blatt „{bd}“: als Werte neu einfügen", f"Sheet “{bd}”: paste again as values"), True),
+            (b.L("Bankdaten: andere Währung als die Mappe", "Bank data: currency differs from the workbook"), f'={cell("bx_cur")}', b.L("Umsatz mit Wechselkurs im Import-Assistenten neu übernehmen", "Take the transaction over again with an exchange rate in the Import Assistant"), True),
+            (b.L("Bankdaten: Kontrollsumme weicht von den Buchungen ab (1 = ja)", "Bank data: control total differs from the ledgers (1 = yes)"), f'=IF({cell("bx_diff")}=0,0,1)', b.L(f"Blatt „{br}“: Differenz klären", f"Sheet “{br}”: clarify the difference"), True),
+            (b.L("Bankdaten: nicht zugeordnete Umsätze", "Bank data: unassigned transactions"), f'={cell("bx_n_open")}', b.L("Im Import-Assistenten zuordnen oder als Einnahme/Ausgabe erfassen", "Assign in the Import Assistant or record as income/expense"), True),
+        ]
     r0 = 5
     for i, (label, f, todo, cnt) in enumerate(rows):
         r = r0 + i
@@ -568,113 +528,3 @@ def build_dq(b):
     b.page(ws, landscape=True)
     b.protect(ws)
     return ws
-
-
-# =============================================================== start sheet
-def build_start(b):
-    ws = b.add_sheet("start", C.NAVY)
-    ws.set_column(0, 0, 3)
-    ws.set_column(1, 1, 34)
-    ws.set_column(2, 2, 72)
-    ws.set_row(0, 46)
-    ws.merge_range(0, 0, 0, 2, f"{C.PRODUCT} {C.TIER_NAME[b.tier]}", b.F["title"])
-    ws.set_row(1, 22)
-    ws.merge_range(1, 0, 1, 2, f"{C.BRAND}  ·  {C.SLOGAN}  ·  v{C.VERSION}", b.F["sub"])
-    r = 2
-    if b.mode == "demo":
-        ws.set_row(r, 30)
-        ws.merge_range(r, 0, r, 2, b.L("DEMO-DATEN: erfundene Beispieldaten – vor produktiver Nutzung die leere Version verwenden.",
-                                       "DEMO DATA: invented sample data – use the empty version for real work."), b.F["demo"])
-        r += 1
-    r += 1
-    ws.merge_range(r, 1, r, 2, b.L("Navigation", "Navigation"), b.F["sec"])
-    r += 1
-    nav = [("dash", b.L("Kennzahlen und Diagramme", "KPIs and charts")), ("inc", b.L("Einnahmen erfassen", "Record income")),
-           ("exp", b.L("Ausgaben erfassen", "Record expenses"))]
-    if not b.lite:
-        nav += [("fix", b.L("Fixkosten verwalten", "Manage fixed costs")), ("rcur", b.L("Wiederkehrende Posten und 12-Monats-Vorschau", "Recurring items and 12-month preview")),
-                ("sgoal", b.L("Spar- und Unternehmensziele", "Savings and company goals"))]
-        if not b.pro:
-            nav += [("bbud", b.L("Budgetplanung", "Budget plan")), ("yc", b.L("Jahresvergleich", "Year comparison"))]
-    if b.pro:
-        nav += [("cust", b.L("Kundenstamm", "Customer master data")), ("supp", b.L("Lieferantenstamm", "Supplier master data")),
-                ("inv", b.L("Rechnungen und Gutschriften", "Invoices and credit notes")), ("pay", b.L("Zahlungseingänge und Erstattungen", "Payments and refunds")),
-                ("rec", b.L("Offene Forderungen und Altersstruktur", "Open receivables and aging")), ("pab", b.L("Offene Verbindlichkeiten", "Open payables")),
-                ("bud", b.L("Budget und Abweichungen", "Budget and variances")), ("tax", b.L("Steuerübersicht je Quartal", "Tax overview per quarter")),
-                ("liq", b.L("Liquiditätsübersicht", "Liquidity overview")), ("yc", b.L("Jahresvergleich", "Year comparison")),
-                ("rep", b.L("Managementbericht (druckfertig)", "Management report (print-ready)")),
-                ("bdata", b.L("Bankdaten aus dem Import-Assistenten (große Mengen)", "Bank data from the Import Assistant (large volumes)")),
-                ("brep", b.L("Bankauswertung je Monat und Kategorie", "Bank analysis by month and category")),
-                ("health", b.L("Unternehmensgesundheit und Warnungen", "Company health and warnings")),
-                ("bank", b.L("Schnellimport für kleine Mengen (bis ca. 1.000 Zeilen)", "Quick import for small batches (up to about 1,000 rows)")),
-                ("rules", b.L("Kategorieregeln für den Bankimport", "Category rules for the bank import")),
-                ("dun", b.L("Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts")),
-                ("res", b.L("Steuerrücklage (Planungshilfe)", "Tax reserve (planning aid)")),
-                ("close", b.L("Monatsabschluss-Bericht", "Month-end closing report")),
-                ("quote", b.L("Angebots- und Rechnungsvorlage", "Quote and invoice template"))]
-    if b.ult:
-        nav += [("proj", b.L("Projekte und Projektcontrolling", "Projects and project controlling")), ("item", b.L("Artikelstamm und Bestandsplanung", "Item master and stock planning")),
-                ("move", b.L("Lagerbewegungen", "Stock movements")), ("calc", b.L("Preiskalkulation", "Price calculation")),
-                ("be", b.L("Break-even-Analyse", "Break-even analysis")), ("scen", b.L("Szenarien (Annahmen)", "Scenarios (assumptions)")),
-                ("fc", b.L("12-Monats-Liquiditätsprognose", "12-month liquidity forecast")), ("goal", b.L("Ziele", "Goals")),
-                ("kpi", b.L("Erweiterte Kennzahlen und Rentabilität", "Extended KPIs and profitability")), ("ecom", b.L("E-Commerce-Gewinnrechner", "E-commerce profit calculator")),
-                ("loan", b.L("Darlehens- und Tilgungsrechner", "Loan and repayment calculator")), ("pers", b.L("Personalkostenrechner", "Staff cost calculator")),
-                ("invest", b.L("Investitionsrechnung (NPV, IRR, Amortisation)", "Investment appraisal (NPV, IRR, payback)")),
-                ("stress", b.L("Liquiditäts-Stresstest", "Liquidity stress test")), ("subs", b.L("Abo- und Vertragsverwaltung", "Subscription manager")),
-                ("fx", b.L("Fremdwährungen umrechnen (Rechenhilfe)", "Foreign currency converter (calculator)"))]
-    nav += [("ana", b.L("Monats-, Jahres- und Kategorienübersicht", "Monthly, yearly and category overview")),
-            ("dq", b.L("Datenqualität", "Data quality")), ("set", b.L("Einstellungen und Listen", "Settings and lists"))]
-    for key, desc in nav:
-        ws.write_url(r, 1, f"internal:{b.sref(key)}!A1", b.F["link"], b.sname(key))
-        ws.write(r, 2, desc, b.F["txt"])
-        r += 1
-    write_start_texts(b, r + 1)
-    return ws
-
-
-    ws = b.ws["start"]
-    r = 5 if b.mode == "demo" else 4
-    # navigation links need target sheets to exist -> written after all sheets are built
-    for (row, key) in b.start_links:
-        ws.write_url(row, 1, f"internal:{b.sref(key)}!A1", b.F["link"], b.sname(key))
-    desc = {"dash": ("Kennzahlen und Diagramme", "KPIs and charts"), "inc": ("Einnahmen erfassen", "Record income"), "exp": ("Ausgaben erfassen", "Record expenses")}
-    # descriptions stored by the same order as nav in build_start (re-created here to avoid state)
-    return ws
-
-
-def write_start_texts(b, r):
-    ws = b.ws["start"]
-    ws.merge_range(r, 1, r, 2, b.L("So starten Sie", "Getting started"), b.F["sec"])
-    steps = [
-        b.L("1. Blatt „Einstellungen“: Firmenname, Währung, Berichtsjahr, Stichtag und Anfangsbestand eintragen; Kategorien anpassen.",
-            "1. Sheet “Settings”: enter company name, currency, reporting year, as-of date and opening balance; adjust categories."),
-        b.L("2. Einnahmen und Ausgaben direkt unter der letzten Tabellenzeile erfassen – graue Spalten rechnen automatisch.",
-            "2. Enter income and expenses directly below the last table row – grey columns calculate automatically."),
-        b.L("3. Dashboard öffnen und das Blatt „Datenqualität“ prüfen.", "3. Open the dashboard and check the “Data Quality” sheet."),
-    ]
-    if b.pro:
-        steps.append(b.L("4. Bankumsätze (auch große Mengen): Datei „Optivance_Import_Assistent.html“ im Browser öffnen, CSV prüfen, Ergebnis in das Blatt „Bankdaten“ einfügen, dann „Bankauswertung“ öffnen.",
-                         "4. Bank transactions (large volumes too): open “Optivance_Import_Assistant.html” in your browser, check the CSV, paste the result into “Bank Data”, then open “Bank Analysis”."))
-    for s in steps:
-        r += 1
-        ws.set_row(r, 32)
-        ws.merge_range(r, 1, r, 2, s, b.F["txt"])
-    r += 2
-    ws.merge_range(r, 1, r, 2, b.L("Wichtige Hinweise", "Important notes"), b.F["sec"])
-    notes = [
-        b.L("Blattschutz: Auswertungsblätter sind ohne Passwort geschützt (Schutz vor versehentlichem Überschreiben, keine Sicherheitsfunktion). Datenblätter sind ungeschützt, damit sich die Tabellen automatisch erweitern.",
-            "Sheet protection: analysis sheets are protected without a password (protection against accidental overwriting, not a security feature). Data sheets are unprotected so tables can extend automatically."),
-        b.L("Währung: nur Anzeige. Es findet keine automatische Umrechnung statt. Steuersätze sind Eingaben – dies ist keine Steuer- oder Rechtsberatung und kein Ersatz für zugelassene Buchhaltungssoftware.",
-            "Currency: display only. No automatic conversion is performed. Tax rates are inputs – this is not tax or legal advice and no substitute for compliant accounting software."),
-        b.L("Zeiträume: „Gesamtes Jahr“ enthält alle Buchungen des Berichtsjahres, „Ist bis Stichtag“ nur bis zum Stichtag (Einstellungen). Umsatz wird nach Rechnungs-/Buchungsdatum, Zahlungen nach Zahlungsdatum gerechnet.",
-            "Periods: “Full year” includes all entries of the reporting year, “Actual to as-of” only up to the as-of date (Settings). Revenue follows invoice/entry date, cash follows payment date."),
-        b.L(f"Version {C.VERSION} · {C.BRAND} · Makrofrei, lokal, ohne Internetverbindung. Nicht in allen Excel-Versionen getestet – siehe Kompatibilitätsbericht.",
-            f"Version {C.VERSION} · {C.BRAND} · macro-free, local, no internet connection. Not tested in every Excel version – see the compatibility report."),
-        b.L("Hilfe: Handbuch, FAQ und Fehlerbehebung liegen dem Paket bei. Support über den Shop, in dem Sie gekauft haben – bitte Version und Edition nennen.",
-            "Help: manual, FAQ and troubleshooting are included in the package. Support via the shop you bought from – please state version and edition."),
-    ]
-    for s in notes:
-        r += 1
-        ws.set_row(r, 44)
-        ws.merge_range(r, 1, r, 2, s, b.F["txt"])
-    b.page(ws, landscape=False)

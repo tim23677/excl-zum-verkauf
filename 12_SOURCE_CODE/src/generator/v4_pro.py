@@ -58,7 +58,7 @@ def extend_schema(b):
             f'IF({r("cat")}="","{b.t("q_nocat")}; ",IF({r("scope")}="{tyn[0]}",IF(COUNTIF(lst_CatInc,{r("cat")})=0,"{b.t("q_unkcat")}; ",""),'
             f'IF({r("scope")}="{tyn[1]}",IF(COUNTIF(lst_CatExp,{r("cat")})=0,"{b.t("q_unkcat")}; ",""),'
             f'IF(OR(COUNTIF(lst_CatInc,{r("cat")})=0,COUNTIF(lst_CatExp,{r("cat")})=0),"{L("Kategorie fehlt in einer der Listen (Gilt für = Beide)", "Category missing in one of the lists (Applies to = Both)")}; ",""))))',
-            f'IF(AND({r("rate")}<>"",OR(NOT(ISNUMBER({r("rate")})),N({r("rate")})<0,N({r("rate")})>1)),"{b.t("q_badrate")}; ","")',
+            f'IF(AND({r("rate")}<>"",OR(NOT(ISNUMBER({r("rate")})),N({r("rate")})<0,N({r("rate")})>BC_MaxRate)),"{b.t("q_badrate")}; ","")',
         ]
         return f'=IF({blank},"",{"&".join(parts)})'
 
@@ -66,7 +66,7 @@ def extend_schema(b):
         Col("kw", "Suchbegriff (im Text)", "Keyword (in text)", "text", 26),
         Col("scope", "Gilt für", "Applies to", "text", 14, dv=lambda bb, T: lst_dv([tyn[0], tyn[1], both])),
         Col("cat", "Kategorie", "Category", "text", 28),
-        Col("rate", "Steuersatz (optional)", "Tax rate (optional)", "pct", 14, dv=lambda bb, T: {**bb.dv_pct(), "ignore_blank": True}),
+        Col("rate", "Steuersatz (optional)", "Tax rate (optional)", "pct", 14, dv=lambda bb, T: {**bb.dv_rate(), "ignore_blank": True}),
         Col("note", "Notiz", "Note", "text", 30),
         Col("chk", "Prüfung", "Check", "c_text", 36, f=rule_chk),
     ], top=8)
@@ -510,8 +510,8 @@ def build_close(b):
     ws.write_number(3, 1, cfg["month"], inp)
     ws.data_validation(3, 1, 3, 1, {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 12, "error_message": "1–12"})
     b.define_name("CL_Month", f"={b.sref('close')}!$B$4")
-    s, e = "DATE(BC_Year,CL_Month,1)", "EOMONTH(DATE(BC_Year,CL_Month,1),0)"
-    sp, ep = "DATE(BC_Year-1,CL_Month,1)", "EOMONTH(DATE(BC_Year-1,CL_Month,1),0)"
+    s, e = "EDATE(BC_FYStart,MOD(CL_Month-BC_FYM,12))", "(EDATE(BC_FYStart,MOD(CL_Month-BC_FYM,12)+1)-1)"
+    sp, ep = "EDATE(BC_FYStart,MOD(CL_Month-BC_FYM,12)-12)", "(EDATE(BC_FYStart,MOD(CL_Month-BC_FYM,12)-11)-1)"
     ws.write(4, 0, L("Zeitraum", "Period"), F["lab"])
     b.wf(ws, "B5", f'={b.dtx(s)}&" – "&{b.dtx(e)}', txt)
     ws.write(5, 1, L("Monat", "Month"), F["th"])

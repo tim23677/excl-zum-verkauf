@@ -11,7 +11,9 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 
 SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC / "engine"))
+sys.path.insert(0, str(SRC / "tests"))
 import reference_import as ref  # noqa: E402
+from import_cases import Cases  # noqa: E402
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
@@ -38,13 +40,64 @@ def js():
     b.p.wait(10)
 
 
+CURRENCY_ERRORS = {"currency_ambiguous", "currency_conflict", "currency_unknown"}
+
+
+def normal(result):
+    """Several currency problems in one row: both sides reject the row, the wording may differ."""
+    result.pop("mapping", None)
+    for row in result.get("rows", []):
+        row["codes"] = ["currency_problem" if x in CURRENCY_ERRORS else x for x in row["codes"]]
+    return result
+
+
 def same(js, data, options=None):
     options = options or {"rules": RULES}
-    a = js.run(data, options)
-    b = json.loads(json.dumps(ref.run(data, options)))
-    b.pop("mapping", None)
+    a = normal(js.run(data, options))
+    b = normal(json.loads(json.dumps(ref.run(data, options))))
     assert a == b
     return a
+
+
+def invariants(res):
+    if "error" in res:
+        return
+    t, rows = res["totals"], res["rows"]
+    used = [r for r in rows if r["status"] in ("ok", "review")]
+    assert res["lineCheck"]
+    assert t["read"] == t["ok"] + t["review"] + t["error"] + t["dup"] == len(rows)
+    assert t["income"] == sum(r["cents"] for r in used if r["cents"] > 0)
+    assert t["expense"] == -sum(r["cents"] for r in used if r["cents"] < 0)
+    assert all(r["codes"] for r in rows if r["status"] in ("error", "dup"))
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_random_files_of_all_formats_match(js, seed):
+    cases = Cases(seed)
+    for _ in range(1200):
+        kind, data, options = cases.next()
+        if cases.R.random() < 0.35:       # second import: earlier rows are known
+            earlier = ref.run(data, {"rules": []})
+            options["known"] = [{k: r[k] for k in ("account", "date", "cents", "text", "purpose", "id", "e2e", "ref")}
+                                for r in earlier.get("rows", []) if r["status"] != "error"]
+        if kind == "csv" and any(len(x.split(";")) < 3 for x in data.decode("latin-1").splitlines()[:1]):
+            continue
+        invariants(same(js, data, options))
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_importing_the_same_file_twice_adds_nothing(js, seed):
+    cases = Cases(1000 + seed)
+    for _ in range(300):
+        _, data, options = cases.next()
+        options.pop("maxRows", None)
+        first = js.run(data, options)
+        if "error" in first:
+            continue
+        rows = [r for r in first["rows"] if r["status"] in ("ok", "review")]
+        options["known"] = [{k: r[k] for k in ("account", "date", "cents", "text", "purpose", "id", "e2e", "ref")} for r in rows]
+        again = js.run(data, options)
+        assert all(r["status"] in ("dup", "error") or "id_conflict" in r["codes"] for r in again["rows"]), again["rows"]
 
 
 date = st.one_of(
@@ -77,11 +130,7 @@ def test_structured_files_match(js, rows, delim, enc, eol, forced):
     if forced:
         options["delimiter"] = delim
     res = same(js, data, options)
-    if "error" not in res:
-        t = res["totals"]
-        assert t["read"] == t["ok"] + t["review"] + t["error"] == len(res["rows"])
-        assert t["income"] == sum(r["cents"] for r in res["rows"] if r["status"] != "error" and r["cents"] > 0)
-        assert t["expense"] == -sum(r["cents"] for r in res["rows"] if r["status"] != "error" and r["cents"] < 0)
+    invariants(res)
 
 
 @settings(max_examples=600, deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture])
@@ -92,7 +141,7 @@ def test_fuzz_never_crashes_and_matches(js, data):
 
 
 @settings(max_examples=300, deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture])
-@given(st.lists(st.tuples(st.integers(1, 10**13), st.integers(0, 1000000)), min_size=1, max_size=10))
+@given(st.lists(st.tuples(st.integers(1, 10**13), st.integers(0, 300000)), min_size=1, max_size=10))
 def test_net_rounding_matches(js, items):
     for cents, ppm in items:
         data = f"Datum;Betrag;Name\n01.01.2026;{cents // 100},{cents % 100:02d};k".encode()

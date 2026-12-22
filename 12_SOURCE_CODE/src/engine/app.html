@@ -4,211 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
-<title>Optivance Import-Assistent V5</title>
-<style>
-:root{--navy:#0B2545;--green:#0E9F6E;--bg:#F4F6FA;--line:#D8DEE9;--text:#1F2937;--muted:#5B6472}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.5 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
-header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.85}
-main{max-width:1200px;margin:0 auto;padding:20px}
-section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
-h2{font-size:16px;color:var(--navy);margin:0 0 10px}
-.drop{display:block;border:2px dashed var(--line);border-radius:8px;padding:28px;text-align:center;cursor:pointer}
-.drop.over{border-color:var(--green);background:#EEFBF5}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-label{font-size:12px;color:var(--muted);display:block}
-select,input[type=text],textarea,button{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
-textarea{min-height:120px;font:13px/1.5 Consolas,monospace}
-button{width:auto;cursor:pointer;background:var(--green);border-color:var(--green);color:#fff;font-weight:bold}
-button.alt{background:#fff;color:var(--navy);border-color:var(--navy)}
-button:disabled{opacity:.45;cursor:default}
-.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
-.kpi b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}
-.scroll{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:6px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:6px 8px;white-space:nowrap}
-td{border-top:1px solid var(--line);padding:5px 8px;vertical-align:top}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-tr.review td{background:#FFF8E6}tr.error td{background:#FDECEC}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.hint{font-size:13px;color:var(--muted)}
-#msg{font-weight:bold}
-.hide{display:none}
-</style>
+<meta name="referrer" content="no-referrer">
+<title>Optivance Import-Assistent __VERSION__</title>
+<style>__STYLE__</style>
 </head>
 <body>
-<header>
-  <div><h1 data-t="title"></h1><p data-t="sub"></p></div>
-  <div><select id="lang" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+<header class="top">
+  <div class="brand"><strong data-t="title"></strong><span data-t="sub"></span></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" id="tab-import" aria-controls="p-import" aria-selected="true" data-t="tab1"></button>
+    <button role="tab" id="tab-move" aria-controls="p-move" aria-selected="false" data-t="tab2"></button>
+    <button role="tab" id="tab-check" aria-controls="p-check" aria-selected="false" data-t="tab3"></button>
+  </nav>
+  <label class="lang"><span data-t="lang"></span><select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 </header>
+
+<div id="bar" class="bar hide" role="status" aria-live="polite"><div class="track"><div id="fill"></div></div><span id="barText"></span><button id="cancel" class="quiet" data-t="cancel"></button></div>
+<div id="toast" class="toast hide" role="alert"></div>
+
 <main>
-<section>
-  <h2 data-t="s1"></h2>
-  <label class="drop" id="drop" for="file"><span data-t="drop"></span><br><span class="hint" id="fname"></span></label>
-  <input type="file" id="file" class="hide" accept=".csv,.txt,.tsv">
-</section>
-<section>
-  <h2 data-t="s2"></h2>
-  <div class="grid">
-    <div><label data-t="delim" for="delimiter"></label><select id="delimiter"><option value="" data-t="auto"></option><option value=";">;</option><option value=",">,</option><option value="&#9;">Tab</option><option value="|">|</option></select></div>
-    <div><label data-t="dord" for="dateOrder"></label><select id="dateOrder"><option value="" data-t="auto"></option><option value="DMY">TT.MM.JJJJ / DMY</option><option value="MDY">MM/DD/YYYY / MDY</option><option value="YMD">YYYY-MM-DD / YMD</option></select></div>
-    <div><label data-t="dec" for="decimal"></label><select id="decimal"><option value="" data-t="auto"></option><option value=",">1.234,56</option><option value=".">1,234.56</option></select></div>
-    <div><label data-t="cur" for="baseCurrency"></label><input type="text" id="baseCurrency" value="EUR" maxlength="3"></div>
+<section id="p-import" role="tabpanel" aria-labelledby="tab-import">
+  <div class="two">
+    <div class="card">
+      <h2><i>1</i><span data-t="s1"></span></h2>
+      <p class="hint" data-t="s1hint"></p>
+      <label class="drop" id="dropBook" for="fileBook"><b data-t="dropBook"></b><span id="bookInfo"></span></label>
+      <input type="file" id="fileBook" class="sr" accept=".xlsx">
+      <button id="unlink" class="quiet hide" data-t="unlink"></button>
+    </div>
+    <div class="card">
+      <h2><i>2</i><span data-t="s2"></span></h2>
+      <p class="hint" data-t="s2hint"></p>
+      <label class="drop" id="dropBank" for="fileBank"><b data-t="dropBank"></b><span data-t="formats"></span></label>
+      <input type="file" id="fileBank" class="sr" multiple accept=".csv,.txt,.tsv,.xml,.sta,.mt940,.940,.ofx,.qfx">
+    </div>
   </div>
-  <div id="mapwrap" class="hide"><p class="hint" data-t="maphint"></p><div class="grid" id="map"></div></div>
-</section>
-<section>
-  <h2 data-t="s3"></h2>
-  <p class="hint" data-t="rulehint"></p>
-  <textarea id="rules" spellcheck="false" aria-label="Rules"></textarea>
-  <div class="row"><button id="run" disabled data-t="go"></button><span id="msg" role="status"></span></div>
-</section>
-<section id="out" class="hide">
-  <h2 data-t="s4"></h2>
-  <div class="grid" id="kpis"></div>
-  <p class="hint" id="meta"></p>
-  <div class="row">
-    <button id="xlsx" data-t="dlx"></button>
-    <button id="tsv" class="alt" data-t="copy"></button>
-    <button id="dltsv" class="alt" data-t="dltsv"></button>
-    <label class="row"><input type="checkbox" id="incdup" checked> <span data-t="incdup"></span></label>
+  <div id="files"></div>
+  <div id="ask"></div>
+  <dialog id="format"></dialog>
+
+  <div id="work" class="hide">
+    <div class="card">
+      <h2><i>3</i><span data-t="s3"></span></h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tools">
+        <input type="search" id="q" data-p="search">
+        <select id="fStatus" data-a="status"></select><select id="fTake" data-a="decisionHead"></select><select id="fPost" data-a="posting"></select><select id="fDir" data-a="direction"></select><select id="fAccount" data-a="account"></select>
+        <input type="date" id="fFrom" data-a="from"><input type="date" id="fTo" data-a="to">
+        <input type="text" id="fMin" class="num" inputmode="decimal" data-p="min" data-a="min"><input type="text" id="fMax" class="num" inputmode="decimal" data-p="max" data-a="max">
+        <button id="clear" class="quiet" data-t="clear"></button><span class="grow"></span>
+        <button id="undo" class="quiet" data-t="undo"></button><button id="redo" class="quiet" data-t="redo"></button>
+      </div>
+      <div class="bulk hide" id="bulk"></div>
+      <div class="scroll" tabindex="0"><table id="rows"><thead></thead><tbody></tbody></table></div>
+      <div class="pager"><button id="prev" class="quiet" data-t="prev"></button><span id="page"></span><button id="next" class="quiet" data-t="next"></button></div>
+      <datalist id="cats"></datalist><datalist id="invoices"></datalist>
+    </div>
+
+    <details class="card" id="rulesCard"><summary data-t="rulesHead"></summary>
+      <p class="hint" data-t="rulesHint"></p>
+      <textarea id="rules" spellcheck="false" data-a="rulesHead"></textarea>
+      <p id="rulesErr" class="err"></p>
+      <div class="row"><button id="applyRules" data-t="applyRules"></button><button id="saveProfile" class="quiet" data-t="saveProfile"></button><button id="loadProfile" class="quiet" data-t="loadProfile"></button><input type="file" id="fileProfile" class="sr" accept=".json"></div>
+    </details>
+
+    <details class="card" id="hintsCard"><summary data-t="hintsHead"></summary><p class="hint" data-t="hintsHint"></p><ul id="hints"></ul></details>
+
+    <div class="card">
+      <h2><i>4</i><span data-t="s4"></span></h2>
+      <div id="plan"></div>
+      <div class="row"><button id="takeover" class="big" data-t="takeover"></button></div>
+      <div id="done"></div>
+      <h3 data-t="otherHead"></h3>
+      <p class="hint" data-t="otherHint"></p>
+      <div class="row"><button id="xXlsx" class="quiet" data-t="xXlsx"></button><button id="xCopy" class="quiet" data-t="xCopy"></button><button id="xCsv" class="quiet" data-t="xCsv"></button><button id="xLog" class="quiet" data-t="xLog"></button>
+        <label class="inline"><span data-t="numFormat"></span><select id="decimal"><option value=",">1.234,56</option><option value=".">1,234.56</option></select></label></div>
+    </div>
   </div>
-  <div class="row"><label data-t="outfmt" for="outfmt"></label><select id="outfmt" style="width:auto"><option value=",">1.234,56</option><option value=".">1,234.56</option></select></div>
-  <p class="hint" data-t="paste"></p>
-  <p class="hint hide" id="ambwarn" data-t="ambwarn"></p>
-  <div class="row"><select id="filter" style="width:auto"><option value="" data-t="all"></option><option value="ok">OK</option><option value="review" data-t="rev"></option><option value="error" data-t="err"></option></select>
-    <button class="alt" id="prev">‹</button><span id="page" class="hint"></span><button class="alt" id="next">›</button></div>
-  <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 </section>
-<p class="hint" data-t="privacy"></p>
+
+<section id="p-move" role="tabpanel" aria-labelledby="tab-move" class="hide">
+  <div class="card">
+    <h2 data-t="m0"></h2>
+    <p class="hint" data-t="mHint"></p>
+    <div class="two">
+      <div><label class="drop" id="dropOld" for="fileOld"><b data-t="mOld"></b><span id="oldInfo"></span></label><input type="file" id="fileOld" class="sr" accept=".xlsx"></div>
+      <div><label class="drop" id="dropNew" for="fileNew"><b data-t="mNew"></b><span id="newInfo"></span></label><input type="file" id="fileNew" class="sr" accept=".xlsx"></div>
+    </div>
+    <div class="row"><button id="migrate" class="big" disabled data-t="mGo"></button></div>
+    <div id="moveOut"></div>
+  </div>
+</section>
+
+<section id="p-check" role="tabpanel" aria-labelledby="tab-check" class="hide">
+  <div class="card">
+    <h2 data-t="c0"></h2>
+    <p class="hint" data-t="cHint"></p>
+    <div class="two">
+      <div><label class="drop" id="dropA" for="fileA"><b data-t="cA"></b><span id="aInfo"></span></label><input type="file" id="fileA" class="sr" accept=".xlsx"></div>
+      <div><label class="drop" id="dropB" for="fileB"><b data-t="cB"></b><span id="bInfo"></span></label><input type="file" id="fileB" class="sr" accept=".xlsx"></div>
+    </div>
+    <div id="checkOut"></div>
+  </div>
+</section>
+
+<footer>
+  <p data-t="privacy"></p>
+  <label class="inline"><input type="checkbox" id="remember"><span data-t="remember"></span></label>
+  <button id="forget" class="quiet hide" data-t="forget"></button>
+  <button id="diag" class="quiet" data-t="diag"></button>
+  <div id="history"></div>
+</footer>
 </main>
-<script>__ENGINE__</script>
-<script>__EXPORT__</script>
-<script>
-(function(){
-"use strict";
-const E=OptivanceEngine, X=OptivanceExport;
-const T={
-de:{title:"Optivance Import-Assistent V5",sub:"Bankexport prüfen, kategorisieren und als Werte in Ihre Arbeitsmappe übernehmen.",s1:"1. Bankexport wählen (CSV)",drop:"CSV-Datei hier ablegen oder klicken",s2:"2. Format (normalerweise automatisch)",delim:"Trennzeichen",dord:"Datumsformat",dec:"Zahlenformat",cur:"Währung der Mappe",auto:"automatisch",maphint:"Spalten konnten nicht sicher erkannt werden oder lassen sich hier anpassen:",s3:"3. Kategorie-Regeln",rulehint:"Eine Regel je Zeile: Stichwort ; Einnahme | Ausgabe | Beide ; Kategorie ; Steuersatz in Prozent. Die oberste passende Regel gewinnt.",go:"Datei verarbeiten",s4:"4. Ergebnis prüfen und übernehmen",dlx:"Als Excel-Datei speichern",copy:"Für Blatt „Bankdaten“ kopieren",dltsv:"Als Textdatei speichern",incdup:"mögliche Dubletten mit übernehmen",outfmt:"Zahlenformat Ihrer Excel-Version (für Kopieren und Textdatei)",ambwarn:"Das Datumsformat ist nicht eindeutig. Wählen Sie oben bei „Datumsformat“ Tag oder Monat zuerst und verarbeiten Sie die Datei erneut. Bis dahin ist die Übernahme gesperrt.",paste:"Einfügen: Blatt „Bankdaten“ öffnen, erste freie Zelle in Spalte Datum markieren, Strg+V. Fehlerzeilen werden nie mitkopiert.",all:"alle Zeilen",rev:"Prüfen",err:"Fehler",privacy:"Alles geschieht lokal in Ihrem Browser. Diese Datei baut keine Netzwerkverbindung auf und speichert keine Bankdaten.",read:"gelesen",income:"Einnahmen",expense:"Ausgaben",dup:"mögliche Dubletten",done:"Fertig in {s} s",copied:"{n} Zeilen kopiert",copyfail:"Kopieren nicht möglich. Bitte „Als Textdatei speichern“ verwenden.",noheader:"Keine Kopfzeile mit Datum und Betrag gefunden. Bitte Spalten unten zuordnen.",working:"Verarbeite …",meta:"Trennzeichen {d} · Datum {o} · Dezimalzeichen {c} · Vorspannzeilen {p} · leere Zeilen {e}",amb:" · Datumsformat mehrdeutig, bitte prüfen!",page:"Zeilen {a}–{b} von {n}",fields:{date:"Datum",amount:"Betrag",debit:"Soll",credit:"Haben",sign:"Soll/Haben-Kennzeichen",text:"Empfänger/Text",payer:"Zahlungspflichtiger",purpose:"Verwendungszweck",currency:"Währung"},none:"–",nothing:"Die Datei enthält keine Buchungszeilen.",toobig:"Die Datei ist größer als 200 MB. Bitte den Zeitraum aufteilen.",rules:"Kunde ; Einnahme ; Dienstleistungen ; 19\nMiete ; Ausgabe ; Miete ; 0\nStrom ; Ausgabe ; Sonstiges ; 19"},
-en:{title:"Optivance Import Assistant V5",sub:"Check and categorise your bank export and transfer it into your workbook as values.",s1:"1. Choose bank export (CSV)",drop:"Drop a CSV file here or click",s2:"2. Format (usually automatic)",delim:"Delimiter",dord:"Date format",dec:"Number format",cur:"Workbook currency",auto:"automatic",maphint:"Adjust the column mapping here:",s3:"3. Category rules",rulehint:"One rule per line: keyword ; Income | Expense | Both ; category ; tax rate in percent. The topmost matching rule wins.",go:"Process file",s4:"4. Review and transfer",dlx:"Save as Excel file",copy:"Copy for sheet “Bank Data”",dltsv:"Save as text file",incdup:"include possible duplicates",outfmt:"Number format of your Excel (for copy and text file)",ambwarn:"The date format is ambiguous. Choose day or month first under “Date format” above and process the file again. Transfer stays locked until then.",paste:"Paste: open sheet “Bank Data”, select the first empty cell in column Date, press Ctrl+V. Error rows are never copied.",all:"all rows",rev:"Review",err:"Error",privacy:"Everything happens locally in your browser. This file opens no network connection and stores no bank data.",read:"read",income:"Income",expense:"Expenses",dup:"possible duplicates",done:"Done in {s} s",copied:"{n} rows copied",copyfail:"Copying is not possible. Please use “Save as text file”.",noheader:"No header row with date and amount found. Please map the columns below.",working:"Processing …",meta:"Delimiter {d} · date {o} · decimal {c} · preamble lines {p} · empty lines {e}",amb:" · date format ambiguous, please check!",page:"Rows {a}–{b} of {n}",fields:{date:"Date",amount:"Amount",debit:"Debit",credit:"Credit",sign:"Debit/credit marker",text:"Payee/text",payer:"Payer",purpose:"Purpose",currency:"Currency"},none:"–",nothing:"The file contains no transaction rows.",toobig:"The file is larger than 200 MB. Please split the period.",rules:"Client ; Income ; Services ; 19\nRent ; Expense ; Rent ; 0\nPower ; Expense ; Other ; 19"}};
-const $=(id)=>document.getElementById(id);
-let lang="__LANG__", bytes=null, res=null, view=[], page=0, mapping=null;
-const PAGE=200;
-const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
-const money=(c)=>c===null?"":new Intl.NumberFormat(lang==="de"?"de-DE":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}).format(c/100);
-const t=(k)=>T[lang][k];
-function applyLang(){
-  document.documentElement.lang=lang;$("lang").value=lang;
-  for(const el of document.querySelectorAll("[data-t]")) el.textContent=t(el.dataset.t);
-  const r=$("rules");
-  if(!r.value||r.value===T.de.rules||r.value===T.en.rules) r.value=t("rules");
-  if(res) show();
-  if(!$("outfmt").dataset.set) $("outfmt").value=lang==="de"?",":".";
-}
-function parseRules(){
-  const scope={einnahme:"in",income:"in",in:"in",ausgabe:"out",expense:"out",out:"out"};
-  return $("rules").value.split(/\r?\n/).map((l)=>l.split(l.indexOf("\t")>=0?"\t":";").map((s)=>s.trim()))
-    .filter((p)=>p[0]).map((p)=>{const n=parseFloat((p[3]||"").replace("%","").replace(",","."));
-      return {kw:p[0],scope:scope[(p[1]||"").toLowerCase()]||"both",cat:p[2]||"",rate:isFinite(n)?n/100:null};});
-}
-function message(s){$("msg").textContent=s;}
-function load(file){
-  if(!file) return;
-  if(file.size>200*1024*1024){message(t("toobig"));return;}
-  $("fname").textContent=file.name;mapping=null;res=null;$("mapwrap").classList.add("hide");$("out").classList.add("hide");message("");
-  file.arrayBuffer().then((b)=>{bytes=new Uint8Array(b);$("run").disabled=false;});
-}
-function header(){
-  /* columns of the header (or first) record, for manual mapping */
-  const s=E.decode(bytes.subarray(0,65536)), d=$("delimiter").value||E.detectDelimiter(s);
-  const recs=[];E.parseCSV(s,d,(c)=>{recs.push(c);return recs.length<30;});
-  let row=res&&res.headerRow>=0?res.headerRow:recs.findIndex((c)=>c.filter((x)=>x.trim()).length>1);
-  if(row<0) row=0;
-  return {cells:recs[row]||[],row};
-}
-function mapUI(){
-  const h=header(), box=$("map");box.textContent="";
-  for(const f of Object.keys(t("fields"))){
-    const wrap=document.createElement("div"),lab=document.createElement("label"),sel=document.createElement("select");
-    lab.textContent=t("fields")[f];sel.dataset.f=f;sel.add(new Option(t("none"),""));
-    h.cells.forEach((c,i)=>sel.add(new Option((i+1)+": "+c.slice(0,40),i)));
-    sel.value=res&&res.mapping&&res.mapping[f]!==undefined?res.mapping[f]:"";
-    sel.addEventListener("change",()=>{mapping={row:h.row,map:{}};for(const s of box.querySelectorAll("select")) if(s.value!=="") mapping.map[s.dataset.f]=+s.value;});
-    wrap.append(lab,sel);box.append(wrap);
-  }
-  $("mapwrap").classList.remove("hide");
-}
-function process(){
-  if(!bytes) return;
-  message(t("working"));$("run").disabled=true;
-  setTimeout(()=>{
-    try{
-      const o={lang,rules:parseRules(),baseCurrency:$("baseCurrency").value.trim()||"EUR"};
-      for(const k of ["delimiter","dateOrder","decimal"]) if($(k).value) o[k]=$(k).value;
-      if(mapping){o.mapping=mapping.map;o.headerRow=mapping.row;}
-      const t0=performance.now();
-      const r=E.run(bytes,o);
-      if(r.error){res=null;mapUI();message(t("noheader"));$("out").classList.add("hide");}
-      else{res=r;mapUI();page=0;show();message(r.rows.length?fmt(t("done"),{s:((performance.now()-t0)/1000).toFixed(2)}):t("nothing"));}
-    }catch(e){res=null;message(String(e&&e.message||e));}
-    $("run").disabled=false;
-  },30);
-}
-function show(){
-  $("out").classList.remove("hide");
-  const k=$("kpis");k.textContent="";
-  for(const [l,v] of [[t("read"),res.totals.read],["OK",res.totals.ok],[t("rev"),res.totals.review],[t("err"),res.totals.error],[t("dup"),res.totals.dup],[t("income"),money(res.totals.income)],[t("expense"),money(res.totals.expense)]]){
-    const d=document.createElement("div");d.className="kpi";d.textContent=l;const b=document.createElement("b");b.textContent=v;d.append(b);k.append(d);
-  }
-  $("meta").textContent=fmt(t("meta"),{d:res.delimiter==="\t"?"Tab":res.delimiter,o:res.dateOrder,c:res.decimal,p:res.preamble,e:res.skippedEmpty})+(res.dateAmbiguous?t("amb"):"");
-  const f=$("filter").value;view=f?res.rows.filter((r)=>r.status===f):res.rows;
-  const amb=res.dateAmbiguous;
-  for(const id of ["xlsx","tsv","dltsv"]) $(id).disabled=amb;
-  $("ambwarn").classList.toggle("hide",!amb);
-  table();
-}
-function table(){
-  const labels=X.labels[lang], head=$("thead"), body=$("tbody");
-  head.textContent="";body.textContent="";
-  const hr=head.insertRow();
-  for(const h of labels.head){const th=document.createElement("th");th.textContent=h;hr.append(th);}
-  const frag=document.createDocumentFragment();
-  for(const r of view.slice(page*PAGE,(page+1)*PAGE)){
-    const tr=document.createElement("tr");tr.className=r.status;
-    const cells=[r.date||r.rawDate||"",r.cents===null?(r.rawAmount||""):money(r.cents),r.text,r.purpose,r.cat,r.rate===null?"":Math.round(r.rate*1000)/10+" %",money(r.net),labels.status[r.status],X.note(r,labels),r.line];
-    cells.forEach((c,i)=>{const td=document.createElement("td");td.textContent=c;if(i===1||i===6) td.className="n";tr.append(td);});
-    frag.append(tr);
-  }
-  body.append(frag);
-  const pages=Math.max(1,Math.ceil(view.length/PAGE));
-  $("page").textContent=fmt(t("page"),{a:view.length?page*PAGE+1:0,b:Math.min(view.length,(page+1)*PAGE),n:view.length});
-  $("prev").disabled=page<=0;$("next").disabled=page>=pages-1;
-}
-function save(data,name,type){
-  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");
-  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-}
-$("file").addEventListener("change",(e)=>load(e.target.files[0]));
-const drop=$("drop");
-for(const ev of ["dragover","dragleave","drop"]) drop.addEventListener(ev,(e)=>{e.preventDefault();drop.classList.toggle("over",ev==="dragover");if(ev==="drop") load(e.dataTransfer.files[0]);});
-$("delimiter").addEventListener("change",()=>{mapping=null;});
-$("run").addEventListener("click",process);
-$("lang").addEventListener("change",(e)=>{lang=e.target.value;applyLang();});
-$("outfmt").addEventListener("change",(e)=>{e.target.dataset.set="1";});
-$("filter").addEventListener("change",()=>{page=0;show();});
-$("prev").addEventListener("click",()=>{page--;table();});
-$("next").addEventListener("click",()=>{page++;table();});
-$("xlsx").addEventListener("click",()=>X.toXLSX(res,lang,$("incdup").checked).then((d)=>save(d,lang==="de"?"Bankdaten.xlsx":"Bank_Data.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")));
-$("dltsv").addEventListener("click",()=>save("\ufeff"+X.toTSV(res,lang,$("incdup").checked,$("outfmt").value),lang==="de"?"Bankdaten.txt":"Bank_Data.txt","text/tab-separated-values;charset=utf-8"));
-$("tsv").addEventListener("click",()=>{
-  const inc=$("incdup").checked, data=X.toTSV(res,lang,inc,$("outfmt").value), n=X.usableRows(res,inc).length;
-  const fail=()=>message(t("copyfail"));
-  if(!navigator.clipboard) return fail();
-  navigator.clipboard.writeText(data).then(()=>message(fmt(t("copied"),{n})),fail);
-});
-applyLang();
-})();
-</script>
+<script id="data" type="application/json">__SCHEMA__</script>
+<script id="libs">__LIBS__</script>
+<script>__UI__</script>
 </body>
 </html>

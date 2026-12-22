@@ -1,0 +1,130 @@
+"""Workbooks of Professional/Ultimate against the independent references: bank analysis, reconciliation, company health,
+fiscal year, receipt gross amounts, cash movements and tax-rate limits. LibreOffice calculates, Python compares."""
+import datetime as dt
+import os
+import random
+import sys
+
+import openpyxl
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "generator"))
+import build as B
+import demo
+import reference
+import reference_v4
+import reference_v5
+import reference_v6
+from lo_recalc import recalc
+
+D = dt.date
+
+
+def calculate(tmp_path, tier, lang, ds, mode="demo"):
+    src = tmp_path / f"{tier}_{lang}_{random.randrange(10**9)}.xlsx"  # noqa: S311
+    b = B.build(str(src), tier, lang, mode, ds=ds)
+    wb = openpyxl.load_workbook(recalc(str(src), str(tmp_path / "out")), data_only=True)
+    bad = [(ws.title, c.coordinate, c.value) for ws in wb for row in ws.iter_rows() for c in row
+           if isinstance(c.value, str) and c.value.startswith(("#", "Err:"))]
+    assert not bad, bad[:5]
+    return b, wb
+
+
+def value(b, wb, key):
+    sheet, a1 = b.out[key]
+    v = wb[sheet][a1].value
+    return float((v.date() - D(1899, 12, 30)).days) if isinstance(v, dt.datetime) else v
+
+
+def compare(b, wb, ds, tier, lang):
+    today = dt.date.today()
+    exp = reference.compute(ds, tier, today=today)
+    exp.update(reference_v4.compute(ds, tier, today=today, base=exp))
+    exp.update(reference_v6.compute(ds))
+    health = reference_v5.compute(ds, tier, today=today)
+    flags = health.pop("_flags")
+    exp.update(health)
+    checked, wrong = 0, []
+    for key, want in exp.items():
+        if key not in b.out:
+            continue
+        got = value(b, wb, key)
+        checked += 1
+        if want is None:
+            ok = got is None or isinstance(got, str)      # "not defined" text or empty
+        elif isinstance(want, tuple):
+            ok = got == want[0 if lang == "de" else 1]
+        elif isinstance(want, str):
+            ok = (got or "") == want
+        else:
+            ok = isinstance(got, (int, float)) and abs(got - want) <= 0.005
+        if not ok:
+            wrong.append((key, want, got))
+    for key, on in flags.items():
+        checked += 1
+        if (value(b, wb, key) != "OK") != on:
+            wrong.append((key, on, value(b, wb, key)))
+    assert not wrong, wrong[:10]
+    return checked
+
+
+@pytest.mark.parametrize("tier,lang,mode", [(t, lg, m) for t in ("pro", "ultimate") for lg in ("de", "en") for m in ("demo", "blank")])
+def test_all_registered_values_match_the_references(tmp_path, tier, lang, mode):
+    ds = demo.make(lang, tier, mode)
+    b, wb = calculate(tmp_path, tier, lang, ds, mode)
+    assert compare(b, wb, ds, tier, lang) > (400 if tier == "pro" else 600)
+
+
+@pytest.mark.parametrize("fym,asof", [(4, D(2026, 9, 30)), (7, D(2027, 2, 14)), (12, D(2026, 12, 31)), (10, D(2026, 3, 1))])
+def test_fiscal_year_that_differs_from_the_calendar_year(tmp_path, fym, asof):
+    ds = demo.make("de", "ultimate", "demo")
+    ds["fym"], ds["asof"] = fym, asof
+    b, wb = calculate(tmp_path, "ultimate", "de", ds)
+    assert compare(b, wb, ds, "ultimate", "de") > 600
+
+
+def test_receipt_gross_keeps_bank_and_ledger_equal_to_the_cent(tmp_path):
+    """Net x rate cannot reach every gross amount; with the receipt gross the ledger hits the bank amount exactly."""
+    ds = demo.make("de", "pro", "blank")
+    amounts = [3, 10, 1003, 9999, 100001, 7, 12345, 99]
+    for i, g in enumerate(amounts):
+        net = round(g / 1.19) / 100
+        ds["income"].append({"id": f"E{i}", "date": D(2026, 1, 5), "cat": ds["cat_inc"][0], "desc": "x", "net": net, "rate": 0.19, "gin": g / 100, "ref": "", "bank": f"IMP-{i}"})
+    assert any(reference.r2(r["net"] * 0.19) + r["net"] != pytest.approx(r["gin"]) for r in ds["income"])
+    b, wb = calculate(tmp_path, "pro", "de", ds)
+    assert value(b, wb, "m1_cin") == pytest.approx(sum(amounts) / 100, abs=1e-9)
+    assert not any(c.value for c in wb["Einnahmen"][b.TT["tblInc"].letter("chk")][5:])
+
+
+def test_cash_movements_change_cash_but_never_the_result(tmp_path):
+    ds = demo.make("de", "pro", "blank")
+    ds["open_cash"], ds["asof"] = 1000.0, D(2026, 12, 31)
+    rows = [("Privateinlage", 500.0), ("Privatentnahme", -200.0), ("Interner Transfer", -300.0), ("Steuerzahlung", -100.5), ("Darlehen erhalten", 5000.0)]
+    ds["cashm"] = [{"id": f"G{i}", "date": D(2026, 2, 1), "kind": k, "desc": "", "amt": a, "account": "", "bank": ""} for i, (k, a) in enumerate(rows)]
+    b, wb = calculate(tmp_path, "pro", "de", ds)
+    assert value(b, wb, "cash") == pytest.approx(1000 + 500 - 200 - 100.5 + 5000)
+    assert value(b, wb, "rev_ytd") == 0 and value(b, wb, "exp_ytd") == 0
+    assert (value(b, wb, "m2_cin"), value(b, wb, "m2_cout")) == (5500, 300.5)
+
+
+@pytest.mark.parametrize("rate,limit,flagged", [(0.19, 0.3, False), (0.3, 0.3, False), (0.31, 0.3, True), (19, 0.3, True), (-0.19, 0.3, True), (-1, 0.3, True), (0.5, 0.6, False), ("19", 0.3, True)])
+def test_tax_rate_limits_are_reported_and_never_break_the_sheet(tmp_path, rate, limit, flagged):
+    ds = demo.make("de", "pro", "blank")
+    ds["max_rate"] = limit
+    ds["rates"] = [0.0, 0.07, 0.19, 0.3, 0.31, 0.5]
+    cust = {"id": "K1", "name": "Kunde", "city": "", "terms": 14, "mail": ""}
+    ds["customers"] = [cust]
+    ds["invoices"] = [{"id": "R1", "type": "Rechnung", "date": D(2026, 1, 2), "due": None, "cust": "Kunde", "desc": "", "net": 100.0, "rate": rate, "ref": "", "canc": ""}]
+    ds["payments"] = [{"id": "Z1", "date": D(2026, 1, 3), "inv": "R1", "type": "Skonto", "amt": 2.0, "method": "", "bank": ""}]
+    b, wb = calculate(tmp_path, "pro", "de", ds)      # also asserts: no #DIV/0!, no NaN
+    check = wb["Rechnungen"][b.TT["tblInv"].a1("chk")].value or ""
+    assert ("Steuersatz" in check) == flagged, check
+
+
+def test_reconciliation_reports_a_difference(tmp_path):
+    ds = demo.make("de", "pro", "demo")
+    ds["payments"][-1]["amt"] += 7.77                   # ledger changed by hand after the takeover
+    b, wb = calculate(tmp_path, "pro", "de", ds)
+    if str(ds["payments"][-1]["bank"]).startswith("IMP-"):
+        assert abs(value(b, wb, "bx_diff")) == pytest.approx(7.77)
+        assert value(b, wb, "w_ctrl") == "WARNUNG"

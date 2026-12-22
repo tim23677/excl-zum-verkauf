@@ -1,44 +1,53 @@
 #!/usr/bin/env python3
-"""Inline engine.js and export.js into app.html -> one offline HTML file per language.
+"""Bundle the assistant into one offline HTML file per language.
 
-The CSP allows only the three inline scripts (by SHA-256) and forbids every network request.
+The CSP allows only the two inline scripts (by SHA-256) and the worker created from them, and forbids every network request.
 Deterministic: same sources give byte-identical output.
 Usage: python3 build_assistant.py OUT_DIR
 """
 import base64
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "generator"))
+import schema  # noqa: E402 - needs the path above
+
 NAMES = {"de": "Optivance_Import_Assistent.html", "en": "Optivance_Import_Assistant.html"}
+LIBS = ["parse.js", "formats.js", "engine.js", "match.js", "xlsx.js", "export.js", "session.js", "migrate.js", "worker.js", "i18n.js"]
+STYLE_ATTRIBUTE = "'unsafe-inline'"      # styles only; scripts are restricted to the listed hashes
 
 
-def render(lang: str) -> str:
-    html = (HERE / "app.html").read_text(encoding="utf-8")
-    for mark, name in (("__ENGINE__", "engine.js"), ("__EXPORT__", "export.js")):
-        js = (HERE / name).read_text(encoding="utf-8")
-        if "</script" in js.lower():
-            raise SystemExit(f"{name} must not contain a closing script tag")
-        html = html.replace(mark, js)
-    html = html.replace("__LANG__", lang)
-    hashes = " ".join(
-        "'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
-        for body in re.findall(r"<script>(.*?)</script>", html, re.S)
-    )
-    csp = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; connect-src 'none'; "
+def source(name: str) -> str:
+    text = (HERE / name).read_text(encoding="utf-8")
+    if re.search(r"</script|<!--" if name.endswith(".js") else r"</style", text, re.I):
+        raise SystemExit(f"{name} must not contain a closing tag of its own element")
+    return text
+
+
+def sha(body: str) -> str:
+    return "'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+
+
+def render(lang: str, data: dict) -> str:
+    libs, ui = "\n".join(source(n) for n in LIBS), source("ui.js")
+    csp = (f"default-src 'none'; script-src {sha(libs)} {sha(ui)}; worker-src blob:; style-src {STYLE_ATTRIBUTE}; connect-src 'none'; "
            "img-src 'none'; form-action 'none'; base-uri 'none'")
-    return html.replace("__CSP__", csp)
+    parts = {"__LANG__": lang, "__VERSION__": data["product"], "__CSP__": csp, "__STYLE__": source("style.css"),
+             "__SCHEMA__": json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("<", "\\u003c"), "__LIBS__": libs, "__UI__": ui}
+    return re.sub("|".join(parts), lambda m: parts[m[0]], (HERE / "app.html").read_text(encoding="utf-8"))
 
 
-def build(out_dir: str) -> list:
+def build(out_dir: str) -> list[Path]:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    written = []
+    data, written = schema.make(), []
     for lang, name in NAMES.items():
         path = out / name
-        path.write_text(render(lang), encoding="utf-8", newline="\n")
+        path.write_text(render(lang, data), encoding="utf-8", newline="\n")
         written.append(path)
     return written
 

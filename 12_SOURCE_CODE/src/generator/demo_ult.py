@@ -42,7 +42,7 @@ def extend(ds, lang, seed=7):
     pre = "A" if de else "I"
     ds["items"] = []
     for i, (n, buy, sell, minst, safety, lead, oq) in enumerate(base_items):
-        ds["items"].append({"id": f"{pre}{i + 1:04d}", "name": n, "supp": supp[i % len(supp)], "buy": buy, "sell": sell,
+        ds["items"].append({"id": f"{pre}{i + 1:04d}", "name": n, "supp": supp[0], "buy": buy, "sell": sell,
                             "minst": minst, "safety": safety, "lead": lead, "oq": oq})
     # ---- moves
     ds["moves"] = []

@@ -17,6 +17,15 @@ LABEL = {
     "trade": ("Handelsunternehmen", "Trading company"),
 }
 
+# supplier (position) per expense category (position), as in demo_pro.SUPPLIER_OF
+SUPPLIER_OF = {
+    "freelancer": [None, 2, 0, None, 5, 1, None, None, 2, 3, 4],
+    "ecommerce": [0, 1, 5, None, None, 4, None, 2, None, 3, None],
+    "agency": [0, 3, 2, None, 4, 1, None, None, None, None, 5],
+    "services": [0, None, None, None, None, 5, None, 3, None, None, 4],
+    "trade": [0, 3, 4, None, None, 5, None, 2, None, None, None],
+}
+
 # (company, income categories (4), expense categories (11), customers (8), suppliers (6), amount scale)
 DE = {
     "freelancer": ("Beispiel Freelancer (Demo)",
@@ -90,8 +99,8 @@ def make(lang, tier, industry, seed=7):
     """Return a demo dataset for the given industry (fictional)."""
     if industry not in INDUSTRIES:
         raise ValueError(industry)
-    ds = demo.make(lang, tier, "demo", seed)
     company, inc, exp, cust, supp, scale = (DE if lang == "de" else EN)[industry]
+    ds = demo.make(lang, tier, "demo", seed, scale, SUPPLIER_OF[industry])
     mp = {}
     mp.update(dict(zip(ds["cat_inc"], inc)))
     mp.update(dict(zip(ds["cat_exp"], exp)))
@@ -99,8 +108,4 @@ def make(lang, tier, industry, seed=7):
     mp.update(dict(zip([s["name"] for s in ds["suppliers"]], supp)))
     out = _walk(copy.deepcopy(ds), mp)
     out["company"] = company
-    for k in ("income", "expense"):
-        for r in out[k]:
-            if isinstance(r.get("net"), (int, float)):
-                r["net"] = round(r["net"] * scale, 2)
     return out

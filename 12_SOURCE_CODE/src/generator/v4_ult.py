@@ -50,7 +50,7 @@ def extend_schema(b):
         Col("name", "Abo / Dienst", "Subscription / service", "text", 28),
         Col("cat", "Kategorie", "Category", "text", 22, dv=lambda bb, T: bb.dv_list("lst_CatExp")),
         Col("net", "Betrag netto je Intervall", "Net amount per interval", "money", 16, dv=lambda bb, T: bb.dv_dec(0, 1e9)),
-        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_pct()),
+        Col("rate", "Steuersatz", "Tax rate", "pct", 9, dv=lambda bb, T: bb.dv_rate()),
         Col("iv", "Intervall", "Interval", "text", 15, dv=lambda bb, T: lst_dv(ivn)),
         Col("start", "Beginn", "Start", "date", 12, dv=dvd),
         Col("cancel", "Gekündigt zum (optional)", "Cancelled effective (optional)", "date", 14, dv={**dvd, "ignore_blank": True}),

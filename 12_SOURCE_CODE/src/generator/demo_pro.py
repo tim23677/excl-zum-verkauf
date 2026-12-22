@@ -5,14 +5,18 @@ import random
 D = dt.date
 
 
-def extend(ds, lang, tier, seed=7):
+# supplier (position) per expense category (position); None = no supplier, e.g. payroll
+SUPPLIER_OF = [0, 0, 3, None, 5, 2, None, 4, 1, None, None]
+
+
+def extend(ds, lang, tier, seed=7, supplier_of=SUPPLIER_OF):
     rnd = random.Random(seed + 1)
     de = lang == "de"
     names_c = (["Nordlicht Handel GmbH", "Atelier Brandt", "Hofmann Bau AG", "Kleine Manufaktur", "Weiss & Partner", "Rheinwerk Systeme", "Gartenwelt Lindner", "Studio Falk"]
                if de else ["Harbor Goods LLC", "Brightside Studio", "Maple Construction", "Northwind Supply", "Cedar & Pine Co.", "Riverside Systems", "Oakline Garden", "Summit Design"])
     cities = (["Köln", "Bonn", "Düsseldorf", "Essen", "Aachen", "Köln", "Leverkusen", "Siegburg"] if de else ["Austin", "Denver", "Portland", "Chicago", "Boston", "Seattle", "Miami", "Phoenix"])
-    names_s = (["Stahl & Stein Großhandel", "Büroland Versand", "Cloudwerk Software", "Rhein Energie Service", "Logistik Nord", "Druckerei Meier"]
-               if de else ["Granite Wholesale", "Office Depot Direct", "CloudForge Software", "Metro Utilities", "Northern Logistics", "Printworks Inc."])
+    names_s = (["Stahl & Stein Großhandel", "Büroland Versand", "Cloudwerk Software", "Immobilien Rheinblick", "Autohaus Nord", "Druckerei Meier"]
+               if de else ["Granite Wholesale", "Office Depot Direct", "CloudForge Software", "Riverside Properties", "Northern Motors", "Printworks Inc."])
     ds["customers"] = [{"id": f"K{i + 1:03d}" if de else f"C{i + 1:03d}", "name": n, "city": cities[i], "terms": [14, 30, 14, 14, 30, 14, 14, 30][i], "mail": ""} for i, n in enumerate(names_c)]
     ds["suppliers"] = [{"id": f"L{i + 1:03d}" if de else f"S{i + 1:03d}", "name": n, "city": cities[i], "terms": 30 if i % 2 == 0 else 14, "mail": ""} for i, n in enumerate(names_s)]
     top, mid = ds["rates"][-1], ds["rates"][1]
@@ -75,9 +79,15 @@ def extend(ds, lang, tier, seed=7):
         r["cust"] = rnd.choice(names_c) if rnd.random() > .4 else ""
     # expenses: supplier, due date, paid date
     for r in ds["expense"]:
-        r["supp"] = names_s[ds["cat_exp"].index(r["cat"]) % len(names_s)]
+        at = supplier_of[ds["cat_exp"].index(r["cat"])]
+        r["supp"] = "" if at is None else names_s[at]
         r["due"] = r["date"] + dt.timedelta(days=30)
         pd = r["date"] + dt.timedelta(days=rnd.randint(0, 28)); r["paid"] = None if (r["date"] >= D(2026, 9, 12) or pd > ds["asof"]) else pd
+    # cash movements without effect on the result
+    k = ["Privatentnahme", "Steuerzahlung", "Interner Transfer"] if de else ["Private withdrawal", "Tax payment", "Internal transfer"]
+    text = ["Entnahme Inhaber", "Umsatzsteuer Vorquartal", "Umbuchung auf Rücklagenkonto"] if de else ["Owner withdrawal", "Sales tax previous quarter", "Transfer to reserve account"]
+    moves = [(D(2026, m, 5), k[0], text[0], -1500.0) for m in range(1, 10)] + [(D(2026, m, 10), k[1], text[1], -2400.0) for m in (1, 4, 7)] + [(D(2026, 6, 15), k[2], text[2], -3000.0)]
+    ds["cashm"] = [{"id": f"G{i:03d}", "date": d, "kind": kind, "desc": t, "amt": a, "account": "", "bank": ""} for i, (d, kind, t, a) in enumerate(sorted(moves), 1)]
     # budget: every expense category, monthly plan
     plan = {}
     for r in ds["expense"]:

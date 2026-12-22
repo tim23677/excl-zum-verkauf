@@ -1,4 +1,4 @@
-"""Framework for the Business Control Pro V2 workbook generator (xlsxwriter).
+"""Framework for the Business Control Pro workbook generator (xlsxwriter).
 
 Key ideas
 - every data area is a native Excel table (structured references, no fixed row limits)
@@ -20,6 +20,7 @@ MONEY = "#,##0.00;[Red]-#,##0.00"
 KMONEY = "#,##0;[Red]-#,##0"
 QTY = "#,##0.00;[Red]-#,##0.00"
 TH_CALC = "#476582"
+CARD = {"left": 5, "left_color": C.EMERALD, "right": 5, "right_color": C.WHITE}   # accent line and gutter of the KPI cards
 
 SHEETS = {
     "start": ("Start", "Start"), "dash": ("Dashboard", "Dashboard"), "inc": ("Einnahmen", "Income"),
@@ -36,6 +37,7 @@ SHEETS = {
     "sgoal": ("Sparziele", "Goals Tracker"),
     "loan": ("Darlehen", "Loan"), "pers": ("Personalkosten", "Staff Cost"), "invest": ("Investition", "Investment"), "stress": ("Stresstest", "Stress Test"),
     "subs": ("Abos", "Subscriptions"), "fx": ("Fremdwährung", "Foreign Currency"),
+    "cashm": ("Geldbewegungen", "Cash Movements"),
     "bank": ("Bankimport", "Bank Import"), "bdata": ("Bankdaten", "Bank Data"), "brep": ("Bankauswertung", "Bank Analysis"), "health": ("Unternehmensgesundheit", "Company Health"), "rules": ("Kategorieregeln", "Category Rules"), "dun": ("Mahnwesen", "Dunning"),
     "res": ("Steuerrücklage", "Tax Reserve"), "quote": ("Angebot-Rechnung", "Quote-Invoice"), "close": ("Monatsabschluss", "Month-End Close"),
 }
@@ -79,6 +81,7 @@ LABELS = {
     "b_over": ("Über Budget", "Over budget"), "b_ok": ("Im Budget", "Within budget"), "b_noplan": ("Kein Plan", "No plan"),
     "q_negterm": ("Zahlungsziel negativ", "Negative payment terms"),
     "q_noitem": ("Artikelnr. fehlt", "Item no. missing"), "q_negstock": ("Bestand negativ", "Stock negative"), "q_qty0": ("Menge ≤ 0 (außer Korrektur)", "Quantity ≤ 0 (except adjustment)"),
+    "q_grossdiff": ("Brutto lt. Beleg passt nicht zu Netto und Satz", "Gross per receipt does not match net and rate"),
     "q_nopriceev": ("Preis fehlt", "Price missing"),
     "q_negplan": ("Plan negativ", "Plan negative"), "q_dupcat": ("Kategorie doppelt (je Typ)", "Category duplicated (per type)"),
     "q_negval": ("Negativer Betrag (Storno/Gutschrift?)", "Negative amount (reversal/credit?)"),
@@ -228,8 +231,8 @@ class Builder:
             "link": f(font_color="#1D5FA8", underline=1, bold=True),
             "navlink": f(font_color=C.EMERALD, underline=1, bold=True, font_size=10),
             "tot_l": f(bold=True, bg_color="#E6ECF2", top=1, bottom=1, top_color=C.NAVY, bottom_color=C.NAVY, indent=1),
-            "k_lab": f(font_size=9, bold=True, font_color=C.GREY, bg_color=C.LIGHT, indent=1, valign="bottom"),
-            "k_sub": f(font_size=8, font_color=C.GREY, bg_color=C.LIGHT, indent=1, valign="top", text_wrap=True),
+            "k_lab": f(font_size=9, bold=True, font_color=C.GREY, bg_color=C.LIGHT, indent=1, valign="bottom", **CARD),
+            "k_sub": f(font_size=8, font_color=C.GREY, bg_color=C.LIGHT, indent=1, valign="top", text_wrap=True, **CARD),
             "warn": f(bold=True, font_color="#7C2D12", bg_color=C.PALE_YEL, text_wrap=True, indent=1),
             "okbox": f(bold=True, font_color="#14532D", bg_color=C.PALE_GRN, text_wrap=True, indent=1),
             "red": self.wb.add_format({"bg_color": C.PALE_RED, "font_color": "#7F1D1D"}),
@@ -260,7 +263,7 @@ class Builder:
         return self.f(**d)
 
     def kfmt(self, nf):
-        return self.f(bold=True, font_size=20, font_color=C.NAVY, bg_color=C.LIGHT, num_format=nf, indent=1, align="left")
+        return self.f(bold=True, font_size=20, font_color=C.NAVY, bg_color=C.LIGHT, num_format=nf, indent=1, align="left", **CARD)
 
     def money_cf(self, ws, r1, c1, r2, c2, dec=2):
         """Currency display via conditional number formats (display only - no conversion)."""
@@ -398,6 +401,13 @@ class Builder:
                 "error_title": self.L("Ungültige Prozentangabe", "Invalid percentage"),
                 "error_message": self.L("Bitte einen Wert von 0 % bis 100 % eingeben.", "Please enter a value from 0% to 100%.")}
 
+    def dv_rate(self):
+        """Tax rates: between 0 and the limit from the settings sheet."""
+        return {"validate": "decimal", "criteria": "between", "minimum": 0, "maximum": "=BC_MaxRate",
+                "error_title": self.L("Ungültiger Steuersatz", "Invalid tax rate"),
+                "error_message": self.L("Zulässig sind 0 % bis zum Höchstsatz im Blatt „Einstellungen“ (Beispiel: 19 %).",
+                                        "Allowed: 0% up to the maximum rate on the Settings sheet (example: 19%).")}
+
     def dv_unique(self, name, first_cell):
         return {"validate": "custom", "value": f"=COUNTIF({name},{first_cell})=1",
                 "error_title": self.L("Doppelte ID", "Duplicate ID"),
@@ -427,6 +437,11 @@ class Builder:
 
     def define_name(self, name, formula):
         self.wb.define_name(name, formula)
+
+    def month_name(self, m):
+        """Formula text: name of month m (1-12) of the fiscal year."""
+        names = ",".join(f'"{x}"' for x in self.months())
+        return f"INDEX({{{names}}},MONTH(EDATE(BC_FYStart,{m - 1})))"
 
     def months(self):
         return self.L(["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],

@@ -1,105 +1,164 @@
-# Import engine specification (V5)
+# Import engine specification (V6)
 
-One behaviour, two independent implementations: `engine/engine.js` (shipped to customers) and
-`engine/reference_import.py` (test oracle only). Given the same bytes and options both return identical JSON.
+Two independent implementations: `src/engine/parse.js` + `formats.js` + `engine.js` (shipped) and
+`src/engine/reference_import.py` (test oracle only). Same bytes and options give the same JSON.
+Principle: nothing is guessed silently. Whatever cannot be read with certainty becomes an error row (quarantine) with its original line.
 
-## Input
-`run(bytes, options)`; options (all optional):
-- `lang`: accepted, no effect on the result (the JSON holds language-neutral codes; the UI translates)
-- `delimiter`: ";" "," "\t" "|" – else detected
-- `dateOrder`: "DMY" | "MDY" | "YMD" – else detected
-- `decimal`: "," | "." – else detected
-- `baseCurrency`: default "EUR"
-- `rules`: list of {kw, scope, cat, rate}; scope "in" | "out" | "both" (empty = both); rate is a number 0..1 or null
-- `mapping`: {date, amount, debit, credit, text, purpose, currency} -> 0-based column index; else from header
-- `headerRow`: 0-based index of the header line – else detected
+## 1 Options (all optional)
+- `delimiter` ";" "," "\t" "|"; `dateOrder` "DMY" "MDY" "YMD"; `decimal` "," "."
+- `baseCurrency` default "EUR"
+- `symbolMap` e.g. {"$":"USD"}: the user's decision for ambiguous symbols
+- `rates` e.g. {"USD":"0.92"}: base units for 1 foreign unit, decimal string (point), > 0, at most 8 decimals. Without a rate nothing is converted.
+- `invert` true: file lists expenses as positive amounts (some card statements); applies to delimited files with an amount column and no sign column
+- `rules` list of {kw, scope "in"|"out"|"both", cat, rate}; `maxRate` default 0.30 (allowed 0..1)
+- `mapping` {field: column index}, `headerRow` 0-based index of the header record, -1 = none
+- `account`: account label used when the file names none
+- `maxRows` default 1048571 (rows of the sheet "Bankdaten")
+- `known`: list of earlier transactions {account, date, cents, text, purpose, id, e2e, ref} for duplicate detection across imports
 
-## Decoding
-BOM UTF-8 / UTF-16LE / UTF-16BE decides. Otherwise strict UTF-8; if that fails, Windows-1252. BOM removed. NUL characters removed.
+## 2 Decoding
+BOM decides (UTF-8, UTF-16LE, UTF-16BE). Otherwise strict UTF-8, on failure Windows-1252. NUL characters are removed. If the file contains lone CR line ends, all CRLF and CR become LF.
 
-## CSV
-RFC 4180: quote `"`, doubled quote = literal quote, delimiter and newlines allowed inside quotes, line ends CRLF, LF or CR.
-A quote only opens a quoted field at the start of a field; elsewhere it is literal. An unterminated quote runs to end of file.
-A record whose cells are all empty after trimming is an empty line: skipped, counted in `skippedEmpty`.
+## 3 Format detection
+On the decoded text without leading whitespace:
+- starts with "<" and contains "BkToCstmrStmt" or "BkToCstmrAcctRpt": `camt`
+- contains "<OFX>" (any case) : `ofx`
+- matches /(^|\n):20:/ and /(^|\n):6[01]/ : `mt940`
+- otherwise `csv`
 
-## Delimiter detection
-For each candidate in the order ";", "\t", ",", "|": parse the first 30 non-empty records; take the most frequent cell count > 1
-(ties: larger cell count); score = number of records with that cell count. Highest score wins; ties: higher cell count, then candidate order.
-No candidate has a cell count > 1: ";".
+## 4 CSV reading
+Physical lines end with CRLF, LF or CR. `line` numbers are 1-based physical lines. A record starts at a physical line.
+Cell: if its first character is `"` it is quoted: `""` is a literal quote, the closing quote must be followed by the delimiter, a line end or the end of file.
+A quote elsewhere is literal. A record ending in a delimiter has one more empty cell. A line end at the end of file does not start a new record.
+Faults of a record:
+- `quote`: no closing quote, or the closing quote is followed by another character
+- `quote` also: the record covers more than 50 physical lines
+- `multiline`: the record covers several physical lines and at least one of its continuation lines (2nd and later physical line of the record)
+  looks like a record of its own: the raw line, trimmed and with leading `"` removed, starts with a date form (section 6, followed by the delimiter, a `"`, "T" or white space)
+Recovery: a faulty record is reduced to its first physical line; it is quarantined as one error row; reading continues at the next physical line.
+So every physical line belongs to exactly one record, and one stray quote can never swallow following transactions.
+A record whose cells are all blank after trimming is empty: `skippedEmpty`.
+For a faulty record `cells` = the raw line split at the delimiter (quotes untouched).
 
-## Header and mapping
-Header names are compared lower-cased, trimmed, with all characters except a–z, 0–9, ä, ö, ü, ß, € removed.
-- date: buchungstag, buchungsdatum, datum, date, bookingdate, transactiondate, postingdate, valutadatum, wertstellung, valuta
-- amount: betrag, umsatz, amount, betrageur, betrag€, umsatzeur, value, amounteur, amount€, brutto, gross
-- debit: soll, lastschrift, debit, ausgang, paidout
-- credit: haben, gutschrift, credit, eingang, paidin
-- sign: sollhaben, sollhabenkennzeichen, sollhabenkz, sh, debitcredit, creditdebit, drcr, crdr
-- text: beguenstigterzahlungspflichtiger, begünstigterzahlungspflichtiger, namezahlungsbeteiligter, auftraggeberempfänger,
-  zahlungsempfängerin, zahlungsempfänger, empfänger, auftraggeber, name, payee, counterparty, partnername, description, beschreibung,
-  text, buchungstext
-- payer: zahlungspflichtiger, zahlungspflichtigerin, payer (used as text for incoming payments when not empty)
-- purpose: verwendungszweck, purpose, reference, memo, details, referenz
-- currency: währung, waehrung, currency
+Delimiter detection: for ";", "\t", ",", "|" in this order take the first 30 non-empty records; most frequent cell count > 1 (tie: larger);
+score = records with this count; best score wins, ties: higher cell count, then order. Nothing found: ";".
 
-Sign column (only together with `amount`): S, SOLL, D, DR, DEBIT, - make the amount negative; H, HABEN, C, CR, CREDIT, + positive
-(case-insensitive); anything else, including empty, is `amount_invalid`. Without a named sign column and without a given mapping,
-an unnamed column directly right of the amount whose non-empty values are all S or H is used as the sign column.
+## 5 Header and columns
+Normalised header name: lower case, all characters except a-z 0-9 ä ö ü ß € removed.
+Synonyms (first synonym in list order that matches an unused column wins; fields are assigned in this order):
+- date: buchungstag buchungsdatum datum date bookingdate transactiondate postingdate valutadatum wertstellung valuta
+- valueDate: valutadatum wertstellung wertstellungsdatum valuta valuedate
+- amount: betrag umsatz amount value brutto gross
+- debit: soll lastschrift debit ausgang paidout
+- credit: haben gutschrift credit eingang paidin
+- sign: sollhaben sollhabenkennzeichen sollhabenkz sh debitcredit creditdebit drcr crdr
+- text: beguenstigterzahlungspflichtiger begünstigterzahlungspflichtiger namezahlungsbeteiligter auftraggeberempfänger zahlungsempfängerin
+  zahlungsempfänger empfänger auftraggeber name payee counterparty partnername description beschreibung text buchungstext
+- payer: zahlungspflichtiger zahlungspflichtigerin payer
+- purpose: verwendungszweck purpose reference memo details referenz
+- currency: währung waehrung currency
+- id: transaktionsid transaktionsnummer umsatzid transactionid transactionno fitid uniqueid
+- e2e: endtoendreferenz endtoendid endtoendref kundenreferenzendtoend
+- ref: bankreferenz bankreference umsatzreferenz buchungsreferenz referenznummer
+- account: auftragskonto eigeneskonto ibanauftragskonto account accountname
+- iban: kontonummeriban ibanzahlungsbeteiligter gegenkonto counterpartyiban iban kontonummer
+Header currency: for amount, debit and credit a header also matches if the normalised name is synonym + "in" + X or synonym + X where X is "€"
+or a lower-case ISO code of section 7. Per synonym the exact name is tried first, then names with currency, columns left to right. Header currency of the row = that of the amount
+column (or of the debit/credit column that is used).
+Header record: the first of the first 30 non-empty, fault-free records giving `date` and (`amount` or `debit` or `credit`). None: {"error":"no_header"},
+unless `mapping` is given (then headerRow defaults to -1). Non-empty records before the header are `preamble`.
+Unnamed sign column: without sign column and without given mapping, an unnamed column directly right of the amount whose non-empty values are all S or H.
+Row width: more cells than the header with a non-blank extra cell, or fewer cells than needed for the highest mapped date/amount/debit/credit/sign column: error `csv_columns`.
+Without header record (headerRow -1) only the "fewer" check applies.
 
-For each field the first synonym in list order that matches a header cell wins; a column is used by at most one field
-(fields are assigned in the order date, amount, debit, credit, sign, text, payer, purpose, currency). The header row is the first of the first 30 non-empty records that yields
-`date` and (`amount` or `debit` or `credit`). If none: error result `{"error": "no_header"}` (unless `mapping` is given; then
-headerRow defaults to -1 = no header). Records before the header are preamble and ignored; `preamble` counts them.
+## 6 Dates
+Trim; cut at the first space or "T". Forms: 8 digits YYYYMMDD, or a sep b sep c with equal separators out of . - /
+First part 4 digits: Y-M-D (day 1–2 digits). Otherwise first part at most 2 digits, last part 2 digits (20yy) or 4 digits; order DMY or MDY.
+Calendar check, years 1990–2100. Detection: any first part > 12: DMY; else any second part > 12: MDY; else DMY and, unless the separator of the first such value is ".",
+`dateAmbiguous`. No such value: YMD. (A given dateOrder is never ambiguous.) Detection uses fault-free data rows only.
+"date form" in section 4 = /^\d{1,4}([.\-\/])\d{1,2}\1\d{1,4}/ or /^\d{8}(?!\d)/.
 
-## Dates
-Trim. A time part after a space or "T" is cut off. Forms: a sep b sep c with sep in . - / (both separators equal), or 8 digits YYYYMMDD.
-Three parts: if the first has 4 digits it is YMD regardless of dateOrder. Otherwise the order is DMY or MDY: year = third part,
-2 digits -> 2000 + yy, 4 digits as is; 1 or 3 digits invalid. Day and month 1–2 digits. Year 1990–2100, real calendar date. Result "YYYY-MM-DD".
-Detection (only when dateOrder not given): over all data rows' date strings of the a-sep-b-sep-c form with non-4-digit first part:
-if any first part > 12 -> DMY; else if any second part > 12 -> MDY; else DMY if the separator of the first such string is ".",
-otherwise ambiguous: DMY and `dateAmbiguous: true`. If no such strings: YMD.
+## 7 Amounts and currencies
+Integer minor units, never floating point. Trim; "'" and white space between digits are removed only as thousands separators (exactly 3 digits follow); "10,00 5" is invalid. Other white space separates tokens.
+prefix (everything before the number) and suffix (everything after it) must consist completely of tokens:
+- sign: + - − (U+2212); parentheses: "(" in the prefix and ")" in the suffix (negative)
+- S or H, suffix only: S negative, H positive
+- currency: ISO code (3 letters, any case) out of: EUR USD GBP CHF CAD AUD NZD SEK NOK DKK ISK PLN CZK HUF RON BGN TRY RSD UAH RUB ILS AED SAR EGP ZAR JPY CNY HKD SGD KRW INR THB IDR MYR PHP TWD VND BRL MXN ARS CLP COP
+- "EURO" = EUR; symbols € EUR, £ GBP, US$ USD, CA$ and C$ CAD, AU$ and A$ AUD, NZ$ NZD, HK$ HKD, S$ SGD, R$ BRL, ₺ TRY, ₹ INR, ₽ RUB, ₩ KRW, ₪ ILS, zł PLN, Kč CZK, Ft HUF, Fr. and SFr. CHF
+- ambiguous symbols: $ ¥ kr — decided only by `symbolMap`
+At most one sign token (sign, parentheses or S/H) except the pair (sign, S/H) which is checked for contradiction. At most one currency token; two equal ones are allowed.
+Two different currencies: `currency_conflict`.
+Number: digits with optional groups of exactly 3 (first group 1–3) separated by the non-decimal character of "." and ",", optional decimal character with 1 or 2 digits; ",5" allowed.
+Absolute limit 1e12 units. Everything else: `amount_invalid`. The number text may contain only digits, "." and ","; other cells are ignored by the decimal detection.
+Decimal detection over all amount cells of fault-free data rows: count numbers ending in ",d", ",dd" against ".d", ".dd"; more "." -> ".", else ","; both 0: a number containing "." + 3 digits -> ",";
+else one containing "," + 3 digits -> "."; else ",". Mixed evidence (both counts > 0): `decimalMixed` true (information).
 
-## Amounts (integer cents, never floating point)
-Trim; remove spaces, non-breaking and narrow spaces, "'" , the symbols € $ £ and the codes EUR, USD, GBP, CHF (case-insensitive).
-Then exactly one sign marker at most: leading "+" or "-" or "−"(U+2212), trailing "-" "+" "−", enclosing parentheses (negative),
-trailing "S" (negative) or "H" (positive), case-insensitive. The rest must match: digits with optional thousands groups
-(the non-decimal separator of "." and ",", groups of exactly 3, first group 1–3) or plain digits, optionally the decimal separator
-followed by 1 or 2 digits; a bare ",5" style (no integer digits) is allowed. Anything else is invalid. Absolute value limit 1e12.
-Decimal detection: over all amount cells (after removing sign markers/currency): count cells matching `,\d{1,2}$` and `\.\d{1,2}$`;
-more "." -> ".", else "," . If both counts are 0: a cell containing "." followed by 3 digits -> "," ; a cell containing "," followed by 3 digits -> "."; else ",".
-Debit/credit columns (used when there is no amount column): credit value -> +|v|, debit value -> −|v|; both non-empty or both empty -> invalid.
+Currency of a row: from currency column (ISO code, EURO or symbol as above; unknown text: `currency_unknown`), amount cell, header currency.
+- column and cell name different currencies: `currency_conflict`. Header currency applies only when neither names one; if one of them names another one: `currency_conflict`.
+- ambiguous symbol without decision: resolved by an unambiguous column/cell/header currency if that is one of the candidates ($: USD CAD AUD NZD HKD SGD MXN, ¥: JPY CNY, kr: SEK NOK DKK ISK); else `currency_ambiguous`
+- none named: base currency is assumed; the result says so in `currencyAssumed` (number of rows)
+- foreign currency with a rate: converted, half-up, code `converted` (review), `orig` = original minor units, `cur` = currency. Without a rate: `currency` (error). An unusable rate counts as no rate. If the conversion yields 0: `amount_zero`.
+JPY, KRW, VND, CLP, ISK amounts are handled with 2 decimals like all others.
 
-## Row processing (data rows after the header, empty lines skipped)
-- `line`: 1-based number of the physical record in the file (counting all records, including preamble and empty ones).
-- `text`, `purpose`: trimmed, inner runs of whitespace (incl. newlines) collapsed to one space; "" if column absent.
-- Formula injection: if the cell value (before trimming) of text or purpose starts with = + - @ TAB or CR, set `inj` and prefix the cleaned value with "· ".
-- Currency: non-empty currency cell, upper-cased, € -> EUR, different from baseCurrency -> error.
-- Errors (status error), in this order: date invalid; amount invalid; amount is 0; foreign currency.
-- Duplicate: rows with valid date and amount; key = date | cents | upper(cleaned text + " " + cleaned purpose). Second and later occurrence -> dup = 1.
-- Reversal: upper(text+" "+purpose) contains STORNO, RÜCKBUCHUNG, RUECKBUCHUNG, RÜCKLASTSCHRIFT, RUECKLASTSCHRIFT, REVERSAL or CHARGEBACK
-  -> warning; if an earlier valid, non-reversal, not yet paired row has exactly the opposite cents and the same upper(text),
-  pair with the most recent such row. Both rows get `pairLine` (the other row's line). "Valid" here means: no error.
-- Category: only rows without error. hay = upper(text + " " + purpose). First rule (list order) with non-empty kw, scope matching
-  the sign ("in" for cents > 0, "out" for < 0, "both"/"" always) and upper(kw) contained in hay. cat = rule.cat; rate = rule.rate;
-  net = round-half-up(|cents| / (1 + rate)) in cents when rate is not null.
-- Warnings (status review), in this order: possible duplicate; reversal; no rule; formula character; ambiguous date (dateAmbiguous).
-- status: error if any error, else review if any warning, else ok.
-- Rows with invalid date or amount additionally carry `rawDate` / `rawAmount` (the untouched cell strings).
+## 8 Sign conventions (`signConvention`)
+- `signed`: amount column with its own sign; S/H suffix allowed. An explicit "-" or parentheses together with H, or an explicit "+" with S: `sign_conflict`.
+- `marker`: amount column plus S/H column. Marker negative: S SOLL D DR DEBIT -, positive: H HABEN C CR CREDIT +, any case; other or empty: `sign_invalid`.
+  Unsigned amount: marker decides. Signed amount: must agree with the marker, otherwise `sign_conflict`. A suffix S/H must agree as well. Zero never conflicts.
+- `debit_credit`: two columns. A zero amount next to a non-zero one counts as empty; both zero or both empty or both non-zero: `amount_invalid` (both zero: amount 0 -> `amount_zero`).
+  Debit: unsigned or negative -> negative; explicit "+" or H: `sign_conflict`. Credit: unsigned or "+" -> positive; explicit "-", parentheses or S: `sign_conflict`.
+- `camt`: CdtDbtInd CRDT/DBIT; `mt940`: C, D, RC, RD (RC reverses a credit: negative, RD reverses a debit: positive); `ofx`: signed TRNAMT.
+A contradiction never changes the direction of a payment; the row stays in quarantine (cents null).
 
-Upper-casing = Unicode default upper case (JS toUpperCase, Python str.upper).
+## 9 Rows
+- `text`, `purpose`: white space runs collapsed, trimmed. For cents > 0 a non-empty payer replaces text.
+- Formula protection: value of text or purpose, untrimmed or cleaned, starting with = + - @ TAB CR: `inj` 1 and prefix "· ".
+- Errors, in this order: csv_quote (faults `quote`), csv_multiline, csv_columns, date_invalid, amount_invalid | sign_invalid | sign_conflict (at most one), amount_zero, currency_conflict, currency_unknown, currency_ambiguous, currency, capacity.
+  A row with a structure fault (csv_*) carries only that code; date and cents null; `raw` = its raw physical line (at most 500 characters).
+  Currency codes: only the first that applies. When the cell itself names two different currencies the amount is null and only `currency_conflict` is set.
+  For a currency error cents stays the amount as written (sign included), never converted.
+- capacity: the row would be accepted, but `maxRows` accepted rows (status not error, not dup) were reached before.
+- value date: parsed with the same order; invalid -> "" (no error).
+- Rows with invalid date / amount carry `rawDate` / `rawAmount` (amount cell; with sign column "amount | sign"; debit/credit "debit | credit").
 
-## Messages
-Codes: date_invalid, amount_invalid, amount_zero, currency, dup, reversal, no_rule, formula_char, date_ambiguous.
+## 10 Duplicates
+Compared are rows without error; known entries hold cleaned texts. `account` = account cell, else file account, else option, else "". Upper case throughout. ids "", "NOTPROVIDED", "NONREF", "NICHT ANGEGEBEN" count as missing.
+fingerprint = account | date | cents | upper(text) | upper(purpose) | e2e
+1. id present: same account+id seen before (file or known): same date and cents -> `dup_id` (certain), else `id_conflict` (review, not a duplicate).
+2. else, row without id but with ref: an unused `known` entry has the same account+ref+date+cents -> `dup_ref` (certain). Never applied inside one file: banks may repeat a reference.
+3. else, row without id: an unused `known` entry has the same fingerprint: `dup_repeat` (certain: repeated import, counted). Rules 2 and 3 use up a known entry; each absorbs at most one row, first unused in list order.
+   The known entry may have an id. Rows with an id are never matched by content.
+4. else, row without id: the same fingerprint was seen before in this file: `dup_possible` (review).
+5. else, row without id: the known list contains account+date+cents with the same upper(text) but another fingerprint: `dup_possible` (review).
+Certain duplicates: `dup` 2, status "dup", not transferred unless the user releases them. Possible: `dup` 1, status review. Others 0.
+Rows with different ids are never duplicates of each other, however similar. `dupOf` = {"line": n} or {"known": index in `known`} of the first matching earlier row
+(rule 3: the next unmatched known entry in list order; rules 1, 2, 4: the first seen; rule 5: first in list).
+For rule 1 the first occurrence of an id (known first, then file order) is the reference; a dup or conflict never replaces it. Rows with status dup do not enter the fingerprint/ref/id memory.
 
-## Result (JSON)
-{ "delimiter", "dateOrder", "decimal", "dateAmbiguous": bool, "headerRow", "preamble", "skippedEmpty",
-  "rows": [ { "line", "date": "YYYY-MM-DD"|null, "cents": int|null, "text", "purpose", "cat": str ("" none),
-              "rate": number|null, "net": int cents|null, "status": "ok"|"review"|"error", "dup": 0|1, "inj": 0|1,
-              "codes": [..errors first, then warnings..], "pairLine": int|null } ],
-  "totals": { "read", "ok", "review", "error", "dup", "income": cents, "expense": cents (positive number) } }
-income/expense sum non-error rows. read == ok + review + error always.
+## 11 Reversal, category, net
+- reversal keywords in upper(text + " " + purpose): STORNO RÜCKBUCHUNG RUECKBUCHUNG RÜCKLASTSCHRIFT RUECKLASTSCHRIFT REVERSAL CHARGEBACK, or a bank reversal flag (camt RvslInd true, mt940 RC/RD): code `reversal`;
+  pairs with the most recent earlier unpaired non-reversal accepted row (no error, not dup) with opposite cents and equal upper(text): both get `pairLine`. Dup rows do not take part.
+- Rules: only rows without error. First rule (non-blank kw after trim) with matching scope whose upper(trimmed kw) is contained in the haystack. cat, rate; `ruleNo` 1-based index in the given list, else 0.
+  A rule rate must be a finite number 0 <= rate <= maxRate; otherwise the row gets `rate_invalid`, rate null, net null.
+- net = |cents| / (1 + rate) rounded half up, exact; rate with 6 decimals.
 
-## Clarifications
-- `preamble` counts non-empty records before the header; `skippedEmpty` counts all empty records of the file.
-- `dup`, `reversal`, `formula_char` and `date_ambiguous` can also appear on error rows; `no_rule` only on non-error rows.
-- A matching rule with an empty `cat` counts as a match (no `no_rule`).
-- `net` is exact half-up rounding with the rate taken to 6 decimals.
+## 12 Status and totals
+A row with errors carries only error codes. Review codes in this order: id_conflict, dup_possible, converted, reversal, no_rule (no rule matched or category empty), rate_invalid, formula_char, date_ambiguous.
+status: "error" if any error; else "dup" if certain duplicate (codes: dup_id | dup_ref | dup_repeat first); else "review" if any review code; else "ok".
+totals: read, ok, review, error, dup (status dup), possible (dup 1), income, expense (positive), net sums over status ok and review; dupSum = signed sum of status dup.
+Checks: read = ok + review + error + dup; `lines` = physical lines of the file (CSV; a line end at the end of file adds none);
+`lineCheck` = header lines + preamble lines + empty lines + data lines = lines.
+
+## 13 Other formats
+CAMT.053/052: entries `Ntry` with `Sts` missing or BOOK (code or text); others counted in `pending`. Several `TxDtls` with own amounts whose sum equals the entry amount and equal currency -> one row per TxDtls, otherwise one row per entry
+(text and purpose of the first TxDtls; `batch` = number of TxDtls). Fields: Amt/@Ccy, CdtDbtInd, RvslInd (a reversal keeps the direction of CdtDbtInd of the entry), BookgDt/Dt|DtTm, ValDt, counterparty = Dbtr/Nm for credits, Cdtr/Nm for debits (also below Pty),
+Ustrd joined with a blank (none: AddtlNtryInf of the entry), EndToEndId, AcctSvcrRef (of TxDtls, else entry), counterparty IBAN, account = Acct/Id/IBAN or Othr/Id. id empty; ref = AcctSvcrRef; when an entry is split into several rows ref gets "/n".
+DOCTYPE or ENTITY declarations are refused: {"error":"xml_forbidden"}; not well formed: {"error":"xml_invalid"}.
+MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma, `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN, SEPA tags EREF+ KREF+ MREF+ SVWZ+; `:62F:` closing balance.
+OFX: STMTTRN blocks: DTPOSTED, TRNAMT, FITID (id), NAME, MEMO, CURDEF, ACCTID. A CURRENCY block in a transaction means TRNAMT is in CURSYM (ORIGCURRENCY is information only).
+Balance check: when the file has opening and closing balances: `balances` [{account, open, close, sum, ok}] in minor units.
+QIF is not supported: it has no account currency, no transaction id and an ambiguous date format; a reliable import is not possible.
+
+## 14 Result
+{format, delimiter, dateOrder, decimal, decimalMixed, dateAmbiguous, signConvention, headerRow, preamble, skippedEmpty, lines, lineCheck, currencyAssumed, pending, balances, rows, totals}
+row: {line, date, valueDate, cents, cur, orig, text, purpose, cat, rate, net, status, dup, dupOf, inj, codes, pairLine, id, e2e, ref, account, iban, ruleNo, batch} plus rawDate, rawAmount, raw where applicable.
+`cur` = named or assumed currency ("" for structure faults, unknown, conflicting or ambiguous currency); `orig` null unless converted; `batch` 0 except camt.

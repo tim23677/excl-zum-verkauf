@@ -2,6 +2,7 @@
 Cards that only link to an already tested cell are registered as dash_<key>; the test run checks them against the source value."""
 import config as C
 import fw
+import v6
 from core import cash_net, expenses, revenue
 
 
@@ -107,8 +108,8 @@ def build(b):
         head(b, ws, "Dashboard", "Dashboard", "Kennzahlen mit Zeitraum, Fixkosten, Budget und Ziele. Werte sind Formeln – Eingaben auf den Datenblättern.",
              "KPIs with period, fixed costs, budget and goals. Values are formulas – enter data on the ledger sheets.", ["start", "inc", "exp", "fix", "bbud", "sgoal", "ana"])
         cards = [
-            (S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", "#,##0", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "rev_fy", True), c_rev_ytd,
-            (S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", "#,##0", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "exp_fy", True), c_exp_ytd,
+            (S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", "#,##0", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "rev_fy", True), c_rev_ytd,
+            (S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", "#,##0", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "exp_fy", True), c_exp_ytd,
             (S("ÜBERSCHUSS – GESAMTES JAHR", "SURPLUS – FULL YEAR"), f"={revenue(b, *FY)}-{expenses(b, *FY)}", "#,##0", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_fy", True), c_sur_ytd,
             (S("UMSATZ – VORJAHR (GANZ)", "REVENUE – PRIOR YEAR (FULL)"), f"={revenue(b, 'BC_PYStart', 'BC_PYEnd')}", "#,##0", S("netto · volles Vorjahr", "net · full prior year"), "rev_py", True), c_cash,
             c_mar,
@@ -137,7 +138,7 @@ def build(b):
     if b.tier == "pro":
         head(b, ws, "Dashboard", "Dashboard", "Ergebnis, Forderungen, Verbindlichkeiten und Liquidität auf einen Blick. Werte sind Formeln.",
              "Results, receivables, payables and liquidity at a glance. Values are formulas.", ["start", "inv", "rec", "pab", "liq", "rep", "ana"])
-        r = grid(b, ws, 5, pro_cards)
+        r = grid(b, ws, v6.alert_panel(b, ws, 5), pro_cards)
         a_lab = [S("nicht fällig", "not due"), "1–30", "31–60", "61–90", "> 90"]
         rows = [(a_lab[i], f"={ref(b, f'rec_b{i}')}") for i in range(5)]
         cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Altersstruktur Forderungen", "Chart data: receivables aging"), rows)
@@ -169,7 +170,7 @@ def build(b):
         link("UMSATZ VS. VORJAHR", "REVENUE VS PRIOR YEAR", "yc_rev_chg", "0.0%", "volle Jahre", "full years", False),
         link("KONZENTRATION GRÖSSTER KUNDE", "TOP-CUSTOMER CONCENTRATION", "kpi_conc", "0.0%", "Anteil am Umsatz (Rechnungen)", "share of revenue (invoices)", False),
     ]
-    r = grid(b, ws, 5, ult)
+    r = grid(b, ws, v6.alert_panel(b, ws, 5), ult)
     fc_rows = [(f"+{i}", f"={ref(b, f'fc{i}_cash')}") for i in range(1, 13)]
     cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Prognose Kassenbestand", "Chart data: forecast cash"), fc_rows)
     a_lab = [S("nicht fällig", "not due"), "1–30", "31–60", "61–90", "> 90"]
