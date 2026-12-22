@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:05,000
+Umzug von V5 oder in eine größere Edition: Reiter „Umzug auf V6“.
+
+2
+00:00:05,000 --> 00:00:10,000
+Bisherige Mappe und leere neue Mappe ablegen.
+
+3
+00:00:10,000 --> 00:00:15,000
+Das Protokoll nennt gelesene und übertragene Zeilen je Blatt.
+
+4
+00:00:15,000 --> 00:00:20,000
+Was kein Gegenstück hat, wird aufgeführt und nicht verschwiegen.
+
+5
+00:00:20,000 --> 00:00:25,000
+Unter „Sicherung prüfen“ zwei Mappen vergleichen.
+

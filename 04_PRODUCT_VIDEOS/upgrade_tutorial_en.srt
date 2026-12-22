@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:05,000
+Moving from V5 or to a larger edition: tab “Move to V6”.
+
+2
+00:00:05,000 --> 00:00:10,000
+Drop the current workbook and the empty new one.
+
+3
+00:00:10,000 --> 00:00:15,000
+The log states rows read and transferred per sheet.
+
+4
+00:00:15,000 --> 00:00:20,000
+Anything without a counterpart is listed, not hidden.
+
+5
+00:00:20,000 --> 00:00:25,000
+Use “Check backup” to compare two workbooks.
+

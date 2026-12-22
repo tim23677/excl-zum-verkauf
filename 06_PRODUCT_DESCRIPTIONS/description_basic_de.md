@@ -1,25 +1,23 @@
 # Business Control Pro Basic
 
-Preis (Vorschlag): 14,99 EUR
+Preisvorschlag: 14,99 EUR
 
-Für Selbständige, Freelancer und kleine Unternehmen, die Einnahmen, Ausgaben und Controlling in Excel selbst im Griff haben wollen: übersichtlich, lokal und ohne Abo.
+Für alle, die nicht nur erfassen, sondern planen: Budget, Fixkosten, Ziele und der Vergleich mit dem Vorjahr.
 
-## Das ist enthalten
+## Das bekommen Sie
 
 - Alles aus Lite
-- Jahresübersicht und Jahresvergleich
-- Erweiterte Kategorien und Steuersätze
-- Budgetplanung, Spar- und Unternehmensziele
-- Fixkostenverwaltung, wiederkehrende Posten mit 12-Monats-Vorschau
-- Handbuch (PDF, DE+EN)
+- Jahresvergleich mit dem Vorjahr
+- Budget je Kategorie, Fixkosten, wiederkehrende Posten, Sparziele
+- Handbuch (PDF, Deutsch und Englisch)
+- Fünf Branchen-Demos je Sprache
 
-## Lieferumfang
+## Technik
 
-- Arbeitsmappen Deutsch und Englisch, jeweils leer und mit fiktiven Demodaten
-- Schnellstart (PDF)
+Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: noch nicht durchgeführt. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.
 
-Wichtig: Controlling- und Planungswerkzeug, keine Buchhaltungssoftware; keine Steuer-, Rechts- oder Anlageberatung. Prognosen, Szenarien und Rechner beruhen auf Ihren Annahmen. Es werden keine Rechnungen oder Mahnungen versendet und nichts automatisch gebucht. Alle Screenshots und Demodaten sind fiktiv. Technik: .xlsx, makrofrei, keine externen Verknüpfungen, keine Netzwerkverbindung. Berechnung und Prüfung der Ergebnisse mit LibreOffice; Test in Microsoft Excel: [Status vor Veröffentlichung eintragen].
+## Gut zu wissen
 
-Support: [ANBIETER: vom Verkäufer einzutragen]
+Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
 
-Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`.
+Support: [Support-E-Mail: vom Anbieter einzutragen]

@@ -1,25 +1,23 @@
 # Business Control Pro Basic
 
-Price (proposal): EUR 14.99
+Proposed price: EUR 14.99
 
-For freelancers, the self-employed and small businesses who want to manage income, expenses and controlling in Excel themselves: clear, local and without a subscription.
+For those who plan as well as record: budget, fixed costs, goals and comparison with the prior year.
 
-## What is included
+## What you get
 
 - Everything in Lite
-- Annual overview and year comparison
-- Extended categories and tax rates
-- Budget planning, savings and company goals
-- Fixed-cost management, recurring items with a 12-month preview
-- Manual (PDF, DE+EN)
+- Comparison with the prior year
+- Budget per category, fixed costs, recurring items, savings goals
+- Manual (PDF, German and English)
+- Five industry demos per language
 
-## Delivery
+## Technical
 
-- Workbooks in German and English, each blank and with fictional demo data
-- Quick start guide (PDF)
+Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: not carried out yet. Google Sheets, Excel Online and Apple Numbers are not supported.
 
-Important: a controlling and planning tool, not accounting software; no tax, legal or investment advice. Forecasts, scenarios and calculators rest on your assumptions. No invoices or reminders are sent and nothing is posted automatically. All screenshots and demo data are fictional. Technical: .xlsx, macro-free, no external links, no network connection. Results calculated and verified with LibreOffice; test in Microsoft Excel: [enter status before publication].
+## Good to know
 
-Support: [seller to enter]
+A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.
 
-Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`.
+Support: [Support e-mail: to be entered by the seller]

@@ -1,181 +1,81 @@
-# FAQ
+# Frequent questions
 
-**1. Which Excel versions are supported?**
+**1. Which file do I use, “blank” or “demo”?**
 
-The files are .xlsx and intended for current desktop versions of Microsoft Excel. Test in Excel: [enter status before publication].
+“blank” is empty and meant for your figures. “demo” contains invented examples to try things out.
 
-**2. Does it work in Google Sheets, Excel Online or Numbers?**
+**2. Do I have to allow macros?**
 
-This was not tested and is not supported.
+No, there are none. If a file asks for macros, it is not from us.
 
-**3. Do I need to enable macros?**
+**3. Is data transmitted?**
 
-No. The files contain no macros.
+No. Workbook and offline page open no connection.
 
-**4. Do I need an internet connection?**
+**4. Does the workbook run in Google Sheets, Excel Online or Numbers?**
 
-No. There are no network connections and no external links.
+That is not supported and was not tested.
 
-**5. Is data sent to any server?**
+**5. How do I change categories and tax rates?**
 
-No. All data stays in your file.
+In the lists on the sheet “Settings”, new entries below the last row.
 
-**6. Which file should I open: blank or demo?**
+**6. Can I use a fiscal year starting in April?**
 
-“blank” is empty for your data. “demo” contains invented sample data. Files with “industry” are industry demos.
+Yes. Enter 4 as the first month in the settings.
 
-**7. How do I enter company name and currency?**
+**7. I overwrote a formula. What now?**
 
-Sheet “Settings”, yellow cells. The currency code does not convert amounts.
+“Data Quality” shows the place. Copy the formula from the row above.
 
-**8. Does the file convert currencies?**
+**8. Is this accounting software?**
 
-No. The Ultimate edition has a foreign-currency calculator; you enter rates yourself and nothing is posted.
+No. It is a controlling tool without any assurance of compliant bookkeeping.
 
-**9. How do I add categories?**
+**9. How do I get from V5 to V6?**
 
-On the “Settings” sheet, type below the last row of the list. The drop-downs pick it up.
+With the offline page, tab “Move to V6”. The log lists everything that was transferred.
 
-**10. How do I change tax rates?**
+**10. Can I manage several businesses?**
 
-Tax rates are a list on the Settings sheet and your own inputs. They are not tax advice.
+Yes, with a separate workbook each. The licence defines how many users are allowed.
 
-**11. How do I add rows?**
+**11. Why does the English file show USD?**
 
-Type directly below the last table row. Excel normally extends tables automatically; not tested in Excel.
+That is the default display. Change the currency code in the settings; nothing is converted.
 
-**12. I overwrote a formula column. What now?**
+**12. Does the program connect to my bank?** (from Professional)
 
-The “Check” column reports issues. Copy the formula from the row above into the cell.
+No. You download the statement from your bank and open it in the assistant.
 
-**13. A sheet is protected. How do I unprotect it?**
+**13. Which bank formats are read?** (from Professional)
 
-Review → Unprotect Sheet. The protection is meant to prevent accidental overwriting. Changing formulas is at your own risk.
+CSV, CAMT.053 (XML), MT940 and OFX. Not QIF, because that format does not define date and number unambiguously.
 
-**14. The dashboard shows no values.**
+**14. What happens if I import the same file twice?** (from Professional)
 
-Check whether you are using the blank version (nothing recorded yet), and the reporting year and as-of date on the Settings sheet.
+The transactions are recognised as already present and not posted again.
 
-**15. What is the as-of date?**
+**15. Is anything posted automatically?** (from Professional)
 
-The date up to which open items, liquidity and “actual to as-of date” values are calculated. See the note on the Settings sheet.
+No. You see a preview and confirm. The result is a new file.
 
-**16. What is the difference between “Full year” and “Actual to as-of date”?**
+**16. Which browsers work?** (from Professional)
 
-“Full year” contains all entries of the reporting year, “Actual to as-of date” only entries up to the as-of date.
+Tested automatically with Chromium. Other current browsers should work but were not tested.
 
-**17. How does the bank import work?**
+**17. Are reminders sent?** (from Professional)
 
-Open the Import Assistant (HTML file), choose the CSV, check it and paste into the sheet Bank Data. For small files the quick import on the Bank Import sheet also works. Nothing is posted automatically.
+No. There are only text drafts. You check fees and interest yourself.
 
-**18. Which date formats can the bank import read?**
+**18. Does the program use artificial intelligence?** (from Professional)
 
-The Import Assistant detects DD.MM.YYYY, YYYY-MM-DD, YYYYMMDD and MM/DD/YYYY. If day and month cannot be told apart, you choose.
+No. Proposals follow fixed rules, and each states its reason.
 
-**19. Which decimal separator is supported?**
+**19. How reliable is the 12-month outlook?** (from Ultimate)
 
-Comma or period. The assistant detects it; for the quick import you set it on the Bank Import sheet.
+It extends your past averages with your assumptions. That is not a prediction.
 
-**20. Why does a row say “Error”?**
+**20. Does the currency calculator use current rates?** (from Ultimate)
 
-Date or amount is unreadable or out of range. Check format and separator; do not take over error rows.
-
-**21. What are “possible duplicates”?**
-
-Rows with the same date, amount and text. Check whether they are real double entries.
-
-**22. What happens with content starting with = + - @?**
-
-Input columns are formatted as text and such content is flagged in the status. Paste data as values.
-
-**23. How many rows can I import?**
-
-With the Import Assistant up to 500,000 rows were checked in LibreOffice; up to 100,000 per workbook are recommended. The quick import on the Bank Import sheet is meant for about 1,000 rows. Excel: not tested.
-
-**24. Does the file connect to my bank?**
-
-No. There is no bank connection.
-
-**25. How do I create category rules?**
-
-Sheet “Category Rules”: enter keyword, scope and category. The topmost matching rule wins. The characters ? * ~ are not allowed in the keyword.
-
-**26. Does the file send reminders?**
-
-No. The dunning overview contains text drafts. You check and send them yourself.
-
-**27. Does the file calculate dunning fees and interest?**
-
-No. You check and enter fees and interest yourself.
-
-**28. Can I send invoices with the template?**
-
-The template is a print draft. Nothing is posted or sent. You check and add mandatory details (address, tax ID, service date …) yourself.
-
-**29. Is this accounting software? Is it compliant with bookkeeping regulations?**
-
-No, it is a controlling tool. We give no assurance of regulatory compliance.
-
-**30. Does it replace my tax advisor?**
-
-No. There is no tax or legal advice.
-
-**31. Is the tax reserve binding?**
-
-No. It is a planning aid based on a rate you choose, not a tax calculation.
-
-**32. How reliable is the liquidity outlook?**
-
-It is based on past averages and your factors. These are assumptions, not a prediction.
-
-**33. How do I back up my data?**
-
-Save a copy with the date in the file name before larger imports and at year-end; keep it in a second place.
-
-**34. How do I move to the new year?**
-
-Create an archive copy, then adjust reporting year and as-of date on the Settings sheet or start fresh with the blank version. See the manual, section Year-end.
-
-**35. How do I move from Basic to Professional?**
-
-Copy the input columns by column name and paste as values; do not overwrite formula columns. See the manual, section Upgrade.
-
-**36. Can I manage several businesses?**
-
-Use a separate copy of the blank version per business. Licence questions are covered by the licence terms.
-
-**37. May I change layout and colours?**
-
-Yes, after unprotecting the sheet. Keep formulas and column structure unchanged, otherwise results may become wrong.
-
-**38. Why does the English file show USD?**
-
-The English workbook uses USD as its display format. No conversion takes place.
-
-**39. Calculation is slow.**
-
-Load large imports in stages; if needed set calculation to manual and recalculate with F9.
-
-**40. Numbers appear as text.**
-
-Paste as values and check the decimal separator.
-
-**41. I see #NAME? or #VALUE!.**
-
-Open the file in a supported application and turn on automatic calculation. If it persists send file name, application and version to support.
-
-**42. What are the industry demos?**
-
-Five files with invented data for freelancers, e-commerce, agencies, service businesses and trading companies. They show typical use.
-
-**43. Do I get updates?**
-
-[Update policy to be defined and entered by the seller]
-
-**44. Can I return the product?**
-
-[Seller to enter withdrawal/refund policy after legal review]
-
-**45. Where do I get help?**
-
-Manual, quick start and the Data Quality sheet first; then support: [contact from seller].
+No. You enter rate and date yourself.

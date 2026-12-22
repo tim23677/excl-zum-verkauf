@@ -1,40 +1,109 @@
 {
- "version": "5.0.0",
- "built_utc": "2026-12-22T12:40:55+00:00",
+ "product": "Business Control Pro",
+ "version": "6.0.0",
+ "source_commit": "50425e346572fbdbbec2dd88c9f6f24f03a03512",
+ "source_commit_time": "2026-12-22T22:02:24+00:00",
+ "source_changed_after_commit": [],
+ "source_fingerprint": "e88bbf29058ea4e3832a0228bc37ac4a3951614c71042533eb778f9e8d0dae8c",
+ "regression_suite": "passed",
+ "tools": {
+  "python": "3.13.18",
+  "node": "v22.24.0",
+  "libreoffice": "LibreOffice 24.2.7.2 420(Build:2)"
+ },
+ "workbooks": {
+  "bcp_basic_de_blank.xlsx": "a1dcfaa1916b93f4d86d518cbacf532853f47182a430b158818e91c6bf646492",
+  "bcp_basic_de_demo.xlsx": "87119d5372ecab5a154285ac83aa447a70a7ea7525d0599a36e415aab529e65b",
+  "bcp_basic_de_industry_agency.xlsx": "e9b490027cde4c42a261db4ab4fb99aaadb404f86f502dc910e131012a0f11e5",
+  "bcp_basic_de_industry_ecommerce.xlsx": "6a4819afffb06a4a3cd247717830e285bba608b079c266583322d15f0f65ae34",
+  "bcp_basic_de_industry_freelancer.xlsx": "f3142603860df71732ab304ab7026dd1f90fcc3d67d7fcf06c0bf287541c5ac7",
+  "bcp_basic_de_industry_services.xlsx": "ef588a6a03aede080155286983f8e2c32f8915144a72287aafca135151fc35cd",
+  "bcp_basic_de_industry_trade.xlsx": "d631ee7d3f2ee9a1c61682f5e0fefaf74172723c12467c55ce15a70408734a04",
+  "bcp_basic_en_blank.xlsx": "f68f50fb8441407b1f6251a6f6e219313c610c34ad48112e32e608bf5e10caf9",
+  "bcp_basic_en_demo.xlsx": "01e61b12926e8834d186e886767395b010da411f94dc8d26b446463bc8845804",
+  "bcp_basic_en_industry_agency.xlsx": "97a7091efe2779e755dbb3d1b4f9fa2348e75c157b7c415aa4531194f56d5bf2",
+  "bcp_basic_en_industry_ecommerce.xlsx": "6c80c7beffe9037f2595b39d582957f9b5255b00d191d08b69ed6688e9605b13",
+  "bcp_basic_en_industry_freelancer.xlsx": "d1360bcdc5528d1497d0e1a0bb6615ee391f0381f446cb1e29c0545ec36b5194",
+  "bcp_basic_en_industry_services.xlsx": "f95b984b0f732b50d89378f37380e7973a4cf0029afbb1dee416b2f36f43bdef",
+  "bcp_basic_en_industry_trade.xlsx": "480d2ae71abaac55462847a157064d1b1b8554fffb2a2800e57507513a67a015",
+  "bcp_lite_de_blank.xlsx": "7e792822123924b22e25ec238c0f1492fc255b9ab41366ec051b7f120c007951",
+  "bcp_lite_de_demo.xlsx": "59b2c036239399bde5b8564ca3db787250515894677b3fbca45005d1a41b41eb",
+  "bcp_lite_en_blank.xlsx": "302e96eff0b0c2dcd532fcec410c2c4dad8e0ad66b3eba2c2cfee042490a0b5c",
+  "bcp_lite_en_demo.xlsx": "e0b92799f23f08a1f00f405e04806837aab1cfeac544027d1c70d10f4a662561",
+  "bcp_pro_de_blank.xlsx": "d7a68a0db76628de1cade8682974aec3c5d2a1cf23b5cfd058f51ac232aec8c7",
+  "bcp_pro_de_demo.xlsx": "363fa7d2af0ecec8a8b9189a933a219f9d718f627a192cb617f819bfab5bee5c",
+  "bcp_pro_de_industry_agency.xlsx": "0bf858252ca9a1289a2ac83f935256e9104bcc8bb0a4bc5be23e57bed3179abd",
+  "bcp_pro_de_industry_ecommerce.xlsx": "8ddeaa3f9b9617930014337fb1c36d005f852bcfe5e04c9eb3a406338e85e362",
+  "bcp_pro_de_industry_freelancer.xlsx": "ddf68274dcbb997513d90c7b604e7d7785e1e927b26d4d82eb2d9a4059cb82dc",
+  "bcp_pro_de_industry_services.xlsx": "59d1c7f52ec2dfd4ea47ec885cd32edd8747ec1c92eabbe4122400208c4aa7a4",
+  "bcp_pro_de_industry_trade.xlsx": "6679b2799a07eac059bc9368b2ee1f59639bc85b29ae88e4a69b19c66c817d4d",
+  "bcp_pro_en_blank.xlsx": "0799fca5ebc9a6dd66d33f79af35d1458ac898540c813cb0da6a5904b28c0ba3",
+  "bcp_pro_en_demo.xlsx": "218e7630d0bb88da6d398be37cb55b5a1cf42a446fd96ed3ecbc7f47660780cd",
+  "bcp_pro_en_industry_agency.xlsx": "28a1b41a1a98a949f39fc1309c629d3cf87df437f9450840922e2d0160b27547",
+  "bcp_pro_en_industry_ecommerce.xlsx": "685436e9303f367e52e2e38a5076cf7a5b403ca7098baffd595dff3b367c3150",
+  "bcp_pro_en_industry_freelancer.xlsx": "f9322dd24c2fe685b3737f798bd69153d18c5000515ec6b11bad21998f1d5628",
+  "bcp_pro_en_industry_services.xlsx": "d2ac4d503cba62c55554dd59de12f55d0c68e9521e33bf0b4f1715976073ec78",
+  "bcp_pro_en_industry_trade.xlsx": "9e29171e52078a4fa399159172938d12592ef62b486e533d50a0e3217b181e61",
+  "bcp_ultimate_de_blank.xlsx": "410ab8bccb38d9a692f9693b2439c239f1305ff80397ab6fc829f1227ab12a89",
+  "bcp_ultimate_de_demo.xlsx": "4e09a7a29c4af6d3c3c92973a896f6a1e31bfbbafc17aee5b3933df100b4cce2",
+  "bcp_ultimate_de_industry_agency.xlsx": "d60a3520a606dd4c0c9476c5b4ef96204989943435907823f5f2701ccab37b74",
+  "bcp_ultimate_de_industry_ecommerce.xlsx": "c348453c5fc9d08d1434637188f62acd437ad06782d3e338e6726492cbc1235e",
+  "bcp_ultimate_de_industry_freelancer.xlsx": "6fd7cd43824032ee81cfecc3ad159aa1cb967b5daf8e5dea4ee23bb0f24366e5",
+  "bcp_ultimate_de_industry_services.xlsx": "e08efbbf96f988bc0f95559b1f0a8f83ef31af8aaf6b64dc840fdf7eb1b65f7f",
+  "bcp_ultimate_de_industry_trade.xlsx": "e5c433a12b3563b82d445d53d1577c59ef7955cfb342227727e904586b2e5aaf",
+  "bcp_ultimate_en_blank.xlsx": "0483b05b7a368bfc7c4b2af211a68e331079abf663cb12cf26449c9e84897b4d",
+  "bcp_ultimate_en_demo.xlsx": "4b6c8ae0e99290aee36e69ef32d3b39f52476e955593b6e9639d51e16f4b03db",
+  "bcp_ultimate_en_industry_agency.xlsx": "86b961d4fe7818a59cac8adb53ea50358beb33e97487ec9e0c369cb9e3a1a249",
+  "bcp_ultimate_en_industry_ecommerce.xlsx": "88521de0ba0b5cedab8f3846e572a709e4928f5b438ad37c6646c78f07926a59",
+  "bcp_ultimate_en_industry_freelancer.xlsx": "a4e254e218da71292e7b5a6aa5314699a0731e65cb67483a15974e806dc2ad91",
+  "bcp_ultimate_en_industry_services.xlsx": "3329acc3b2e3b9b97fd333212a2adb052113438ffaf56affd778f4beea35ab38",
+  "bcp_ultimate_en_industry_trade.xlsx": "f0ecb27d899a4eaee036e577f37cfbcf9aa15f815fbf1d2a12f47b985479c26b"
+ },
+ "assistant": {
+  "Optivance_Import_Assistant.html": "cfbdde6f510017f069ba6b9d7fa071b27bab35b3b4c559f2a0299491fa04e2b1",
+  "Optivance_Import_Assistent.html": "2fc950f5ffe8109207cf2665e685aef8faedc1ff04716e51b07b6a3ed46123f7",
+  "Optivance_Move_and_Backup.html": "19bbf175cbfb3c88a8ce01220165f4d2c62e8c976da4ddd1a0918fafe2c58db1",
+  "Optivance_Umzug_und_Sicherung.html": "08246ec0bbf362c00820cb2c620a3216e3e817d76fe38e5dbe4be76f23512df8"
+ },
  "artifacts": [
   {
-   "file": "OPTIVANCE_BASIC_V5.zip",
-   "bytes": 1521338,
-   "sha256": "34383a8e41782715ecf80c21527071325a9a78996e0249b996a198e63508fb65",
-   "in_git": true
+   "file": "OPTIVANCE_BASIC_V6.zip",
+   "bytes": 2101246,
+   "sha256": "cc5d4ef3e81534e5937e37fd77156d874ab7afd6f46eb622249f9604ee372659",
+   "path": "01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_BASIC_V6.zip"
   },
   {
-   "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip",
-   "bytes": 150317799,
-   "sha256": "8f18ec5021b8b613980c856781eca9e813996fe967a4738f90561e06b3a74304",
-   "in_git": true,
+   "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip",
+   "bytes": 113778526,
+   "sha256": "b329657e34267830878298755c718dfe16c3a71590854058676b634c7dd4107a",
    "parts": [
-    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part01",
-    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part02"
+    {
+     "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip.part01",
+     "sha256": "70b101d3d54a22a71ac76fb56cdc5214c29862f12039a7fc081c6719a4896b7e"
+    },
+    {
+     "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_V6_DIAMOND_COMMERCIAL_MASTER.zip.part02",
+     "sha256": "e1affe6b6cd41357e4952923f5e144dbb4967a82bd25a6d29f14231f2a37d9cf"
+    }
    ]
   },
   {
-   "file": "OPTIVANCE_LITE_V5.zip",
-   "bytes": 317881,
-   "sha256": "c21643629774cdd1748c99d6f9b87e412d46cbf8eb5f3d6f5d8ff005c766aaf6",
-   "in_git": true
+   "file": "OPTIVANCE_LITE_V6.zip",
+   "bytes": 491486,
+   "sha256": "29fea20544f94a005c8374758528eab6e983446b4096f8da21249e880bd26b5c",
+   "path": "01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_LITE_V6.zip"
   },
   {
-   "file": "OPTIVANCE_PROFESSIONAL_V5.zip",
-   "bytes": 3062429,
-   "sha256": "b35dae072b7847081b8b49028d7382bece6c81c836b885feb32305d69d6a5c83",
-   "in_git": true
+   "file": "OPTIVANCE_PROFESSIONAL_V6.zip",
+   "bytes": 4319856,
+   "sha256": "43f95df214ef4dcffc4854624fdc732e59b2ca0a6992e1815a514cd5f0d37528",
+   "path": "01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_PROFESSIONAL_V6.zip"
   },
   {
-   "file": "OPTIVANCE_ULTIMATE_V5.zip",
-   "bytes": 4321481,
-   "sha256": "6da6927a49d3c7dd36ab48280547197c58fe76fa3f1d07bda3cd40a366704f16",
-   "in_git": true
+   "file": "OPTIVANCE_ULTIMATE_V6.zip",
+   "bytes": 5686146,
+   "sha256": "5302038e0bfae9709b6436c70432a31760d4c4a8342e2b063f1128a26bebced7",
+   "path": "01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_ULTIMATE_V6.zip"
   }
  ]
 }

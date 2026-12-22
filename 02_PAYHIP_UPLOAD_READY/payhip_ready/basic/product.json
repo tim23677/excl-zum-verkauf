@@ -1,0 +1,171 @@
+{
+ "product": "Business Control Pro Basic",
+ "version": "6.0.0",
+ "price_proposal_eur": 14.99,
+ "file": "OPTIVANCE_BASIC_V6.zip",
+ "sha256": "cc5d4ef3e81534e5937e37fd77156d874ab7afd6f46eb622249f9604ee372659",
+ "bytes": 2101246,
+ "cover": {
+  "de": "cover.png",
+  "en": "cover_en.png"
+ },
+ "images": [
+  {
+   "file": "images/basic_de_00_hero.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic von Optivance Digital: Excel-Vorlage mit Dashboard."
+  },
+  {
+   "file": "images/basic_de_01_dashboard.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Dashboard – Einnahmen, Ausgaben und Überschuss. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_02_income.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Einnahmen erfassen – Eingabe in einer Tabelle mit Auswahllisten. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_03_compare.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Jahresvergleich – Zwei Jahre nebeneinander. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_04_budget.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Budgetplanung – Jahresplan je Kategorie. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_05_fixed.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Fixkostenverwaltung – Wiederkehrende Kosten planen. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_06_goals.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Spar- und Unternehmensziele – Fortschritt je Ziel. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_90_laptop.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Darstellung am Laptop."
+  },
+  {
+   "file": "images/basic_de_91_contents.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Lieferumfang."
+  },
+  {
+   "file": "images/basic_de_92_comparison.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Editionsvergleich."
+  },
+  {
+   "file": "images/basic_en_00_hero.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic by Optivance Digital: Excel template with dashboard."
+  },
+  {
+   "file": "images/basic_en_01_dashboard.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Dashboard – Income, expenses and surplus. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_02_income.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Record income – Entry in a table with dropdown lists. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_03_compare.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Year comparison – Two years side by side. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_04_budget.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Budget planning – Annual plan per category. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_05_fixed.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Fixed cost management – Plan recurring costs. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_06_goals.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Savings and company goals – Progress per goal. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_90_laptop.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Shown on a laptop."
+  },
+  {
+   "file": "images/basic_en_91_contents.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: What you get."
+  },
+  {
+   "file": "images/basic_en_92_comparison.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Edition comparison."
+  }
+ ],
+ "descriptions": {
+  "de": "description_de.md",
+  "en": "description_en.md"
+ },
+ "videos": [
+  "../../../04_PRODUCT_VIDEOS/basic_trailer_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/basic_trailer_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/setup_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/setup_tutorial_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/upgrade_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/upgrade_tutorial_en.mp4"
+ ],
+ "seo": {
+  "title_de": "Budget, Fixkosten, Jahresvergleich – Excel-Vorlage",
+  "title_en": "Budget, fixed costs, year comparison – Excel template",
+  "keywords": [
+   "Budgetplanung Excel",
+   "Fixkosten Excel",
+   "small business budget Excel"
+  ]
+ },
+ "compatibility": {
+  "format": "xlsx, macro-free",
+  "libreoffice": "calculated and verified",
+  "microsoft_excel": "not tested",
+  "google_sheets": "not supported"
+ },
+ "features_de": [
+  "Einnahmen und Ausgaben mit Kategorien und Steuersätzen",
+  "Startseite mit den nächsten Schritten und Fortschritt",
+  "Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist",
+  "Abweichendes Geschäftsjahr (Beginn in jedem Monat)",
+  "Dashboard der Edition",
+  "Auswertung nach Monat, Jahr und Kategorie",
+  "Jahresvergleich mit dem Vorjahr",
+  "Budget je Kategorie, Fixkosten, wiederkehrende Posten, Sparziele",
+  "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
+  "Schnellstart (PDF, Deutsch und Englisch)",
+  "Handbuch (PDF, Deutsch und Englisch)",
+  "Fünf Branchen-Demos je Sprache",
+  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+ ],
+ "features_en": [
+  "Income and expenses with categories and tax rates",
+  "Start page with next steps and progress",
+  "Data quality: continuous checks with what to do",
+  "Fiscal year starting in any month",
+  "Dashboard of the edition",
+  "Analysis by month, year and category",
+  "Comparison with the prior year",
+  "Budget per category, fixed costs, recurring items, savings goals",
+  "Workbooks in German and English, blank and with invented demo data",
+  "Quick start (PDF, German and English)",
+  "Manual (PDF, German and English)",
+  "Five industry demos per language",
+  "Data move from V5 and smaller editions, backup check"
+ ]
+}

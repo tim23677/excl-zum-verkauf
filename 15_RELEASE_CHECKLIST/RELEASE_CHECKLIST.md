@@ -1,22 +1,14 @@
-# Release-Checkliste (Gates)
+# Release-Checkliste 6.0.0
 
-Status: **RELEASE CANDIDATE** – nicht RELEASE READY, solange ein Gate offen ist.
+Status: **RELEASE CANDIDATE – noch nicht verkaufsfertig**
 
-| Gate | Status |
-|---|---|
-| V4-Funktionen je Edition | siehe 10_QUALITY_ASSURANCE/SOLL_IST |
-| Automatisierte Tests | n/a |
-| Mutationstest | n/a |
-| Lasttests Bankimport | n/a |
-| Sicherheits- und Codeprüfungen | n/a |
-| Handbücher DE/EN visuell geprüft | erfüllt (Stichproben, Selbstprüfung) |
-| Produktbilder aus echten Renderings | erfüllt |
-| Videos mit Untertiteln | erfüllt (ohne Ton) |
-| **Test in Microsoft Excel (alle Plattformen)** | **OFFEN – NICHT GETESTET** |
-| **Rechtsprüfung der Texte (Lizenz, Widerruf, Datenschutz)** | **OFFEN** |
-| **Anbieterdaten (Name, Anschrift, Support, Steuern)** | **OFFEN** |
-| Preisentscheidung inkl. Business-Team-Lizenz | OFFEN (Verkäufer) |
-| Marken-/Namensrecherche | OFFEN |
-| Testkauf und ZIP-Entpacktest bei Payhip | OFFEN (Verkäufer) |
-
-Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
+| Punkt | Nachweis | Status |
+|---|---|---|
+| Automatische Tests und Sicherheitsprüfungen | `10_QUALITY_ASSURANCE/v6/build_summary.json` | bei jedem Build geprüft |
+| Pakete entpackt und gegen Prüfsummen verglichen | `22_RELEASE_MANIFEST/RELEASE_MANIFEST.json` | bei jedem Build geprüft |
+| Test in Microsoft Excel | `17_EXCEL_COMPATIBILITY_TESTS` | **offen** |
+| Anbieterdaten | `seller_config.json` | **offen:** Anbietername, Rechtsform, Ladungsfähige Anschrift, Support-E-Mail, Shop-Adresse, Widerrufs- und Erstattungsregelung (rechtlich geprüft), Update-Regelung, Anwendbares Recht und Gerichtsstand, Ergebnis des Tests in Microsoft Excel |
+| Rechtstexte, Widerrufsfunktion | `09_LEGAL_DRAFTS` | **offen**, Entwürfe |
+| Preise und Team-Lizenz | `11_MARKET_RESEARCH` | Entscheidung des Anbieters |
+| Marken- und Namensrecherche | – | **offen** |
+| Testkauf bei Payhip | – | **offen** |

@@ -1,0 +1,381 @@
+{
+ "product": "Business Control Pro Ultimate",
+ "version": "6.0.0",
+ "price_proposal_eur": 79.99,
+ "file": "OPTIVANCE_ULTIMATE_V6.zip",
+ "sha256": "5302038e0bfae9709b6436c70432a31760d4c4a8342e2b063f1128a26bebced7",
+ "bytes": 5686146,
+ "cover": {
+  "de": "cover.png",
+  "en": "cover_en.png"
+ },
+ "images": [
+  {
+   "file": "images/ultimate_de_00_hero.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate von Optivance Digital: Excel-Vorlage mit Dashboard."
+  },
+  {
+   "file": "images/ultimate_de_01_dashboard.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Management-Dashboard – 20 Kennzahlen, Diagramme und Prognose auf einen Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_02_assistant.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Import-Assistent: prüfen und zuordnen. Screenshot mit erfundenen Daten."
+  },
+  {
+   "file": "images/ultimate_de_02_bankanalysis.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Bankauswertung und Abgleich – Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_02_takeover.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Übernahme mit Vorschau und Kontrolle. Screenshot mit erfundenen Daten."
+  },
+  {
+   "file": "images/ultimate_de_03_health.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Unternehmensgesundheit – Kennzahlen und Warnhinweise auf Basis Ihrer Daten. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_04_receivables.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig, je Kunde. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_05_dunning.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_06_budget.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Budget und Abweichungen – Plan gegen Ist je Kategorie und Monat. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_07_report.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Managementbericht – Kennzahlen und Auswertung für Entscheidungen. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_08_quote.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Angebots- und Rechnungsvorlage – Zum Ausfüllen und Drucken – ohne automatischen Versand. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_09_projects.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Projektcontrolling – Budget, Ist und Marge je Projekt. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_10_breakeven.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Break-even-Analyse – Ab welchem Umsatz sich das Geschäft trägt. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_11_scenarios.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Szenarien – Annahmen vergleichen – keine Prognose. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_12_outlook.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: 12-Monats-Liquiditätsprognose – Kassenbestand je Monat aus Ihren Annahmen. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_13_kpi.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Erweiterte Kennzahlen – Rentabilität, Kundenkonzentration, DSO und mehr. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_14_loan.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Darlehens- und Tilgungsrechner – Tilgungsplan je Monat, ohne Sondertilgungen. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_15_invest.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Investitionsrechnung – Kapitalwert, interner Zins und Amortisation. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_16_stress.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Liquiditäts-Stresstest – Was passiert, wenn Kunden später zahlen?. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_17_subs.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Abo- und Vertragsverwaltung – Laufende Verträge und Kündigungsfristen im Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_18_quality.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Datenqualität – Formel- und Datenprüfungen vor dem Abschluss. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_19_income.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Einnahmen und Ausgaben – Erfassung in Tabellen mit Auswahllisten. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_20_invoices.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Rechnungsverwaltung – Rechnungen und Gutschriften mit Status. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_21_customers.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Kunden und Lieferanten – Stammdaten mit Umsatz und offenen Posten. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_90_laptop.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Darstellung am Laptop."
+  },
+  {
+   "file": "images/ultimate_de_91_contents.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Lieferumfang."
+  },
+  {
+   "file": "images/ultimate_de_92_comparison.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Editionsvergleich."
+  },
+  {
+   "file": "images/ultimate_en_00_hero.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate by Optivance Digital: Excel template with dashboard."
+  },
+  {
+   "file": "images/ultimate_en_01_dashboard.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Management dashboard – 20 KPIs, charts and outlook at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_02_assistant.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Import Assistant: review and assign. Screenshot with invented data."
+  },
+  {
+   "file": "images/ultimate_en_02_bankanalysis.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Bank analysis and reconciliation – Bank and entries agree – or you see where they do not. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_02_takeover.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Takeover with preview and control. Screenshot with invented data."
+  },
+  {
+   "file": "images/ultimate_en_03_health.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Company health – Key figures and warnings based on your data. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_04_receivables.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Receivables and aging – Open items by days overdue, per customer. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_05_dunning.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_06_budget.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Budget and variances – Plan versus actual per category and month. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_07_report.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Management report – Key figures and analysis for decisions. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_08_quote.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Quote and invoice template – To fill in and print – no automatic sending. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_09_projects.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Project controlling – Budget, actual and margin per project. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_10_breakeven.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Break-even analysis – The revenue at which the business breaks even. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_11_scenarios.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Scenarios – Compare assumptions – not a forecast. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_12_outlook.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: 12-month liquidity outlook – Cash position per month from your assumptions. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_13_kpi.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Extended KPIs – Profitability, customer concentration, DSO and more. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_14_loan.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Loan and repayment calculator – Monthly repayment schedule, without extra payments. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_15_invest.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Investment appraisal – Net present value, internal rate of return and payback. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_16_stress.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Liquidity stress test – What happens if customers pay later?. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_17_subs.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Subscription manager – Running contracts and notice periods at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_18_quality.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Data quality – Formula and data checks before closing. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_19_income.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Income and expenses – Entry in tables with dropdown lists. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_20_invoices.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Invoice management – Invoices and credit notes with status. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_21_customers.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Customers and suppliers – Master data with revenue and open items. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_90_laptop.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Shown on a laptop."
+  },
+  {
+   "file": "images/ultimate_en_91_contents.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: What you get."
+  },
+  {
+   "file": "images/ultimate_en_92_comparison.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Edition comparison."
+  }
+ ],
+ "descriptions": {
+  "de": "description_de.md",
+  "en": "description_en.md"
+ },
+ "videos": [
+  "../../../04_PRODUCT_VIDEOS/ultimate_trailer_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/ultimate_trailer_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/ultimate_overview_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/ultimate_overview_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/ultimate_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/ultimate_tutorial_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/bank_import_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/bank_import_tutorial_en.mp4"
+ ],
+ "seo": {
+  "title_de": "Controlling mit Projekten, Lager und Prognose – Excel",
+  "title_en": "Controlling with projects, stock and outlook – Excel",
+  "keywords": [
+   "Controlling Excel Vorlage",
+   "Liquiditätsplanung Excel",
+   "cash flow forecast Excel"
+  ]
+ },
+ "compatibility": {
+  "format": "xlsx, macro-free",
+  "libreoffice": "calculated and verified",
+  "microsoft_excel": "not tested",
+  "google_sheets": "not supported"
+ },
+ "features_de": [
+  "Einnahmen und Ausgaben mit Kategorien und Steuersätzen",
+  "Startseite mit den nächsten Schritten und Fortschritt",
+  "Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist",
+  "Abweichendes Geschäftsjahr (Beginn in jedem Monat)",
+  "Kunden- und Lieferantenstamm mit Zahlungszielen",
+  "Rechnungen, Gutschriften, Zahlungen, Teilzahlungen und Skonto",
+  "Geldbewegungen ohne Ergebniswirkung (privat, Darlehen, Steuern, Umbuchung)",
+  "Dashboard der Edition",
+  "Auswertung nach Monat, Jahr und Kategorie",
+  "Jahresvergleich mit dem Vorjahr",
+  "Offene Forderungen und Verbindlichkeiten mit Altersstruktur",
+  "Liquiditätsübersicht zum Stichtag",
+  "Unternehmensgesundheit mit zehn einstellbaren Frühwarnungen",
+  "Managementbericht und Monatsabschluss zum Drucken",
+  "Erweiterte Kennzahlen, Ziele und E-Commerce-Gewinnrechner",
+  "Import-Assistent: Offline-Programm im Browser für CSV, CAMT.053, MT940 und OFX",
+  "Zuordnung zu Rechnungen, Belegen und Kategorien nach festen, erklärten Regeln",
+  "Übernahme in eine Kopie der Mappe mit Kontrollsummen und Schutz vor Doppelbuchung",
+  "Bankauswertung mit Abgleich von Bankdaten und Buchungen",
+  "Schnellimport per Formeln für kleine Dateien",
+  "Budget je Kategorie, Fixkosten, wiederkehrende Posten, Sparziele",
+  "Budget je Kategorie und Monat mit Abweichungen",
+  "Steuerübersicht und Steuerrücklage als Planungshilfe",
+  "Mahnübersicht mit Textentwürfen, Angebots- und Rechnungsvorlage",
+  "Projekte, Artikel, Lager und Preiskalkulation",
+  "Break-even, Szenarien, 12-Monats-Prognose und Stresstest",
+  "Darlehen, Personalkosten, Investition, Abos, Fremdwährung",
+  "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
+  "Schnellstart (PDF, Deutsch und Englisch)",
+  "Handbuch (PDF, Deutsch und Englisch)",
+  "Fünf Branchen-Demos je Sprache",
+  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+ ],
+ "features_en": [
+  "Income and expenses with categories and tax rates",
+  "Start page with next steps and progress",
+  "Data quality: continuous checks with what to do",
+  "Fiscal year starting in any month",
+  "Customers and suppliers with payment terms",
+  "Invoices, credit notes, payments, partial payments and cash discount",
+  "Cash movements without effect on the result (private, loans, taxes, transfers)",
+  "Dashboard of the edition",
+  "Analysis by month, year and category",
+  "Comparison with the prior year",
+  "Open receivables and payables with aging",
+  "Liquidity overview at the as-of date",
+  "Company health with ten adjustable early warnings",
+  "Management report and month-end report for printing",
+  "Extended KPIs, goals and e-commerce profit calculator",
+  "Import Assistant: offline program in the browser for CSV, CAMT.053, MT940 and OFX",
+  "Matching to invoices, bills and categories by fixed, explained rules",
+  "Takeover into a copy of the workbook with control totals and protection against double posting",
+  "Bank analysis with reconciliation of bank data and entries",
+  "Formula quick import for small files",
+  "Budget per category, fixed costs, recurring items, savings goals",
+  "Budget per category and month with variances",
+  "Tax overview and tax reserve as a planning aid",
+  "Dunning overview with text drafts, quote and invoice template",
+  "Projects, items, stock and pricing",
+  "Break-even, scenarios, 12-month outlook and stress test",
+  "Loans, staff cost, investment, subscriptions, foreign currency",
+  "Workbooks in German and English, blank and with invented demo data",
+  "Quick start (PDF, German and English)",
+  "Manual (PDF, German and English)",
+  "Five industry demos per language",
+  "Data move from V5 and smaller editions, backup check"
+ ]
+}

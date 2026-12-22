@@ -1,8 +1,8 @@
 # Licence terms (draft)
 
-ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung von einer fachkundigen Person prüfen lassen. Platzhalter in eckigen Klammern sind vom Verkäufer auszufüllen; es wurden keine Firmendaten erfunden.
+ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.
 
-**Provider:** [company name, legal form, address, contact, tax details – to be entered by the seller]
+**Provider:** [Seller name: to be entered by the seller], [Legal form: to be entered by the seller], [Postal address: to be entered by the seller], [Support e-mail: to be entered by the seller]
 
 1. **Subject.** Business Control Pro is a set of Excel workbooks (.xlsx) and documents in the purchased edition (Lite, Basic, Professional or Ultimate).
 2. **Single licence.** The purchase entitles [one natural person / one company – seller to define] to use the files for their own business or private purposes on [number] devices.

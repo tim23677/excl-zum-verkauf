@@ -1,12 +1,22 @@
-# Business Control Pro Lite
+# Business Control Pro Lite 6.0.0
 
-- **Produktname:** Business Control Pro Lite – Excel-Controlling (DE/EN)
+- **Produktname:** Business Control Pro Lite – Einnahmen und Ausgaben in Excel – kostenlose Vorlage
+- **Product name:** Business Control Pro Lite – Income and expenses in Excel – free template
 - **Preisvorschlag:** kostenlos
-- **Kunden-ZIP:** `01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_LITE_V4.zip`
-- **Cover:** `images/lite_de_00_hero.png` bzw. `images/lite_en_00_hero.png`
-- **Galerie:** alle weiteren Bilder in `images/`, Reihenfolge nach Dateiname
-- **Video:** lite_20s_de.mp4, lite_20s_en.mp4 (Ordner 04_PRODUCT_VIDEOS)
-- **Beschreibung:** `description_lite_de.md`, `description_lite_en.md`
-- **SEO-Titel/Meta:** `07_MARKETING_AND_SEO/seo_keywords_and_titles.md`, `meta_descriptions.md`
-- **Kompatibilität:** .xlsx ohne Makros; Berechnung mit LibreOffice geprüft; Microsoft Excel NICHT GETESTET
-- **Support:** [vom Verkäufer einzutragen]
+- **Kundendatei:** `OPTIVANCE_LITE_V6.zip`, 0.5 MB
+- **SHA-256:** `29fea20544f94a005c8374758528eab6e983446b4096f8da21249e880bd26b5c`
+- **Titelbild:** `cover.png` (Englisch: `cover_en.png`)
+- **Bilder:** 14 in `images/`, Alt-Texte in `alt_texts.csv`
+- **Beschreibung:** `description_de.md`, `description_en.md`
+- **Videos (Ordner `04_PRODUCT_VIDEOS`):** `lite_trailer`, `setup_tutorial`
+- **Suchbegriffe:** Excel Vorlage Einnahmen Ausgaben, income expense tracker Excel
+- **Kompatibilität:** .xlsx ohne Makros, mit LibreOffice berechnet und geprüft. Microsoft Excel: nicht getestet
+- **Support:** [Support-E-Mail: vom Anbieter einzutragen]
+
+## Vor dem Veröffentlichen
+
+- [ ] Anbieterdaten in `seller_config.json` ausgefüllt und neu gebaut
+- [ ] Test in Microsoft Excel durchgeführt
+- [ ] Rechtstexte geprüft, Widerrufsfunktion geklärt
+- [ ] Prüfsumme der hochgeladenen Datei verglichen
+- [ ] Testkauf und ZIP entpackt

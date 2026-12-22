@@ -1,18 +1,20 @@
-# Marketingpaket (Entwurf)
+# Marketing in Kürze (Entwurf)
 
-Prinzipien: ehrlich, ohne erfundene Bewertungen, Rabatte oder Verknappung; Screenshots sind echte Renderings (LibreOffice) mit fiktiven Daten.
+Start erst nach der Verkaufsfreigabe (Excel-Test, Rechtstexte, Anbieterdaten). Nichts wurde veröffentlicht.
 
-## Kanäle
-- Payhip-Produktseiten (Bilder, siehe 03_PRODUCT_IMAGES)
-- Pinterest: 20 Pins (1000×1500) im Ordner `pinterest/`, Texte in `pinterest_pin_texts.md`
-- Kurzvideos (20 s) für Social Media, 90 s und 4 min für Produktseite/YouTube
-- Lite (kostenlos) als Einstieg mit Hinweis auf Upgrades
+**Kernaussage:** „Kontoauszug prüfen, bestätigen, abgeglichen – und Ihre Daten bleiben auf Ihrem Rechner.“ Sie gilt für Professional und Ultimate.
 
-## Aussagen, die verwendet werden dürfen
-Makrofrei · lokal · ohne Abo · DE+EN · Demo- und Leerversion · Handbuch (bezahlte Editionen) · Rechner mit Ihren Annahmen.
+**Reihenfolge:** Lite kostenlos anbieten, Professional als Hauptprodukt zeigen, Basic und Ultimate als Einordnung daneben.
 
-## Aussagen, die NICHT verwendet werden dürfen
-GoBD-konform, steuerlich geprüft, „automatisch Mahnungen senden“, „Excel-kompatibel“ ohne Testnachweis, Bewertungen/Verkaufszahlen, „nur noch X verfügbar“, Rabattaktionen ohne echten früheren Preis.
+| Kanal | Material |
+|---|---|
+| Payhip-Seiten | `02_PAYHIP_UPLOAD_READY/payhip_ready/` |
+| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer 20 s je Edition |
+| Pinterest | 20 Pins in `pinterest/`, Texte in `pinterest_pin_texts.md` |
+| Beiträge | `social_posts_30.md` |
 
-## Content-Ideen
-Kurze Tipps pro Blatt (Datenqualität, Bankimport, Break-even), Jahreswechsel-Checkliste, Vergleich Lite/Basic/Pro/Ultimate.
+**Erlaubte Aussagen:** makrofrei, lokal, ohne Abo, Deutsch und Englisch, feste erklärte Regeln, Kontrollsummen.
+
+**Nicht erlaubt:** GoBD-konform, steuerlich geprüft, KI, „Excel-getestet“ ohne Nachweis, erfundene Bewertungen, Streichpreise ohne echten früheren Preis, künstliche Verknappung.
+
+**90 Tage:** Tag 1–14 Testkauf und Lite veröffentlichen. Tag 15–45 zwei Videos und drei Beiträge je Woche, Fragen in die FAQ übernehmen. Tag 46–90 schwache Titel und Bilder einzeln ersetzen, Preise erst nach echten Verkäufen prüfen. Zielwerte legen Sie nach vier Wochen mit eigenen Zahlen fest.

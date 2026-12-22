@@ -1,0 +1,284 @@
+T01_lite_de_demo PASS 266 0 0 1.7s
+T01_lite_en_demo PASS 266 0 0 1.5s
+T01_basic_de_demo PASS 266 0 0 1.6s
+T01_basic_en_demo PASS 266 0 0 1.4s
+T01_pro_de_demo PASS 610 0 0 3.0s
+T01_pro_en_demo PASS 610 0 0 3.1s
+T01_ultimate_de_demo PASS 836 0 0 4.4s
+T01_ultimate_en_demo PASS 836 0 0 4.5s
+S02_duplicate_invoice_number PASS 610 0 0 3.6s
+S03_partial_payments PASS 610 0 0 3.7s
+S04_overpayment PASS 610 0 0 3.5s
+S05_refund_after_payment PASS 610 0 0 3.4s
+S06_credit_note_unrefunded PASS 610 0 0 3.4s
+S07_skonto_partial PASS 610 0 0 3.4s
+S08_after_asof PASS 610 0 0 3.3s
+S09_leap_year PASS 836 0 0 4.7s
+S10_asof_before_fy PASS 836 0 0 4.6s
+S11_asof_after_fy PASS 836 0 0 4.6s
+S12_zero_income PASS 836 0 0 4.7s
+S13_negative_income PASS 610 0 0 3.0s
+S14_unbudgeted_category PASS 610 0 0 3.1s
+S15_negative_contribution PASS 832 0 0 4.0s
+S16_mid_month_asof PASS 836 0 0 4.2s
+S17_overdue_90plus PASS 610 0 0 2.9s
+S18_blank_ultimate_de PASS 239 0 0 3.2s
+S19_blank_pro_en PASS 176 0 0 2.2s
+S20_cancelled_but_paid PASS 610 0 0 3.0s
+S21_explicit_due_dates PASS 610 0 0 3.1s
+S22_period_boundaries PASS 610 0 0 3.0s
+V01_bank_iso_pro_de PASS 610 0 0 3.1s
+V01_bank_iso_pro_en PASS 610 0 0 3.0s
+V01_bank_iso_ultimate_de PASS 836 0 0 4.3s
+V01_bank_iso_ultimate_en PASS 836 0 0 4.2s
+V02_bank_us_pro_de PASS 610 0 0 3.5s
+V02_bank_us_pro_en PASS 610 0 0 3.2s
+V02_bank_us_ultimate_de PASS 836 0 0 4.3s
+V02_bank_us_ultimate_en PASS 836 0 0 4.3s
+V03_bank_empty_pro_de PASS 480 0 0 3.2s
+V03_bank_empty_pro_en PASS 480 0 0 3.4s
+V04_bank_formula_chars_pro_de PASS 550 0 0 3.7s
+V04_bank_formula_chars_pro_en PASS 550 0 0 3.2s
+V05_bank_amount_forms_pro_de PASS 640 0 0 3.3s
+V05_bank_amount_forms_pro_en PASS 640 0 0 3.2s
+V05_bank_amount_forms_ultimate_de PASS 866 0 0 4.9s
+V05_bank_amount_forms_ultimate_en PASS 866 0 0 4.7s
+V06_bank_date_forms_pro_de PASS 620 0 0 3.5s
+V06_bank_date_forms_pro_en PASS 620 0 0 3.3s
+V06_bank_date_forms_ultimate_de PASS 846 0 0 4.7s
+V06_bank_date_forms_ultimate_en PASS 846 0 0 4.7s
+V07_bank_iso_timestamp_pro_de PASS 550 0 0 3.5s
+V07_bank_iso_timestamp_pro_en PASS 550 0 0 3.4s
+V08_rules_empty_pro_de PASS 610 0 0 3.4s
+V08_rules_empty_pro_en PASS 610 0 0 3.3s
+V09_rules_odd_pro_de PASS 610 0 0 3.4s
+V09_rules_odd_pro_en PASS 610 0 0 3.3s
+V10_bank_325_rows_pro_de PASS 3730 0 0 5.0s
+V10_bank_325_rows_ultimate_de PASS 3956 0 0 6.9s
+V11_dun_3_10_60_pro_de PASS 610 0 0 3.3s
+V11_dun_3_10_60_pro_en PASS 610 0 0 3.4s
+V11_dun_3_10_60_ultimate_de PASS 836 0 0 4.3s
+V11_dun_3_10_60_ultimate_en PASS 836 0 0 4.8s
+V11_dun_1_2_3_pro_de PASS 610 0 0 3.1s
+V11_dun_1_2_3_pro_en PASS 610 0 0 3.5s
+V11_dun_1_2_3_ultimate_de PASS 836 0 0 4.3s
+V11_dun_1_2_3_ultimate_en PASS 836 0 0 4.9s
+V11_dun_30_60_90_pro_de PASS 610 0 0 3.1s
+V11_dun_30_60_90_pro_en PASS 610 0 0 3.3s
+V11_dun_30_60_90_ultimate_de PASS 836 0 0 4.4s
+V11_dun_30_60_90_ultimate_en PASS 836 0 0 4.5s
+V11_dun_30_10_20_pro_de PASS 610 0 0 3.4s
+V11_dun_30_10_20_pro_en PASS 610 0 0 3.4s
+V11_dun_30_10_20_ultimate_de PASS 836 0 0 4.2s
+V11_dun_30_10_20_ultimate_en PASS 836 0 0 4.5s
+V12_dun_40_overdue_pro_de PASS 610 0 0 3.4s
+V12_dun_40_overdue_pro_en PASS 610 0 0 3.3s
+V12_dun_40_overdue_ultimate_de PASS 836 0 0 5.0s
+V12_dun_40_overdue_ultimate_en PASS 836 0 0 4.7s
+V13_dun_none_overdue_pro_de PASS 610 0 0 3.9s
+V13_dun_none_overdue_pro_en PASS 610 0 0 4.2s
+V14_close_month1_pro_de PASS 610 0 0 4.0s
+V14_close_month1_pro_en PASS 610 0 0 3.8s
+V14_close_month6_pro_de PASS 610 0 0 4.0s
+V14_close_month6_pro_en PASS 610 0 0 3.6s
+V14_close_month10_pro_de PASS 610 0 0 3.3s
+V14_close_month10_pro_en PASS 610 0 0 3.8s
+V14_close_month12_pro_de PASS 610 0 0 3.4s
+V14_close_month12_pro_en PASS 610 0 0 3.8s
+V15_reserve_0_0_pro_de PASS 610 0 0 3.6s
+V15_reserve_0_0_pro_en PASS 610 0 0 3.7s
+V15_reserve_40_0_pro_de PASS 610 0 0 3.5s
+V15_reserve_40_0_pro_en PASS 610 0 0 3.5s
+V15_reserve_25_1000000_pro_de PASS 610 0 0 4.1s
+V15_reserve_25_1000000_pro_en PASS 610 0 0 3.6s
+V16_asof_2025-12-31_pro_de PASS 610 0 0 3.3s
+V16_asof_2025-12-31_ultimate_de PASS 836 0 0 5.2s
+V16_asof_2026-01-01_pro_de PASS 610 0 0 3.4s
+V16_asof_2026-01-01_ultimate_de PASS 836 0 0 4.4s
+V16_asof_2026-12-31_pro_de PASS 610 0 0 3.3s
+V16_asof_2026-12-31_ultimate_de PASS 836 0 0 5.2s
+V16_asof_2027-01-15_pro_de PASS 610 0 0 3.4s
+V16_asof_2027-01-15_ultimate_de PASS 836 0 0 5.2s
+V16_asof_2026-02-28_pro_de PASS 610 0 0 3.3s
+V16_asof_2026-02-28_ultimate_de PASS 836 0 0 4.7s
+V16_asof_2026-06-30_pro_de PASS 610 0 0 3.2s
+V16_asof_2026-06-30_ultimate_de PASS 836 0 0 4.9s
+V16_asof_2026-12-31_basic_de PASS 266 0 0 1.6s
+V16_asof_2026-12-31_basic_en PASS 266 0 0 1.6s
+V16_asof_2027-01-15_basic_de PASS 266 0 0 1.7s
+V16_asof_2027-01-15_basic_en PASS 266 0 0 1.6s
+V17_quote_10_lines_pro_de PASS 610 0 0 3.7s
+V17_quote_10_lines_pro_en PASS 610 0 0 3.9s
+V17_quote_10_lines_ultimate_de PASS 836 0 0 5.2s
+V17_quote_10_lines_ultimate_en PASS 836 0 0 4.8s
+V18_quote_empty_pro_de PASS 610 0 0 4.1s
+V19_fixed_cost_edges_basic_de PASS 275 0 0 1.6s
+V19_fixed_cost_edges_basic_en PASS 275 0 0 1.7s
+V19_fixed_cost_edges_pro_de PASS 619 0 0 3.4s
+V19_fixed_cost_edges_pro_en PASS 619 0 0 3.6s
+V19_fixed_cost_edges_ultimate_de PASS 845 0 0 4.9s
+V19_fixed_cost_edges_ultimate_en PASS 845 0 0 4.9s
+V20_goal_edges_basic_de PASS 278 0 0 1.7s
+V20_goal_edges_basic_en PASS 278 0 0 1.9s
+V20_goal_edges_pro_de PASS 622 0 0 3.8s
+V20_goal_edges_pro_en PASS 622 0 0 3.8s
+V20_goal_edges_ultimate_de PASS 848 0 0 5.4s
+V20_goal_edges_ultimate_en PASS 848 0 0 5.7s
+V21_recurring_edges_basic_de PASS 272 0 0 1.9s
+V21_recurring_edges_basic_en PASS 272 0 0 1.8s
+V21_recurring_edges_pro_de PASS 616 0 0 4.0s
+V21_recurring_edges_pro_en PASS 616 0 0 3.6s
+V21_recurring_edges_ultimate_de PASS 842 0 0 5.7s
+V21_recurring_edges_ultimate_en PASS 842 0 0 5.2s
+V30_loan_rate0_ultimate_de PASS 836 0 0 5.1s
+V30_loan_rate0_ultimate_en PASS 836 0 0 4.5s
+V30_loan_n1_ultimate_de PASS 836 0 0 5.1s
+V30_loan_n1_ultimate_en PASS 836 0 0 4.8s
+V30_loan_n120_ultimate_de PASS 836 0 0 4.8s
+V30_loan_n120_ultimate_en PASS 836 0 0 5.0s
+V30_loan_n121_invalid_ultimate_de PASS 836 0 0 4.9s
+V30_loan_n121_invalid_ultimate_en PASS 836 0 0 5.0s
+V30_loan_n0_invalid_ultimate_de PASS 836 0 0 4.9s
+V30_loan_n0_invalid_ultimate_en PASS 836 0 0 4.8s
+V30_loan_n_frac_invalid_ultimate_de PASS 836 0 0 4.9s
+V30_loan_n_frac_invalid_ultimate_en PASS 836 0 0 4.8s
+V30_loan_p0_invalid_ultimate_de PASS 836 0 0 4.4s
+V30_loan_p0_invalid_ultimate_en PASS 836 0 0 4.3s
+V30_loan_nostart_ultimate_de PASS 836 0 0 4.2s
+V30_loan_nostart_ultimate_en PASS 836 0 0 4.3s
+V30_loan_rate_high_ultimate_de PASS 836 0 0 4.1s
+V30_loan_rate_high_ultimate_en PASS 836 0 0 4.1s
+V30_loan_jan31_ultimate_de PASS 836 0 0 4.1s
+V30_loan_jan31_ultimate_en PASS 836 0 0 4.3s
+V30_loan_leap_ultimate_de PASS 836 0 0 4.7s
+V30_loan_leap_ultimate_en PASS 836 0 0 4.2s
+V30_loan_big_ultimate_de PASS 836 0 0 5.3s
+V30_loan_big_ultimate_en PASS 836 0 0 4.3s
+V31_pers_hours0_ultimate_de PASS 836 0 0 4.6s
+V31_pers_hours0_ultimate_en PASS 836 0 0 4.5s
+V31_pers_prod0_ultimate_de PASS 836 0 0 5.0s
+V31_pers_prod0_ultimate_en PASS 836 0 0 4.8s
+V31_pers_zero_ultimate_de PASS 836 0 0 4.8s
+V31_pers_zero_ultimate_en PASS 836 0 0 5.2s
+V31_pers_months13_ultimate_de PASS 836 0 0 5.3s
+V31_pers_months13_ultimate_en PASS 836 0 0 4.5s
+V31_pers_weeks53_ultimate_de PASS 836 0 0 4.4s
+V31_pers_weeks53_ultimate_en PASS 836 0 0 5.5s
+V32_invest_all_positive_no_irr_ultimate_de PASS 836 0 0 4.7s
+V32_invest_all_positive_no_irr_ultimate_en PASS 836 0 0 4.4s
+V32_invest_never_pays_back_ultimate_de PASS 836 0 0 4.5s
+V32_invest_never_pays_back_ultimate_en PASS 836 0 0 4.3s
+V32_invest_rate0_ultimate_de PASS 836 0 0 4.4s
+V32_invest_rate0_ultimate_en PASS 836 0 0 4.6s
+V32_invest_rate_high_ultimate_de PASS 836 0 0 4.6s
+V32_invest_rate_high_ultimate_en PASS 836 0 0 4.7s
+V32_invest_one_year_ultimate_de PASS 836 0 0 4.8s
+V32_invest_one_year_ultimate_en PASS 836 0 0 4.3s
+V32_invest_ten_years_ultimate_de PASS 836 0 0 4.6s
+V32_invest_ten_years_ultimate_en PASS 836 0 0 5.1s
+V32_invest_no_cashflows_ultimate_de PASS 836 0 0 4.7s
+V32_invest_no_cashflows_ultimate_en PASS 836 0 0 5.4s
+V32_invest_negative_later_ultimate_de PASS 836 0 0 5.1s
+V32_invest_negative_later_ultimate_en PASS 836 0 0 4.5s
+V33_stress_no_scenarios_ultimate_de PASS 836 0 0 5.2s
+V33_stress_no_scenarios_ultimate_en PASS 836 0 0 5.1s
+V33_stress_delays_ultimate_de PASS 836 0 0 4.7s
+V33_stress_delays_ultimate_en PASS 836 0 0 4.7s
+V33_stress_var1_ultimate_de PASS 836 0 0 4.4s
+V33_stress_var1_ultimate_en PASS 836 0 0 5.9s
+V33_stress_reserve0_ultimate_de PASS 836 0 0 4.8s
+V33_stress_reserve0_ultimate_en PASS 836 0 0 4.8s
+V33_stress_blank_name_row_ultimate_de PASS 836 0 0 5.4s
+V33_stress_blank_name_row_ultimate_en PASS 836 0 0 5.2s
+V33_stress_negative_cash_ultimate_de PASS 836 0 0 5.9s
+V33_stress_negative_cash_ultimate_en PASS 836 0 0 4.5s
+V34_subs_edges_ultimate_de PASS 872 0 0 5.2s
+V34_subs_edges_ultimate_en PASS 872 0 0 4.7s
+V34_subs_asof_2026-02-28_ultimate_de PASS 836 0 0 4.8s
+V34_subs_asof_2026-12-31_ultimate_de PASS 836 0 0 4.7s
+V34_subs_asof_2027-01-01_ultimate_de PASS 836 0 0 4.6s
+V34_subs_asof_2025-01-01_ultimate_de PASS 836 0 0 4.3s
+V35_fx_bad_rates_ultimate_de PASS 842 0 0 4.6s
+V35_fx_bad_rates_ultimate_en PASS 842 0 0 4.3s
+V35_fx_empty_ultimate_de PASS 826 0 0 4.4s
+V35_fx_empty_ultimate_en PASS 826 0 0 4.3s
+I_freelancer_basic_de PASS 266 0 0 1.5s
+I_freelancer_basic_en PASS 266 0 0 1.6s
+I_freelancer_pro_de PASS 610 0 0 3.2s
+I_freelancer_pro_en PASS 610 0 0 3.2s
+I_freelancer_ultimate_de PASS 836 0 0 4.3s
+I_freelancer_ultimate_en PASS 836 0 0 4.5s
+I_ecommerce_basic_de PASS 266 0 0 1.6s
+I_ecommerce_basic_en PASS 266 0 0 1.5s
+I_ecommerce_pro_de PASS 610 0 0 3.2s
+I_ecommerce_pro_en PASS 610 0 0 3.5s
+I_ecommerce_ultimate_de PASS 836 0 0 4.8s
+I_ecommerce_ultimate_en PASS 836 0 0 4.4s
+I_agency_basic_de PASS 266 0 0 1.6s
+I_agency_basic_en PASS 266 0 0 1.5s
+I_agency_pro_de PASS 610 0 0 3.2s
+I_agency_pro_en PASS 610 0 0 3.5s
+I_agency_ultimate_de PASS 836 0 0 5.1s
+I_agency_ultimate_en PASS 836 0 0 5.0s
+I_services_basic_de PASS 266 0 0 1.6s
+I_services_basic_en PASS 266 0 0 1.5s
+I_services_pro_de PASS 610 0 0 3.5s
+I_services_pro_en PASS 610 0 0 3.1s
+I_services_ultimate_de PASS 836 0 0 4.5s
+I_services_ultimate_en PASS 836 0 0 4.4s
+I_trade_basic_de PASS 266 0 0 1.6s
+I_trade_basic_en PASS 266 0 0 1.6s
+I_trade_pro_de PASS 610 0 0 3.5s
+I_trade_pro_en PASS 610 0 0 3.6s
+I_trade_ultimate_de PASS 836 0 0 4.7s
+I_trade_ultimate_en PASS 836 0 0 4.8s
+T40_dunning_placeholders_pro_de PASS 2 0
+T40_dunning_placeholders_pro_en PASS 2 0
+T40_dunning_placeholders_ultimate_de PASS 2 0
+T40_dunning_placeholders_ultimate_en PASS 2 0
+mut2 loan_pmt killed
+mut2 loan_int killed
+mut2 loan_end killed
+mut2 pers_total_y killed
+mut2 pers_rate_prod killed
+mut2 inv_npv killed
+mut2 inv_irr killed
+mut2 inv_payback killed
+mut2 inv_pi killed
+mut2 stress_min2 killed
+mut2 stress_end3 killed
+mut2 stress_res1 killed
+mut2 sub_month killed
+mut2 sub_year killed
+mut2 sub_due killed
+mut2 fx_total killed
+mut2 fx_base1 killed
+mut2 bank_ok killed
+mut2 bank_dups killed
+mut2 dun_sum killed
+mut2 cl_rev killed
+mut2 cl_cashin killed
+mut2 fix_month killed
+mut2 sgoal_miss killed
+mut2 quote_vat killed
+mut2 loan_total killed
+mut2 pers_gross_y killed
+D00_clean_demo_dq_zero PASS 0
+D01_unknown_category PASS 1
+D02_duplicate_id PASS 2
+D03_missing_date PASS 1
+D04_text_amount PASS 1
+D05_unlisted_tax_rate PASS 1
+mut fy_rev_sum killed
+mut rec_open killed
+mut rec_overdue killed
+mut pab_open killed
+mut liq_net killed
+mut taxbal_fy killed
+mut bud_unbudgeted_fy killed
+mut yc_rev_fy killed
+mut m3_cash killed
+mut fy_cin_sum killed
+P01 PASS []
+S30_volume_10000_rows PASS 610 0 0 67.3s
+SUMMARY {'pass': 248, 'fail': 0, 'error': 0}

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:05,154
+Open the Import Assistant with a double click. It works offline.
+
+2
+00:00:05,154 --> 00:00:10,462
+Drop the workbook: invoices, categories and rules are known.
+
+3
+00:00:10,462 --> 00:00:15,462
+Drop the bank statement. Format and delimiter are detected.
+
+4
+00:00:15,462 --> 00:00:20,846
+Every row shows proposal and reason, here with discount and partial payment.
+
+5
+00:00:20,846 --> 00:00:25,846
+Possible duplicate: here you decide.
+
+6
+00:00:25,846 --> 00:00:30,846
+The preview states target, count and total.
+
+7
+00:00:30,846 --> 00:00:35,846
+A new workbook is created. The control totals match.
+
+8
+00:00:35,846 --> 00:00:40,846
+In the workbook, the bank analysis shows the reconciliation.
+

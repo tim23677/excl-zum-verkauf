@@ -1,10 +1,10 @@
-ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Platzhalter in [ ] ausfüllen.
+ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.
 
 # Impressum (Vorlage, Angaben nach § 5 DDG prüfen)
 
-[Vor- und Nachname bzw. Firma, Rechtsform]
-[Ladungsfähige Anschrift]
+[Anbietername: vom Anbieter einzutragen], [Rechtsform: vom Anbieter einzutragen]
+[Ladungsfähige Anschrift: vom Anbieter einzutragen]
 Vertreten durch: [Name]
-E-Mail: [Adresse] · weiterer schneller Kontaktweg: [Telefon/Formular]
-Registereintrag: [Gericht, Nummer, falls vorhanden]
-USt-IdNr. bzw. Wirtschafts-ID: [falls vorhanden]
+E-Mail: [Support-E-Mail: vom Anbieter einzutragen] · weiterer schneller Kontaktweg: [Telefon: vom Anbieter einzutragen]
+Registereintrag: [Handelsregister: vom Anbieter einzutragen]
+USt-IdNr. bzw. Wirtschafts-ID: [USt-IdNr. oder Hinweis Kleinunternehmer: vom Anbieter einzutragen]

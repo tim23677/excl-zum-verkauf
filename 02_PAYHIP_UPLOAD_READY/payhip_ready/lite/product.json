@@ -1,0 +1,130 @@
+{
+ "product": "Business Control Pro Lite",
+ "version": "6.0.0",
+ "price_proposal_eur": 0,
+ "file": "OPTIVANCE_LITE_V6.zip",
+ "sha256": "29fea20544f94a005c8374758528eab6e983446b4096f8da21249e880bd26b5c",
+ "bytes": 491486,
+ "cover": {
+  "de": "cover.png",
+  "en": "cover_en.png"
+ },
+ "images": [
+  {
+   "file": "images/lite_de_00_hero.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite von Optivance Digital: Excel-Vorlage mit Dashboard."
+  },
+  {
+   "file": "images/lite_de_01_dashboard.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Dashboard – Einnahmen und Ausgaben auf einen Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/lite_de_02_income.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Einnahmen – Einfach erfassen. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/lite_de_03_expenses.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Ausgaben – Mit Kategorien. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/lite_de_90_laptop.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Darstellung am Laptop."
+  },
+  {
+   "file": "images/lite_de_91_contents.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Lieferumfang."
+  },
+  {
+   "file": "images/lite_de_92_comparison.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Editionsvergleich."
+  },
+  {
+   "file": "images/lite_en_00_hero.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite by Optivance Digital: Excel template with dashboard."
+  },
+  {
+   "file": "images/lite_en_01_dashboard.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Dashboard – Income and expenses at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/lite_en_02_income.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Income – Simple to record. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/lite_en_03_expenses.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Expenses – With categories. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/lite_en_90_laptop.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Shown on a laptop."
+  },
+  {
+   "file": "images/lite_en_91_contents.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: What you get."
+  },
+  {
+   "file": "images/lite_en_92_comparison.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Edition comparison."
+  }
+ ],
+ "descriptions": {
+  "de": "description_de.md",
+  "en": "description_en.md"
+ },
+ "videos": [
+  "../../../04_PRODUCT_VIDEOS/lite_trailer_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/lite_trailer_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/setup_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/setup_tutorial_en.mp4"
+ ],
+ "seo": {
+  "title_de": "Einnahmen und Ausgaben in Excel – kostenlose Vorlage",
+  "title_en": "Income and expenses in Excel – free template",
+  "keywords": [
+   "Excel Vorlage Einnahmen Ausgaben",
+   "income expense tracker Excel"
+  ]
+ },
+ "compatibility": {
+  "format": "xlsx, macro-free",
+  "libreoffice": "calculated and verified",
+  "microsoft_excel": "not tested",
+  "google_sheets": "not supported"
+ },
+ "features_de": [
+  "Einnahmen und Ausgaben mit Kategorien und Steuersätzen",
+  "Startseite mit den nächsten Schritten und Fortschritt",
+  "Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist",
+  "Abweichendes Geschäftsjahr (Beginn in jedem Monat)",
+  "Dashboard der Edition",
+  "Auswertung nach Monat, Jahr und Kategorie",
+  "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
+  "Schnellstart (PDF, Deutsch und Englisch)",
+  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+ ],
+ "features_en": [
+  "Income and expenses with categories and tax rates",
+  "Start page with next steps and progress",
+  "Data quality: continuous checks with what to do",
+  "Fiscal year starting in any month",
+  "Dashboard of the edition",
+  "Analysis by month, year and category",
+  "Workbooks in German and English, blank and with invented demo data",
+  "Quick start (PDF, German and English)",
+  "Data move from V5 and smaller editions, backup check"
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "product": "Business Control Pro Professional",
+ "version": "6.0.0",
+ "price_proposal_eur": 39.99,
+ "file": "OPTIVANCE_PROFESSIONAL_V6.zip",
+ "sha256": "43f95df214ef4dcffc4854624fdc732e59b2ca0a6992e1815a514cd5f0d37528",
+ "bytes": 4319856,
+ "cover": {
+  "de": "cover.png",
+  "en": "cover_en.png"
+ },
+ "images": [
+  {
+   "file": "images/pro_de_00_hero.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional von Optivance Digital: Excel-Vorlage mit Dashboard."
+  },
+  {
+   "file": "images/pro_de_01_dashboard.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Dashboard – Einnahmen, Ausgaben, Forderungen und Liquidität. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_02_assistant.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Import-Assistent: prüfen und zuordnen. Screenshot mit erfundenen Daten."
+  },
+  {
+   "file": "images/pro_de_02_bankanalysis.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Bankauswertung und Abgleich – Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_02_takeover.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Übernahme mit Vorschau und Kontrolle. Screenshot mit erfundenen Daten."
+  },
+  {
+   "file": "images/pro_de_03_health.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Unternehmensgesundheit – Kennzahlen und Warnhinweise auf Basis Ihrer Daten. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_04_receivables.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_05_dunning.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Mahnübersicht mit Textentwürfen – Entwürfe zum Kopieren – nichts wird automatisch versendet. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_06_budget.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Budget und Abweichungen – Plan gegen Ist. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_07_liquidity.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Liquiditätsübersicht – Zahlungsein- und -ausgänge im Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_08_quote.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Angebots- und Rechnungsvorlage – Zum Ausfüllen und Drucken – ohne automatischen Versand. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_09_closing.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Monatsabschluss-Bericht – Kennzahlen und Prüfpunkte je Monat. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_90_laptop.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Darstellung am Laptop."
+  },
+  {
+   "file": "images/pro_de_91_contents.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Lieferumfang."
+  },
+  {
+   "file": "images/pro_de_92_comparison.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Editionsvergleich."
+  },
+  {
+   "file": "images/pro_en_00_hero.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional by Optivance Digital: Excel template with dashboard."
+  },
+  {
+   "file": "images/pro_en_01_dashboard.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Dashboard – Income, expenses, receivables and liquidity. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_02_assistant.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Import Assistant: review and assign. Screenshot with invented data."
+  },
+  {
+   "file": "images/pro_en_02_bankanalysis.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Bank analysis and reconciliation – Bank and entries agree – or you see where they do not. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_02_takeover.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Takeover with preview and control. Screenshot with invented data."
+  },
+  {
+   "file": "images/pro_en_03_health.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Company health – Key figures and warnings based on your data. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_04_receivables.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Receivables and aging – Open items by days overdue. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_05_dunning.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Dunning overview with text drafts – Drafts to copy – nothing is sent automatically. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_06_budget.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Budget and variances – Plan versus actual. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_07_liquidity.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Liquidity overview – Cash in and out at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_08_quote.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Quote and invoice template – To fill in and print – no automatic sending. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_09_closing.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Month-end closing report – Key figures and checks per month. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_90_laptop.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Shown on a laptop."
+  },
+  {
+   "file": "images/pro_en_91_contents.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: What you get."
+  },
+  {
+   "file": "images/pro_en_92_comparison.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Edition comparison."
+  }
+ ],
+ "descriptions": {
+  "de": "description_de.md",
+  "en": "description_en.md"
+ },
+ "videos": [
+  "../../../04_PRODUCT_VIDEOS/professional_trailer_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/professional_trailer_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/professional_overview_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/professional_overview_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/bank_import_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/bank_import_tutorial_en.mp4",
+  "../../../04_PRODUCT_VIDEOS/upgrade_tutorial_de.mp4",
+  "../../../04_PRODUCT_VIDEOS/upgrade_tutorial_en.mp4"
+ ],
+ "seo": {
+  "title_de": "Rechnungen, offene Posten, Bankabgleich – Excel",
+  "title_en": "Invoices, receivables, bank reconciliation – Excel",
+  "keywords": [
+   "offene Posten Excel",
+   "Kontoauszug CAMT Excel",
+   "bank reconciliation Excel"
+  ]
+ },
+ "compatibility": {
+  "format": "xlsx, macro-free",
+  "libreoffice": "calculated and verified",
+  "microsoft_excel": "not tested",
+  "google_sheets": "not supported"
+ },
+ "features_de": [
+  "Einnahmen und Ausgaben mit Kategorien und Steuersätzen",
+  "Startseite mit den nächsten Schritten und Fortschritt",
+  "Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist",
+  "Abweichendes Geschäftsjahr (Beginn in jedem Monat)",
+  "Kunden- und Lieferantenstamm mit Zahlungszielen",
+  "Rechnungen, Gutschriften, Zahlungen, Teilzahlungen und Skonto",
+  "Geldbewegungen ohne Ergebniswirkung (privat, Darlehen, Steuern, Umbuchung)",
+  "Dashboard der Edition",
+  "Auswertung nach Monat, Jahr und Kategorie",
+  "Jahresvergleich mit dem Vorjahr",
+  "Offene Forderungen und Verbindlichkeiten mit Altersstruktur",
+  "Liquiditätsübersicht zum Stichtag",
+  "Unternehmensgesundheit mit zehn einstellbaren Frühwarnungen",
+  "Managementbericht und Monatsabschluss zum Drucken",
+  "Import-Assistent: Offline-Programm im Browser für CSV, CAMT.053, MT940 und OFX",
+  "Zuordnung zu Rechnungen, Belegen und Kategorien nach festen, erklärten Regeln",
+  "Übernahme in eine Kopie der Mappe mit Kontrollsummen und Schutz vor Doppelbuchung",
+  "Bankauswertung mit Abgleich von Bankdaten und Buchungen",
+  "Schnellimport per Formeln für kleine Dateien",
+  "Budget je Kategorie, Fixkosten, wiederkehrende Posten, Sparziele",
+  "Budget je Kategorie und Monat mit Abweichungen",
+  "Steuerübersicht und Steuerrücklage als Planungshilfe",
+  "Mahnübersicht mit Textentwürfen, Angebots- und Rechnungsvorlage",
+  "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
+  "Schnellstart (PDF, Deutsch und Englisch)",
+  "Handbuch (PDF, Deutsch und Englisch)",
+  "Fünf Branchen-Demos je Sprache",
+  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+ ],
+ "features_en": [
+  "Income and expenses with categories and tax rates",
+  "Start page with next steps and progress",
+  "Data quality: continuous checks with what to do",
+  "Fiscal year starting in any month",
+  "Customers and suppliers with payment terms",
+  "Invoices, credit notes, payments, partial payments and cash discount",
+  "Cash movements without effect on the result (private, loans, taxes, transfers)",
+  "Dashboard of the edition",
+  "Analysis by month, year and category",
+  "Comparison with the prior year",
+  "Open receivables and payables with aging",
+  "Liquidity overview at the as-of date",
+  "Company health with ten adjustable early warnings",
+  "Management report and month-end report for printing",
+  "Import Assistant: offline program in the browser for CSV, CAMT.053, MT940 and OFX",
+  "Matching to invoices, bills and categories by fixed, explained rules",
+  "Takeover into a copy of the workbook with control totals and protection against double posting",
+  "Bank analysis with reconciliation of bank data and entries",
+  "Formula quick import for small files",
+  "Budget per category, fixed costs, recurring items, savings goals",
+  "Budget per category and month with variances",
+  "Tax overview and tax reserve as a planning aid",
+  "Dunning overview with text drafts, quote and invoice template",
+  "Workbooks in German and English, blank and with invented demo data",
+  "Quick start (PDF, German and English)",
+  "Manual (PDF, German and English)",
+  "Five industry demos per language",
+  "Data move from V5 and smaller editions, backup check"
+ ]
+}

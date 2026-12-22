@@ -1,9 +1,372 @@
 {
+ "version": "6.0.0",
  "fps": 25,
  "size": [
   1280,
   720
  ],
- "audio": "none (silent, captions burned in; SRT DE/EN provided)",
- "media": "own screenshots and own graphics only"
+ "audio": null,
+ "media": "own product images and own screen captures only",
+ "videos": [
+  {
+   "name": "lite_trailer_de",
+   "seconds": 18.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Einnahmen erfassen, Kategorien per Auswahlliste.",
+    "Ausgaben erfassen, mit Steuersatz und Referenz."
+   ]
+  },
+  {
+   "name": "basic_trailer_de",
+   "seconds": 18.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Einnahmen erfassen, Kategorien per Auswahlliste.",
+    "Jahresvergleich: Berichtsjahr gegen Vorjahr.",
+    "Budget je Kategorie planen."
+   ]
+  },
+  {
+   "name": "professional_trailer_de",
+   "seconds": 20.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
+    "Bank und Buchungen im Abgleich.",
+    "Erst die Vorschau, dann die Übernahme.",
+    "Unternehmensgesundheit auf einer Seite"
+   ]
+  },
+  {
+   "name": "ultimate_trailer_de",
+   "seconds": 20.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
+    "Bank und Buchungen im Abgleich.",
+    "Erst die Vorschau, dann die Übernahme.",
+    "Unternehmensgesundheit auf einer Seite"
+   ]
+  },
+  {
+   "name": "professional_overview_de",
+   "seconds": 45.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
+    "Bank und Buchungen im Abgleich.",
+    "Erst die Vorschau, dann die Übernahme.",
+    "Unternehmensgesundheit auf einer Seite",
+    "Forderungen mit Altersstruktur und je Kunde.",
+    "Mahnübersicht mit Textentwürfen.",
+    "Budget je Kategorie planen.",
+    "Liquiditätsübersicht zum Stichtag.",
+    "Angebots- und Rechnungsvorlage zum Ausfüllen.",
+    "Monatsabschluss-Bericht mit Checkliste."
+   ]
+  },
+  {
+   "name": "ultimate_overview_de",
+   "seconds": 90.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
+    "Bank und Buchungen im Abgleich.",
+    "Erst die Vorschau, dann die Übernahme.",
+    "Unternehmensgesundheit auf einer Seite",
+    "Forderungen mit Altersstruktur und je Kunde.",
+    "Mahnübersicht mit Textentwürfen.",
+    "Budget je Kategorie planen.",
+    "Druckfertiger Managementbericht.",
+    "Angebots- und Rechnungsvorlage zum Ausfüllen.",
+    "Projektcontrolling: Budget, Ist und Marge.",
+    "Break-even aus Ihren Annahmen.",
+    "Szenarien vergleichen: Worst, Basis, Best Case.",
+    "12-Monats-Liquiditätsprognose.",
+    "Kennzahlen mit Zeitraumangabe.",
+    "Darlehensrechner mit konstanter Rate.",
+    "Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.",
+    "Liquiditäts-Stresstest über 12 Monate.",
+    "Abo-Verwaltung als Erinnerung.",
+    "Datenqualität: dauerhafte Prüfungen.",
+    "Einnahmen erfassen, Kategorien per Auswahlliste."
+   ]
+  },
+  {
+   "name": "ultimate_tutorial_de",
+   "seconds": 200.0,
+   "script": [
+    "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
+    "Smart Tools. Better Business.",
+    "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Alle Werte sind Formeln und rechnen automatisch.",
+    "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
+    "Jeder Vorschlag nennt seinen Grund.",
+    "Bank und Buchungen im Abgleich.",
+    "Ziel ist die Differenz 0,00.",
+    "Erst die Vorschau, dann die Übernahme.",
+    "Ihre Originaldatei bleibt unverändert.",
+    "Unternehmensgesundheit auf einer Seite",
+    "Warnschwellen passen Sie selbst an",
+    "Forderungen mit Altersstruktur und je Kunde.",
+    "Stichtag aus den Einstellungen.",
+    "Mahnübersicht mit Textentwürfen.",
+    "Es wird nichts automatisch versendet.",
+    "Budget je Kategorie planen.",
+    "Ist-Werte kommen aus Ihren Ausgaben.",
+    "Druckfertiger Managementbericht.",
+    "Aus Ihren Daten, ohne Handarbeit.",
+    "Angebots- und Rechnungsvorlage zum Ausfüllen.",
+    "Pflichtangaben tragen Sie selbst ein.",
+    "Projektcontrolling: Budget, Ist und Marge.",
+    "Zuordnung über die Spalte Projekt.",
+    "Break-even aus Ihren Annahmen.",
+    "Ohne positiven Deckungsbeitrag gibt es keinen Break-even.",
+    "Szenarien vergleichen: Worst, Basis, Best Case.",
+    "Annahmen, keine Prognose.",
+    "12-Monats-Liquiditätsprognose.",
+    "Fortschreibung des Durchschnitts mit Ihren Faktoren.",
+    "Kennzahlen mit Zeitraumangabe.",
+    "Bei Nenner 0 steht „nicht definiert“.",
+    "Darlehensrechner mit konstanter Rate.",
+    "Planungshilfe, kein Bankangebot.",
+    "Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.",
+    "Die Zahlungsströme sind Ihre Annahmen.",
+    "Liquiditäts-Stresstest über 12 Monate.",
+    "Umsatzrückgang, späte Zahlungen, höhere Fixkosten.",
+    "Abo-Verwaltung als Erinnerung.",
+    "Es wird nichts gekündigt oder gebucht.",
+    "Datenqualität: dauerhafte Prüfungen.",
+    "Alle Daten im Video sind fiktiv.",
+    "Einnahmen erfassen, Kategorien per Auswahlliste.",
+    "Graue Spalten rechnen automatisch."
+   ]
+  },
+  {
+   "name": "setup_tutorial_de",
+   "seconds": 40.5,
+   "script": [
+    "Die Startseite zeigt die nächsten Schritte und was erledigt ist.",
+    "Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.",
+    "Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.",
+    "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.",
+    "Graue Spalten rechnen selbst. Bitte nicht überschreiben.",
+    "Schritt 3: Datenqualität ansehen und Hinweise abarbeiten.",
+    "Fertig: Das Dashboard zeigt Ergebnis, Kasse und offene Posten.",
+    "Zum Schluss eine Sicherungskopie mit Datum im Namen speichern."
+   ]
+  },
+  {
+   "name": "bank_import_tutorial_de",
+   "seconds": 40.8,
+   "script": [
+    "Den Import-Assistenten per Doppelklick öffnen. Er arbeitet offline.",
+    "Arbeitsmappe ablegen: Rechnungen, Kategorien und Regeln sind bekannt.",
+    "Kontoauszug ablegen. Format und Trennzeichen werden erkannt.",
+    "Jede Zeile zeigt Vorschlag und Grund, hier mit Skonto und Teilzahlung.",
+    "Mögliche Dublette: Hier entscheiden Sie.",
+    "Die Vorschau nennt Ziel, Anzahl und Summe.",
+    "Eine neue Mappe entsteht. Die Kontrollsummen stimmen überein.",
+    "In der Mappe zeigt die Bankauswertung den Abgleich."
+   ]
+  },
+  {
+   "name": "upgrade_tutorial_de",
+   "seconds": 25.0,
+   "script": [
+    "Umzug von V5 oder in eine größere Edition: Reiter „Umzug auf V6“.",
+    "Bisherige Mappe und leere neue Mappe ablegen.",
+    "Das Protokoll nennt gelesene und übertragene Zeilen je Blatt.",
+    "Was kein Gegenstück hat, wird aufgeführt und nicht verschwiegen.",
+    "Unter „Sicherung prüfen“ zwei Mappen vergleichen."
+   ]
+  },
+  {
+   "name": "lite_trailer_en",
+   "seconds": 18.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Record income, categories via drop-down.",
+    "Record expenses with tax rate and reference."
+   ]
+  },
+  {
+   "name": "basic_trailer_en",
+   "seconds": 18.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Record income, categories via drop-down.",
+    "Year comparison: reporting year against prior year.",
+    "Plan budgets per category."
+   ]
+  },
+  {
+   "name": "professional_trailer_en",
+   "seconds": 20.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Check statements offline: invoices, discounts, duplicates.",
+    "Bank and entries reconciled.",
+    "First the preview, then the takeover.",
+    "Company health on one page"
+   ]
+  },
+  {
+   "name": "ultimate_trailer_en",
+   "seconds": 20.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Check statements offline: invoices, discounts, duplicates.",
+    "Bank and entries reconciled.",
+    "First the preview, then the takeover.",
+    "Company health on one page"
+   ]
+  },
+  {
+   "name": "professional_overview_en",
+   "seconds": 45.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Check statements offline: invoices, discounts, duplicates.",
+    "Bank and entries reconciled.",
+    "First the preview, then the takeover.",
+    "Company health on one page",
+    "Receivables with aging and per customer.",
+    "Dunning overview with text drafts.",
+    "Plan budgets per category.",
+    "Liquidity overview at the as-of date.",
+    "Quote and invoice template to fill in.",
+    "Month-end report with checklist."
+   ]
+  },
+  {
+   "name": "ultimate_overview_en",
+   "seconds": 90.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "The dashboard: KPIs and charts from your data.",
+    "Check statements offline: invoices, discounts, duplicates.",
+    "Bank and entries reconciled.",
+    "First the preview, then the takeover.",
+    "Company health on one page",
+    "Receivables with aging and per customer.",
+    "Dunning overview with text drafts.",
+    "Plan budgets per category.",
+    "Print-ready management report.",
+    "Quote and invoice template to fill in.",
+    "Project controlling: budget, actual and margin.",
+    "Break-even from your assumptions.",
+    "Compare scenarios: worst, base, best case.",
+    "12-month liquidity outlook.",
+    "KPIs with their period stated.",
+    "Loan calculator with a constant payment.",
+    "Investment appraisal: NPV, IRR, payback.",
+    "Liquidity stress test over 12 months.",
+    "Subscription manager as a reminder.",
+    "Data quality: permanent checks.",
+    "Record income, categories via drop-down."
+   ]
+  },
+  {
+   "name": "ultimate_tutorial_en",
+   "seconds": 200.0,
+   "script": [
+    "Business Control Pro: controlling in Excel, macro-free and local.",
+    "Smart Tools. Better Business.",
+    "The dashboard: KPIs and charts from your data.",
+    "All values are formulas and calculate automatically.",
+    "Check statements offline: invoices, discounts, duplicates.",
+    "Every proposal states its reason.",
+    "Bank and entries reconciled.",
+    "The goal is a difference of 0.00.",
+    "First the preview, then the takeover.",
+    "Your original file stays unchanged.",
+    "Company health on one page",
+    "You set the warning thresholds",
+    "Receivables with aging and per customer.",
+    "As-of date from the settings.",
+    "Dunning overview with text drafts.",
+    "Nothing is sent automatically.",
+    "Plan budgets per category.",
+    "Actuals come from your expenses.",
+    "Print-ready management report.",
+    "From your data, no manual work.",
+    "Quote and invoice template to fill in.",
+    "You enter the mandatory details yourself.",
+    "Project controlling: budget, actual and margin.",
+    "Assigned through the Project column.",
+    "Break-even from your assumptions.",
+    "Without a positive contribution margin there is none.",
+    "Compare scenarios: worst, base, best case.",
+    "Assumptions, not a forecast.",
+    "12-month liquidity outlook.",
+    "Extends the average with your factors.",
+    "KPIs with their period stated.",
+    "“Not defined” appears when the denominator is 0.",
+    "Loan calculator with a constant payment.",
+    "Planning aid, not a bank quote.",
+    "Investment appraisal: NPV, IRR, payback.",
+    "The cash flows are your assumptions.",
+    "Liquidity stress test over 12 months.",
+    "Revenue drop, late payments, higher fixed costs.",
+    "Subscription manager as a reminder.",
+    "Nothing is cancelled or posted.",
+    "Data quality: permanent checks.",
+    "All data in this video is fictional.",
+    "Record income, categories via drop-down.",
+    "Grey columns calculate automatically."
+   ]
+  },
+  {
+   "name": "setup_tutorial_en",
+   "seconds": 40.5,
+   "script": [
+    "The start page shows the next steps and what is already done.",
+    "Step 1: company, reporting year and opening balance in the yellow cells.",
+    "Fiscal year does not start in January? Enter the first month.",
+    "Step 2: record entries directly below the last row.",
+    "Grey columns calculate themselves. Please do not overwrite them.",
+    "Step 3: open Data Quality and work through the hints.",
+    "Done: the dashboard shows result, cash and open items.",
+    "Finally, save a backup copy with the date in its name."
+   ]
+  },
+  {
+   "name": "bank_import_tutorial_en",
+   "seconds": 40.8,
+   "script": [
+    "Open the Import Assistant with a double click. It works offline.",
+    "Drop the workbook: invoices, categories and rules are known.",
+    "Drop the bank statement. Format and delimiter are detected.",
+    "Every row shows proposal and reason, here with discount and partial payment.",
+    "Possible duplicate: here you decide.",
+    "The preview states target, count and total.",
+    "A new workbook is created. The control totals match.",
+    "In the workbook, the bank analysis shows the reconciliation."
+   ]
+  },
+  {
+   "name": "upgrade_tutorial_en",
+   "seconds": 25.0,
+   "script": [
+    "Moving from V5 or to a larger edition: tab “Move to V6”.",
+    "Drop the current workbook and the empty new one.",
+    "The log states rows read and transferred per sheet.",
+    "Anything without a counterpart is listed, not hidden.",
+    "Use “Check backup” to compare two workbooks."
+   ]
+  }
+ ]
 }

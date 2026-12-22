@@ -1,28 +1,34 @@
 # Business Control Pro Professional
 
-Price (proposal): EUR 39.99
+Proposed price: EUR 39.99
 
-For freelancers, the self-employed and small businesses who want to manage income, expenses and controlling in Excel themselves: clear, local and without a subscription.
+Invoices, open items and bank statement in one flow: the Import Assistant assigns bank transactions, the workbook shows whether bank and entries agree.
 
-## What is included
+## What you get
 
 - Everything in Basic
-- Customers, suppliers, invoices, payments
-- Receivables and payables with aging
-- Dunning overview with text drafts (nothing is sent)
-- Offline Import Assistant for CSV bank exports (in the browser) with format detection, duplicate and error log and category rules
-- Sheets Bank Data, Bank Analysis and Company Health
-- Formula-based quick import for small files
-- Liquidity and tax overview, tax reserve (planning aid), month-end report, quote/invoice template
-- Manual (PDF, DE+EN)
+- Customers and suppliers with payment terms
+- Invoices, credit notes, payments, partial payments and cash discount
+- Cash movements without effect on the result (private, loans, taxes, transfers)
+- Open receivables and payables with aging
+- Liquidity overview at the as-of date
+- Company health with ten adjustable early warnings
+- Management report and month-end report for printing
+- Import Assistant: offline program in the browser for CSV, CAMT.053, MT940 and OFX
+- Matching to invoices, bills and categories by fixed, explained rules
+- Takeover into a copy of the workbook with control totals and protection against double posting
+- Bank analysis with reconciliation of bank data and entries
+- Formula quick import for small files
+- Budget per category and month with variances
+- Tax overview and tax reserve as a planning aid
+- Dunning overview with text drafts, quote and invoice template
 
-## Delivery
+## Technical
 
-- Workbooks in German and English, each blank and with fictional demo data
-- Quick start guide (PDF)
+Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: not carried out yet. Google Sheets, Excel Online and Apple Numbers are not supported.
 
-Important: a controlling and planning tool, not accounting software; no tax, legal or investment advice. Forecasts, scenarios and calculators rest on your assumptions. No invoices or reminders are sent and nothing is posted automatically. All screenshots and demo data are fictional. Technical: .xlsx, macro-free, no external links, no network connection. Results calculated and verified with LibreOffice; test in Microsoft Excel: [enter status before publication].
+## Good to know
 
-Support: [seller to enter]
+A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.
 
-Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`.
+Support: [Support e-mail: to be entered by the seller]

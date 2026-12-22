@@ -1,0 +1,176 @@
+1
+00:00:00,000 --> 00:00:04,545
+Business Control Pro: Controlling in Excel, makrofrei und lokal.
+
+2
+00:00:04,545 --> 00:00:09,091
+Smart Tools. Better Business.
+
+3
+00:00:09,091 --> 00:00:13,636
+Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
+
+4
+00:00:13,636 --> 00:00:18,182
+Alle Werte sind Formeln und rechnen automatisch.
+
+5
+00:00:18,182 --> 00:00:22,727
+Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+
+6
+00:00:22,727 --> 00:00:27,273
+Jeder Vorschlag nennt seinen Grund.
+
+7
+00:00:27,273 --> 00:00:31,818
+Bank und Buchungen im Abgleich.
+
+8
+00:00:31,818 --> 00:00:36,364
+Ziel ist die Differenz 0,00.
+
+9
+00:00:36,364 --> 00:00:40,909
+Erst die Vorschau, dann die Übernahme.
+
+10
+00:00:40,909 --> 00:00:45,455
+Ihre Originaldatei bleibt unverändert.
+
+11
+00:00:45,455 --> 00:00:50,000
+Unternehmensgesundheit auf einer Seite
+
+12
+00:00:50,000 --> 00:00:54,545
+Warnschwellen passen Sie selbst an
+
+13
+00:00:54,545 --> 00:00:59,091
+Forderungen mit Altersstruktur und je Kunde.
+
+14
+00:00:59,091 --> 00:01:03,636
+Stichtag aus den Einstellungen.
+
+15
+00:01:03,636 --> 00:01:08,182
+Mahnübersicht mit Textentwürfen.
+
+16
+00:01:08,182 --> 00:01:12,727
+Es wird nichts automatisch versendet.
+
+17
+00:01:12,727 --> 00:01:17,273
+Budget je Kategorie planen.
+
+18
+00:01:17,273 --> 00:01:21,818
+Ist-Werte kommen aus Ihren Ausgaben.
+
+19
+00:01:21,818 --> 00:01:26,364
+Druckfertiger Managementbericht.
+
+20
+00:01:26,364 --> 00:01:30,909
+Aus Ihren Daten, ohne Handarbeit.
+
+21
+00:01:30,909 --> 00:01:35,455
+Angebots- und Rechnungsvorlage zum Ausfüllen.
+
+22
+00:01:35,455 --> 00:01:40,000
+Pflichtangaben tragen Sie selbst ein.
+
+23
+00:01:40,000 --> 00:01:44,545
+Projektcontrolling: Budget, Ist und Marge.
+
+24
+00:01:44,545 --> 00:01:49,091
+Zuordnung über die Spalte Projekt.
+
+25
+00:01:49,091 --> 00:01:53,636
+Break-even aus Ihren Annahmen.
+
+26
+00:01:53,636 --> 00:01:58,182
+Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
+
+27
+00:01:58,182 --> 00:02:02,727
+Szenarien vergleichen: Worst, Basis, Best Case.
+
+28
+00:02:02,727 --> 00:02:07,273
+Annahmen, keine Prognose.
+
+29
+00:02:07,273 --> 00:02:11,818
+12-Monats-Liquiditätsprognose.
+
+30
+00:02:11,818 --> 00:02:16,364
+Fortschreibung des Durchschnitts mit Ihren Faktoren.
+
+31
+00:02:16,364 --> 00:02:20,909
+Kennzahlen mit Zeitraumangabe.
+
+32
+00:02:20,909 --> 00:02:25,455
+Bei Nenner 0 steht „nicht definiert“.
+
+33
+00:02:25,455 --> 00:02:30,000
+Darlehensrechner mit konstanter Rate.
+
+34
+00:02:30,000 --> 00:02:34,545
+Planungshilfe, kein Bankangebot.
+
+35
+00:02:34,545 --> 00:02:39,091
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+
+36
+00:02:39,091 --> 00:02:43,636
+Die Zahlungsströme sind Ihre Annahmen.
+
+37
+00:02:43,636 --> 00:02:48,182
+Liquiditäts-Stresstest über 12 Monate.
+
+38
+00:02:48,182 --> 00:02:52,727
+Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+
+39
+00:02:52,727 --> 00:02:57,273
+Abo-Verwaltung als Erinnerung.
+
+40
+00:02:57,273 --> 00:03:01,818
+Es wird nichts gekündigt oder gebucht.
+
+41
+00:03:01,818 --> 00:03:06,364
+Datenqualität: dauerhafte Prüfungen.
+
+42
+00:03:06,364 --> 00:03:10,909
+Alle Daten im Video sind fiktiv.
+
+43
+00:03:10,909 --> 00:03:15,455
+Einnahmen erfassen, Kategorien per Auswahlliste.
+
+44
+00:03:15,455 --> 00:03:20,000
+Graue Spalten rechnen automatisch.
+

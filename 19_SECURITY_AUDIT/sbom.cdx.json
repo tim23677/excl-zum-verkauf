@@ -6,12 +6,12 @@
   "component": {
    "type": "application",
    "name": "optivance-business-control-pro",
-   "version": "5.0.0"
+   "version": "6.0.0"
   },
   "properties": [
    {
     "name": "note",
-    "value": "Build-time dependencies only. Customer files contain no third-party libraries."
+    "value": "Build and test dependencies only. Customer files contain no third-party code."
    }
   ]
  },
@@ -178,7 +178,7 @@
    "licenses": [
     {
      "license": {
-      "name": "see package"
+      "name": "Apache Software License"
      }
     }
    ],
@@ -186,13 +186,13 @@
   },
   {
    "type": "library",
-   "name": "detect-secrets",
-   "version": "1.5.0",
-   "purl": "pkg:pypi/detect-secrets@1.5.0",
+   "name": "mypy",
+   "version": "2.3.1",
+   "purl": "pkg:pypi/mypy@2.3.1",
    "licenses": [
     {
      "license": {
-      "name": "UNKNOWN"
+      "name": "MIT"
      }
     }
    ],
@@ -200,17 +200,127 @@
   },
   {
    "type": "library",
-   "name": "matplotlib",
-   "version": "3.11.2",
-   "purl": "pkg:pypi/matplotlib@3.11.2",
+   "name": "psutil",
+   "version": "7.2.2",
+   "purl": "pkg:pypi/psutil@7.2.2",
    "licenses": [
     {
      "license": {
-      "name": "License agreement for matplotlib versions 1.3.0 and later"
+      "name": "BSD-3-Clause"
      }
     }
    ],
    "scope": "optional"
+  },
+  {
+   "type": "file",
+   "name": "engine.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "6534dee2d3f401f7457e4e9e5efa4723a63c8cb07d01370277f14552bc371dcf"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "export.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "371bdb9fde2c04005ab7dafdf42e12f14f7e1ac05de6753812f26ad6d72d31a4"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "formats.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "edce1ac8df5ebe8f4576688216c9a13340827d1a7cf7045f211e3574c602d590"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "i18n.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "5cdb19b3551013846dfd63e8873c7cea69b452256519a40dd31da5c5aa341fd6"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "match.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c2cf76a8a305871e34546f4a31c469dc0618abe2eb08c88671df3883ed9c9b8f"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "migrate.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "45512b987c80f2b9b38271c0116bf345c9f2aaddcd6ea6f5699e58026a866565"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "parse.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "718d8d3f03f87db7c8a766fbf5a4de38056d6de63301ab44c004c7a2c653e557"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "session.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "02a3bd13f1dd7e84374a04dfb9fac3dd39cb77819788163541dab3bc00f7f56b"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "ui.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "b589e2b779cea6cdbe2458c4361d640ba63ddf1c52c3501c732a3f1385003bbe"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "worker.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "538ac108d393c182abb4823b1d588ded0c809890544670d6c6ed4376272dbe5d"
+    }
+   ]
+  },
+  {
+   "type": "file",
+   "name": "xlsx.js",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "8a1e5d4f55f43f8d5ad1ff821e911b1357a9cab6719534959d7fdf5f41f2e8d9"
+    }
+   ]
   }
  ]
 }

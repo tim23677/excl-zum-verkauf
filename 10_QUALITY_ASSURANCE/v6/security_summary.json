@@ -1,0 +1,12 @@
+{
+ "ruff": "ok",
+ "mypy": "ok",
+ "bandit": "ok",
+ "pip_audit": "ok",
+ "semgrep": "ok",
+ "gitleaks": "ok",
+ "osv_scanner": "only accepted: GHSA-rr9w-vmjp-9cg9",
+ "accepted_advisories": [
+  "GHSA-rr9w-vmjp-9cg9"
+ ]
+}

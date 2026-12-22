@@ -1,0 +1,18 @@
+{
+ "version": "6.0.0",
+ "sources": "e88bbf29058ea4e3832a0228bc37ac4a3951614c71042533eb778f9e8d0dae8c",
+ "steps": {
+  "prerequisites": "ok",
+  "dependencies": "ok",
+  "workbooks": "ok",
+  "assistant": "ok",
+  "verify": "ok",
+  "tests": "ok",
+  "security": "ok",
+  "images": "ok",
+  "docs": "ok",
+  "videos": "ok",
+  "packages": "ok",
+  "publish": "ok"
+ }
+}

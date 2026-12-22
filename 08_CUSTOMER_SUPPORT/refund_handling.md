@@ -1,4 +1,4 @@
-ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Platzhalter in [ ] ausfüllen.
+ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.
 
 # Bearbeitung von Widerruf, Mangel und Kulanz
 

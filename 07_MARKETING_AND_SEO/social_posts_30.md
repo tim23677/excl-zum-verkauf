@@ -9,7 +9,7 @@ Einnahmen und Ausgaben an einem Ort. In Business Control Pro arbeiten Sie dafür
 
 ## Beitrag 2: Was zeigt Ihr Überschuss wirklich?
 
-Was zeigt Ihr Überschuss wirklich?. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Lite.
+Was zeigt Ihr Überschuss wirklich? In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Lite.
 #Excel #Selbstständig #Controlling
 
 ## Beitrag 3: Stichtag statt Bauchgefühl
@@ -24,7 +24,7 @@ Datenqualität prüfen, bevor Sie entscheiden. In Business Control Pro arbeiten 
 
 ## Beitrag 5: Jahresvergleich: was hat sich verändert?
 
-Jahresvergleich: was hat sich verändert?. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Basic.
+Jahresvergleich: was hat sich verändert? In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Basic.
 #Excel #Selbstständig #Controlling
 
 ## Beitrag 6: Budget je Kategorie planen
@@ -62,9 +62,9 @@ Altersstruktur der Forderungen. In Business Control Pro arbeiten Sie dafür loka
 Mahntexte vorbereiten, selbst versenden. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Professional.
 #Excel #Selbstständig #Controlling
 
-## Beitrag 13: CSV-Bankdaten ohne Bankverbindung
+## Beitrag 13: Kontoauszug prüfen und übernehmen, ohne Bankverbindung
 
-CSV-Bankdaten ohne Bankverbindung. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Professional.
+Kontoauszug prüfen und übernehmen, ohne Bankverbindung. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Enthalten ab Professional.
 #Excel #Selbstständig #Controlling
 
 ## Beitrag 14: Kategorieregeln sparen Tipparbeit
@@ -149,5 +149,5 @@ Lokal in Excel, ohne Abo. In Business Control Pro arbeiten Sie dafür lokal in e
 
 ## Beitrag 30: Welche Edition passt?
 
-Welche Edition passt?. In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Alle Editionen im Shop.
+Welche Edition passt? In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. Alle Editionen im Shop.
 #Excel #Selbstständig #Controlling

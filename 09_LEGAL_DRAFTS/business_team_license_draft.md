@@ -1,6 +1,6 @@
 # Business-Team-Lizenz für Ultimate (Entwurf) / Business team licence for Ultimate (draft)
 
-ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung von einer fachkundigen Person prüfen lassen. Platzhalter in eckigen Klammern sind vom Verkäufer auszufüllen; es wurden keine Firmendaten erfunden.
+ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.
 
 Optionale Lizenz für mehrere Nutzer innerhalb **eines** Unternehmens.
 

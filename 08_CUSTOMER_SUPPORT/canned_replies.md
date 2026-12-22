@@ -1,6 +1,6 @@
 # Antwortvorlagen / Canned replies
 
-Platzhalter in eckigen Klammern vor Gebrauch ersetzen.
+Angaben in eckigen Klammern vor Gebrauch ersetzen.
 
 ## Begrüßung / Greeting
 
@@ -10,9 +10,9 @@ Hello [name], thank you for your message about Business Control Pro. Which editi
 
 ## Excel-Test-Status / Excel test status
 
-Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status eintragen].
+Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status aus seller_config.json].
 
-The files are intended for Microsoft Excel (.xlsx). Excel test status: [enter status].
+The files are intended for Microsoft Excel (.xlsx). Excel test status: [status from seller_config.json].
 
 ## Keine Steuerberatung / No tax advice
 
@@ -28,9 +28,9 @@ Please send: file name, application and version, operating system, sheet name, c
 
 ## Import-Limit / Import limit
 
-Empfohlen sind bis 100.000 Bankzeilen je Arbeitsmappe im Blatt Bankdaten (Import-Assistent). Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Excel nicht getestet.
+Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Microsoft Excel noch nicht getestet.
 
-We recommend up to 100,000 bank rows per workbook in the sheet Bank Data (Import Assistant). The quick import on the Bank Import sheet is meant for about 1,000 rows. Not tested in Excel.
+We recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Not yet tested in Microsoft Excel.
 
 ## Überschriebene Formeln / Overwritten formulas
 

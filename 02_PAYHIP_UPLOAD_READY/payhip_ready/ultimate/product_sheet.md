@@ -1,12 +1,22 @@
-# Business Control Pro Ultimate
+# Business Control Pro Ultimate 6.0.0
 
-- **Produktname:** Business Control Pro Ultimate – Excel-Controlling (DE/EN)
+- **Produktname:** Business Control Pro Ultimate – Controlling mit Projekten, Lager und Prognose – Excel
+- **Product name:** Business Control Pro Ultimate – Controlling with projects, stock and outlook – Excel
 - **Preisvorschlag:** 79,99 EUR
-- **Kunden-ZIP:** `01_PAYHIP_CUSTOMER_PACKAGES/OPTIVANCE_ULTIMATE_V4.zip`
-- **Cover:** `images/ultimate_de_00_hero.png` bzw. `images/ultimate_en_00_hero.png`
-- **Galerie:** alle weiteren Bilder in `images/`, Reihenfolge nach Dateiname
-- **Video:** ultimate_20s_de.mp4, ultimate_20s_en.mp4, ultimate_4min_de.mp4, ultimate_4min_en.mp4, ultimate_90s_de.mp4, ultimate_90s_en.mp4 (Ordner 04_PRODUCT_VIDEOS)
-- **Beschreibung:** `description_ultimate_de.md`, `description_ultimate_en.md`
-- **SEO-Titel/Meta:** `07_MARKETING_AND_SEO/seo_keywords_and_titles.md`, `meta_descriptions.md`
-- **Kompatibilität:** .xlsx ohne Makros; Berechnung mit LibreOffice geprüft; Microsoft Excel NICHT GETESTET
-- **Support:** [vom Verkäufer einzutragen]
+- **Kundendatei:** `OPTIVANCE_ULTIMATE_V6.zip`, 5.7 MB
+- **SHA-256:** `5302038e0bfae9709b6436c70432a31760d4c4a8342e2b063f1128a26bebced7`
+- **Titelbild:** `cover.png` (Englisch: `cover_en.png`)
+- **Bilder:** 54 in `images/`, Alt-Texte in `alt_texts.csv`
+- **Beschreibung:** `description_de.md`, `description_en.md`
+- **Videos (Ordner `04_PRODUCT_VIDEOS`):** `ultimate_trailer`, `ultimate_overview`, `ultimate_tutorial`, `bank_import_tutorial`
+- **Suchbegriffe:** Controlling Excel Vorlage, Liquiditätsplanung Excel, cash flow forecast Excel
+- **Kompatibilität:** .xlsx ohne Makros, mit LibreOffice berechnet und geprüft. Microsoft Excel: nicht getestet
+- **Support:** [Support-E-Mail: vom Anbieter einzutragen]
+
+## Vor dem Veröffentlichen
+
+- [ ] Anbieterdaten in `seller_config.json` ausgefüllt und neu gebaut
+- [ ] Test in Microsoft Excel durchgeführt
+- [ ] Rechtstexte geprüft, Widerrufsfunktion geklärt
+- [ ] Prüfsumme der hochgeladenen Datei verglichen
+- [ ] Testkauf und ZIP entpackt

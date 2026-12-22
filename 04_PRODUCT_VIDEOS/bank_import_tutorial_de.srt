@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:05,154
+Den Import-Assistenten per Doppelklick öffnen. Er arbeitet offline.
+
+2
+00:00:05,154 --> 00:00:10,462
+Arbeitsmappe ablegen: Rechnungen, Kategorien und Regeln sind bekannt.
+
+3
+00:00:10,462 --> 00:00:15,462
+Kontoauszug ablegen. Format und Trennzeichen werden erkannt.
+
+4
+00:00:15,462 --> 00:00:20,846
+Jede Zeile zeigt Vorschlag und Grund, hier mit Skonto und Teilzahlung.
+
+5
+00:00:20,846 --> 00:00:25,846
+Mögliche Dublette: Hier entscheiden Sie.
+
+6
+00:00:25,846 --> 00:00:30,846
+Die Vorschau nennt Ziel, Anzahl und Summe.
+
+7
+00:00:30,846 --> 00:00:35,846
+Eine neue Mappe entsteht. Die Kontrollsummen stimmen überein.
+
+8
+00:00:35,846 --> 00:00:40,846
+In der Mappe zeigt die Bankauswertung den Abgleich.
+

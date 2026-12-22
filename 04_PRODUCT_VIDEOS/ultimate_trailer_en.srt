@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:03,333
+Business Control Pro: controlling in Excel, macro-free and local.
+
+2
+00:00:03,333 --> 00:00:06,667
+The dashboard: KPIs and charts from your data.
+
+3
+00:00:06,667 --> 00:00:10,000
+Check statements offline: invoices, discounts, duplicates.
+
+4
+00:00:10,000 --> 00:00:13,333
+Bank and entries reconciled.
+
+5
+00:00:13,333 --> 00:00:16,667
+First the preview, then the takeover.
+
+6
+00:00:16,667 --> 00:00:20,000
+Company health on one page
+

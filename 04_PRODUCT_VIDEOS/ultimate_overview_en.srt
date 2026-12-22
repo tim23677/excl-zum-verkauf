@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:04,091
+Business Control Pro: controlling in Excel, macro-free and local.
+
+2
+00:00:04,091 --> 00:00:08,182
+The dashboard: KPIs and charts from your data.
+
+3
+00:00:08,182 --> 00:00:12,273
+Check statements offline: invoices, discounts, duplicates.
+
+4
+00:00:12,273 --> 00:00:16,364
+Bank and entries reconciled.
+
+5
+00:00:16,364 --> 00:00:20,455
+First the preview, then the takeover.
+
+6
+00:00:20,455 --> 00:00:24,545
+Company health on one page
+
+7
+00:00:24,545 --> 00:00:28,636
+Receivables with aging and per customer.
+
+8
+00:00:28,636 --> 00:00:32,727
+Dunning overview with text drafts.
+
+9
+00:00:32,727 --> 00:00:36,818
+Plan budgets per category.
+
+10
+00:00:36,818 --> 00:00:40,909
+Print-ready management report.
+
+11
+00:00:40,909 --> 00:00:45,000
+Quote and invoice template to fill in.
+
+12
+00:00:45,000 --> 00:00:49,091
+Project controlling: budget, actual and margin.
+
+13
+00:00:49,091 --> 00:00:53,182
+Break-even from your assumptions.
+
+14
+00:00:53,182 --> 00:00:57,273
+Compare scenarios: worst, base, best case.
+
+15
+00:00:57,273 --> 00:01:01,364
+12-month liquidity outlook.
+
+16
+00:01:01,364 --> 00:01:05,455
+KPIs with their period stated.
+
+17
+00:01:05,455 --> 00:01:09,545
+Loan calculator with a constant payment.
+
+18
+00:01:09,545 --> 00:01:13,636
+Investment appraisal: NPV, IRR, payback.
+
+19
+00:01:13,636 --> 00:01:17,727
+Liquidity stress test over 12 months.
+
+20
+00:01:17,727 --> 00:01:21,818
+Subscription manager as a reminder.
+
+21
+00:01:21,818 --> 00:01:25,909
+Data quality: permanent checks.
+
+22
+00:01:25,909 --> 00:01:30,000
+Record income, categories via drop-down.
+

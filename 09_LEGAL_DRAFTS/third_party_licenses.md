@@ -1,6 +1,6 @@
 # Drittanbieter-Komponenten
 
-Die Kunden-Arbeitsmappen enthalten keinen Fremdcode und keine Makros.
+Die Kunden-Arbeitsmappen und die Offline-Seite enthalten keinen Fremdcode; die Arbeitsmappen enthalten keine Makros.
 
 | Komponente | Zweck | Lizenz (vor Veröffentlichung beim Projekt prüfen) |
 |---|---|---|

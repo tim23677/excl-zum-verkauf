@@ -1,6 +1,6 @@
 # 30-Tage-Launchplan (Entwurf)
 
-Start erst, wenn die Release-Gates erfüllt sind.
+Tag 1 beginnt erst, wenn Excel-Test, Rechtstexte und Anbieterdaten fertig sind (`15_RELEASE_CHECKLIST`).
 
 ## Woche 1: Vorbereitung
 
@@ -8,8 +8,8 @@ Start erst, wenn die Release-Gates erfüllt sind.
 - Tag 2: Lite als kostenloses Produkt vorbereiten
 - Tag 3: Testkauf durchführen
 - Tag 4: Support-Postfach prüfen
-- Tag 5: Rechtstexte freigeben
-- Tag 6: Excel-Test abschließen
+- Tag 5: Shoptexte und Anbieterdaten gegenlesen
+- Tag 6: Dateien im Shop herunterladen und öffnen
 - Tag 7: Bilder und Videos hochladen
 
 ## Woche 2: Sanfter Start

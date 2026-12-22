@@ -1,6 +1,6 @@
 # Haftungsausschluss und Datenschutzhinweise (Entwurf)
 
-ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung von einer fachkundigen Person prüfen lassen. Platzhalter in eckigen Klammern sind vom Verkäufer auszufüllen; es wurden keine Firmendaten erfunden.
+ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.
 
 ## Hinweis zur Nutzung
 Kein Ersatz für Buchhaltung, Steuer- oder Rechtsberatung. Ergebnisse beruhen auf Nutzereingaben. Gebühren, Zinsen, Steuersätze und Kurse sind vom Nutzer zu prüfen.

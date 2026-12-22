@@ -28,7 +28,7 @@ Link und Boards trägt der Verkäufer ein. Keine Bewertungen, keine Rabatte.
 
 ## pin_de_budget.png
 
-**Titel:** Budget je Kategorie und Monat – Business Control Pro (Excel)
+**Titel:** Budget je Kategorie und Monat (ab Professional) – Business Control Pro (Excel)
 
 **Beschreibung:** Controlling in Excel: makrofrei, lokal, ohne Abo. Alle Screenshots zeigen fiktive Demodaten.
 
@@ -88,7 +88,7 @@ Link und Boards trägt der Verkäufer ein. Keine Bewertungen, keine Rabatte.
 
 ## pin_en_budget.png
 
-**Titel:** Budget per category and month – Business Control Pro (Excel)
+**Titel:** Budget per category and month (Professional and up) – Business Control Pro (Excel)
 
 **Beschreibung:** Controlling in Excel: macro-free, local, no subscription. All screenshots show fictional demo data.
 

@@ -1,26 +1,23 @@
 # Business Control Pro Ultimate
 
-Price (proposal): EUR 79.99
+Proposed price: EUR 79.99
 
-For freelancers, the self-employed and small businesses who want to manage income, expenses and controlling in Excel themselves: clear, local and without a subscription.
+Everything in Professional plus projects, stock, pricing, outlook, scenarios and calculators for larger decisions.
 
-## What is included
+## What you get
 
 - Everything in Professional
-- Project controlling, items and stock movements, pricing
-- Break-even, scenarios, 12-month liquidity outlook, stress test
-- KPIs, goals, e-commerce controlling, foreign-currency calculator
-- Loan, staff-cost and investment calculators
-- Subscription manager as a reminder
-- Five industry demos with fictional data, manual (PDF, DE+EN)
+- Extended KPIs, goals and e-commerce profit calculator
+- Projects, items, stock and pricing
+- Break-even, scenarios, 12-month outlook and stress test
+- Loans, staff cost, investment, subscriptions, foreign currency
 
-## Delivery
+## Technical
 
-- Workbooks in German and English, each blank and with fictional demo data
-- Quick start guide (PDF)
+Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: not carried out yet. Google Sheets, Excel Online and Apple Numbers are not supported.
 
-Important: a controlling and planning tool, not accounting software; no tax, legal or investment advice. Forecasts, scenarios and calculators rest on your assumptions. No invoices or reminders are sent and nothing is posted automatically. All screenshots and demo data are fictional. Technical: .xlsx, macro-free, no external links, no network connection. Results calculated and verified with LibreOffice; test in Microsoft Excel: [enter status before publication].
+## Good to know
 
-Support: [seller to enter]
+A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.
 
-Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`.
+Support: [Support e-mail: to be entered by the seller]

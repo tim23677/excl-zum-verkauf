@@ -1,0 +1,20 @@
+1
+00:00:00,000 --> 00:00:03,600
+Business Control Pro: controlling in Excel, macro-free and local.
+
+2
+00:00:03,600 --> 00:00:07,200
+The dashboard: KPIs and charts from your data.
+
+3
+00:00:07,200 --> 00:00:10,800
+Record income, categories via drop-down.
+
+4
+00:00:10,800 --> 00:00:14,400
+Year comparison: reporting year against prior year.
+
+5
+00:00:14,400 --> 00:00:18,000
+Plan budgets per category.
+

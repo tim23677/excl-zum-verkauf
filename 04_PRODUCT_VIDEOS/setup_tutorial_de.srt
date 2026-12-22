@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:05,000
+Die Startseite zeigt die nächsten Schritte und was erledigt ist.
+
+2
+00:00:05,000 --> 00:00:10,462
+Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.
+
+3
+00:00:10,462 --> 00:00:15,538
+Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.
+
+4
+00:00:15,538 --> 00:00:20,538
+Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.
+
+5
+00:00:20,538 --> 00:00:25,538
+Graue Spalten rechnen selbst. Bitte nicht überschreiben.
+
+6
+00:00:25,538 --> 00:00:30,538
+Schritt 3: Datenqualität ansehen und Hinweise abarbeiten.
+
+7
+00:00:30,538 --> 00:00:35,538
+Fertig: Das Dashboard zeigt Ergebnis, Kasse und offene Posten.
+
+8
+00:00:35,538 --> 00:00:40,538
+Zum Schluss eine Sicherungskopie mit Datum im Namen speichern.
+

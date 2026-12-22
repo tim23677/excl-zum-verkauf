@@ -1,23 +1,27 @@
-# Business Control Pro Lite (kostenlos)
+# Business Control Pro Lite
 
-Preis (Vorschlag): Kostenlos
+Preisvorschlag: kostenlos
 
-Für Selbständige, Freelancer und kleine Unternehmen, die Einnahmen, Ausgaben und Controlling in Excel selbst im Griff haben wollen: übersichtlich, lokal und ohne Abo.
+Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimit.
 
-## Das ist enthalten
+## Das bekommen Sie
 
-- Einfaches Dashboard, Einnahmen, Ausgaben, Monats- und Jahresübersicht
-- Einfache Kategorien, Datenqualität, Einstellungen
-- Leere Version, Demo-Version, Schnellstart
-- Makrofrei, lokal, ohne Internetverbindung
+- Einnahmen und Ausgaben mit Kategorien und Steuersätzen
+- Startseite mit den nächsten Schritten und Fortschritt
+- Datenqualität: laufende Prüfung mit Hinweis, was zu tun ist
+- Abweichendes Geschäftsjahr (Beginn in jedem Monat)
+- Dashboard der Edition
+- Auswertung nach Monat, Jahr und Kategorie
+- Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten
+- Schnellstart (PDF, Deutsch und Englisch)
+- Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen
 
-## Lieferumfang
+## Technik
 
-- Arbeitsmappen Deutsch und Englisch, jeweils leer und mit fiktiven Demodaten
-- Schnellstart (PDF)
+Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: noch nicht durchgeführt. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.
 
-Wichtig: Controlling- und Planungswerkzeug, keine Buchhaltungssoftware; keine Steuer-, Rechts- oder Anlageberatung. Prognosen, Szenarien und Rechner beruhen auf Ihren Annahmen. Es werden keine Rechnungen oder Mahnungen versendet und nichts automatisch gebucht. Alle Screenshots und Demodaten sind fiktiv. Technik: .xlsx, makrofrei, keine externen Verknüpfungen, keine Netzwerkverbindung. Berechnung und Prüfung der Ergebnisse mit LibreOffice; Test in Microsoft Excel: [Status vor Veröffentlichung eintragen].
+## Gut zu wissen
 
-Support: [ANBIETER: vom Verkäufer einzutragen]
+Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
 
-Alt-Texte/Alt texts: `03_PRODUCT_IMAGES/alt_texts.csv`.
+Support: [Support-E-Mail: vom Anbieter einzutragen]

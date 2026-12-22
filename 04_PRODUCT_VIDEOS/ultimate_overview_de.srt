@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:04,091
+Business Control Pro: Controlling in Excel, makrofrei und lokal.
+
+2
+00:00:04,091 --> 00:00:08,182
+Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
+
+3
+00:00:08,182 --> 00:00:12,273
+Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+
+4
+00:00:12,273 --> 00:00:16,364
+Bank und Buchungen im Abgleich.
+
+5
+00:00:16,364 --> 00:00:20,455
+Erst die Vorschau, dann die Übernahme.
+
+6
+00:00:20,455 --> 00:00:24,545
+Unternehmensgesundheit auf einer Seite
+
+7
+00:00:24,545 --> 00:00:28,636
+Forderungen mit Altersstruktur und je Kunde.
+
+8
+00:00:28,636 --> 00:00:32,727
+Mahnübersicht mit Textentwürfen.
+
+9
+00:00:32,727 --> 00:00:36,818
+Budget je Kategorie planen.
+
+10
+00:00:36,818 --> 00:00:40,909
+Druckfertiger Managementbericht.
+
+11
+00:00:40,909 --> 00:00:45,000
+Angebots- und Rechnungsvorlage zum Ausfüllen.
+
+12
+00:00:45,000 --> 00:00:49,091
+Projektcontrolling: Budget, Ist und Marge.
+
+13
+00:00:49,091 --> 00:00:53,182
+Break-even aus Ihren Annahmen.
+
+14
+00:00:53,182 --> 00:00:57,273
+Szenarien vergleichen: Worst, Basis, Best Case.
+
+15
+00:00:57,273 --> 00:01:01,364
+12-Monats-Liquiditätsprognose.
+
+16
+00:01:01,364 --> 00:01:05,455
+Kennzahlen mit Zeitraumangabe.
+
+17
+00:01:05,455 --> 00:01:09,545
+Darlehensrechner mit konstanter Rate.
+
+18
+00:01:09,545 --> 00:01:13,636
+Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+
+19
+00:01:13,636 --> 00:01:17,727
+Liquiditäts-Stresstest über 12 Monate.
+
+20
+00:01:17,727 --> 00:01:21,818
+Abo-Verwaltung als Erinnerung.
+
+21
+00:01:21,818 --> 00:01:25,909
+Datenqualität: dauerhafte Prüfungen.
+
+22
+00:01:25,909 --> 00:01:30,000
+Einnahmen erfassen, Kategorien per Auswahlliste.
+
