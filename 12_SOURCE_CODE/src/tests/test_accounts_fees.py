@@ -4,7 +4,6 @@ import json
 import subprocess
 from pathlib import Path
 
-import pytest
 
 from test_engine_differential import NODE, js, same  # noqa: F401  (js is a fixture)
 
@@ -15,7 +14,7 @@ PAYPAL = ("Datum;Name;Brutto;Gebühr;Währung\n"
 BANK = "Datum;Betrag;Name;Eigenes Konto\n02.03.2026;10,00;A;DE11 Giro\n02.03.2026;10,00;A;DE22 Tagesgeld\n".encode("utf-8")
 
 
-def test_account_and_rate_are_reported_per_row(js):
+def test_account_and_rate_are_reported_per_row(js):  # noqa: F811 - pytest fixture
     r = same(js, BANK, {"rules": []})
     assert [x["account"] for x in r["rows"]] == ["DE11 Giro", "DE22 Tagesgeld"]
     r = same(js, BANK, {"rules": [], "account": "Geschäft"})
@@ -26,14 +25,14 @@ def test_account_and_rate_are_reported_per_row(js):
     assert r["rows"][0]["fxRate"] is None
 
 
-def test_fee_column_stays_a_warning_by_default(js):
+def test_fee_column_stays_a_warning_by_default(js):  # noqa: F811 - pytest fixture
     r = same(js, PAYPAL, {"rules": [], "fxRates": {"USD": 0.9}})
     assert len(r["rows"]) == 2
     assert "fee" in r["rows"][0]["codes"]
     assert r["totals"]["expense"] == 0
 
 
-def test_fee_can_be_booked_as_its_own_row(js):
+def test_fee_can_be_booked_as_its_own_row(js):  # noqa: F811 - pytest fixture
     o = {"rules": [], "fxRates": {"USD": 0.9}, "feeRows": True, "feeCategory": "Gebühren", "feeLabel": "Gebühr"}
     r = same(js, PAYPAL, o)
     assert len(r["rows"]) == 3
@@ -46,7 +45,7 @@ def test_fee_can_be_booked_as_its_own_row(js):
     assert [x["dup"] for x in again["rows"]] == [1, 1, 1]
 
 
-def test_foreign_currency_fee_is_converted(js):
+def test_foreign_currency_fee_is_converted(js):  # noqa: F811 - pytest fixture
     data = "Datum;Name;Brutto;Gebühr;Währung\n02.03.2026;K;100,00;-3,00;USD\n".encode("utf-8")
     r = same(js, data, {"rules": [], "fxRates": {"USD": 0.9}, "feeRows": True})
     fee = r["rows"][1]

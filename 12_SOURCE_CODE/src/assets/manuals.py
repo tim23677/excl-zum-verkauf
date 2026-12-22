@@ -167,7 +167,7 @@ def cover(story, title, sub, extra):
 
 def sheet_rows(sheets, lg):
     rows = [["Blatt" if lg == "de" else "Sheet", "Zweck" if lg == "de" else "Purpose"]]
-    for name, a1, a2 in sheets:
+    for name, _a1, a2 in sheets:
         if name in ("Start",):
             a2 = "Navigation, Schnellstart und Hinweise." if lg == "de" else "Navigation, quick start and notes."
         if not a2 or "Demo" in a2:  # report sheets carry live data in A2, not a description

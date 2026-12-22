@@ -62,9 +62,8 @@ def cash_net(b, s, e):
 
 # =============================================================== table schemas
 def build_schema(b):
-    L = b.L
     TT = b.TT = {}
-    dvd, dvm, dvp = b.dv_date(), None, b.dv_pct()
+    dvd, _dvm, dvp = b.dv_date(), None, b.dv_pct()
 
     _dvnames = set()
 
@@ -327,7 +326,6 @@ def build_analysis(b):
     F = b.F
     th = F["th"]
     # chart title helper cells (text with currency)
-    sec = b.merge_sec if hasattr(b, "merge_sec") else None
     ws.merge_range(3, 0, 3, 9, b.L("Monatsübersicht Berichtsjahr", "Monthly overview of the reporting year"), F["sec"])
     heads = [b.L("Monat", "Month"), b.L("Umsatz netto", "Revenue net"), b.L("Ausgaben netto", "Expenses net"),
              b.L("Überschuss", "Surplus"), b.L("Einzahlungen", "Cash in"), b.L("Auszahlungen", "Cash out"),
@@ -335,7 +333,6 @@ def build_analysis(b):
     ws.set_row(4, 32)
     for j, h in enumerate(heads):
         ws.write(4, j, h, th)
-    mm = b.months()
     money = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
     txt = b.f(border=1, border_color=C.MID, bg_color=C.LIGHT)
     # opening cash at FY start (computed row, shown above table)
@@ -359,7 +356,7 @@ def build_analysis(b):
     r = 17
     ws.write(r, 0, b.L("Summe Jahr", "Year total"), F["tot_l"])
     tot = b.f(bold=True, bg_color="#E6ECF2", top=1, bottom=1, top_color=C.NAVY, bottom_color=C.NAVY, num_format=fw.MONEY)
-    for col, key in zip("BCDEFG", ["rev", "exp", "sur", "cin", "cout", "net"]):
+    for col, key in zip("BCDEFG", ["rev", "exp", "sur", "cin", "cout", "net"], strict=False):
         b.wf(ws, f"{col}18", f"=SUM({col}6:{col}17)", tot, reg=f"fy_{key}_sum")
     ws.write_blank(r, 7, None, tot)
     ws.write_blank(r, 8, None, tot)
@@ -457,7 +454,6 @@ def build_dashboard(b):
     info = b.f(font_size=9, font_color=C.GREY, italic=True)
     b.wf(ws, "A4", f'="{b.L("Berichtsjahr", "Reporting year")} "&BC_Year&"  ·  {b.L("Stichtag", "As-of date")} "&{b.dtx("BC_AsOf")}&"  ·  {b.L("Währung", "Currency")} "&BC_Cur&" ({b.L("nur Anzeige, keine Umrechnung", "display only, no conversion")})"', info)
     # cards
-    K = lambda s, e: (s, e)
     FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
     S = lambda de, en: b.L(de, en)
     cards = [
@@ -483,7 +479,6 @@ def build_dashboard(b):
            f'=IF(({revenue(b, *FY)})=0,"{b.L("nicht definiert", "not defined")}",(({revenue(b, *FY)})-({expenses(b, *FY)}))/({revenue(b, *FY)}))',
            "0.0%", S("Überschuss ÷ Umsatz, ganzes Jahr", "surplus ÷ revenue, full year"), reg="margin_fy")
     # data-quality status
-    dq = b.TT
     ws.merge_range(15, 6, 18, 11, "", b.F["okbox"])
     b.wf(ws, "G16", f'=IF(dq_Total=0,"✔ {b.L("Datenqualität: keine Auffälligkeiten", "Data quality: no findings")}","⚠ {b.L("Datenqualität", "Data quality")}: "&dq_Total&" {b.L("Hinweise – Blatt „Datenqualität“ prüfen", "findings – see sheet “Data Quality”")}")',
          b.f(bold=True, font_color="#7C2D12", bg_color=C.PALE_YEL, text_wrap=True, indent=1, valign="vcenter"))
@@ -655,7 +650,6 @@ def build_start(b):
     # navigation links need target sheets to exist -> written after all sheets are built
     for (row, key) in b.start_links:
         ws.write_url(row, 1, f"internal:{b.sref(key)}!A1", b.F["link"], b.sname(key))
-    desc = {"dash": ("Kennzahlen und Diagramme", "KPIs and charts"), "inc": ("Einnahmen erfassen", "Record income"), "exp": ("Ausgaben erfassen", "Record expenses")}
     # descriptions stored by the same order as nav in build_start (re-created here to avoid state)
     return ws
 

@@ -40,7 +40,7 @@ def build_bank_data(b):
     date_nf = "dd.mm.yyyy" if b.lang == "de" else "yyyy-mm-dd"
     fmts = [b.f(num_format=date_nf), b.f(num_format=fw.MONEY), None, None, None, b.f(num_format="0.0%"), b.f(num_format=fw.MONEY), None, None, None,
             None, b.f(num_format=fw.MONEY), None, b.f(num_format="0.000000")]
-    for j, (h, w) in enumerate(zip(head, widths)):
+    for j, (h, w) in enumerate(zip(head, widths, strict=False)):
         ws.set_column(j, j, w, fmts[j])
         ws.write_string(FIRST - 2, j, h, b.F["th"])
     rows = V(b, "bdata", [])

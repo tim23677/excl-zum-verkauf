@@ -20,10 +20,11 @@ CSV = ("Buchungstag;Betrag;Buchungstext;Verwendungszweck\r\n"
 BIG_ROWS = 100_000
 
 
-@pytest.fixture(scope="module")
-def browser():
+@pytest.fixture(scope="module", params=["chromium", "firefox", "webkit"])
+def browser(request):
+    """Chromium, Firefox and WebKit (the engine of Safari). These are Playwright builds, not the installed Edge or Safari apps."""
     with sync_api.sync_playwright() as p:
-        b = p.chromium.launch()
+        b = getattr(p, request.param).launch()
         yield b
         b.close()
 

@@ -261,8 +261,7 @@ def build_recur(b):
         xl = r + 1
         b.wf(ws, f"A{xl}", f"=DATE(YEAR(BC_AsOf),MONTH(BC_AsOf)+{i},1)", mfmt, reg=f"rcur_m{i}")
 
-        def occ(kind, gross):
-            D = f"$A{xl}"
+        def occ(kind, gross, D=f"$A{xl}"):
             diff = f"((YEAR({D})-YEAR({first_}))*12+MONTH({D})-MONTH({first_}))"
             eom = f"DAY(EOMONTH({D},0))"
             dmin = f"((DAY({first_})+{eom}-ABS(DAY({first_})-{eom}))/2)"
@@ -369,7 +368,6 @@ def build_yc_basic(b):
     ws.write(9, 0, b.L("Monatlicher Umsatz netto", "Monthly revenue net"), F["lab"])
     for j, h in enumerate([b.L("Monat", "Month"), b.L("Vorjahr", "Prior year"), b.L("Berichtsjahr", "Reporting year")]):
         ws.write(10, j, h, F["th"])
-    mm = b.months()
     for m in range(1, 13):
         r = 10 + m
         xl = r + 1

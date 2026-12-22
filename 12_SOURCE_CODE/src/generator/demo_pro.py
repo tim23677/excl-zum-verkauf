@@ -6,7 +6,7 @@ D = dt.date
 
 
 def extend(ds, lang, tier, seed=7):
-    rnd = random.Random(seed + 1)
+    rnd = random.Random(seed + 1)  # noqa: S311 - seeded demo/test data, not security
     de = lang == "de"
     names_c = (["Nordlicht Handel GmbH", "Atelier Brandt", "Hofmann Bau AG", "Kleine Manufaktur", "Weiss & Partner", "Rheinwerk Systeme", "Gartenwelt Lindner", "Studio Falk"]
                if de else ["Harbor Goods LLC", "Brightside Studio", "Maple Construction", "Northwind Supply", "Cedar & Pine Co.", "Riverside Systems", "Oakline Garden", "Summit Design"])

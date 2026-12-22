@@ -34,7 +34,7 @@ def month_days(y, m):
 
 
 def demo_basic(ds, lang, seed=7):
-    rnd = random.Random(seed)
+    rnd = random.Random(seed)  # noqa: S311 - seeded demo/test data, not security
     de = lang == "de"
     ci, ce = ds["cat_inc"], ds["cat_exp"]
     rates = ds["rates"]
@@ -42,12 +42,12 @@ def demo_basic(ds, lang, seed=7):
     iid = eid = 0
     for y in (2025, 2026):
         for m in range(1, 13):
-            for k in range(rnd.randint(2, 4)):
+            for _k in range(rnd.randint(2, 4)):
                 iid += 1
                 d = D(y, m, rnd.randint(1, month_days(y, m)))
                 ds["income"].append({"id": f"E{iid:04d}", "date": d, "cat": rnd.choice(ci), "desc": ("Verkauf" if de else "Sale") + f" {iid}",
                                      "net": round(rnd.uniform(300, 4200), 2), "rate": top if rnd.random() > .2 else rates[1], "ref": ""})
-            for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100)):
+            for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100), strict=False):
                 eid += 1
                 d = D(y, m, rnd.randint(1, min(28, month_days(y, m))))
                 ds["expense"].append({"id": f"A{eid:04d}", "date": d, "cat": cat, "desc": cat,

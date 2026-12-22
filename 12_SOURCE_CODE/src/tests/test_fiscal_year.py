@@ -3,7 +3,6 @@ import datetime as dt
 import os
 import sys
 
-import openpyxl
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "generator"))

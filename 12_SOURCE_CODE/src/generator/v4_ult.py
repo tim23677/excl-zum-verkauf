@@ -334,7 +334,7 @@ def build_stress(b):
     labelled(b, ws, 6, b.L("Fixe Auszahlungen je Monat", "Fixed payments per month"), S.get("fixed"), inputs_fmt(b, fw.MONEY))
     labelled(b, ws, 7, b.L("Variable Auszahlungen in % vom Umsatz", "Variable payments as % of revenue"), S.get("var"), inputs_fmt(b, "0.0%"))
     labelled(b, ws, 8, b.L("Mindestreserve (Ziel)", "Minimum cash reserve (target)"), S.get("reserve"), inputs_fmt(b, fw.MONEY))
-    for r, (lo, hi) in zip(range(4, 9), ((-1e12, 1e12), (0, 1e12), (0, 1e12), (0, 1), (0, 1e12))):
+    for r, (lo, hi) in zip(range(4, 9), ((-1e12, 1e12), (0, 1e12), (0, 1e12), (0, 1), (0, 1e12)), strict=False):
         _dv_num(ws, r, lo, hi, b)
     # helper row with month numbers (numeric) and header row
     hr, hh = 10, 11

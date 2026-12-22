@@ -11,7 +11,7 @@ NB = 12  # rows of the budget chart
 
 # =============================================================== schema
 def extend_schema(b):
-    TT, L = b.TT, b.L
+    TT, _L = b.TT, b.L
     dvd = b.dv_date()
     lst = lambda n: (lambda bb, T: bb.dv_list(n))
     yes, no = b.t("yes"), b.t("no")
@@ -174,9 +174,6 @@ def extend_schema(b):
     b.define_name_later.append(("lst_InvNo", f"=tblInv[[{TT['tblInv'].h('id')}]]"))
 
     # ---------------- budget
-    mm = b.months()
-    mm_en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    mm_de = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
     def plan_ytd(T):
         return "=" + "+".join(f'IF(BC_Months>={i + 1},N({T.r(f"m{i + 1}")}),0)' for i in range(12))
@@ -239,7 +236,7 @@ def build(b):
                  "Stammdaten. Der Name wird in Rechnungen und Einnahmen als Auswahl angeboten.", "Master data. The name is offered as a drop-down in invoices and income.")
     master_sheet(b, "supp", "tblSupp", "Lieferanten", "Suppliers", ds["suppliers"],
                  "Stammdaten. Der Name wird in den Ausgaben als Auswahl angeboten.", "Master data. The name is offered as a drop-down in expenses.")
-    ws = master_sheet(b, "inv", "tblInv", "Rechnungen und Gutschriften", "Invoices and Credit Notes", ds["invoices"],
+    master_sheet(b, "inv", "tblInv", "Rechnungen und Gutschriften", "Invoices and Credit Notes", ds["invoices"],
                       "Rechnungsnummern müssen eindeutig sein. Gutschriften mit positivem Betrag erfassen (Typ = Gutschrift). Stornierte Rechnungen bleiben stehen (Storniert = Ja).",
                       "Invoice numbers must be unique. Enter credit notes with a positive amount (Type = Credit note). Cancelled invoices stay in the list (Cancelled = Yes).")
     master_sheet(b, "pay", "tblPay", "Zahlungen", "Payments", ds["payments"],
@@ -353,7 +350,6 @@ def build_budget(b):
     ws = b.add_sheet("bud", C.EMERALD)
     T = b.TT["tblBud"]
     n = len(T.cols)
-    exp = b.TT["tblExp"]
     b.banner(ws, 12, b.L("Budget und Abweichungsanalyse", "Budget and Variance Analysis"),
              b.L("Plan je Ausgabekategorie und Monat. Neue Kategorie = neue Zeile unter der Tabelle. Ist-Werte kommen aus den Ausgaben.",
                  "Plan per expense category and month. New category = new row below the table. Actuals come from the expenses."))
@@ -588,7 +584,6 @@ def build_yearcomp(b):
     ws.write(11, 0, b.L("Monatlicher Umsatz netto", "Monthly revenue net"), F["lab"])
     for j, h in enumerate([b.L("Monat", "Month"), b.L("Vorjahr", "Prior year"), b.L("Berichtsjahr", "Reporting year")]):
         ws.write(12, j, h, F["th"])
-    mm = b.months()
     for m in range(1, 13):
         r = 12 + m
         xl = r + 1
@@ -625,7 +620,6 @@ def build_report(b):
     for j, h in enumerate([b.L("Kennzahl", "KPI"), b.L("Zeitraum", "Period"), b.L("Wert", "Value")]):
         ws.write(3, j, h, F["th"])
     FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
-    ana = b.sref("ana")
     p_fy, p_ytd = b.L("Gesamtes Jahr", "Full year"), b.L("Jahresbeginn bis Stichtag", "Year start to as-of")
     rows = [
         (b.L("Umsatz netto", "Revenue net"), p_fy, f"={revenue(b, *FY)}"),

@@ -39,7 +39,7 @@ def compute(ds, tier, today=None, base=None):
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
     months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - y) * 12 + asof.month - fm + 1)
     # ---- fixed costs
-    tm = ty_ = tg = 0.0
+    tm = tg = 0.0
     for i, r in enumerate(v["fix"]):
         mi = VL.months(r["iv"])
         act = bool(r.get("start") and r["start"] <= asof and (not r.get("end") or r["end"] >= asof))
@@ -190,7 +190,6 @@ def bank_eval(ds, v):
     cfg = v["bank_cfg"]
     both = ("Beide", "Both")
     ty = VL.ty("de" if ds["currency"] == "EUR" else "en")
-    rules = [r for r in v["rules"] if r.get("kw")]
     rows, seen = [], {}
     for n, r in enumerate(v["bank"], start=1):
         txt, pur = r.get("txt") or "", r.get("pur") or ""
@@ -343,7 +342,7 @@ def compute_ult(ds, out, asof):
         pmt = p / n if r == 0 else p * mr / (1 - (1 + mr) ** (-n))
         out["loan_pmt"], out["loan_int"], out["loan_total"] = pmt, pmt * n - p, pmt * n
         bal, plan = p, []
-        for k in range(1, n + 1):
+        for _k in range(1, n + 1):
             i_ = bal * mr
             pr = pmt - i_
             plan.append((i_, pr, bal - pr))
@@ -374,7 +373,7 @@ def compute_ult(ds, out, asof):
     pv = [c / (1 + dr) ** t for t, c in enumerate(cfs)]
     cum, cumpv = [], []
     a = b_ = 0.0
-    for c, q in zip(cfs, pv):
+    for c, q in zip(cfs, pv, strict=False):
         a += c
         b_ += q
         cum.append(a)

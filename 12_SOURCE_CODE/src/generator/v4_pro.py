@@ -405,7 +405,7 @@ def build_dun(b):
     tpl = tpl_de if b.lang == "de" else tpl_en
     PH = ("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma") if b.lang == "de" else ("Customer", "Invoice", "Amount", "Due", "Days", "Company")
     if b.lang != "de":      # English texts use English placeholders
-        for old, new in zip(("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma"), PH):
+        for old, new in zip(("Kunde", "Rechnung", "Betrag", "Fällig", "Tage", "Firma"), PH, strict=False):
             tpl = [t.replace("{" + old + "}", "{" + new + "}") for t in tpl]
     r0 = 15
     tbase = r0 + NSLOTS + 4

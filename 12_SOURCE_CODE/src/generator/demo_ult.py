@@ -6,7 +6,7 @@ D = dt.date
 
 
 def extend(ds, lang, seed=7):
-    rnd = random.Random(seed + 2)
+    rnd = random.Random(seed + 2)  # noqa: S311 - seeded demo/test data, not security
     de = lang == "de"
     en_rate = ds["rates"][-1]
     # ---- projects

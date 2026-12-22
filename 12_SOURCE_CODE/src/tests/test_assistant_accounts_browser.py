@@ -1,6 +1,5 @@
 """Browser tests: fee rows, per-file accounts, drag and drop, clipboard and profile round trip."""
 import json
-from pathlib import Path
 
 import pytest
 
@@ -26,7 +25,7 @@ def tsv(page, tmp_path):
     return [line.split("\t") for line in p.read_bytes().decode("utf-8-sig").split("\r\n")]
 
 
-def test_fee_rows_and_account_per_file(browser, files, two, tmp_path):
+def test_fee_rows_and_account_per_file(browser, files, two, tmp_path):  # noqa: F811 - pytest fixture
     ctx, page, log = open_page(browser, files["de"])
     page.set_input_files("#file", two)
     inputs = page.locator("#accts input")
@@ -43,23 +42,30 @@ def test_fee_rows_and_account_per_file(browser, files, two, tmp_path):
     ctx.close()
 
 
-def test_drop_and_clipboard(browser, files, tmp_path):
+def test_drop_and_clipboard(browser, files, tmp_path):  # noqa: F811 - pytest fixture
     ctx, page, log = open_page(browser, files["de"])
-    ctx.grant_permissions(["clipboard-read", "clipboard-write"])
+    chromium = browser.browser_type.name == "chromium"
+    if chromium:                                              # only Chromium lets a test read the clipboard back
+        ctx.grant_permissions(["clipboard-read", "clipboard-write"])
     data = page.evaluate_handle(
         "t => { const d = new DataTransfer(); d.items.add(new File([t], 'bank.csv', {type: 'text/csv'})); return d; }", BANK)
     page.dispatch_event("#drop", "drop", {"dataTransfer": data})
     expect(page.locator("#fname")).to_have_text("bank.csv")
     page.click("#run")
     page.wait_for_selector("#out:not(.hide)")
+    # capture what the page hands to the clipboard, so the content is checked in every engine
+    page.evaluate("() => { const w = navigator.clipboard.writeText.bind(navigator.clipboard);"
+                  " navigator.clipboard.writeText = (t) => { window.__copied = t; return w(t); }; }")
     page.click("#tsv")
-    expect(page.locator("#msg")).to_contain_text("1 ")
-    assert page.evaluate("navigator.clipboard.readText()").split("\t")[1] == "10,00"
+    assert page.evaluate("window.__copied").split("\t")[1] == "10,00"
+    if chromium:
+        expect(page.locator("#msg")).to_contain_text("1 ")
+        assert page.evaluate("navigator.clipboard.readText()").split("\t")[1] == "10,00"
     assert not log["errors"] and not log["net"]
     ctx.close()
 
 
-def test_profile_round_trip(browser, files, tmp_path):
+def test_profile_round_trip(browser, files, tmp_path):  # noqa: F811 - pytest fixture
     ctx, page, _ = open_page(browser, files["de"])
     page.fill("#account", "Sparkonto")
     page.fill("#feecat", "Bankgebühren")

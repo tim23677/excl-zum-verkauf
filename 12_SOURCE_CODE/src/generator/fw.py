@@ -212,7 +212,6 @@ class Builder:
     # ------------------------------------------------------------ formats
     def _formats(self):
         f = self.f
-        bd = {"border": 1, "border_color": C.MID}
         self.F = {
             "title": f(bold=True, font_size=20, font_color=C.WHITE, bg_color=C.NAVY, indent=1),
             "sub": f(font_size=10, font_color="#C9D8EA", bg_color=C.NAVY, indent=1, text_wrap=True),

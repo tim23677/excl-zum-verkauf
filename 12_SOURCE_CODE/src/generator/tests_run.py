@@ -271,7 +271,7 @@ def group_scen(only):
 
     add("S22_period_boundaries", "Rows exactly on 1 Jan / 31 Dec of FY and PY", "pro", boundary)
 
-    for cid, title, tier, fn, lang, mode, today in S:
+    for cid, title, tier, fn, lang, mode, _today in S:
         if only and only not in cid:
             continue
         ds = base(tier, lang, mode if mode == "demo" else "blank")
@@ -286,7 +286,7 @@ def group_large(only):
     if only and only not in cid:
         return
     ds = base("pro", "de")
-    rnd = random.Random(99)
+    rnd = random.Random(99)  # noqa: S311 - seeded demo/test data, not security
     for i in range(10000):
         d = D(2026, 1, 1) + dt.timedelta(days=rnd.randint(0, 270))
         ds["income"].append({"id": f"EV{i:05d}", "date": d, "cat": rnd.choice(ds["cat_inc"]), "desc": "vol", "net": round(rnd.uniform(5, 900), 2), "rate": rnd.choice(ds["rates"]), "ref": "", "cust": ""})
@@ -307,7 +307,6 @@ def group_large(only):
 
 
 def group_dq(only):
-    de_cat = None
     cases = []
     ds0 = base("basic", "de")
     clean = copy.deepcopy(ds0)
@@ -376,7 +375,7 @@ def group_mutation(only):
     killed = 0
     detail = []
     t0 = time.time()
-    for n, (k, sh, a1, f, m) in enumerate(muts):
+    for n, (k, sh, a1, _f, m) in enumerate(muts):
         wb = openpyxl.load_workbook(str(src))
         wb[sh][a1].value = m
         mp = TMP / f"mut_{n}.xlsx"
