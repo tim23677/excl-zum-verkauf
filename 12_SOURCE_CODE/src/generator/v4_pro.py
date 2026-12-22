@@ -422,7 +422,7 @@ def build_dun(b):
         x = r + 1
         ws.write_number(r, 0, i + 1, ci)
         if i < 5:
-            ws.set_row(r, 106)                                 # the longest text needs seven lines; programs do not adjust the height of formula cells
+            ws.set_row(r, 84)                                  # the longest text needs six lines; programs do not adjust the height of formula cells
         key = f'IFERROR(LARGE({inv.c("drk")},A{x}),"")'
         rowx = f'MATCH({key},{inv.c("drk")},0)'
         b.wf(ws, f"B{x}", f'=IF({key}="","",INDEX({inv.c("cust")},{rowx}))', cw)

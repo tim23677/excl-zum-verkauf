@@ -39,11 +39,12 @@ Kein Virenscanner war verfügbar.
 
 ## Unabhängige Durchsicht am 2026-12-22
 
-Drei getrennte Prüfläufe durch KI-Agenten ohne Kenntnis der Entstehung (Finanzlogik, Sicherheit und Robustheit, Architektur und Freigabe). Das ersetzt keine Prüfung durch Menschen. Codeausführung, Skripteinschleusung und Datenabfluss gelangen nicht. Behoben und mit Tests belegt wurden unter anderem:
+Getrennte Prüfläufe durch KI-Agenten ohne Kenntnis der Entstehung (Finanzlogik, Sicherheit und Robustheit, Architektur und Freigabe). Das ersetzt keine Prüfung durch Menschen. Codeausführung, Skripteinschleusung und Datenabfluss gelangen nicht. Behoben und mit Tests belegt wurden unter anderem:
 
 - doppelte Zeilennummern, wenn Zeilen in „Bankdaten“ geleert waren; überschriebene Notizen unter Tabellen; fehlende Formeln in Mappen, die LibreOffice gespeichert hatte
 - zweiter Klick auf „Abbrechen“ spielte Schritte doppelt ein; Auswahl wanderte nach dem Entfernen einer Datei auf andere Umsätze
 - quadratische Laufzeit bei präparierten Dateien; Konto namens `__proto__`; Formelzeichen in voller Breite
+- Formeln in Eingabespalten (zum Beispiel `=119/1.19`) hätten importierte Beträge überschrieben; Eingabespalten kommen jetzt aus dem Schema, fehlende Ergebnisse und Fehlerwerte werden gemeldet
 - Transaktions-IDs mit führendem Formelzeichen wurden beim zweiten Import nicht wiedererkannt
 
 ## Restrisiken

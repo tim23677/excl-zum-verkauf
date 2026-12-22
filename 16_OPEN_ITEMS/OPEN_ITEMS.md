@@ -27,4 +27,4 @@
 
 # Open items and known limitations (V6, summary)
 
-Not tested in Microsoft Excel. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium only; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from V4, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.
+Not tested in Microsoft Excel. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium only; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from versions before 5, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.

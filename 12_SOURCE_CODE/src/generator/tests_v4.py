@@ -287,7 +287,7 @@ def group_mut_v4(only=""):
         killed += bool(mism)
         detail.append({"key": k, "cell": f"{sh}!{a1}", "killed": bool(mism)})
         print("mut2", k, "killed" if mism else "SURVIVED", flush=True)
-    T.RESULTS.append({"id": "M02_mutation_ultimate_de", "title": "Mutation test V4 modules (Ultimate DE)", "tier": "ultimate", "lang": "de", "mode": "demo",
+    T.RESULTS.append({"id": "M02_mutation_ultimate_de", "title": "Mutation test of the controlling modules (Ultimate DE)", "tier": "ultimate", "lang": "de", "mode": "demo",
                       "mutants": len(muts), "killed": killed, "detail": detail, "status": "PASS" if muts and killed == len(muts) else "FAIL", "seconds": round(time.time() - t0, 1)})
 
 

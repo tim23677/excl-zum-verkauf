@@ -39,7 +39,7 @@ ULT = [
      "Plan gegen Ist je Kategorie und Monat", "Plan versus actual per category and month", 0.62),
     ("report", "Managementbericht", "Management Report", "Managementbericht", "Management report",
      "Kennzahlen und Auswertung für Entscheidungen", "Key figures and analysis for decisions", 0.62),
-    ("quote", "Angebots- und Rechnungsvorlage", "Quote and Invoice Template", "Angebots- und Rechnungsvorlage", "Quote and invoice template",
+    ("quote", "Dokumenttyp", "Document type", "Angebots- und Rechnungsvorlage", "Quote and invoice template",
      "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending", 0.70),
     ("projects", "Projekte und Projektcontrolling", "Projects and Project", "Projektcontrolling", "Project controlling",
      "Budget, Ist und Marge je Projekt", "Budget, actual and margin per project", 0.62),
@@ -73,7 +73,7 @@ PRO = [
     ("dunning", "Mahnübersicht", "Dunning Overview", "Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts", "Entwürfe zum Kopieren – nichts wird automatisch versendet", "Drafts to copy – nothing is sent automatically", 0.62),
     ("budget", "Budget und Abweichungsanalyse", "Budget and Variance", "Budget und Abweichungen", "Budget and variances", "Plan gegen Ist", "Plan versus actual", 0.62),
     ("liquidity", "Liquiditätsübersicht", "Liquidity Overview", "Liquiditätsübersicht", "Liquidity overview", "Zahlungsein- und -ausgänge im Blick", "Cash in and out at a glance", 0.62),
-    ("quote", "Angebots- und Rechnungsvorlage", "Quote and Invoice Template", "Angebots- und Rechnungsvorlage", "Quote and invoice template", "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending", 0.70),
+    ("quote", "Dokumenttyp", "Document type", "Angebots- und Rechnungsvorlage", "Quote and invoice template", "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending", 0.70),
     ("closing", "Monatsabschluss-Bericht", "Month-End Closing Report", "Monatsabschluss-Bericht", "Month-end closing report", "Kennzahlen und Prüfpunkte je Monat", "Key figures and checks per month", 0.62),
 ]
 BASIC = [
