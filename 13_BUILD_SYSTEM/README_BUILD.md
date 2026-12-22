@@ -1,6 +1,6 @@
-# Build-System (V5)
+# Build-System (V6)
 
-Voraussetzungen: Python 3.13, Node 22, LibreOffice 24.2 (headless), ffmpeg, pdftoppm, Chromium für Playwright, Schriftart Liberation Sans, Pakete aus `requirements.txt`.
+Voraussetzungen: Python 3.13, Node 22, LibreOffice 24.2 (headless), ffmpeg, pdftoppm, Chromium, Firefox und WebKit für Playwright (`python -m playwright install --with-deps chromium firefox webkit`), Schriftart Liberation Sans, Pakete aus `requirements.txt`.
 
 ```
 python3 13_BUILD_SYSTEM/build.py
