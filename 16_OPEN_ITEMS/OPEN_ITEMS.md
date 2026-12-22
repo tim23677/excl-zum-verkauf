@@ -1,15 +1,16 @@
 # Offene Punkte
 
-1. **Microsoft Excel nicht getestet.** Alle Ergebnisse wurden mit LibreOffice berechnet. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS.
-2. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf, Datenschutz fehlen bewusst.
-3. **Importgrenze:** 25.000 Zeilen in LibreOffice gemessen; 50.000 Zeilen führten zum Speicherabbruch von LibreOffice. Verhalten in Excel unbekannt.
-4. **Videos ohne Ton** (keine Sprachausgabe, keine Musik), Untertitel eingeblendet und als SRT (DE/EN).
-5. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
-6. **Marktrecherche:** Suchauszüge, nicht auf den Seiten verifiziert; vor Veröffentlichung stichprobenartig prüfen.
-7. **Malware-/Secret-Scan:** clamscan und gitleaks stehen in der Build-Umgebung nicht zur Verfügung; ersatzweise eigene Musterprüfungen (siehe QA), die kein vollwertiger Virenscan sind.
-8. **Power Query:** nicht Bestandteil und nicht getestet.
-9. **Textdetail:** Im Blatt „Liquidität“ (Ultimate) verweist ein Hinweistext noch auf „Ultimate“ für die 12-Monats-Prognose; kosmetisch.
-10. **Sichtprüfung nur an LibreOffice-Renderings;** Darstellung in Excel kann abweichen (Schriften, Spaltenbreiten, Diagramme).
-12. **Kunden-ZIPs ohne Lizenzdatei:** Die Lizenz ist noch Entwurf; nach Prüfung beilegen.
-13. **Nicht umgesetzt:** abweichende Geschäftsjahre; Buchungen in Fremdwährung.
-11. **Kein CSV-Dateiimport per Knopfdruck:** CSV-Spalten werden vom Nutzer in die Eingabefelder kopiert; Kodierung und Feldtrennzeichen wählt er beim Öffnen der CSV im Tabellenprogramm.
+1. **Microsoft Excel nicht getestet.** Alle Ergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen mit Strg+V aus dem Import-Assistenten in Excel ist ungetestet.
+2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand.
+3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
+4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
+5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
+6. **Videos ohne Ton**, Untertitel als SRT (DE/EN).
+7. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
+8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
+9. **Marken-/Namensrecherche** nicht durchgeführt.
+10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
+11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
+12. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.
+"
+      "13. **Nicht umgesetzt:** abweichende Geschäftsjahre, Buchungen in Fremdwährung, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).

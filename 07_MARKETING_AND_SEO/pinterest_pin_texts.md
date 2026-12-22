@@ -20,9 +20,9 @@ Link und Boards trägt der Verkäufer ein. Keine Bewertungen, keine Rabatte.
 
 **Beschreibung:** Controlling in Excel: makrofrei, lokal, ohne Abo. Alle Screenshots zeigen fiktive Demodaten.
 
-## pin_de_bank.png
+## pin_de_assistant.png
 
-**Titel:** CSV-Bankimport ohne Bankverbindung – Business Control Pro (Excel)
+**Titel:** Bankexport offline prüfen – Business Control Pro (Excel)
 
 **Beschreibung:** Controlling in Excel: makrofrei, lokal, ohne Abo. Alle Screenshots zeigen fiktive Demodaten.
 
@@ -80,9 +80,9 @@ Link und Boards trägt der Verkäufer ein. Keine Bewertungen, keine Rabatte.
 
 **Beschreibung:** Controlling in Excel: macro-free, local, no subscription. All screenshots show fictional demo data.
 
-## pin_en_bank.png
+## pin_en_assistant.png
 
-**Titel:** CSV bank import, no bank link – Business Control Pro (Excel)
+**Titel:** Check bank exports offline – Business Control Pro (Excel)
 
 **Beschreibung:** Controlling in Excel: macro-free, local, no subscription. All screenshots show fictional demo data.
 

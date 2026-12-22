@@ -10,7 +10,9 @@ Für Selbständige, Freelancer und kleine Unternehmen, die Einnahmen, Ausgaben u
 - Kunden, Lieferanten, Rechnungen, Zahlungen
 - Forderungen und Verbindlichkeiten mit Altersstruktur
 - Mahnübersicht mit Textentwürfen (nichts wird versendet)
-- Bankimport per CSV-Daten mit Prüfung, Duplikaterkennung und Kategorieregeln, ohne Makros und ohne Bankverbindung
+- Offline-Import-Assistent für CSV-Bankexporte (im Browser) mit Formaterkennung, Duplikat- und Fehlerprotokoll und Kategorieregeln
+- Blätter Bankdaten, Bankauswertung und Unternehmensgesundheit
+- Schnellimport per Formeln für kleine Dateien
 - Liquiditäts- und Steuerübersicht, Steuerrücklage (Planungshilfe), Monatsabschluss, Angebots-/Rechnungsvorlage
 - Handbuch (PDF, DE+EN)
 

@@ -1,4 +1,4 @@
-"""Optivance Business Control Pro V4 - PDF manuals (DE+EN) and brand handbook.
+"""Optivance Business Control Pro V5 - PDF manuals (DE+EN) and brand handbook.
 
 Usage: python3 -I manuals.py SHEETS_JSON BRAND_DIR OUT_DIR
 Creates manual_{basic,pro,ultimate}_{de,en}.pdf, quickstart_{de,en}.pdf and
@@ -51,7 +51,7 @@ ST = {
 }
 
 EDN = {"lite": "Lite", "basic": "Basic", "pro": "Professional", "ultimate": "Ultimate"}
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 SLOGAN = "Smart Tools. Better Business."
 SUPPORT_DE = "[Support-Kontakt: vom Anbieter vor Veröffentlichung einzutragen]"
 SUPPORT_EN = "[Support contact: to be entered by the seller before publication]"
@@ -77,14 +77,16 @@ FEATURES = {
          "Forderungen und Verbindlichkeiten mit Altersstruktur",
          "Mahnübersicht mit Textentwürfen (es wird nichts versendet)",
          "Liquiditätsübersicht, Steuerübersicht, Steuerrücklage (Planungshilfe)",
-         "Bankimport per CSV mit Prüfung, Duplikaterkennung und Kategorieregeln",
+         "Import-Assistent (Offline-Datei im Browser) für große Bankexporte, Blätter „Bankdaten“, „Bankauswertung“ und „Unternehmensgesundheit“",
+         "Schnellimport per Formeln für kleine CSV-Dateien mit Prüfung, Duplikaterkennung und Kategorieregeln",
          "Monatsabschluss-Bericht, Angebots-/Rechnungsvorlage, Managementbericht"],
         ["Everything in Basic",
          "Customer and supplier master data, invoices, payments",
          "Receivables and payables with aging",
          "Dunning overview with text drafts (nothing is sent)",
          "Liquidity overview, tax overview, tax reserve (planning aid)",
-         "Bank import via CSV with checks, duplicate detection and category rules",
+         "Import Assistant (offline file in the browser) for large bank exports, sheets “Bank Data”, “Bank Analysis” and “Company Health”",
+         "Formula-based quick import for small CSV files with checks, duplicate detection and category rules",
          "Month-end report, quote/invoice template, management report"]),
     "ultimate": (
         ["Alles aus Professional",
@@ -168,7 +170,7 @@ def sheet_rows(sheets, lg):
     for name, a1, a2 in sheets:
         if name in ("Start",):
             a2 = "Navigation, Schnellstart und Hinweise." if lg == "de" else "Navigation, quick start and notes."
-        if not a2:
+        if not a2 or "Demo" in a2:  # report sheets carry live data in A2, not a description
             a2 = "Druckfertiger Bericht." if lg == "de" else "Print-ready report."
         rows.append([name, a2])
     return rows
@@ -311,6 +313,7 @@ def manual(ed, lg, sheets, logo, outdir):
                    "All data stays local in your file.",
                    "The demo data is entirely fictional and contains no personal data."])
     comp = [["Programm" if de else "Application", "Status"],
+            ["Import-Assistent: Chromium (headless)" if de else "Import Assistant: Chromium (headless)", "Automatisch getestet; Edge, Firefox, Safari nicht getestet" if de else "Automated tests; Edge, Firefox, Safari not tested"],
             ["Microsoft Excel 365 / 2021 / 2019 / 2016 (Windows, macOS)", "NICHT GETESTET (Test durch Anbieter ausstehend)" if de else "NOT TESTED (seller test pending)"],
             ["LibreOffice Calc 24.2", ("Berechnung und Prüfung der Formelergebnisse" if de else "Used for calculation and verification of formula results")],
             ["Excel Online, Google Sheets, Apple Numbers", "NICHT GETESTET, nicht unterstützt" if de else "NOT TESTED, not supported"]]
@@ -342,32 +345,39 @@ def manual(ed, lg, sheets, logo, outdir):
     # 5 bank import
     if ed != "basic":
         s.append(P("5 Bankimport (CSV)" if de else "5 Bank import (CSV)", "h1"))
-        s.append(P(("Der Bankimport arbeitet ohne Makros und ohne Bankverbindung. Sie laden die CSV-Datei Ihrer Bank selbst herunter, kopieren vier Spalten in die gelben Felder, und Formeln bereinigen Datum und Betrag, schlagen Kategorien vor und markieren Probleme. Es wird nichts automatisch gebucht."
-                    ) if de else "The bank import works without macros and without any bank connection. You download your bank's CSV file yourself, copy four columns into the yellow fields, and formulas clean date and amount, suggest categories and flag problems. Nothing is posted automatically."))
-        s.append(P("Schritt für Schritt" if de else "Step by step", "h2"))
-        st = ["Blatt „Bankimport“: Datumsformat der CSV (TT.MM.JJJJ, JJJJ-MM-TT oder MM/TT/JJJJ) und Dezimaltrennzeichen (Komma oder Punkt) einstellen.",
-              "CSV in Excel öffnen oder als Text einfügen und die Spalten Buchungsdatum, Betrag, Buchungstext und Verwendungszweck in die gelben Felder kopieren.",
-              "Spalte „Status“ prüfen: OK, Prüfen oder Fehler. Fehlerzeilen nicht übernehmen; mögliche Duplikate (gleiches Datum, gleicher Betrag, gleicher Text) kontrollieren.",
-              "Kategorievorschläge kommen aus den „Kategorieregeln“: Enthält Buchungstext oder Verwendungszweck das Stichwort, wird die Kategorie vorgeschlagen. Die oberste passende Regel gewinnt.",
-              "Übernehmen: Datum, Kategorie, Beschreibung und Netto sowie Steuersatz kopieren und als Werte in Einnahmen bzw. Ausgaben einfügen (nach Spalte „Typ“ filtern)."] if de else [
-            "Sheet “Bank Import”: set the CSV date format (DD.MM.YYYY, YYYY-MM-DD or MM/DD/YYYY) and the decimal separator (comma or period).",
-            "Open the CSV in Excel or paste as text and copy the columns booking date, amount, booking text and purpose into the yellow fields.",
-            "Check the “Status” column: OK, Review or Error. Do not take over error rows; check possible duplicates (same date, amount, text).",
-            "Category suggestions come from the “Category Rules”: if booking text or purpose contains the keyword, the category is suggested. The topmost matching rule wins.",
-            "Take over: copy date, category, description, net amount and tax rate and paste them as values into Income or Expenses (filter by the “Type” column)."]
+        s.append(P("Es gibt zwei Wege. Für große Dateien: der Import-Assistent mit dem Blatt „Bankdaten“. Für kleine Dateien bis etwa 1.000 Zeilen: der Schnellimport im Blatt „Bankimport“. Verwenden Sie je Zeitraum nur einen Weg. Nichts wird automatisch gebucht, es gibt keine Bankverbindung." if de else
+                   "There are two ways. For large files: the Import Assistant together with the sheet “Bank Data”. For small files of up to about 1,000 rows: the quick import on the sheet “Bank Import”. Use only one way per period. Nothing is posted automatically and there is no bank connection."))
+        s.append(P("Import-Assistent (empfohlen)" if de else "Import Assistant (recommended)", "h2"))
+        st = ["Die Datei „Optivance_Import_Assistent.html“ aus dem Ordner „Deutsch“ per Doppelklick im Browser öffnen. Sie arbeitet ohne Internet.",
+              "CSV Ihrer Bank wählen. Trennzeichen, Datums- und Zahlenformat werden erkannt; prüfen Sie die Anzeige und ordnen Sie bei Bedarf die Spalten selbst zu (auch eine eigene Soll/Haben-Kennzeichenspalte). Ist Tag oder Monat nicht erkennbar, ist die Übernahme gesperrt, bis Sie das Datumsformat wählen.",
+              "Kategorieregeln eintragen oder aus dem Blatt „Kategorieregeln“ hineinkopieren (eine Regel je Zeile) und „Datei verarbeiten“ wählen.",
+              "Ergebnis prüfen: Zeilen mit „Prüfen“ oder „Fehler“ ansehen. Fehlerzeilen werden nie übernommen.",
+              "„Für Blatt Bankdaten kopieren“, vorher das Zahlenformat Ihrer Excel-Version wählen, dann in der Arbeitsmappe die erste freie Zelle der Spalte Datum markieren und mit Strg+V als Werte einfügen.",
+              "Blatt „Bankauswertung“ zeigt Monats- und Kategoriesummen; „Unternehmensgesundheit“ zeigt Kennzahlen und Warnhinweise mit anpassbaren Schwellen."] if de else [
+              "Open “Optivance_Import_Assistant.html” from the folder “English” in your browser. It works without internet.",
+              "Choose your bank's CSV. Delimiter, date and number format are detected; check them and map columns yourself if needed (including a separate debit/credit marker column). If day and month cannot be told apart, transfer stays locked until you choose the date format.",
+              "Enter category rules or copy them from the sheet “Category Rules” (one rule per line) and choose “Process file”.",
+              "Check the result: look at rows marked “Review” or “Error”. Error rows are never transferred.",
+              "Choose the number format of your Excel, then “Copy for sheet Bank Data”, select the first empty cell of column Date in the workbook and paste with Ctrl+V.",
+              "“Bank Analysis” shows totals by month and category; “Company Health” shows key figures and warnings with adjustable thresholds."]
         for i, t in enumerate(st, 1):
             s.append(Paragraph(t, ST["b"], bulletText=f"{i}."))
-        s.append(P("Sicherheit und Grenzen" if de else "Safety and limits", "h2"))
-        s += bullets(["Die Eingabespalten sind als Text formatiert. Inhalte, die mit = + - @ beginnen, werden dadurch nicht als Formel ausgeführt und im Prüfstatus gekennzeichnet.",
-                       "Empfohlene Obergrenze: 25.000 Zeilen je Import. Messung mit LibreOffice 24.2 (Professional): 1.000 Zeilen 9,1 s, 10.000 Zeilen 77,7 s, 25.000 Zeilen 245,2 s; bei 50.000 Zeilen brach LibreOffice wegen Speichermangels ab. Das Verhalten in Microsoft Excel ist NICHT GETESTET und kann abweichen.",
-                       "Für große Dateien importieren Sie in Etappen (z. B. je Quartal) und speichern zwischendurch.",
-                       "Optional können Sie die CSV vorab mit Power Query laden; diese Variante ist nicht Teil der Arbeitsmappe und NICHT GETESTET.",
-                       "Es werden keine Bankdaten an Server übertragen. Die Datei enthält keine Anbindung an Banken oder Zahlungsdienste."] if de else
-                      ["Input columns are formatted as text. Content starting with = + - @ is therefore not executed as a formula and is flagged in the check status.",
-                       "Recommended maximum: 25,000 rows per import. Measured with LibreOffice 24.2 (Professional): 1,000 rows 9.1 s, 10,000 rows 77.7 s, 25,000 rows 245.2 s; at 50,000 rows LibreOffice ran out of memory and was terminated. Behaviour in Microsoft Excel is NOT TESTED and may differ.",
-                       "For large files import in stages (e.g. per quarter) and save in between.",
-                       "Optionally you can load the CSV beforehand with Power Query; this variant is not part of the workbook and NOT TESTED.",
-                       "No bank data is sent to any server. The file contains no connection to banks or payment services."])
+        s.append(P("Schnellimport im Blatt „Bankimport“" if de else "Quick import on the sheet “Bank Import”", "h2"))
+        s += bullets(["Datumsformat und Dezimaltrennzeichen oben im Blatt einstellen, vier Spalten in die gelben Felder kopieren, Status prüfen, danach als Werte in Einnahmen bzw. Ausgaben einfügen.",
+                      "Die Formeln dieses Blattes werden bei vielen Zeilen deutlich langsamer. Nutzen Sie dafür den Import-Assistenten."] if de else
+                     ["Set date format and decimal separator at the top, copy four columns into the yellow fields, check the status, then paste as values into Income or Expenses.",
+                      "The formulas on this sheet become much slower with many rows. Use the Import Assistant for that."])
+        s.append(P("Datenmengen, gemessen mit LibreOffice 24.2 (nicht mit Excel)" if de else "Data volumes, measured with LibreOffice 24.2 (not with Excel)", "h2"))
+        perf = [["Zeilen" if de else "Rows", "Datei öffnen" if de else "Open file", "Zelle ändern" if de else "Edit a cell", "Speichern" if de else "Save"]]
+        for row in (("10.000", "1,6 s", "0,1 s", "3,8 s"), ("100.000", "3,2 s", "0,9 s", "33 s"), ("500.000", "11 s", "3,2 s", "137 s")):
+            perf.append(list(row) if de else [row[0].replace(".", ",")] + [c.replace(",", ".") for c in row[1:]])
+        s.append(table(perf, [40 * mm, 43 * mm, 43 * mm, 44 * mm]))
+        s += bullets(["Gemessen auf einem Rechner mit 2 Prozessorkernen und 7,8 GB RAM. Ihr Gerät und Excel können deutlich abweichen.",
+                      "Empfehlung: bis 100.000 Zeilen je Arbeitsmappe arbeiten und ältere Jahre in Archivkopien führen. Das Speichern großer Mengen dauert spürbar.",
+                      "Der Assistent nimmt Dateien bis 200 MB an. Er speichert nichts und überträgt nichts."] if de else
+                     ["Measured on a machine with 2 CPU cores and 7.8 GB RAM. Your device and Excel may differ considerably.",
+                      "Recommendation: work with up to 100,000 rows per workbook and keep older years in archive copies. Saving large volumes takes noticeably long.",
+                      "The assistant accepts files up to 200 MB. It stores and transmits nothing."])
 
     detail_sections(s, ed, lg)
 
@@ -421,12 +431,12 @@ def manual(ed, lg, sheets, logo, outdir):
             ["Zahlen werden als Text angezeigt", "Beim Kopieren aus anderen Quellen als Werte einfügen und Dezimaltrennzeichen prüfen."],
             ["Bankimport meldet „Fehler“", "Datumsformat und Dezimaltrennzeichen oben im Blatt prüfen; Zeilen ohne lesbares Datum oder Betrag werden nicht übernommen."],
             ["Dashboard zeigt nicht die erwarteten Werte", "Berichtsjahr und Stichtag in den Einstellungen prüfen; Blatt „Datenqualität“ ansehen."],
-            ["Sehr langsame Berechnung", "Große Importe in Etappen laden; bei Bedarf die Berechnung auf manuell stellen und mit F9 neu berechnen."]] if de else
+            ["Sehr langsame Berechnung", "Große Importe über den Import-Assistenten in das Blatt „Bankdaten“ einfügen statt in „Bankimport“."]] if de else
            [["Cells show #VALUE! or #NAME?", "Check that the file was opened in a supported application and calculation is on (Excel: Formulas → Calculation Options → Automatic)."],
             ["Numbers appear as text", "When copying from other sources paste as values and check the decimal separator."],
             ["Bank import reports “Error”", "Check date format and decimal separator at the top of the sheet; rows without a readable date or amount are not taken over."],
             ["Dashboard does not show expected values", "Check reporting year and as-of date on the Settings sheet; open the Data Quality sheet."],
-            ["Very slow calculation", "Load large imports in stages; if needed set calculation to manual and recalculate with F9."]])
+            ["Very slow calculation", "Transfer large imports with the Import Assistant into “Bank Data” instead of “Bank Import”."]])
     s.append(table(ts, [62 * mm, 108 * mm]))
     s.append(P(("Support: " + SUPPORT_DE) if de else ("Support: " + SUPPORT_EN), "note"))
     doc.build(s)

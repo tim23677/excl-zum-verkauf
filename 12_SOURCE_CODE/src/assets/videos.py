@@ -1,4 +1,4 @@
-"""Optivance Business Control Pro V4 - product videos built only from our own screenshots.
+"""Optivance Business Control Pro V5 - product videos built only from our own screenshots.
 
 Usage: python3 -I videos.py IMG_DIR OUT_DIR
 No foreign media, no music, no voice: silent videos with burned-in captions (DE or EN)
@@ -20,6 +20,9 @@ EMERALD = (14, 159, 110)
 
 # key -> {lang: [caption1, caption2]}
 CAP = {
+    "bankanalysis": {"de": ["Bankdaten nach Monat und Kategorie", "Summen aus Ihren eigenen Daten"], "en": ["Bank data by month and category", "Totals from your own data"]},
+    "health": {"de": ["Unternehmensgesundheit auf einer Seite", "Warnschwellen passen Sie selbst an"], "en": ["Company health on one page", "You set the warning thresholds"]},
+    "assistant": {"de": ["Bankexport offline prüfen", "Fehler und Duplikate sichtbar"], "en": ["Check bank exports offline", "Errors and duplicates visible"]},
     "hero": {"de": ["Business Control Pro: Controlling in Excel, makrofrei und lokal.", "Smart Tools. Better Business."],
              "en": ["Business Control Pro: controlling in Excel, macro-free and local.", "Smart Tools. Better Business."]},
     "dashboard": {"de": ["Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.", "Alle Werte sind Formeln und rechnen automatisch."],
@@ -139,7 +142,7 @@ def build(imgdir, outdir, ed, total, per_scene_caps, name):
     for lg in ("de", "en"):
         sc = scenes_for(imgdir, ed, lg)
         hero = [s for s in sc if s[0] == "hero"]
-        rest = [s for s in sc if s[0] != "hero"]
+        rest = [s for s in sc if s[0] != "hero" and s[0] in CAP]  # skips mockup/contents/comparison images
         if total <= 20:
             rest = rest[:4]
         scenes = hero + rest

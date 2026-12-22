@@ -30,15 +30,23 @@ No candidate has a cell count > 1: ";".
 ## Header and mapping
 Header names are compared lower-cased, trimmed, with all characters except a–z, 0–9, ä, ö, ü, ß, € removed.
 - date: buchungstag, buchungsdatum, datum, date, bookingdate, transactiondate, postingdate, valutadatum, wertstellung, valuta
-- amount: betrag, umsatz, amount, betrageur, betrag€, umsatzeur, value
+- amount: betrag, umsatz, amount, betrageur, betrag€, umsatzeur, value, amounteur, amount€, brutto, gross
 - debit: soll, lastschrift, debit, ausgang, paidout
 - credit: haben, gutschrift, credit, eingang, paidin
-- text: buchungstext, beguenstigterzahlungspflichtiger, begünstigterzahlungspflichtiger, namezahlungsbeteiligter, auftraggeberempfänger,
-  empfänger, auftraggeber, name, text, payee, counterparty, description, beschreibung
+- sign: sollhaben, sollhabenkennzeichen, sollhabenkz, sh, debitcredit, creditdebit, drcr, crdr
+- text: beguenstigterzahlungspflichtiger, begünstigterzahlungspflichtiger, namezahlungsbeteiligter, auftraggeberempfänger,
+  zahlungsempfängerin, zahlungsempfänger, empfänger, auftraggeber, name, payee, counterparty, partnername, description, beschreibung,
+  text, buchungstext
+- payer: zahlungspflichtiger, zahlungspflichtigerin, payer (used as text for incoming payments when not empty)
 - purpose: verwendungszweck, purpose, reference, memo, details, referenz
 - currency: währung, waehrung, currency
+
+Sign column (only together with `amount`): S, SOLL, D, DR, DEBIT, - make the amount negative; H, HABEN, C, CR, CREDIT, + positive
+(case-insensitive); anything else, including empty, is `amount_invalid`. Without a named sign column and without a given mapping,
+an unnamed column directly right of the amount whose non-empty values are all S or H is used as the sign column.
+
 For each field the first synonym in list order that matches a header cell wins; a column is used by at most one field
-(fields are assigned in the order above). The header row is the first of the first 30 non-empty records that yields
+(fields are assigned in the order date, amount, debit, credit, sign, text, payer, purpose, currency). The header row is the first of the first 30 non-empty records that yields
 `date` and (`amount` or `debit` or `credit`). If none: error result `{"error": "no_header"}` (unless `mapping` is given; then
 headerRow defaults to -1 = no header). Records before the header are preamble and ignored; `preamble` counts them.
 

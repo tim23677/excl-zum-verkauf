@@ -28,9 +28,9 @@ Please send: file name, application and version, operating system, sheet name, c
 
 ## Import-Limit / Import limit
 
-Für den Bankimport empfehlen wir höchstens 25.000 Zeilen je Import; bitte laden Sie größere Dateien in Etappen. Das Verhalten in Excel ist nicht getestet.
+Empfohlen sind bis 100.000 Bankzeilen je Arbeitsmappe im Blatt Bankdaten (Import-Assistent). Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Excel nicht getestet.
 
-For the bank import we recommend at most 25,000 rows per import; please load larger files in stages. Behaviour in Excel is not tested.
+We recommend up to 100,000 bank rows per workbook in the sheet Bank Data (Import Assistant). The quick import on the Bank Import sheet is meant for about 1,000 rows. Not tested in Excel.
 
 ## Überschriebene Formeln / Overwritten formulas
 

@@ -40,4 +40,5 @@ X038;(je Edition);Bankimport: =1+1 als Wert in Buchungstext einfügen;wird als T
 X039;(je Edition);Drucken/Seitenvorschau Blatt Bericht;nichts abgeschnitten;;;
 X040;(je Edition);Diagramme auf Dashboard prüfen;Titel lesbar, nichts überlagert Eingabezellen;;;
 X041;(je Edition);Blattschutz aufheben;gelingt;;;
-X042;(je Edition);Dateigröße und Öffnungszeit Ultimate notieren;notieren;;;
+X042;(je Edition);Import-Assistent: test_bank_import.csv verarbeiten, kopieren, in Blatt Bankdaten einfügen;"Datum und Betrag kommen als Datum/Zahl an; Bankauswertung zeigt Summen";;;
+X043;(je Edition);Dateigröße und Öffnungszeit Ultimate notieren;notieren;;;

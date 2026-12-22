@@ -5,10 +5,10 @@ Status: **RELEASE CANDIDATE** – nicht RELEASE READY, solange ein Gate offen is
 | Gate | Status |
 |---|---|
 | V4-Funktionen je Edition | siehe 10_QUALITY_ASSURANCE/SOLL_IST |
-| Automatisierte Tests | 248 Rechentests und 278 Dateiprüfungen bestanden |
-| Mutationstest | 27/27 erkannt |
-| Lasttests Bankimport | 1k/10k/25k bestanden; 50k Abbruch (Speicher), LibreOffice |
-| Sicherheits- und Codeprüfungen | Bandit 0 mittel/hoch; pip-audit ohne Befund; Ruff-Stilhinweise offen; kein Virenscanner |
+| Automatisierte Tests | n/a |
+| Mutationstest | n/a |
+| Lasttests Bankimport | n/a |
+| Sicherheits- und Codeprüfungen | n/a |
 | Handbücher DE/EN visuell geprüft | erfüllt (Stichproben, Selbstprüfung) |
 | Produktbilder aus echten Renderings | erfüllt |
 | Videos mit Untertiteln | erfüllt (ohne Ton) |

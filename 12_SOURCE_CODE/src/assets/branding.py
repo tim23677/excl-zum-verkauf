@@ -9,7 +9,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-sys.path.insert(0, "/home/claude/work/v4/src/generator")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "generator"))
 import config as C
 
 NAVY, EMERALD, WHITE, LIGHT = C.NAVY, C.EMERALD, "#FFFFFF", "#F3F6FA"
@@ -155,7 +155,7 @@ def profile_svg(s=1000):
 def social_svg(kind, lang, w, h):
     heads = {
         "tip": ("Tipp des Tages" if lang == "de" else "Tip of the day", "Offene Forderungen im Blick behalten" if lang == "de" else "Keep an eye on open receivables"),
-        "feature": ("Neu in V4" if lang == "de" else "New in V4", "Bankimport ohne Bankverbindung" if lang == "de" else "Bank import without a bank connection"),
+        "feature": ("Neu in V5" if lang == "de" else "New in V5", "Offline-Import-Assistent" if lang == "de" else "Offline Import Assistant"),
         "quote": ("Smart Tools." if lang == "de" else "Smart Tools.", "Better Business."),
     }
     a, b = heads[kind]

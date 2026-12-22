@@ -66,15 +66,15 @@ The date up to which open items, liquidity and “actual to as-of date” values
 
 **17. How does the bank import work?**
 
-Download the CSV from your bank yourself, copy date, amount, booking text and purpose into the yellow fields, check the status, then paste as values into Income/Expenses. Nothing is posted automatically.
+Open the Import Assistant (HTML file), choose the CSV, check it and paste into the sheet Bank Data. For small files the quick import on the Bank Import sheet also works. Nothing is posted automatically.
 
 **18. Which date formats can the bank import read?**
 
-DD.MM.YYYY, YYYY-MM-DD and MM/DD/YYYY can be selected.
+The Import Assistant detects DD.MM.YYYY, YYYY-MM-DD, YYYYMMDD and MM/DD/YYYY. If day and month cannot be told apart, you choose.
 
 **19. Which decimal separator is supported?**
 
-Comma or period, selectable on the Bank Import sheet.
+Comma or period. The assistant detects it; for the quick import you set it on the Bank Import sheet.
 
 **20. Why does a row say “Error”?**
 
@@ -90,7 +90,7 @@ Input columns are formatted as text and such content is flagged in the status. P
 
 **23. How many rows can I import?**
 
-At most 25,000 rows per import are recommended (measured with LibreOffice). Behaviour in Excel: not tested. When in doubt import in stages.
+With the Import Assistant up to 500,000 rows were checked in LibreOffice; up to 100,000 per workbook are recommended. The quick import on the Bank Import sheet is meant for about 1,000 rows. Excel: not tested.
 
 **24. Does the file connect to my bank?**
 

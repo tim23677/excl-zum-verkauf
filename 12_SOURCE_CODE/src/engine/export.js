@@ -29,11 +29,11 @@
   /* Status values that may be transferred into the workbook: errors are excluded. */
   const usableRows = (res, includeDup) => res.rows.filter((r) => r.status !== "error" && (includeDup || !r.dup));
 
-  function toTSV(res, lang, includeDup) {
+  function toTSV(res, lang, includeDup, decimalSep) {
     const t = L[lang] || L.de;
-    const comma = lang !== "en";
+    const comma = decimalSep ? decimalSep === "," : lang !== "en";
     const num = (c) => { if (c === null) return ""; const s = (c / 100).toFixed(2); return comma ? s.replace(".", ",") : s; };
-    const date = (d) => (comma ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : d);
+    const date = (d) => d; /* ISO dates are read as dates in every Excel locale */
     const txt = (s) => { const v = s.replace(/[\t\r\n]+/g, " "); return /^[=+\-@"]/.test(v) ? "· " + v : v; };
     const rate = (r) => (r === null ? "" : (comma ? String(Math.round(r * 1000) / 10).replace(".", ",") : String(Math.round(r * 1000) / 10)) + " %");
     return usableRows(res, includeDup).map((r) => [date(r.date), num(r.cents), txt(r.text), txt(r.purpose), txt(r.cat), rate(r.rate), num(r.net),
@@ -97,12 +97,14 @@
     return out;
   }
 
-  async function toXLSX(res, lang) {
+  async function toXLSX(res, lang, includeDup) {
     const t = L[lang] || L.de;
     const money = (c) => (c === null ? null : { v: c / 100, s: 3 });
-    const rows = res.rows.map((r) => [r.date ? { v: serial(r.date), s: 2 } : (r.rawDate || ""), r.cents === null ? (r.rawAmount || "") : money(r.cents),
-      r.text, r.purpose, r.cat, r.rate === null ? null : { v: r.rate, s: 4 }, money(r.net), t.status[r.status], note(r, t), { v: r.line }]);
-    const logRows = rows.filter((_, i) => res.rows[i].status !== "ok");
+    const cellsOf = (r) => [r.date ? { v: serial(r.date), s: 2 } : (r.rawDate || ""), r.cents === null ? (r.rawAmount || "") : money(r.cents),
+      r.text, r.purpose, r.cat, r.rate === null ? null : { v: r.rate, s: 4 }, money(r.net), t.status[r.status], note(r, t), { v: r.line }];
+    /* sheet 1 is what may be transferred; the log keeps every finding, errors included */
+    const rows = usableRows(res, includeDup !== false).map(cellsOf);
+    const logRows = res.rows.filter((r) => r.status !== "ok").map(cellsOf);
     const widths = [12, 14, 34, 44, 20, 11, 14, 10, 40, 8];
     const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
     const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";

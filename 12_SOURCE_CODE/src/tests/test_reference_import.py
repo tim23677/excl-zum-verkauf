@@ -138,11 +138,11 @@ def test_preamble_and_header_row():
 
 
 def test_synonym_list_order_beats_column_order():
-    # "buchungstag" precedes "wertstellung"; "buchungstext" precedes "name"
+    # "buchungstag" precedes "wertstellung"; "name" (payee) precedes "buchungstext" (booking type)
     text = ("Wertstellung;Buchungstag;Name;Buchungstext;Umsatz\n"
             "01.02.2024;15.01.2024;N;T;1,00\n")
     r = run(text.encode())["rows"][0]
-    assert (r["date"], r["text"]) == ("2024-01-15", "T")
+    assert (r["date"], r["text"]) == ("2024-01-15", "N")
 
 
 def test_header_normalisation():
@@ -495,3 +495,33 @@ def test_cli(tmp_path):
          '{"baseCurrency": "EUR"}'],
         capture_output=True, check=True)
     assert json.loads(done.stdout.decode("utf-8"))["rows"][0]["text"] == "Ä"
+
+
+# Bank layouts reported by the independent review
+def _rows(text):
+    return run(text.encode("utf-8"), {})["rows"]
+
+
+def test_separate_debit_credit_marker_column():
+    rows = _rows("Datum;Betrag;Soll/Haben;Buchungstext\n01.02.2026;12,00;S;Miete\n02.02.2026;5,00;H;Kunde\n03.02.2026;5,00;?;x\n")
+    assert [r["cents"] for r in rows] == [-1200, 500, None]
+
+
+def test_unnamed_marker_column_next_to_amount():
+    rows = _rows("Buchungstag;Umsatz; ;Buchungstext\n01.02.2026;12,00;S;Miete\n02.02.2026;5,00;H;Kunde\n")
+    assert [r["cents"] for r in rows] == [-1200, 500]
+
+
+def test_payee_wins_over_booking_type():
+    rows = _rows("Buchungstag;Buchungstext;Beguenstigter/Zahlungspflichtiger;Betrag\n01.02.2026;KARTENZAHLUNG;REWE;-5,00\n01.02.2026;KARTENZAHLUNG;ALDI;-5,00\n")
+    assert [(r["text"], r["dup"]) for r in rows] == [("REWE", 0), ("ALDI", 0)]
+
+
+def test_payer_used_for_incoming_payments():
+    rows = _rows("Buchungsdatum;Zahlungspflichtige*r;Zahlungsempfänger*in;Betrag (€)\n01.02.2026;Kunde AG;Ich;10,00\n02.02.2026;Ich;Vermieter;-10,00\n")
+    assert [r["text"] for r in rows] == ["Kunde AG", "Vermieter"]
+
+
+def test_english_and_gross_amount_headers():
+    assert _rows("Date,Payee,Amount (EUR)\n2026-02-01,A,1.00\n")[0]["cents"] == 100
+    assert _rows("Datum;Name;Brutto\n01.02.2026;A;1,00\n")[0]["cents"] == 100

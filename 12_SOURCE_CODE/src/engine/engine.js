@@ -5,15 +5,19 @@
 
   const SYN = {
     date: ["buchungstag", "buchungsdatum", "datum", "date", "bookingdate", "transactiondate", "postingdate", "valutadatum", "wertstellung", "valuta"],
-    amount: ["betrag", "umsatz", "amount", "betrageur", "betrag€", "umsatzeur", "value"],
+    amount: ["betrag", "umsatz", "amount", "betrageur", "betrag€", "umsatzeur", "value", "amounteur", "amount€", "brutto", "gross"],
     debit: ["soll", "lastschrift", "debit", "ausgang", "paidout"],
     credit: ["haben", "gutschrift", "credit", "eingang", "paidin"],
-    text: ["buchungstext", "beguenstigterzahlungspflichtiger", "begünstigterzahlungspflichtiger", "namezahlungsbeteiligter", "auftraggeberempfänger",
-      "empfänger", "auftraggeber", "name", "text", "payee", "counterparty", "description", "beschreibung"],
+    sign: ["sollhaben", "sollhabenkennzeichen", "sollhabenkz", "sh", "debitcredit", "creditdebit", "drcr", "crdr"],
+    text: ["beguenstigterzahlungspflichtiger", "begünstigterzahlungspflichtiger", "namezahlungsbeteiligter", "auftraggeberempfänger",
+      "zahlungsempfängerin", "zahlungsempfänger", "empfänger", "auftraggeber", "name", "payee", "counterparty", "partnername",
+      "description", "beschreibung", "text", "buchungstext"],
+    payer: ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
     purpose: ["verwendungszweck", "purpose", "reference", "memo", "details", "referenz"],
     currency: ["währung", "waehrung", "currency"],
   };
-  const FIELDS = ["date", "amount", "debit", "credit", "text", "purpose", "currency"];
+  const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency"];
+  const SIGN_NEG = ["S", "SOLL", "D", "DR", "DEBIT", "-"], SIGN_POS = ["H", "HABEN", "C", "CR", "CREDIT", "+"];
   const REVERSAL = /STORNO|RÜCKBUCHUNG|RUECKBUCHUNG|RÜCKLASTSCHRIFT|RUECKLASTSCHRIFT|REVERSAL|CHARGEBACK/;
 
   function decode(bytes) {
@@ -236,6 +240,16 @@
       return true;
     });
 
+    /* unnamed S/H column right of the amount (older German cooperative bank exports) */
+    if (mapping.sign === undefined && mapping.amount !== undefined && headerRow >= 0 && !o.mapping) {
+      const ix = mapping.amount + 1;
+      let head = null, n = 0;
+      parseCSV(s, delimiter, (c) => { if (n++ === headerRow) { head = c; return false; } return true; });
+      if (head && ix < head.length && head[ix].trim() === "") {
+        const vals = data.map((r) => (r.cells[ix] || "").trim().toUpperCase()).filter((v) => v !== "");
+        if (vals.length && vals.every((v) => v === "S" || v === "H")) mapping.sign = ix;
+      }
+    }
     const get = (cells, f) => (mapping[f] === undefined || cells[mapping[f]] === undefined ? "" : cells[mapping[f]]);
     const dateVals = data.map((r) => get(r.cells, "date"));
     let dateOrder = o.dateOrder, dateAmbiguous = false;
@@ -264,15 +278,24 @@
       const rawDate = dateVals[i];
       const date = parseDate(rawDate, dateOrder);
       let cents = null;
-      if (useAmount) cents = parseAmount(get(cells, "amount"), decimal);
-      else {
+      if (useAmount) {
+        cents = parseAmount(get(cells, "amount"), decimal);
+        if (mapping.sign !== undefined && cents !== null) {
+          const m = get(cells, "sign").trim().toUpperCase();
+          if (SIGN_NEG.includes(m)) cents = cents === 0 ? 0 : -Math.abs(cents);
+          else if (SIGN_POS.includes(m)) cents = Math.abs(cents);
+          else cents = null;
+        }
+      } else {
         const d = get(cells, "debit").trim(), c = get(cells, "credit").trim();
         if ((d === "") !== (c === "")) {
           const v = parseAmount(d || c, decimal);
           if (v !== null) cents = d ? (v === 0 ? 0 : -Math.abs(v)) : Math.abs(v);
         }
       }
-      const rt = get(cells, "text"), rp = get(cells, "purpose");
+      /* incoming payments name the payer where the bank has separate columns */
+      const payer = cents > 0 ? get(cells, "payer") : "";
+      const rt = payer.trim() !== "" ? payer : get(cells, "text"), rp = get(cells, "purpose");
       let text = clean(rt), purpose = clean(rp), inj = 0;
       if (INJ.test(rt)) { inj = 1; text = "· " + text; }
       if (INJ.test(rp)) { inj = 1; purpose = "· " + purpose; }
@@ -325,7 +348,7 @@
       if (!errors) { if (cents > 0) totals.income += cents; else totals.expense -= cents; }
       const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine };
       if (date === null) row.rawDate = rawDate;
-      if (cents === null) row.rawAmount = useAmount ? get(cells, "amount") : get(cells, "debit") + " | " + get(cells, "credit");
+      if (cents === null) row.rawAmount = useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
       rows[i] = row;
       data[i] = null;
     }

@@ -7,8 +7,8 @@
 | Kategorie fehlt in Auswahl | Liste in Einstellungen | Kategorie unter letzte Listenzeile ergänzen |
 | Prüfung meldet Auffälligkeit | Spalte „Prüfung“ filtern | Hinweistext lesen und Zeile korrigieren |
 | Datenqualität zeigt Summe > 0 | Blatt „Datenqualität“ je Zeile | Zum genannten Blatt wechseln und filtern |
-| Bankimport: alle Zeilen Fehler | Datumsformat und Dezimaltrennzeichen | Format korrekt einstellen |
-| Bankimport: Betrag falsch | Dezimaltrennzeichen; Tausenderpunkte | Trennzeichen anpassen; Quelle prüfen |
+| Bankimport: alle Zeilen Fehler | Im Assistenten Datumsformat, Zahlenformat und Spaltenzuordnung prüfen | Format oder Spalten selbst wählen |
+| Bankimport: Betrag oder Vorzeichen falsch | Zahlenformat; Soll/Haben-Spalte in der Zuordnung | Zahlenformat wählen, Kennzeichen-Spalte zuordnen |
 | Keine Kategorie vorgeschlagen | Kommt das Stichwort im Text vor? | Regel ergänzen; keine ? * ~ im Stichwort |
 | Summen weichen vom Kontoauszug ab | Fehlerzeilen, Duplikate, Zeilen vor dem Anfangsdatum | Status filtern; Anfangsbestand/-datum prüfen |
 | Datei sehr groß/langsam | Importzeilen, Dateigröße | In Etappen importieren; Archivkopie je Jahr |

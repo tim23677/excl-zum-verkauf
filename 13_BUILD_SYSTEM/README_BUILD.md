@@ -1,13 +1,13 @@
-# Build-System
+# Build-System (V5)
 
-Voraussetzungen: Python 3.13, LibreOffice 24.2 (headless), ffmpeg, Schriftart Liberation Sans, Pakete aus `requirements.txt`.
+Voraussetzungen: Python 3.13, Node 22, LibreOffice 24.2 (headless), ffmpeg, pdftoppm, Chromium für Playwright, Schriftart Liberation Sans, Pakete aus `requirements.txt`.
 
-Reihenfolge (Pfade relativ zu `12_COMPLETE_SOURCE_CODE/src`):
-1. `python3 -I generator/release_build.py OUT_XLSX --industries`
-2. `python3 -I generator/tests_run.py --out test_results.json` (mit `--load` zusätzlich Lasttests)
-3. `BCP_XLSX=OUT_XLSX python3 -m pytest tests/test_release.py`
-4. `assets/branding.py`, `assets/shots.py`, `assets/manuals.py`, `assets/videos.py`
-5. `python3 -I assets/docs_gen.py IMG_DIR OUT_DIR facts.json OUT_XLSX`
-6. `python3 -I assets/package.py V4_ROOT`
+```
+python3 13_BUILD_SYSTEM/build.py
+```
 
-Support-Kontakt und Anbieterdaten stehen als Platzhalter in `assets/manuals.py` und `assets/docs_gen.py`; nach dem Eintragen Schritte 4 bis 6 wiederholen.
+Schritte: deps, workbooks, verify, tests, security, assets, docs, package, publish. Ein fehlgeschlagener Schritt bricht ab.
+Optionen: `--skip-regression` (ohne die langen Rechentests, etwa 20 Minuten), `--skip-media` (Bilder und Videos wiederverwenden), `--from SCHRITT`, `--only SCHRITT`.
+Zwischenergebnisse liegen in `./build` (nicht in Git).
+
+Support-Kontakt und Anbieterdaten stehen als Platzhalter in `12_SOURCE_CODE/src/assets/manuals.py` und `docs_gen.py`; nach dem Eintragen `--from assets` ausführen.

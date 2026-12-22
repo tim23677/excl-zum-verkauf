@@ -18,7 +18,7 @@ Nein. Es gibt keine Netzwerkverbindungen und keine externen Verknüpfungen.
 
 **5. Werden Daten an Server gesendet?**
 
-Nein. Alle Daten bleiben in Ihrer Datei.
+Nein. Die Daten bleiben in Ihrer Datei; der Import-Assistent blockiert Netzwerkverbindungen per Sicherheitsregel.
 
 **6. Welche Datei soll ich öffnen: blank oder demo?**
 
@@ -66,15 +66,15 @@ Das Datum, bis zu dem offene Posten, Liquidität und „Ist bis Stichtag“-Wert
 
 **17. Wie funktioniert der Bankimport?**
 
-CSV Ihrer Bank selbst herunterladen, Datum, Betrag, Buchungstext und Verwendungszweck in die gelben Felder kopieren, Status prüfen, dann als Werte in Einnahmen/Ausgaben einfügen. Nichts wird automatisch gebucht.
+Import-Assistent (HTML-Datei) öffnen, CSV wählen, prüfen und in das Blatt Bankdaten einfügen. Für kleine Dateien geht auch der Schnellimport im Blatt Bankimport. Nichts wird automatisch gebucht.
 
 **18. Welche Datumsformate kann der Bankimport lesen?**
 
-Einstellbar sind TT.MM.JJJJ, JJJJ-MM-TT und MM/TT/JJJJ.
+Der Import-Assistent erkennt TT.MM.JJJJ, JJJJ-MM-TT, JJJJMMTT und MM/TT/JJJJ. Ist Tag oder Monat nicht erkennbar, wählen Sie selbst.
 
 **19. Welches Dezimaltrennzeichen wird unterstützt?**
 
-Komma oder Punkt, einstellbar im Blatt Bankimport.
+Komma oder Punkt. Der Assistent erkennt es; im Schnellimport stellen Sie es im Blatt Bankimport ein.
 
 **20. Warum steht in einer Zeile „Fehler“?**
 
@@ -90,7 +90,7 @@ Die Eingabespalten sind als Text formatiert und solche Inhalte werden im Status 
 
 **23. Wie viele Zeilen kann ich importieren?**
 
-Empfohlen sind höchstens 25.000 Zeilen je Import (Messung mit LibreOffice). Verhalten in Excel: nicht getestet. Im Zweifel in Etappen importieren.
+Mit dem Import-Assistenten wurden bis 500.000 Zeilen mit LibreOffice geprüft; empfohlen sind bis 100.000 je Arbeitsmappe. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Excel: nicht getestet.
 
 **24. Verbindet sich die Datei mit meiner Bank?**
 

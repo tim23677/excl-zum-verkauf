@@ -1,0 +1,15 @@
+{
+ "bandit": {
+  "exit": 0
+ },
+ "ruff": {
+  "exit": 1
+ },
+ "pip_audit": {
+  "exit": 1
+ },
+ "detect_secrets": {
+  "exit": 0,
+  "findings": {}
+ }
+}

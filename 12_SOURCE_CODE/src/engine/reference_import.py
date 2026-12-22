@@ -27,17 +27,25 @@ SYNONYMS = {  # dict order is the field assignment order
              "transactiondate", "postingdate", "valutadatum", "wertstellung",
              "valuta"],
     "amount": ["betrag", "umsatz", "amount", "betrageur", "betrag€",
-               "umsatzeur", "value"],
+               "umsatzeur", "value", "amounteur", "amount€", "brutto", "gross"],
     "debit": ["soll", "lastschrift", "debit", "ausgang", "paidout"],
     "credit": ["haben", "gutschrift", "credit", "eingang", "paidin"],
-    "text": ["buchungstext", "beguenstigterzahlungspflichtiger",
+    "sign": ["sollhaben", "sollhabenkennzeichen", "sollhabenkz", "sh",
+             "debitcredit", "creditdebit", "drcr", "crdr"],
+    "text": ["beguenstigterzahlungspflichtiger",
              "begünstigterzahlungspflichtiger", "namezahlungsbeteiligter",
-             "auftraggeberempfänger", "empfänger", "auftraggeber", "name",
-             "text", "payee", "counterparty", "description", "beschreibung"],
+             "auftraggeberempfänger", "zahlungsempfängerin",
+             "zahlungsempfänger", "empfänger", "auftraggeber", "name", "payee",
+             "counterparty", "partnername", "description", "beschreibung",
+             "text", "buchungstext"],
+    "payer": ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
     "purpose": ["verwendungszweck", "purpose", "reference", "memo", "details",
                 "referenz"],
     "currency": ["währung", "waehrung", "currency"],
 }
+
+SIGN_NEGATIVE = {"S", "SOLL", "D", "DR", "DEBIT", "-"}
+SIGN_POSITIVE = {"H", "HABEN", "C", "CR", "CREDIT", "+"}
 
 REVERSAL_WORDS = ["STORNO", "RÜCKBUCHUNG", "RUECKBUCHUNG", "RÜCKLASTSCHRIFT",
                   "RUECKLASTSCHRIFT", "REVERSAL", "CHARGEBACK"]
@@ -323,7 +331,15 @@ def detect_decimal(cells):
 def row_amount(record, mapping, decimal):
     """Return signed cents or None."""
     if "amount" in mapping:
-        return parse_amount(get_cell(record, mapping, "amount"), decimal)
+        cents = parse_amount(get_cell(record, mapping, "amount"), decimal)
+        if "sign" not in mapping or cents is None:
+            return cents
+        marker = trim(get_cell(record, mapping, "sign")).upper()
+        if marker in SIGN_NEGATIVE:
+            return -abs(cents)
+        if marker in SIGN_POSITIVE:
+            return abs(cents)
+        return None
     debit = get_cell(record, mapping, "debit")
     credit = get_cell(record, mapping, "credit")
     has_debit, has_credit = trim(debit) != "", trim(credit) != ""
@@ -392,6 +408,17 @@ def run(data: bytes, options: dict | None = None) -> dict:
     data_rows = [(index + 1, record) for index, record in enumerate(records)
                  if index > header_row and not is_empty(record)]
 
+    if ("sign" not in mapping and "amount" in mapping and header_row >= 0
+            and options.get("mapping") is None):
+        index = mapping["amount"] + 1
+        head = records[header_row]
+        if index < len(head) and trim(head[index]) == "":
+            values = [trim(r[index]).upper() for _, r in data_rows
+                      if index < len(r)]
+            values = [v for v in values if v]
+            if values and all(v in ("S", "H") for v in values):
+                mapping["sign"] = index
+
     date_order = options.get("dateOrder")
     date_ambiguous = False
     if date_order not in ("DMY", "MDY", "YMD"):
@@ -413,7 +440,11 @@ def run(data: bytes, options: dict | None = None) -> dict:
     for line, record in data_rows:
         date = parse_date(get_cell(record, mapping, "date"), date_order)
         cents = row_amount(record, mapping, decimal)
-        description, inj_text = clean_text(get_cell(record, mapping, "text"))
+        raw_text = get_cell(record, mapping, "text")
+        payer = get_cell(record, mapping, "payer")
+        if cents is not None and cents > 0 and trim(payer) != "":
+            raw_text = payer
+        description, inj_text = clean_text(raw_text)
         purpose, inj_purpose = clean_text(get_cell(record, mapping, "purpose"))
         inj = inj_text | inj_purpose
         currency = trim(get_cell(record, mapping, "currency"))
@@ -485,7 +516,9 @@ def run(data: bytes, options: dict | None = None) -> dict:
         if date is None:
             row["rawDate"] = get_cell(record, mapping, "date")
         if cents is None:
-            row["rawAmount"] = (get_cell(record, mapping, "amount") if "amount" in mapping
+            row["rawAmount"] = (get_cell(record, mapping, "amount")
+                                + (" | " + get_cell(record, mapping, "sign") if "sign" in mapping else "")
+                                if "amount" in mapping
                                 else get_cell(record, mapping, "debit") + " | " + get_cell(record, mapping, "credit"))
         rows.append(row)
 
