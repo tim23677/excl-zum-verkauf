@@ -1,0 +1,40 @@
+{
+ "version": "5.0.0",
+ "built_utc": "2026-12-22T12:40:55+00:00",
+ "artifacts": [
+  {
+   "file": "OPTIVANCE_BASIC_V5.zip",
+   "bytes": 1521338,
+   "sha256": "34383a8e41782715ecf80c21527071325a9a78996e0249b996a198e63508fb65",
+   "in_git": true
+  },
+  {
+   "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip",
+   "bytes": 150317799,
+   "sha256": "8f18ec5021b8b613980c856781eca9e813996fe967a4738f90561e06b3a74304",
+   "in_git": true,
+   "parts": [
+    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part01",
+    "OPTIVANCE_BUSINESS_CONTROL_PRO_V5_PLATINUM_COMMERCIAL_MASTER.zip.part02"
+   ]
+  },
+  {
+   "file": "OPTIVANCE_LITE_V5.zip",
+   "bytes": 317881,
+   "sha256": "c21643629774cdd1748c99d6f9b87e412d46cbf8eb5f3d6f5d8ff005c766aaf6",
+   "in_git": true
+  },
+  {
+   "file": "OPTIVANCE_PROFESSIONAL_V5.zip",
+   "bytes": 3062429,
+   "sha256": "b35dae072b7847081b8b49028d7382bece6c81c836b885feb32305d69d6a5c83",
+   "in_git": true
+  },
+  {
+   "file": "OPTIVANCE_ULTIMATE_V5.zip",
+   "bytes": 4321481,
+   "sha256": "6da6927a49d3c7dd36ab48280547197c58fe76fa3f1d07bda3cd40a366704f16",
+   "in_git": true
+  }
+ ]
+}
