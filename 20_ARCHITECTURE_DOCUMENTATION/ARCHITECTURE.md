@@ -1,45 +1,53 @@
-# Architekturentscheidung V5
+# Architektur V6
 
-## Verglichene Wege
-Bewertung aus Überlegung; **gemessen** wurden nur V4 (Formelweg) und die gewählte Lösung.
+## Ablauf beim Kunden
 
-| Weg | Tempo bei großen Daten | Ohne Zusatzinstallation | Plattformen | Hier testbar | Entscheidung |
-|---|---|---|---|---|---|
-| A: XLSX mit optimierten Formeln | begrenzt, Formeln je Zeile bleiben | ja | alle | ja | nur als Schnellimport behalten |
-| B: Wertetabelle und zentrale Auswertung | gut, Formelzahl konstant | ja | alle | ja | **gewählt** |
-| C: Power Query | gut | ja, aber nicht in jeder Excel-Variante gleich | eingeschränkt | nein | verworfen |
-| D: Lokales Werkzeug (Python, Polars, DuckDB) | sehr gut | nein | je Paket | ja | verworfen |
-| E: Power Pivot | sehr gut | nur bestimmte Windows-Versionen | stark eingeschränkt | nein | verworfen |
-
-## Gewählte Lösung
 ```
-CSV -> Import-Assistent (eine HTML-Datei, läuft offline im Browser)
-         Erkennung, Prüfung, Dubletten, Regeln, Fehlerprotokoll
-    -> Kopieren (Werte)
-    -> Blatt "Bankdaten" (keine Formeln je Zeile)
-    -> "Bankauswertung" (SUMIFS), "Unternehmensgesundheit"
+Kontoauszug (CSV, CAMT.053, MT940, OFX)      vorhandene Arbeitsmappe (.xlsx, nur gelesen)
+                 \                              /
+                  Import-Assistent (eine HTML-Datei, offline, Web Worker)
+                  prüfen -> zuordnen -> Vorschau -> Bestätigung
+                                   |
+                  neue Arbeitsmappe (Kopie) + Kontrollsummen
+                                   |
+   Zahlungen · Einnahmen · Ausgaben · Geldbewegungen   <- hier entsteht das Ergebnis
+   Bankdaten (Nachweis mit Importnummer)               <- zählt nie im Ergebnis
+                                   |
+                  Bankauswertung: Differenz Bank gegen Buchungen = 0,00
 ```
-- Die Regeln des Imports stehen in `IMPORT_ENGINE_SPEC.md`.
-- `engine.js` wird ausgeliefert, `reference_import.py` dient nur als Testorakel.
-- Die HTML-Datei hat eine strenge Content-Security-Policy (`connect-src 'none'`, Skript-Hashes).
 
-## Nachteile der Lösung
-- Ein Zwischenschritt: kopieren und einfügen. Er ist in den Messwerten **nicht** enthalten und in Excel **nicht getestet**.
-- Speichern großer Mappen bleibt langsam (100.000 Zeilen: 32,6 s in LibreOffice).
-- Zwei Importwege (Assistent und Schnellimport) müssen erklärt werden.
+Die Trennung ist die Antwort auf das Doppelzählen: Ergebnis und Kasse lesen nur die Buchungstabellen. „Bankdaten“ ist Nachweis. Beide Seiten tragen dieselbe Importnummer (`IMP-…`), deshalb lässt sich die Differenz mit einer Formel prüfen.
 
-## Abnahmekriterien und Ergebnis (LibreOffice, Median)
-| Kriterium | Ziel | Gemessen | Erfüllt |
-|---|---|---|---|
-| Bis Ergebnis 1.000 | ≤ 0,5 s | 0,12 s | ja |
-| 10.000 | ≤ 3 s | 0,35 s | ja |
-| 25.000 | ≤ 8 s | 0,67 s | ja |
-| 50.000 | ≤ 15 s | 1,04 s | ja |
-| 100.000 | ≤ 30 s | 1,82 s | ja |
-| 250.000 | ≤ 90 s | 4,14 s (1 Lauf) | ja |
-| 500.000 Stresstest | ohne Abbruch | 9,03 s (1 Lauf) | ja |
-| ≥ 90 % schneller | alle Größen | 10.000: 96 %, 25.000: 99 %, 1.000: 67 % | teilweise |
-| ≥ 60 % weniger Spitzen-RAM | alle Größen | 25.000: 94 %, 10.000: 77 %, 1.000: 25 % | teilweise |
-| Dashboard < 1 s | | nicht einzeln gemessen; Zelländerung bis 100.000 Zeilen < 1 s | offen |
+## Module
 
-Die RAM-Werte summieren RSS aller Prozesse und zählen geteilte Seiten teils doppelt. Details: `18_PERFORMANCE_BENCHMARKS`.
+| Ort | Aufgabe |
+|---|---|
+| `src/generator/` | erzeugt die Arbeitsmappen. `config.py` ist die einzige Stelle für Version und Marke; `core`, `v4*`, `pro`, `ultimate`, `v5`, `v6` bauen Blattgruppen |
+| `src/generator/schema.py` | beschreibt Blätter, Tabellen und Spalten als JSON. Der Assistent bekommt seine Kenntnis der Mappe ausschließlich daraus |
+| `src/engine/parse.js`, `formats.js`, `engine.js` | Lesen, Prüfen, Dubletten. Regeln in `IMPORT_ENGINE_SPEC.md` |
+| `src/engine/match.js` | Zuordnung und Hinweise nach festen Regeln, jeweils mit Grund |
+| `src/engine/xlsx.js` | eigener Leser und Schreiber für .xlsx mit Grenzen gegen ZIP-Bomben, unsichere Pfade, DOCTYPE und Makros |
+| `src/engine/session.js` | Zustand, Rückgängig, Vorschau, Übernahme mit Kontrolllesen |
+| `src/engine/migrate.js` | Umzug V5 nach V6 und zwischen Editionen, Sicherungsprüfung |
+| `src/engine/export.js`, `worker.js`, `ui.js`, `i18n.js`, `app.html`, `style.css` | Ausgabe, Hintergrundverarbeitung, Oberfläche, Texte |
+| `src/features.json`, `seller_config.json`, `product.py` | Funktionsmatrix, Preise, Anbieterdaten für alle Dokumente |
+| `src/assets/` | Handbücher, Texte, Bilder, Videos, Pakete |
+| `src/tests/` | Tests, unabhängige Python-Referenz des Imports (`reference_import.py`) |
+| `13_BUILD_SYSTEM/build.py` | 14 Schritte, siehe `README_BUILD.md` |
+
+## Entscheidungen
+
+| Entscheidung | Grund | Preis |
+|---|---|---|
+| Mappe im Browser ergänzen statt Makro oder Zusatzprogramm | keine Installation, keine Makrowarnung, Daten bleiben lokal | das Ergebnis ist eine neue Datei; Excel und LibreOffice müssen sie einmal berechnen |
+| Kein Fremdcode im Assistenten | nichts zu aktualisieren, nichts nachzuladen, CSP mit Skript-Hashes möglich | eigener ZIP- und XML-Code, dafür gezielt mit defekten und bösartigen Dateien getestet |
+| Beträge als ganze Cent, sonst BigInt | keine Rundungsreste | Umrechnung an den Rändern |
+| Unklares wird gefragt oder ausgeschlossen, nie geraten | falsche Finanzdaten sind schlimmer als eine Rückfrage | ein Klick mehr bei mehrdeutigem Datum oder „$“ |
+| Mögliche Dubletten blockieren die Übernahme | zwei gleiche Beträge am selben Tag können echt sein | der Nutzer entscheidet |
+| QIF nicht unterstützt | Datum und Zahlenformat sind im Format nicht festgelegt | wenige ältere Programme |
+| Kein separates High-Performance-Programm | siehe `23_HIGH_PERFORMANCE_EDITION` | Obergrenze ist das Excel-Blatt |
+| Power Query, Power Pivot | nicht in jeder Excel-Variante gleich, hier nicht prüfbar | – |
+
+## Schemaversion
+
+`schema.py` trägt die Version 6. Der Assistent liest die Produktversion vom Startblatt und lehnt ältere Mappen beim Import ab, statt Spalten zu raten; der Umzug ordnet Tabellen und Spalten über Namen zu und meldet alles ohne Gegenstück. Eine künftige Version erhöht `SCHEMA_VERSION`; die V5-Mappen unter `src/tests/fixtures` sichern den Umzug dauerhaft ab.

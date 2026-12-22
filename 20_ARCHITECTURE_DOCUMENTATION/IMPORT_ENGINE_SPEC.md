@@ -1,7 +1,7 @@
 # Import engine specification (V6)
 
 Two independent implementations: `src/engine/parse.js` + `formats.js` + `engine.js` (shipped) and
-`src/engine/reference_import.py` (test oracle only). Same bytes and options give the same JSON.
+`src/tests/reference_import.py` (test oracle only). Same bytes and options give the same JSON.
 Principle: nothing is guessed silently. Whatever cannot be read with certainty becomes an error row (quarantine) with its original line.
 
 ## 1 Options (all optional)

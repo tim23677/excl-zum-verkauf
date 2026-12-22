@@ -1,16 +1,27 @@
-# Offene Punkte
+# Offene Punkte und bekannte Einschränkungen (V6)
 
-1. **Microsoft Excel nicht getestet.** Alle Ergebnisse stammen aus LibreOffice. Testpaket: 17_EXCEL_COMPATIBILITY_TESTS. Auch das Einfügen mit Strg+V aus dem Import-Assistenten in Excel ist ungetestet.
-2. **Import-Assistent nur in Chromium (headless) getestet**, nicht in Edge, Firefox oder Safari von Hand.
-3. **Rechtstexte sind Entwürfe**; Anbieterdaten, Support-Kontakt, Widerruf und Datenschutz fehlen bewusst.
-4. **Speichern großer Mappen dauert** (LibreOffice: ca. 33 s bei 100.000 Zeilen).
-5. **Kein Nutzertest** mit echten Kunden oder echten Bankexporten verschiedener Banken; alle Testdaten sind synthetisch.
-6. **Videos ohne Ton**, Untertitel als SRT (DE/EN).
-7. **Preise und Business-Team-Lizenz:** Vorschläge, Entscheidung beim Verkäufer.
-8. **Marktrecherche:** Suchauszüge, nicht auf den Produktseiten verifiziert.
-9. **Marken-/Namensrecherche** nicht durchgeführt.
-10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
-11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
-12. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.
-"
-      "13. **Nicht umgesetzt:** abweichende Geschäftsjahre, Buchungen in Fremdwährung, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
+## Vor dem Verkauf nötig (nur durch den Anbieter)
+
+1. **Microsoft Excel ist nicht getestet.** Das gilt auch für die vom Assistenten geschriebenen Mappen. Testpaket: `17_EXCEL_COMPATIBILITY_TESTS`.
+2. **Anbieterdaten fehlen:** `12_SOURCE_CODE/src/seller_config.json`.
+3. **Rechtstexte sind Entwürfe**, einschließlich Widerruf und Team-Lizenz. Deshalb liegt den Kundenpaketen noch keine Lizenzdatei bei.
+4. **Preise** sind Vorschläge. Die Marktpreise stammen aus Suchauszügen und wurden nicht auf den Seiten geprüft.
+5. **Marken- und Namensrecherche** fehlt.
+6. **Repository ist öffentlich** und enthält die verkauften Pakete.
+
+## Einschränkungen des Produkts
+
+7. Assistent automatisch nur mit Chromium geprüft, nicht mit Edge, Firefox und Safari.
+8. Keine Tests mit echten Kontoauszügen und keine Tests mit echten Nutzern. Alle Daten sind erfunden; Banken weichen von Normen ab.
+9. Nach der Übernahme muss Excel oder LibreOffice die Mappe einmal berechnen. Vorschauprogramme zeigen bis dahin leere Ergebnisse.
+10. Wurde eine Mappe in einem anderen Programm gespeichert, können Formeln umgeschrieben sein. Der Assistent bricht dann mit einer Meldung ab.
+11. Umzug aus V4 und älter wird nicht unterstützt. Von Basic nach Professional wird das einfache Budget nicht übertragen; das Protokoll nennt es.
+12. QIF wird nicht gelesen. Sammelbuchungen in CAMT werden einzeln gelesen, wenn die Bank Einzelbeträge liefert, sonst als eine Summe.
+13. Buchungen in Fremdwährung gibt es nicht; umgerechnet wird beim Import mit eingetragenem Kurs.
+14. Große Mappen brauchen beim Speichern spürbar Zeit, siehe `18_PERFORMANCE_BENCHMARKS`.
+15. Videos haben keinen Ton. Sprecherskripte liegen bei.
+16. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
+
+# Open items and known limitations (V6, summary)
+
+Not tested in Microsoft Excel. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium only; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from V4, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.

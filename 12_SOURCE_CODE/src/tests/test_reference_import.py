@@ -708,7 +708,7 @@ def test_ofx():
 def test_command_line(tmp_path):
     path = tmp_path / "bank.csv"
     path.write_text(HEAD + "02.01.2024;1,00;Müller;b\n", "utf-8")
-    done = subprocess.run([sys.executable, str(ENGINE_DIR / "reference_import.py"),
+    done = subprocess.run([sys.executable, str(Path(__file__).with_name("reference_import.py")),
                            str(path), '{"baseCurrency": "CHF"}'],
                           capture_output=True, check=True)
     assert json.loads(done.stdout)["rows"][0]["cur"] == "CHF"
