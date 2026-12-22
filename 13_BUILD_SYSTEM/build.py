@@ -98,8 +98,8 @@ def verify():
 
 def tests(regression):
     t = os.path.join(SRC, "tests")
-    run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_reference_import.py", "test_engine_differential.py",
-         "test_v6_regressions.py", "test_v5_workbook.py", "test_assistant_browser.py"], cwd=t, log=qa("pytest_v5.txt"))
+    # every test file except the release file checks, which need the built workbooks and run next
+    run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", ".", "--ignore=test_release.py"], cwd=t, log=qa("pytest_v5.txt"))
     run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_release.py"], cwd=t, env={"BCP_XLSX": XLSX}, log=qa("pytest_release.txt"))
     if regression:
         run([PY, os.path.join(BSRC, "generator", "tests_run.py"), "--out", qa("test_results_v6.json")], cwd=BSRC, log=qa("regression_scenarios.log"))
