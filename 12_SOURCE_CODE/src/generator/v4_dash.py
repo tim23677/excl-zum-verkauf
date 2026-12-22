@@ -107,8 +107,8 @@ def build(b):
         head(b, ws, "Dashboard", "Dashboard", "Kennzahlen mit Zeitraum, Fixkosten, Budget und Ziele. Werte sind Formeln – Eingaben auf den Datenblättern.",
              "KPIs with period, fixed costs, budget and goals. Values are formulas – enter data on the ledger sheets.", ["start", "inc", "exp", "fix", "bbud", "sgoal", "ana"])
         cards = [
-            (S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", "#,##0", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "rev_fy", True), c_rev_ytd,
-            (S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", "#,##0", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "exp_fy", True), c_exp_ytd,
+            (S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", "#,##0", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "rev_fy", True), c_rev_ytd,
+            (S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", "#,##0", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "exp_fy", True), c_exp_ytd,
             (S("ÜBERSCHUSS – GESAMTES JAHR", "SURPLUS – FULL YEAR"), f"={revenue(b, *FY)}-{expenses(b, *FY)}", "#,##0", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_fy", True), c_sur_ytd,
             (S("UMSATZ – VORJAHR (GANZ)", "REVENUE – PRIOR YEAR (FULL)"), f"={revenue(b, 'BC_PYStart', 'BC_PYEnd')}", "#,##0", S("netto · volles Vorjahr", "net · full prior year"), "rev_py", True), c_cash,
             c_mar,

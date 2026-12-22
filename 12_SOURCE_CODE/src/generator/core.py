@@ -457,9 +457,9 @@ def build_dashboard(b):
     FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
     S = lambda de, en: b.L(de, en)
     cards = [
-        (5, 0, S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "rev_fy"),
+        (5, 0, S("UMSATZ – GESAMTES JAHR", "REVENUE – FULL YEAR"), f"={revenue(b, *FY)}", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "rev_fy"),
         (5, 3, S("UMSATZ – IST BIS STICHTAG", "REVENUE – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "rev_ytd"),
-        (5, 6, S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", S("netto · 01.01.–31.12.", "net · Jan 1 – Dec 31"), "exp_fy"),
+        (5, 6, S("AUSGABEN – GESAMTES JAHR", "EXPENSES – FULL YEAR"), f"={expenses(b, *FY)}", S("netto · ganzes Geschäftsjahr", "net · full fiscal year"), "exp_fy"),
         (5, 9, S("AUSGABEN – IST BIS STICHTAG", "EXPENSES – ACTUAL TO AS-OF"), f"={expenses(b, *YTD)}", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "exp_ytd"),
         (10, 0, S("ÜBERSCHUSS – GESAMTES JAHR", "SURPLUS – FULL YEAR"), f"={revenue(b, *FY)}-{expenses(b, *FY)}", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_fy"),
         (10, 3, S("ÜBERSCHUSS – IST BIS STICHTAG", "SURPLUS – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}-{expenses(b, *YTD)}", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_ytd"),
@@ -550,6 +550,11 @@ def build_dq(b):
         rate = b.TT["tblRate"]
         rows.append((b.L("Steuersätze über der Grenze der Steuerübersicht (12)", "Tax rates beyond the limit of the tax overview (12)"),
                      f"=MAX(0,ROWS({rate.c('rate')})-{NRATE})", b.L("Steuerübersicht zeigt max. 12 Sätze; Rest in „nicht zugeordnet“", "Tax overview shows max. 12 rates; the rest goes to “unassigned”"), True))
+    m = f"{b.sref('set')}!$B$12"
+    rows.append((b.L("Beginn des Geschäftsjahres ungültig (keine ganze Zahl 1–12)", "Invalid first month of the fiscal year (not a whole number 1–12)"),
+                 f"=IF(AND(ISNUMBER({m}),N({m})>=1,N({m})<=12),IF(N({m})=INT(N({m})),0,1),1)",
+                 b.L("Monat in den Einstellungen korrigieren – bis dahin gilt Januar bzw. der abgerundete Wert", "Correct the month in Settings – until then January or the rounded-down value applies"), True))
+    b.out["dq_fymonth"] = (ws.get_name(), f"B{5 + len(rows)}")
     r0 = 5
     for i, (label, f, todo, cnt) in enumerate(rows):
         r = r0 + i

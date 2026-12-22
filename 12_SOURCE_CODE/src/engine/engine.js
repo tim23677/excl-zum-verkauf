@@ -340,6 +340,19 @@
     const fx = o.fxRates || {}, account = String(o.account || "");
     const open = new Map(); // text|cents -> stack of unpaired row indices
     const fees = []; // [index of the main row, extra fee row]
+    /* registered keys without their account prefix, so that a label added or dropped later cannot hide a re-import */
+    const restOf = (k) => k.slice(k.indexOf("|") + 1), knownRest = new Map();
+    for (const k of known) {
+      const rest = restOf(k);
+      if (!knownRest.has(rest)) knownRest.set(rest, new Set());
+      knownRest.get(rest).add(k.slice(0, k.indexOf("|")));
+    }
+    const lookup = (own, k) => {
+      if (known.has(k)) return "known";
+      const owners = knownRest.get(restOf(k));
+      if (!owners) return "";
+      return own === "" || owners.has("") ? "known" : "other";
+    };
     const totals = { read: data.length, ok: 0, review: 0, error: 0, dup: 0, income: 0, expense: 0, checkedIncome: 0, checkedExpense: 0 };
 
     for (let i = 0; i < data.length; i++) {
@@ -407,7 +420,7 @@
       if (NOT_BOOKED.test(get(cells, "status"))) codes.push("not_booked");
       if (cells.some((c) => BALANCE.test(c.trim()))) codes.push("balance_line");
 
-      let dup = 0, pairLine = null, cat = "", rate = null, net = null, key = "";
+      let dup = 0, pairLine = null, cat = "", rate = null, net = null, key = "", own = "", seenElsewhere = false;
       const valid = date !== null && cents !== null;
       const upText = text.toUpperCase();
       const hay = upText + " " + purpose.toUpperCase();
@@ -421,8 +434,11 @@
       let knownDup = 0, approvedDup = false;
       if (valid) {
         const id = get(cells, "txid").trim(), txid = NO_ID.test(id) ? "" : id;
-        key = (account || get(cells, "own").trim()) + "|" + (txid ? "id|" + txid + "|" + date + "|" + cents : date + "|" + cents + "|" + hay);
-        if (known.has(key)) knownDup = 1;
+        own = (account || get(cells, "own").trim()).replace(/\|/g, "/");
+        key = own + "|" + (txid ? "id|" + txid + "|" + date + "|" + cents : date + "|" + cents + "|" + hay);
+        const hit = lookup(own, key);
+        if (hit === "known") knownDup = 1;
+        seenElsewhere = hit === "other";
         if (knownDup || seen.has(key)) dup = 1;
         seen.add(key);
         if (dup && approved.has(ln)) { dup = 0; knownDup = 0; approvedDup = true; }
@@ -444,8 +460,12 @@
       }
       if (dup) codes.push(knownDup ? "dup_known" : "dup");
       if (approvedDup) codes.push("dup_approved");
+      if (seenElsewhere && !dup && !approvedDup) codes.push("dup_other_account");
       const feeRaw = get(cells, "fee").trim(), fee = feeRaw === "" ? null : parseAmount(feeRaw, decimal);
-      const splitFee = !!o.feeRows && !errors && !!fee;
+      /* the fee is in the currency of the file even if the amount was corrected by hand in the base currency */
+      const feeCur = found && !conflict && !curMatches(found, baseCur) ? found : "";
+      const feeRate = feeCur && Object.prototype.hasOwnProperty.call(fx, feeCur) ? Number(fx[feeCur]) : NaN;
+      const splitFee = !!o.feeRows && !errors && !!fee && (!feeCur || (Number.isFinite(feeRate) && feeRate > 0 && feeRate <= 100000));
       if (feeRaw !== "" && fee !== 0) codes.push(splitFee ? "fee_split" : "fee");
       if (reversal) codes.push("reversal");
       if (origCur) codes.push("converted");
@@ -466,17 +486,23 @@
       if (cents === null) row.rawAmount = fix.amount !== undefined ? String(fix.amount) : useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
       rows[i] = row;
       if (splitFee) {
-        /* the fee keeps the sign of the file; it is only correct if the amount column is the gross amount */
-        const fc = fxRate === null ? fee : convert(fee, fxRate), fcat = String(o.feeCategory || "");
-        const fcodes = (dup ? [knownDup ? "dup_known" : "dup"] : []).concat(["fee_row"], fcat ? [] : ["no_rule"]);
+        /* only correct if the amount column is the gross amount; many providers list fees as positive costs (feeSign "cost") */
+        const signed = o.feeSign === "cost" ? -Math.abs(fee) : fee;
+        const fc = feeCur ? convert(signed, feeRate) : signed, fcat = String(o.feeCategory || ""), fkey = key + "|fee";
+        /* the fee row has its own duplicate state: it may be new although its booking was imported before */
+        let fknown = lookup(own, fkey) === "known" ? 1 : 0, fdup = fknown || seen.has(fkey) ? 1 : 0, fapproved = false;
+        seen.add(fkey);
+        if (fdup && approved.has(ln)) { fdup = 0; fknown = 0; fapproved = true; }
+        const fcodes = (fdup ? [fknown ? "dup_known" : "dup"] : []).concat(fapproved ? ["dup_approved"] : [], ["fee_row"],
+          fcat ? [] : ["no_rule"], fc > 0 ? ["fee_positive"] : []);
         const extra = { line: ln, date, cents: fc, text: (o.feeLabel || "Fee") + ": " + text, purpose, cat: fcat, rate: null, net: null,
-          status: fcodes.length > 1 ? "review" : "ok", dup, inj, codes: fcodes, pairLine: null, key: key + "|fee",
-          origCur, origCents: origCur ? fee : null, fxRate, account: row.account };
+          status: fcodes.length > 1 ? "review" : "ok", dup: fdup, inj, codes: fcodes, pairLine: null, key: fkey,
+          origCur: feeCur, origCents: feeCur ? signed : null, fxRate: feeCur ? feeRate : null, account: row.account };
         fees.push([i, extra]);
         totals[extra.status]++;
-        totals.dup += dup;
-        if (fc > 0) { totals.income += fc; if (!dup) totals.checkedIncome += fc; }
-        else { totals.expense -= fc; if (!dup) totals.checkedExpense -= fc; }
+        totals.dup += fdup;
+        if (fc > 0) { totals.income += fc; if (!fdup) totals.checkedIncome += fc; }
+        else { totals.expense -= fc; if (!fdup) totals.checkedExpense -= fc; }
       }
       data[i] = null;
       if (o.onProgress && (i & 4095) === 4095) o.onProgress(i + 1, data.length);

@@ -13,7 +13,8 @@
         quote: "Anführungszeichen fehlerhaft", broken_quote: "Zeile defekt (Anführungszeichen)", columns: "Spaltenzahl passt nicht", dup_known: "bereits früher importiert",
         dup_approved: "Dublette manuell freigegeben", converted: "Fremdwährung umgerechnet", corrected: "manuell korrigiert",
         not_booked: "nicht gebucht (vorgemerkt/abgelehnt)", balance_line: "Saldozeile, keine Buchung", fee: "Gebühr nicht mitgebucht – separat erfassen",
-        fee_split: "Gebühr als eigene Zeile gebucht", fee_row: "Gebührenzeile" },
+        fee_split: "Gebühr als eigene Zeile gebucht", fee_row: "Gebührenzeile", fee_positive: "positive Gebühr – Vorzeichen prüfen",
+        dup_other_account: "gleiche Buchung unter anderem Konto bekannt" },
       changes: "Änderungen", changeHead: ["Zeitpunkt", "Datei", "Zeile", "Aktion", "Vorher", "Nachher"],
     },
     en: {
@@ -25,7 +26,8 @@
         quote: "malformed quotes", broken_quote: "broken line (quotes)", columns: "column count mismatch", dup_known: "imported before",
         dup_approved: "duplicate approved manually", converted: "foreign currency converted", corrected: "corrected manually",
         not_booked: "not booked (pending/declined)", balance_line: "balance line, not a transaction", fee: "fee not booked – record it separately",
-        fee_split: "fee booked as a separate row", fee_row: "fee row" },
+        fee_split: "fee booked as a separate row", fee_row: "fee row", fee_positive: "positive fee – check the sign",
+        dup_other_account: "same booking known under another account" },
       changes: "Changes", changeHead: ["Time", "File", "Line", "Action", "Before", "After"],
     },
   };

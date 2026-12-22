@@ -403,11 +403,11 @@ def manual(ed, lg, sheets, logo, outdir):
     s.append(P("Jahreswechsel" if de else "Year-end", "h1"))
     s += bullets(["Legen Sie eine Archivkopie der abgeschlossenen Datei an (z. B. Firma_2026_Abschluss.xlsx).",
                   "Weiterführen in derselben Datei: Berichtsjahr und Stichtag in den „Einstellungen“ anpassen. Der Kassenbestand wird ab dem Anfangsdatum fortgeschrieben; der Jahresvergleich zeigt das Vorjahr.",
-                  "Alternativ neu beginnen: leere Version öffnen, Kassenbestand zum 1. Januar als Anfangsbestand eintragen, Kategorielisten übernehmen.",
+                  "Alternativ neu beginnen: leere Version öffnen, Kassenbestand zum Beginn des Geschäftsjahres als Anfangsbestand eintragen, Kategorielisten übernehmen.",
                   "Prüfen Sie danach das Blatt „Datenqualität“. Der Jahresabschluss ist ein internes Controlling-Instrument und ersetzt weder Buchhaltung noch Steuererklärung."] if de else
                  ["Create an archive copy of the finished file (e.g. Company_2026_close.xlsx).",
                   "Continuing in the same file: adjust reporting year and as-of date on the “Settings” sheet. The cash position is carried forward from the opening date; the year comparison shows the prior year.",
-                  "Alternatively start fresh: open the blank version, enter the cash balance at 1 January as opening balance, and copy over your category lists.",
+                  "Alternatively start fresh: open the blank version, enter the cash balance at the start of the fiscal year as opening balance, and copy over your category lists.",
                   "Then review the “Data Quality” sheet. The year-end view is an internal controlling tool and replaces neither bookkeeping nor a tax return."])
     s.append(P("Upgrade und Wechsel zwischen Editionen" if de else "Upgrade and moving between editions", "h1"))
     s.append(P("Die Editionen haben unterschiedliche Spalten. Daten werden daher nach Spaltenname übertragen:" if de else "The editions have different columns. Data is therefore transferred by column name:"))

@@ -117,7 +117,10 @@ Upper-casing = Unicode default upper case (JS toUpperCase, Python str.upper).
 - A matching rule with an empty `cat` counts as a match (no `no_rule`).
 - `net` is exact half-up rounding with the rate taken to 6 decimals.
 - Every row carries `account` (option `account`, else the cleaned own-account column, else "") and `fxRate` (rate used for a converted amount, else null).
-- Option `feeRows`: a valid row with a non-zero fee gets code `fee_split` instead of `fee` and is followed by one extra row with the
-  fee amount (sign as in the file, converted with the same rate), text `<feeLabel>: <text>`, category `feeCategory`, codes
-  `fee_row` (plus `no_rule` without category, plus the duplicate code of the main row), key `<main key>|fee`. `totals.read` counts file records only.
+- Option `feeRows`: a valid row with a non-zero fee (convertible if in a foreign currency) gets code `fee_split` instead of `fee` and is followed by
+  one extra row: fee amount (sign as in the file, or negative with `feeSign:"cost"`), text `<feeLabel>: <text>`, category `feeCategory`, codes
+  `fee_row` (plus `no_rule` without category, `fee_positive` if > 0), key `<main key>|fee`, its own duplicate state. The fee is converted with the
+  file currency even when the amount was corrected by hand. `totals.read` counts file records only.
+- Duplicate keys start with the account. A registered key with the same rest counts as known if either side has no account; if both name
+  different accounts the row gets code `dup_other_account`.
 - Transfer formats have 14 columns: date, amount, text, purpose, category, rate, net, status, note, line, account, original amount, currency, exchange rate.

@@ -577,6 +577,18 @@ def run(data: bytes, options: dict | None = None) -> dict:
     account = str(options.get("account") or "")
     pair_candidates = []  # (row, upper text) of valid non-reversal rows
     fee_row_count = 0
+    owners = {}
+    for k in known:
+        prefix, _, rest = k.partition("|")
+        owners.setdefault(rest, set()).add(prefix)
+
+    def lookup(own_, k):
+        if k in known:
+            return "known"
+        found_ = owners.get(k.partition("|")[2])
+        if not found_:
+            return ""
+        return "known" if own_ == "" or "" in found_ else "other"
     for line, record, flag in data_rows:
         fix = overrides.get(str(line)) or {}
         if "date" in fix:
@@ -651,14 +663,16 @@ def run(data: bytes, options: dict | None = None) -> dict:
         if any(BALANCE.fullmatch(trim(c)) for c in record):
             errors.append("balance_line")
 
-        dup, known_dup, approved_dup, key = 0, False, False, ""
+        dup, known_dup, approved_dup, key, own, elsewhere = 0, False, False, "", "", False
         if date is not None and cents is not None:
             txid = trim(get_cell(record, mapping, "txid"))
             if NO_ID.fullmatch(txid):
                 txid = ""
-            own = account or trim(get_cell(record, mapping, "own"))
+            own = (account or trim(get_cell(record, mapping, "own"))).replace("|", "/")
             key = own + "|" + (f"id|{txid}|{date}|{cents}" if txid else f"{date}|{cents}|{haystack}")
-            known_dup = key in known
+            hit = lookup(own, key)
+            known_dup = hit == "known"
+            elsewhere = hit == "other"
             if known_dup or key in seen_keys:
                 dup = 1
             seen_keys.add(key)
@@ -702,9 +716,14 @@ def run(data: bytes, options: dict | None = None) -> dict:
             warnings.append("dup_known" if known_dup else "dup")
         if approved_dup:
             warnings.append("dup_approved")
+        if elsewhere and not dup and not approved_dup:
+            warnings.append("dup_other_account")
         fee_raw = trim(get_cell(record, mapping, "fee"))
         fee = parse_amount(fee_raw, decimal) if fee_raw else None
-        split_fee = bool(options.get("feeRows")) and not errors and bool(fee)
+        fee_cur = found if found and not conflict and not currency_same(found, base_currency) else ""
+        fee_rate = to_rate(rates.get(fee_cur)) if fee_cur else None
+        split_fee = (bool(options.get("feeRows")) and not errors and bool(fee)
+                     and (not fee_cur or (fee_rate is not None and 0 < fee_rate <= 100000)))
         if fee_raw and fee != 0:
             warnings.append("fee_split" if split_fee else "fee")
         if fee:
@@ -735,11 +754,20 @@ def run(data: bytes, options: dict | None = None) -> dict:
         rows.append(row)
         if split_fee:
             category = str(options.get("feeCategory") or "")
-            codes = ([("dup_known" if known_dup else "dup")] if dup else []) + ["fee_row"] + ([] if category else ["no_rule"])
-            rows.append(dict(row, cents=fee if fx_rate is None else convert(fee, fx_rate),
-                             text=(options.get("feeLabel") or "Fee") + ": " + description, cat=category,
-                             rate=None, net=None, status="review" if len(codes) > 1 else "ok", codes=codes,
-                             pairLine=None, key=key + "|fee", origCents=fee if orig_cur else None))
+            signed = -abs(fee) if options.get("feeSign") == "cost" else fee
+            value = convert(signed, fee_rate) if fee_cur else signed
+            fkey = key + "|fee"
+            fknown = lookup(own, fkey) == "known"
+            fdup = 1 if fknown or fkey in seen_keys else 0
+            seen_keys.add(fkey)
+            fapproved = False
+            if fdup and line in approved:
+                fdup, fknown, fapproved = 0, False, True
+            codes = (([("dup_known" if fknown else "dup")] if fdup else []) + (["dup_approved"] if fapproved else [])
+                     + ["fee_row"] + ([] if category else ["no_rule"]) + (["fee_positive"] if value > 0 else []))
+            rows.append(dict(row, cents=value, dup=fdup, text=(options.get("feeLabel") or "Fee") + ": " + description, cat=category,
+                             rate=None, net=None, status="review" if len(codes) > 1 else "ok", codes=codes, pairLine=None, key=fkey,
+                             origCur=fee_cur, origCents=signed if fee_cur else None, fxRate=fee_rate if fee_cur else None))
             fee_row_count += 1
             rows[-1].pop("fee", None)
             for name in ("rawDate", "rawAmount"):

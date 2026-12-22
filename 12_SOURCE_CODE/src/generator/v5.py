@@ -21,6 +21,11 @@ def rng(b, col):
     return f"{b.sref('bdata')}!${col}${FIRST}:${col}${FIRST + MAXROWS - 1}"
 
 
+def literal(ref):
+    """A cell used as SUMIFS/COUNTIFS text criterion: *, ? and ~ in account names must not act as wildcards."""
+    return f'SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({ref},"~","~~"),"*","~*"),"?","~?")'
+
+
 def box(b, **kw):
     base = dict(border=1, border_color=C.MID, bg_color=C.LIGHT)
     base.update(kw)
@@ -86,7 +91,7 @@ def build_bank_report(b):
     ws.set_column(1, 5, 18)
     acct_col = rng(b, "K")
     # "<>§§" matches every row including blank account cells; "=name" matches exactly one account
-    acct = f'{acct_col},IF($D$4="","<>§§","="&$D$4)'
+    acct = f'{acct_col},IF($D$4="","<>§§","="&{literal("$D$4")})'
     ws.write(3, 0, L("Jahr (gelb = änderbar)", "Year (yellow = editable)"), F["lab"])
     b.wf(ws, "B4", "=BC_Year", inp, reg="brep_year")
     ws.write(3, 2, L("Konto (leer = alle)", "Account (empty = all)"), F["lab"])
@@ -162,11 +167,13 @@ def build_bank_report(b):
             ws.write_string(x - 1, 0, names[i - 1], pick)
         else:
             ws.write_blank(x - 1, 0, None, pick)
-        who = f'{acct_col},"="&$A{x}'
-        b.wf(ws, f"B{x}", f'=IF($A{x}="",0,SUMIFS({amt},{year},{who},{amt},">0"))', money, reg=f"brep_acct{i}_in")
-        b.wf(ws, f"C{x}", f'=IF($A{x}="",0,-SUMIFS({amt},{year},{who},{amt},"<0"))', money, reg=f"brep_acct{i}_out")
+        who = f'{acct_col},"="&{literal(f"$A{x}")}'
+        # a name typed twice is counted once, in its first row
+        skip = f'$A{x}=""' if i == 1 else f'OR($A{x}="",COUNTIF($A${first}:$A{x - 1},{literal(f"$A{x}")})>0)'
+        b.wf(ws, f"B{x}", f'=IF({skip},0,SUMIFS({amt},{year},{who},{amt},">0"))', money, reg=f"brep_acct{i}_in")
+        b.wf(ws, f"C{x}", f'=IF({skip},0,-SUMIFS({amt},{year},{who},{amt},"<0"))', money, reg=f"brep_acct{i}_out")
         b.wf(ws, f"D{x}", f"=B{x}-C{x}", money, reg=f"brep_acct{i}_bal")
-        b.wf(ws, f"E{x}", f'=IF($A{x}="",0,COUNTIFS({year},{who}))', num, reg=f"brep_acct{i}_cnt")
+        b.wf(ws, f"E{x}", f'=IF({skip},0,COUNTIFS({year},{who}))', num, reg=f"brep_acct{i}_cnt")
     last = r + 1 + ACCTS
     ws.write(last, 0, L("übrige / ohne Konto", "other / no account"), txt)
     for col, total_cell in (("B", f'SUMIFS({amt},{year},{amt},">0")'), ("C", f'-SUMIFS({amt},{year},{amt},"<0")'), ("E", f"COUNTIFS({year})")):

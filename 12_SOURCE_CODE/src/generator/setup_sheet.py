@@ -25,7 +25,7 @@ def build(b):
         ("open", L("Anfangsbestand und Anfangsdatum eintragen", "Enter opening balance and opening date"),
          f"AND(ISNUMBER({s}!$B$10),N({s}!$B$11)>0)", "set", "A10"),
         ("fymonth", L("Beginn des Geschäftsjahres prüfen (Januar = 1)", "Check the first month of the fiscal year (January = 1)"),
-         f"AND(N({s}!$B$12)>=1,N({s}!$B$12)<=12)", "set", "A12"),
+         f"AND(N({s}!$B$12)>=1,N({s}!$B$12)<=12,N({s}!$B$12)=INT(N({s}!$B$12)))", "set", "A12"),
         ("cats", L("Kategorien für Einnahmen und Ausgaben festlegen", "Define income and expense categories"),
          'AND(COUNTIF(lst_CatInc,"?*")>0,COUNTIF(lst_CatExp,"?*")>0)', "set", "A14"),
         ("income", L("Erste Einnahme erfassen", "Record the first income"), f"COUNT({inc.c('date')})>0", "inc", "A1"),
@@ -68,7 +68,7 @@ def build(b):
                                      num_format=f'0" {L("von", "of")} {n_req} {L("Pflichtschritten erledigt", "required steps done")}"'), reg="setup_done")
     ws.write_number("C4", n_req, b.f(font_color=C.WHITE, num_format=";;;"))
     b.out["setup_total"] = (ws.get_name(), "C4")
-    ws.write_formula("B5", "=B4", b.f(num_format=";;;"))
+    b.wf(ws, "B5", "=B4", b.f(num_format=";;;"))
     ws.conditional_format("B5", {"type": "data_bar", "min_type": "num", "min_value": 0, "max_type": "num", "max_value": n_req,
                                  "bar_color": C.EMERALD, "bar_solid": True})
     ws.conditional_format(f"C8:C{r}", {"type": "text", "criteria": "begins with", "value": "✔", "format": b.f(font_color=C.EMERALD, bold=True)})
