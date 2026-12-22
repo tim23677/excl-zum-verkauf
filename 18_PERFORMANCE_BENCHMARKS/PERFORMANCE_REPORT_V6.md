@@ -41,3 +41,6 @@ Bei 500.000 Zeilen stockt die Oberfläche also knapp eine Sekunde (Übergabe der
 - Microsoft Excel (nicht verfügbar)
 - Dubletten- und Kategorisierungszeit einzeln (in „Einlesen und kategorisieren“ enthalten)
 - Arbeitsmappe mit 500.000 Bankzeilen
+- Vergleich mit V4: V4 enthält keinen Import-Assistenten.
+
+Bei 500.000 Zeilen belegt die Engine in Node über 3 GB. Auf schwächeren Rechnern kann ein Browser dabei abbrechen; das wurde nicht geprüft.
