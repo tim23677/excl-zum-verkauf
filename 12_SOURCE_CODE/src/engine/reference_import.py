@@ -42,9 +42,13 @@ SYNONYMS = {  # dict order is the field assignment order
     "payer": ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
     "purpose": ["verwendungszweck", "purpose", "reference", "memo", "details",
                 "referenz"],
-    "currency": ["währung", "waehrung", "currency"],
+    "currency": ["währung", "waehrung", "currency", "whg", "wkz",
+                 "währungskennzeichen", "waehrungskennzeichen"],
     "txid": ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid",
-             "bankreferenz"],
+             "bankreferenz", "transaktionscode"],
+    "fee": ["gebühr", "gebuehr", "fee"],
+    "status": ["status", "info"],
+    "own": ["auftragskonto", "ibanauftragskonto"],
 }
 
 SIGN_NEGATIVE = {"S", "SOLL", "D", "DR", "DEBIT", "-"}
@@ -103,11 +107,17 @@ def decode_windows_1252(data):
 
 # ---------------------------------------------------------------- CSV
 
+DATE_FIELD = re.compile(r'"?[0-9]{1,4}[.\-/][0-9]{1,2}[.\-/][0-9]{1,4}"?')
+NOT_BOOKED = re.compile("vorgemerkt|abgelehnt|storniert|ausstehend|pending|declined|cancel|denied|failed", re.I)
+BALANCE = re.compile("anfangssaldo|endsaldo|alter kontostand|neuer kontostand|kontostand|opening balance|closing balance", re.I)
+NO_ID = re.compile(r"notprovided|nonref|n/a|keine|-+|0+", re.I)
+
+
 def swallows(cell, delimiter):
-    """True when a quoted cell holds a later line that starts like a booking."""
+    """True when a quoted cell holds a later line with a date field."""
     for line in NEWLINES.split(cell)[1:]:
-        match = re.match(r'"?[0-9]{1,4}[.\-/][0-9]{1,2}[.\-/][0-9]{1,4}"?', line)
-        if match and line[match.end():match.end() + 1] == delimiter:
+        fields = line.split(delimiter)
+        if len(fields) > 1 and any(DATE_FIELD.fullmatch(trim(f)) for f in fields):
             return True
     return False
 
@@ -149,7 +159,7 @@ def parse_csv(text, delimiter, max_non_empty=None):
                 elif swallows(quoted, delimiter):
                     flag = "swallowed"
                 elif i < length and text[i] not in (delimiter, "\n", "\r"):
-                    flag = "quote"
+                    flag = "swallowed" if NEWLINES.search(quoted) else "quote"
                 if flag in BROKEN:
                     break
                 extra += len(NEWLINES.findall(quoted))
@@ -635,10 +645,18 @@ def run(data: bytes, options: dict | None = None) -> dict:
             if rule is not None and not valid_rate(rule.get("rate")):
                 errors.append("rate_invalid")
 
+        if NOT_BOOKED.search(get_cell(record, mapping, "status")):
+            errors.append("not_booked")
+        if any(BALANCE.fullmatch(trim(c)) for c in record):
+            errors.append("balance_line")
+
         dup, known_dup, approved_dup, key = 0, False, False, ""
         if date is not None and cents is not None:
             txid = trim(get_cell(record, mapping, "txid"))
-            key = account + "|" + (f"id|{txid}|{cents}" if txid else f"{date}|{cents}|{haystack}")
+            if NO_ID.fullmatch(txid):
+                txid = ""
+            own = account or trim(get_cell(record, mapping, "own"))
+            key = own + "|" + (f"id|{txid}|{date}|{cents}" if txid else f"{date}|{cents}|{haystack}")
             known_dup = key in known
             if known_dup or key in seen_keys:
                 dup = 1
@@ -682,6 +700,12 @@ def run(data: bytes, options: dict | None = None) -> dict:
             warnings.append("dup_known" if known_dup else "dup")
         if approved_dup:
             warnings.append("dup_approved")
+        fee_raw = trim(get_cell(record, mapping, "fee"))
+        fee = parse_amount(fee_raw, decimal) if fee_raw else None
+        if fee_raw and fee != 0:
+            warnings.append("fee")
+        if fee:
+            row["fee"] = fee
         if reversal:
             warnings.append("reversal")
         if orig_cur:

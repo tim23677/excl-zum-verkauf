@@ -1,4 +1,4 @@
-# Import engine specification (V5)
+# Import engine specification (V6)
 
 One behaviour, two independent implementations: `engine/engine.js` (shipped to customers) and
 `engine/reference_import.py` (test oracle only). Given the same bytes and options both return identical JSON.
@@ -19,7 +19,7 @@ BOM UTF-8 / UTF-16LE / UTF-16BE decides. Otherwise strict UTF-8; if that fails, 
 
 ## CSV
 RFC 4180: quote `"`, doubled quote = literal quote, delimiter and newlines allowed inside quotes, line ends CRLF, LF or CR.
-A quote only opens a quoted field at the start of a field; elsewhere it is literal. An unterminated quote runs to end of file.
+A quote only opens a quoted field at the start of a field; elsewhere it is literal. A quoted cell that is never closed, or that holds a later line with a date field, is a lost quote (see V6).
 A record whose cells are all empty after trimming is an empty line: skipped, counted in `skippedEmpty`.
 
 ## Delimiter detection
@@ -73,8 +73,7 @@ Debit/credit columns (used when there is no amount column): credit value -> +|v|
 - `text`, `purpose`: trimmed, inner runs of whitespace (incl. newlines) collapsed to one space; "" if column absent.
 - Formula injection: if the cell value (before trimming) of text or purpose starts with = + - @ TAB or CR, set `inj` and prefix the cleaned value with "· ".
 - Currency: non-empty currency cell, upper-cased, € -> EUR, different from baseCurrency -> error.
-- Errors (status error), in this order: date invalid; amount invalid; amount is 0; foreign currency.
-- Duplicate: rows with valid date and amount; key = date | cents | upper(cleaned text + " " + cleaned purpose). Second and later occurrence -> dup = 1.
+- Errors, duplicate keys and the order of codes: see the V6 section below.
 - Reversal: upper(text+" "+purpose) contains STORNO, RÜCKBUCHUNG, RUECKBUCHUNG, RÜCKLASTSCHRIFT, RUECKLASTSCHRIFT, REVERSAL or CHARGEBACK
   -> warning; if an earlier valid, non-reversal, not yet paired row has exactly the opposite cents and the same upper(text),
   pair with the most recent such row. Both rows get `pairLine` (the other row's line). "Valid" here means: no error.
@@ -87,16 +86,30 @@ Debit/credit columns (used when there is no amount column): credit value -> +|v|
 
 Upper-casing = Unicode default upper case (JS toUpperCase, Python str.upper).
 
-## Messages
-Codes: date_invalid, amount_invalid, amount_zero, currency, dup, reversal, no_rule, formula_char, date_ambiguous.
-
-## Result (JSON)
-{ "delimiter", "dateOrder", "decimal", "dateAmbiguous": bool, "headerRow", "preamble", "skippedEmpty",
-  "rows": [ { "line", "date": "YYYY-MM-DD"|null, "cents": int|null, "text", "purpose", "cat": str ("" none),
-              "rate": number|null, "net": int cents|null, "status": "ok"|"review"|"error", "dup": 0|1, "inj": 0|1,
-              "codes": [..errors first, then warnings..], "pairLine": int|null } ],
-  "totals": { "read", "ok", "review", "error", "dup", "income": cents, "expense": cents (positive number) } }
-income/expense sum non-error rows. read == ok + review + error always.
+## V6 behaviour (takes precedence over anything above)
+- Lost quote: an unterminated quoted cell, a multi-line cell with a later line containing a date field, or text after the closing quote of a
+  multi-line cell. Result `{"error":"broken_quote","line":n}`; with `recover` only the broken physical line becomes an error row.
+- Capacity: more than `maxRows` (500,000, minus `used`) data rows -> `{"error":"too_many_rows", rows, used, max, parts}`.
+- Delimiter detection prefers a delimiter that yields a usable header row.
+- Date detection counts only plausible day/month pairs; evidence for both orders sets `dateConflict` and `dateAmbiguous`.
+- Additional header fields: txid (transaktionsid, transactionid, transaktionsnummer, umsatzid, bankreferenz, transaktionscode),
+  fee (gebühr, gebuehr, fee), status (status, info), own (auftragskonto, ibanauftragskonto); currency also whg, wkz,
+  währungskennzeichen, waehrungskennzeichen.
+- Sign marker in the amount contradicting the sign column, both debit and credit non-zero, or a negative credit -> `sign_conflict`.
+  A zero in the unused debit/credit column is allowed.
+- Currency named in the amount cell or currency column: contradiction -> `currency_conflict`; differs from base currency ->
+  converted with `fxRates` (6 decimals, half up; `origCur`, `origCents`) or error `currency`.
+- Rule rate outside 0..1 or not a number -> `rate_invalid`. A row with fewer cells than needed or surplus content -> `columns`.
+- `not_booked`: status contains vorgemerkt, abgelehnt, storniert, ausstehend, pending, declined, cancel, denied or failed.
+- `balance_line`: a cell is exactly Anfangssaldo, Endsaldo, Alter/Neuer Kontostand, Kontostand, Opening balance or Closing balance.
+- A non-zero fee adds warning `fee` and `row.fee`; the fee is NOT booked.
+- Duplicate key: (`account` option, else own-account cell) | then `id|txid|date|cents`, or `date|cents|HAY`. Placeholder IDs
+  (NOTPROVIDED, NONREF, N/A, keine, dashes, zeros) are ignored. `known` keys give `dup_known`; `approved` line numbers lift a duplicate.
+- `overrides[line]` {date, amount} correct a row (amount in base currency) -> `corrected`.
+- Totals: income/expense over non-error rows; checkedIncome/checkedExpense additionally without duplicates.
+- Codes (errors first, then warnings): date_invalid, amount_invalid, sign_conflict, amount_zero, currency_conflict, currency, quote,
+  broken_quote, columns, rate_invalid, not_booked, balance_line; dup, dup_known, dup_approved, fee, reversal, converted, corrected,
+  no_rule, formula_char, date_ambiguous.
 
 ## Clarifications
 - `preamble` counts non-empty records before the header; `skippedEmpty` counts all empty records of the file.

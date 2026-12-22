@@ -11,7 +11,8 @@
         dup: "mögliche Dublette", reversal: "Storno/Rückbuchung", no_rule: "keine Regel", formula_char: "Formelzeichen entschärft", date_ambiguous: "Datumsformat mehrdeutig",
         sign_conflict: "widersprüchliches Vorzeichen", currency_conflict: "widersprüchliche Währungsangaben", rate_invalid: "Steuersatz der Regel ungültig",
         quote: "Anführungszeichen fehlerhaft", broken_quote: "Zeile defekt (Anführungszeichen)", columns: "Spaltenzahl passt nicht", dup_known: "bereits früher importiert",
-        dup_approved: "Dublette manuell freigegeben", converted: "Fremdwährung umgerechnet", corrected: "manuell korrigiert" },
+        dup_approved: "Dublette manuell freigegeben", converted: "Fremdwährung umgerechnet", corrected: "manuell korrigiert",
+        not_booked: "nicht gebucht (vorgemerkt/abgelehnt)", balance_line: "Saldozeile, keine Buchung", fee: "Gebühr nicht mitgebucht – separat erfassen" },
       changes: "Änderungen", changeHead: ["Zeitpunkt", "Datei", "Zeile", "Aktion", "Vorher", "Nachher"],
     },
     en: {
@@ -21,13 +22,15 @@
         dup: "possible duplicate", reversal: "reversal/chargeback", no_rule: "no rule", formula_char: "formula character neutralised", date_ambiguous: "ambiguous date format",
         sign_conflict: "contradicting sign", currency_conflict: "contradicting currencies", rate_invalid: "invalid tax rate in rule",
         quote: "malformed quotes", broken_quote: "broken line (quotes)", columns: "column count mismatch", dup_known: "imported before",
-        dup_approved: "duplicate approved manually", converted: "foreign currency converted", corrected: "corrected manually" },
+        dup_approved: "duplicate approved manually", converted: "foreign currency converted", corrected: "corrected manually",
+        not_booked: "not booked (pending/declined)", balance_line: "balance line, not a transaction", fee: "fee not booked – record it separately" },
       changes: "Changes", changeHead: ["Time", "File", "Line", "Action", "Before", "After"],
     },
   };
 
   const note = (row, t) => {
     let s = row.codes.map((c) => t.codes[c]).join("; ");
+    if (row.fee) s += " [" + (row.fee / 100).toFixed(2) + "]";
     if (row.origCur) s += " (" + (row.origCents / 100).toFixed(2) + " " + row.origCur + ")";
     if (row.fileName) s += " {" + row.fileName + "}";
     if (row.pairLine) s += " (→ " + row.pairLine + ")";
@@ -112,10 +115,12 @@
     const t = L[lang] || L.de;
     const q = (v) => { let s = String(v === null || v === undefined ? "" : v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "· " + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const lines = [t.head.map(q).join(";")];
+    const dec = (s) => (lang === "en" ? s : s.replace(".", ","));
+    const num = (c) => dec((c / 100).toFixed(2));
     for (const r of res.rows) {
       if (r.status === "ok") continue;
-      lines.push([r.date || r.rawDate, r.cents === null ? r.rawAmount : (r.cents / 100).toFixed(2), r.text, r.purpose, r.cat,
-        r.rate === null ? "" : r.rate, r.net === null ? "" : (r.net / 100).toFixed(2), t.status[r.status], note(r, t), r.line].map(q).join(";"));
+      lines.push([r.date || r.rawDate, r.cents === null ? r.rawAmount : num(r.cents), r.text, r.purpose, r.cat,
+        r.rate === null ? "" : dec(String(r.rate)), r.net === null ? "" : num(r.net), t.status[r.status], note(r, t), r.line].map(q).join(";"));
     }
     return lines.join("\r\n");
   }

@@ -263,6 +263,7 @@ Behoben (Import-Assistent):
 - Widersprüchliche Vorzeichen werden nicht mehr stillschweigend umgedreht.
 - Mögliche Dubletten sind standardmäßig nicht mehr im Export.
 - Ungültige Steuersätze (z. B. -100 %) erzeugen keine gültigen Zeilen.
+- Verschluckte Zeilen durch fehlende Anführungszeichen, Saldozeilen, vorgemerkte/abgelehnte Umsätze und Platzhalter-Referenzen werden erkannt; Gebühren werden gemeldet (nicht automatisch gebucht).
 - Gemischte Datumsformate sperren die Übernahme; Zeilennummern sind echte Dateizeilen.
 - Textexport hat jetzt wie das Blatt 10 Spalten; der Filter im Blatt „Bankdaten“ deckt den ganzen Eingabebereich ab.
 
@@ -459,8 +460,9 @@ Veröffentlichung auf Payhip erfolgt ausschließlich durch den Verkäufer.
 9. **Marken-/Namensrecherche** nicht durchgeführt.
 10. **Kunden-ZIPs ohne Lizenzdatei**, solange die Lizenz nur Entwurf ist.
 11. **Repository ist öffentlich** und enthält auf Wunsch des Inhabers die bezahlten Kunden-ZIPs. Jeder kann sie kostenlos laden, sie bleiben auch in der Git-Historie. Empfehlung: Repository auf privat stellen.
-12. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.\n"
-      "13. **Nicht umgesetzt:** Einrichtungsassistent, abweichende Geschäftsjahre, mehrere Konten in der Arbeitsmappe, Fremdwährungsbuchführung in der Arbeitsmappe (der Assistent rechnet nur mit eingegebenen Kursen um), Überarbeitung des Mappen-Designs, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
+12. **Gebührenspalten** (z. B. PayPal) werden gemeldet, aber nicht als eigene Buchung erzeugt. Saldo- und Status-Erkennung arbeitet mit festen deutschen und englischen Begriffen.
+13. **Bankdaten werden nicht automatisch gebucht;** Unternehmensgesundheit liest nur die Buchungstabellen.\n"
+      "14. **Nicht umgesetzt:** Einrichtungsassistent, abweichende Geschäftsjahre, mehrere Konten in der Arbeitsmappe, Fremdwährungsbuchführung in der Arbeitsmappe (der Assistent rechnet nur mit eingegebenen Kursen um), Überarbeitung des Mappen-Designs, Power Query/Power Pivot, lokale High-Performance-Anwendung (siehe 20_ARCHITECTURE_DOCUMENTATION).
 """)
     w(os.path.join(out, "00_EXECUTIVE_SUMMARY", "README_START_HERE.md"), """
 # Optivance Business Control Pro V6 – Verkäuferpaket (Release Candidate)

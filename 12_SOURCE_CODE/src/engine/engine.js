@@ -14,10 +14,13 @@
       "description", "beschreibung", "text", "buchungstext"],
     payer: ["zahlungspflichtiger", "zahlungspflichtigerin", "payer"],
     purpose: ["verwendungszweck", "purpose", "reference", "memo", "details", "referenz"],
-    currency: ["währung", "waehrung", "currency"],
-    txid: ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid", "bankreferenz"],
+    currency: ["währung", "waehrung", "currency", "whg", "wkz", "währungskennzeichen", "waehrungskennzeichen"],
+    txid: ["transaktionsid", "transactionid", "transaktionsnummer", "umsatzid", "bankreferenz", "transaktionscode"],
+    fee: ["gebühr", "gebuehr", "fee"],
+    status: ["status", "info"],
+    own: ["auftragskonto", "ibanauftragskonto"],
   };
-  const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency", "txid"];
+  const FIELDS = ["date", "amount", "debit", "credit", "sign", "text", "payer", "purpose", "currency", "txid", "fee", "status", "own"];
   const SIGN_NEG = ["S", "SOLL", "D", "DR", "DEBIT", "-"], SIGN_POS = ["H", "HABEN", "C", "CR", "CREDIT", "+"];
   const CODES = "EUR|USD|GBP|CHF|JPY|CNY|SEK|NOK|DKK|PLN|CZK|HUF|RON|BGN|TRY|AUD|CAD|NZD|HKD|SGD|INR|BRL|ZAR|MXN|KRW|AED|SAR|ILS|THB|RUB";
   const CUR_STRIP = new RegExp("[€$£¥]|" + CODES, "gi");
@@ -39,16 +42,20 @@
 
   const NEWLINES = /\r\n|\r|\n/g;
   const countLines = (t) => { const m = t.match(NEWLINES); return m ? m.length : 0; };
-  /* A quoted cell that swallows a line starting like a new booking means a lost closing quote. */
+  /* A quoted cell holding a later line with a date field means a lost closing quote. */
+  const DATE_FIELD = /^"?\d{1,4}[.\-/]\d{1,2}[.\-/]\d{1,4}"?$/;
   const swallows = (cell, delim) => {
     if (cell.indexOf("\n") < 0 && cell.indexOf("\r") < 0) return false;
     const parts = cell.split(NEWLINES);
     for (let k = 1; k < parts.length; k++) {
-      const m = /^"?\d{1,4}[.\-/]\d{1,2}[.\-/]\d{1,4}"?/.exec(parts[k]);
-      if (m && parts[k][m[0].length] === delim) return true;
+      const f = parts[k].split(delim);
+      if (f.length > 1 && f.some((v) => DATE_FIELD.test(v.trim()))) return true;
     }
     return false;
   };
+  const NOT_BOOKED = /vorgemerkt|abgelehnt|storniert|ausstehend|pending|declined|cancel|denied|failed/i;
+  const BALANCE = /^(anfangssaldo|endsaldo|alter kontostand|neuer kontostand|kontostand|opening balance|closing balance)$/i;
+  const NO_ID = /^(notprovided|nonref|n\/a|keine|-+|0+)$/i;
 
   /* RFC-4180 state machine. Calls onRecord(cells, line, flag) for every record; stops when it returns false.
    * flag: "" | "quote" (text after a closing quote) | "unterminated" | "swallowed". For the last two the record
@@ -75,7 +82,7 @@
           }
           if (!closed) flag = "unterminated";
           else if (swallows(cell, delim)) flag = "swallowed";
-          else if (i < n && s[i] !== delim && s[i] !== "\n" && s[i] !== "\r") flag = "quote";
+          else if (i < n && s[i] !== delim && s[i] !== "\n" && s[i] !== "\r") flag = countLines(cell) ? "swallowed" : "quote";
           if (flag === "unterminated" || flag === "swallowed") break;
           extra += countLines(cell);
         }
@@ -396,6 +403,9 @@
         if (short || cells.slice(width).some((c) => c.trim() !== "")) codes.push("columns");
       }
 
+      if (NOT_BOOKED.test(get(cells, "status"))) codes.push("not_booked");
+      if (cells.some((c) => BALANCE.test(c.trim()))) codes.push("balance_line");
+
       let dup = 0, pairLine = null, cat = "", rate = null, net = null, key = "";
       const valid = date !== null && cents !== null;
       const upText = text.toUpperCase();
@@ -409,8 +419,8 @@
       const errors = codes.length;
       let knownDup = 0, approvedDup = false;
       if (valid) {
-        const txid = get(cells, "txid").trim();
-        key = account + "|" + (txid ? "id|" + txid + "|" + cents : date + "|" + cents + "|" + hay);
+        const id = get(cells, "txid").trim(), txid = NO_ID.test(id) ? "" : id;
+        key = (account || get(cells, "own").trim()) + "|" + (txid ? "id|" + txid + "|" + date + "|" + cents : date + "|" + cents + "|" + hay);
         if (known.has(key)) knownDup = 1;
         if (knownDup || seen.has(key)) dup = 1;
         seen.add(key);
@@ -433,6 +443,8 @@
       }
       if (dup) codes.push(knownDup ? "dup_known" : "dup");
       if (approvedDup) codes.push("dup_approved");
+      const feeRaw = get(cells, "fee").trim(), fee = feeRaw === "" ? null : parseAmount(feeRaw, decimal);
+      if (feeRaw !== "" && fee !== 0) codes.push("fee");
       if (reversal) codes.push("reversal");
       if (origCur) codes.push("converted");
       if (fix.date !== undefined || fix.amount !== undefined) codes.push("corrected");
@@ -447,6 +459,7 @@
         else { totals.expense -= cents; if (!dup) totals.checkedExpense -= cents; }
       }
       const row = { line: ln, date, cents, text, purpose, cat, rate, net, status, dup, inj, codes, pairLine, key, origCur, origCents };
+      if (fee) row.fee = fee;
       if (date === null) row.rawDate = rawDate;
       if (cents === null) row.rawAmount = fix.amount !== undefined ? String(fix.amount) : useAmount ? get(cells, "amount") + (mapping.sign === undefined ? "" : " | " + get(cells, "sign")) : get(cells, "debit") + " | " + get(cells, "credit");
       rows[i] = row;

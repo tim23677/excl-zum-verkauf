@@ -104,11 +104,13 @@ td button{padding:2px 8px;font-size:12px}
 "use strict";
 const E=OptivanceEngine, X=OptivanceExport;
 const T={
-de:{title:"Optivance Import-Assistent V6",sub:"Bankexport prüfen, kategorisieren und als Werte in Ihre Arbeitsmappe übernehmen.",s1:"1. Bankexport wählen (CSV)",drop:"CSV-Dateien hier ablegen oder klicken",regl:"Importregister laden",profl:"Importprofil laden",saveprof:"Profil speichern",reghint:"Das Register merkt sich bereits übernommene Buchungen und Dateien, damit nichts doppelt importiert wird. Es enthält Buchungsdaten: wie einen Kontoauszug aufbewahren.",fx:"Umrechnungskurse (1 Fremdwährung = x)",acct:"Konto (Bezeichnung)",recover:"Defekte Zeilen als Fehler aufführen und weiterlesen",cancel:"Abbrechen",capwarn:"Über 80 % der Kapazität von 500.000 Buchungen sind belegt. Zeitraum archivieren und neues Register beginnen.",open:"Anfangssaldo",close:"Endsaldo",recon:"Abstimmung",reconok:"Saldo stimmt",recondiff:"Differenz {d}",issues:"Fehlerliste speichern",savereg:"Register speichern",search:"Suchen …",approveall:"angezeigte Dubletten freigeben",approve:"freigeben",revoke:"zurücknehmen",edit:"korrigieren",apply:"Übernehmen",fdate:"Datum",famount:"Betrag",broken:"{f}: Anführungszeichen in Zeile {l} defekt. Nichts wurde übernommen. Datei prüfen oder „Defekte Zeilen als Fehler aufführen“ wählen.",toomany:"{f}: {n} Buchungen überschreiten die Grenze von {m}. Nichts wurde übernommen. Bitte in mindestens {p} Zeiträume aufteilen.",samefile:"{f} wurde laut Register bereits importiert.",twice:"{f} ist doppelt ausgewählt und wird nur einmal gelesen.",badfile:"Datei ist kein gültiges Register bzw. Profil.",loaded:"Geladen: {f}",badrules:"Ungültiger Steuersatz in Regel: {r}",canceled:"Abgebrochen. Nichts wurde übernommen.",checked:"geprüft: {i} Einnahmen · {e} Ausgaben",s2:"2. Format (normalerweise automatisch)",delim:"Trennzeichen",dord:"Datumsformat",dec:"Zahlenformat",cur:"Währung der Mappe",auto:"automatisch",maphint:"Spalten konnten nicht sicher erkannt werden oder lassen sich hier anpassen:",s3:"3. Kategorie-Regeln",rulehint:"Eine Regel je Zeile: Stichwort ; Einnahme | Ausgabe | Beide ; Kategorie ; Steuersatz in Prozent. Die oberste passende Regel gewinnt.",go:"Datei verarbeiten",s4:"4. Ergebnis prüfen und übernehmen",dlx:"Als Excel-Datei speichern",copy:"Für Blatt „Bankdaten“ kopieren",dltsv:"Als Textdatei speichern",incdup:"mögliche Dubletten mit übernehmen",outfmt:"Zahlenformat Ihrer Excel-Version (für Kopieren und Textdatei)",ambwarn:"Das Datumsformat ist nicht eindeutig. Wählen Sie oben bei „Datumsformat“ Tag oder Monat zuerst und verarbeiten Sie die Datei erneut. Bis dahin ist die Übernahme gesperrt.",paste:"Einfügen: Blatt „Bankdaten“ öffnen, erste freie Zelle in Spalte Datum markieren, Strg+V. Fehlerzeilen werden nie mitkopiert.",all:"alle Zeilen",rev:"Prüfen",err:"Fehler",privacy:"Alles geschieht lokal in Ihrem Browser. Diese Datei baut keine Netzwerkverbindung auf und speichert keine Bankdaten.",read:"gelesen",income:"Einnahmen",expense:"Ausgaben",dup:"mögliche Dubletten",done:"Fertig in {s} s",copied:"{n} Zeilen kopiert",copyfail:"Kopieren nicht möglich. Bitte „Als Textdatei speichern“ verwenden.",noheader:"Keine Kopfzeile mit Datum und Betrag gefunden. Bitte Spalten unten zuordnen.",working:"Verarbeite …",meta:"Trennzeichen {d} · Datum {o} · Dezimalzeichen {c} · Vorspannzeilen {p} · leere Zeilen {e}",amb:" · Datumsformat mehrdeutig, bitte prüfen!",page:"Zeilen {a}–{b} von {n}",fields:{date:"Datum",amount:"Betrag",debit:"Soll",credit:"Haben",sign:"Soll/Haben-Kennzeichen",text:"Empfänger/Text",payer:"Zahlungspflichtiger",purpose:"Verwendungszweck",currency:"Währung"},none:"–",nothing:"Die Datei enthält keine Buchungszeilen.",toobig:"Die Datei ist größer als 200 MB. Bitte den Zeitraum aufteilen.",rules:"Kunde ; Einnahme ; Dienstleistungen ; 19\nMiete ; Ausgabe ; Miete ; 0\nStrom ; Ausgabe ; Sonstiges ; 19"},
-en:{title:"Optivance Import Assistant V6",sub:"Check and categorise your bank export and transfer it into your workbook as values.",s1:"1. Choose bank export (CSV)",drop:"Drop CSV files here or click",regl:"Load import register",profl:"Load import profile",saveprof:"Save profile",reghint:"The register remembers transferred transactions and files so nothing is imported twice. It contains transaction data: store it like a bank statement.",fx:"Exchange rates (1 foreign unit = x)",acct:"Account (label)",recover:"List broken lines as errors and continue reading",cancel:"Cancel",capwarn:"More than 80 % of the capacity of 500,000 transactions is used. Archive the period and start a new register.",open:"Opening balance",close:"Closing balance",recon:"Reconciliation",reconok:"Balance matches",recondiff:"Difference {d}",issues:"Save error list",savereg:"Save register",search:"Search …",approveall:"approve shown duplicates",approve:"approve",revoke:"revoke",edit:"correct",apply:"Apply",fdate:"Date",famount:"Amount",broken:"{f}: broken quotes in line {l}. Nothing was imported. Check the file or choose “List broken lines as errors”.",toomany:"{f}: {n} transactions exceed the limit of {m}. Nothing was imported. Please split into at least {p} periods.",samefile:"According to the register, {f} was imported before.",twice:"{f} is selected twice and is read only once.",badfile:"Not a valid register or profile file.",loaded:"Loaded: {f}",badrules:"Invalid tax rate in rule: {r}",canceled:"Cancelled. Nothing was imported.",checked:"checked: {i} income · {e} expenses",s2:"2. Format (usually automatic)",delim:"Delimiter",dord:"Date format",dec:"Number format",cur:"Workbook currency",auto:"automatic",maphint:"Adjust the column mapping here:",s3:"3. Category rules",rulehint:"One rule per line: keyword ; Income | Expense | Both ; category ; tax rate in percent. The topmost matching rule wins.",go:"Process file",s4:"4. Review and transfer",dlx:"Save as Excel file",copy:"Copy for sheet “Bank Data”",dltsv:"Save as text file",incdup:"include possible duplicates",outfmt:"Number format of your Excel (for copy and text file)",ambwarn:"The date format is ambiguous. Choose day or month first under “Date format” above and process the file again. Transfer stays locked until then.",paste:"Paste: open sheet “Bank Data”, select the first empty cell in column Date, press Ctrl+V. Error rows are never copied.",all:"all rows",rev:"Review",err:"Error",privacy:"Everything happens locally in your browser. This file opens no network connection and stores no bank data.",read:"read",income:"Income",expense:"Expenses",dup:"possible duplicates",done:"Done in {s} s",copied:"{n} rows copied",copyfail:"Copying is not possible. Please use “Save as text file”.",noheader:"No header row with date and amount found. Please map the columns below.",working:"Processing …",meta:"Delimiter {d} · date {o} · decimal {c} · preamble lines {p} · empty lines {e}",amb:" · date format ambiguous, please check!",page:"Rows {a}–{b} of {n}",fields:{date:"Date",amount:"Amount",debit:"Debit",credit:"Credit",sign:"Debit/credit marker",text:"Payee/text",payer:"Payer",purpose:"Purpose",currency:"Currency"},none:"–",nothing:"The file contains no transaction rows.",toobig:"The file is larger than 200 MB. Please split the period.",rules:"Client ; Income ; Services ; 19\nRent ; Expense ; Rent ; 0\nPower ; Expense ; Other ; 19"}};
+de:{title:"Optivance Import-Assistent V6",sub:"Bankexport prüfen, kategorisieren und als Werte in Ihre Arbeitsmappe übernehmen.",s1:"1. Bankexport wählen (CSV)",drop:"CSV-Dateien hier ablegen oder klicken",regl:"Importregister laden",profl:"Importprofil laden",saveprof:"Profil speichern",reghint:"Das Register merkt sich bereits übernommene Buchungen und Dateien, damit nichts doppelt importiert wird. Es enthält Buchungsdaten: wie einen Kontoauszug aufbewahren.",fx:"Umrechnungskurse (1 Fremdwährung = x)",acct:"Konto (Bezeichnung)",recover:"Defekte Zeilen als Fehler aufführen und weiterlesen",cancel:"Abbrechen",capwarn:"Über 80 % der Kapazität von 500.000 Buchungen sind belegt. Zeitraum archivieren und neues Register beginnen.",open:"Anfangssaldo",close:"Endsaldo",recon:"Abstimmung",reconok:"Saldo stimmt",recondiff:"Differenz {d}",issues:"Fehlerliste speichern",savereg:"Register speichern",search:"Suchen …",approveall:"angezeigte Dubletten freigeben",approve:"freigeben",revoke:"zurücknehmen",edit:"korrigieren",apply:"Übernehmen",fdate:"Datum",famount:"Betrag",broken:"{f}: Anführungszeichen in Zeile {l} defekt. Nichts wurde übernommen. Datei prüfen oder „Defekte Zeilen als Fehler aufführen“ wählen.",toomany:"{f}: {n} Buchungen überschreiten die Grenze von {m}. Nichts wurde übernommen. Bitte in mindestens {p} Zeiträume aufteilen.",samefile:"{f} wurde laut Register bereits importiert.",twice:"{f} ist doppelt ausgewählt und wird nur einmal gelesen.",badfile:"Datei ist kein gültiges Register bzw. Profil.",badamount:"Betrag nicht lesbar. Bitte im Format 1.234,56 eingeben.",nomatch:"Gespeicherte Spaltenzuordnung passt nicht zu {f}; Spalten wurden automatisch erkannt.",loaded:"Geladen: {f}",badrules:"Ungültiger Steuersatz in Regel: {r}",canceled:"Abgebrochen. Nichts wurde übernommen.",checked:"geprüft: {i} Einnahmen · {e} Ausgaben",s2:"2. Format (normalerweise automatisch)",delim:"Trennzeichen",dord:"Datumsformat",dec:"Zahlenformat",cur:"Währung der Mappe",auto:"automatisch",maphint:"Spalten konnten nicht sicher erkannt werden oder lassen sich hier anpassen:",s3:"3. Kategorie-Regeln",rulehint:"Eine Regel je Zeile: Stichwort ; Einnahme | Ausgabe | Beide ; Kategorie ; Steuersatz in Prozent. Die oberste passende Regel gewinnt.",go:"Datei verarbeiten",s4:"4. Ergebnis prüfen und übernehmen",dlx:"Als Excel-Datei speichern",copy:"Für Blatt „Bankdaten“ kopieren",dltsv:"Als Textdatei speichern",incdup:"mögliche Dubletten mit übernehmen",outfmt:"Zahlenformat Ihrer Excel-Version (für Kopieren und Textdatei)",ambwarn:"Das Datumsformat ist nicht eindeutig. Wählen Sie oben bei „Datumsformat“ Tag oder Monat zuerst und verarbeiten Sie die Datei erneut. Bis dahin ist die Übernahme gesperrt.",paste:"Einfügen: Blatt „Bankdaten“ öffnen, erste freie Zelle in Spalte Datum markieren, Strg+V. Fehlerzeilen werden nie mitkopiert.",all:"alle Zeilen",rev:"Prüfen",err:"Fehler",privacy:"Alles geschieht lokal in Ihrem Browser. Diese Datei baut keine Netzwerkverbindung auf und speichert keine Bankdaten.",read:"gelesen",income:"Einnahmen",expense:"Ausgaben",dup:"mögliche Dubletten",done:"Fertig in {s} s",copied:"{n} Zeilen kopiert",copyfail:"Kopieren nicht möglich. Bitte „Als Textdatei speichern“ verwenden.",noheader:"Keine Kopfzeile mit Datum und Betrag gefunden. Bitte Spalten unten zuordnen.",working:"Verarbeite …",meta:"Trennzeichen {d} · Datum {o} · Dezimalzeichen {c} · Vorspannzeilen {p} · leere Zeilen {e}",amb:" · Datumsformat mehrdeutig, bitte prüfen!",page:"Zeilen {a}–{b} von {n}",fields:{date:"Datum",amount:"Betrag",debit:"Soll",credit:"Haben",sign:"Soll/Haben-Kennzeichen",text:"Empfänger/Text",payer:"Zahlungspflichtiger",purpose:"Verwendungszweck",currency:"Währung",txid:"Transaktionsnummer",fee:"Gebühr",status:"Buchungsstatus",own:"Eigenes Konto"},none:"–",nothing:"Die Datei enthält keine Buchungszeilen.",toobig:"Die Datei ist größer als 200 MB. Bitte den Zeitraum aufteilen.",rules:"Kunde ; Einnahme ; Dienstleistungen ; 19\nMiete ; Ausgabe ; Miete ; 0\nStrom ; Ausgabe ; Sonstiges ; 19"},
+en:{title:"Optivance Import Assistant V6",sub:"Check and categorise your bank export and transfer it into your workbook as values.",s1:"1. Choose bank export (CSV)",drop:"Drop CSV files here or click",regl:"Load import register",profl:"Load import profile",saveprof:"Save profile",reghint:"The register remembers transferred transactions and files so nothing is imported twice. It contains transaction data: store it like a bank statement.",fx:"Exchange rates (1 foreign unit = x)",acct:"Account (label)",recover:"List broken lines as errors and continue reading",cancel:"Cancel",capwarn:"More than 80 % of the capacity of 500,000 transactions is used. Archive the period and start a new register.",open:"Opening balance",close:"Closing balance",recon:"Reconciliation",reconok:"Balance matches",recondiff:"Difference {d}",issues:"Save error list",savereg:"Save register",search:"Search …",approveall:"approve shown duplicates",approve:"approve",revoke:"revoke",edit:"correct",apply:"Apply",fdate:"Date",famount:"Amount",broken:"{f}: broken quotes in line {l}. Nothing was imported. Check the file or choose “List broken lines as errors”.",toomany:"{f}: {n} transactions exceed the limit of {m}. Nothing was imported. Please split into at least {p} periods.",samefile:"According to the register, {f} was imported before.",twice:"{f} is selected twice and is read only once.",badfile:"Not a valid register or profile file.",badamount:"Amount not readable. Please use the format 1,234.56.",nomatch:"The saved column mapping does not fit {f}; columns were detected automatically.",loaded:"Loaded: {f}",badrules:"Invalid tax rate in rule: {r}",canceled:"Cancelled. Nothing was imported.",checked:"checked: {i} income · {e} expenses",s2:"2. Format (usually automatic)",delim:"Delimiter",dord:"Date format",dec:"Number format",cur:"Workbook currency",auto:"automatic",maphint:"Adjust the column mapping here:",s3:"3. Category rules",rulehint:"One rule per line: keyword ; Income | Expense | Both ; category ; tax rate in percent. The topmost matching rule wins.",go:"Process file",s4:"4. Review and transfer",dlx:"Save as Excel file",copy:"Copy for sheet “Bank Data”",dltsv:"Save as text file",incdup:"include possible duplicates",outfmt:"Number format of your Excel (for copy and text file)",ambwarn:"The date format is ambiguous. Choose day or month first under “Date format” above and process the file again. Transfer stays locked until then.",paste:"Paste: open sheet “Bank Data”, select the first empty cell in column Date, press Ctrl+V. Error rows are never copied.",all:"all rows",rev:"Review",err:"Error",privacy:"Everything happens locally in your browser. This file opens no network connection and stores no bank data.",read:"read",income:"Income",expense:"Expenses",dup:"possible duplicates",done:"Done in {s} s",copied:"{n} rows copied",copyfail:"Copying is not possible. Please use “Save as text file”.",noheader:"No header row with date and amount found. Please map the columns below.",working:"Processing …",meta:"Delimiter {d} · date {o} · decimal {c} · preamble lines {p} · empty lines {e}",amb:" · date format ambiguous, please check!",page:"Rows {a}–{b} of {n}",fields:{date:"Date",amount:"Amount",debit:"Debit",credit:"Credit",sign:"Debit/credit marker",text:"Payee/text",payer:"Payer",purpose:"Purpose",currency:"Currency",txid:"Transaction ID",fee:"Fee",status:"Booking status",own:"Own account"},none:"–",nothing:"The file contains no transaction rows.",toobig:"The file is larger than 200 MB. Please split the period.",rules:"Client ; Income ; Services ; 19\nRent ; Expense ; Rent ; 0\nPower ; Expense ; Other ; 19"}};
 const $=(id)=>document.getElementById(id);
 let lang="__LANG__", files=[], res=null, view=[], page=0, mapping=null, worker=null, fixing=null;
 let register={format:"optivance-register",version:1,files:[],keys:[]};
+/* a register saved in this session applies from the next file selection on */
+let saved=null, profileMap=null, running=false;
 let approved=new Set(), overrides=new Map(), changes=[], decimals=[];
 const PAGE=200;
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
@@ -144,7 +146,8 @@ async function sha256(b){
 }
 async function load(list){
   const chosen=Array.from(list||[]);
-  if(!chosen.length) return;
+  if(!chosen.length||running) return;
+  if(saved){register=saved;saved=null;}
   if(chosen.reduce((a,f)=>a+f.size,0)>200*1024*1024){message(t("toobig"));return;}
   reset();mapping=null;$("mapwrap").classList.add("hide");message("");$("run").disabled=true;
   const next=[], notes=[];
@@ -164,6 +167,14 @@ function header(){
   if(row<0) row=0;
   return {cells:recs[row]||[],row};
 }
+const headNames=(cells)=>cells.map((c)=>c.toLowerCase().trim().replace(/[^a-z0-9äöüß€]/g,""));
+function locate(bytes,m){
+  if(!m.head) return null;
+  const s=E.decode(bytes.subarray(0,65536)), d=$("delimiter").value||E.detectDelimiter(s), want=m.head.join("\u0001");
+  let row=-1,n=0;
+  E.parseCSV(s,d,(c)=>{if(headNames(c).join("\u0001")===want){row=n;return false;}return ++n<60;});
+  return row<0?null:{row,map:m.map};
+}
 function mapUI(used){
   const h=header(), box=$("map");box.textContent="";
   for(const f of Object.keys(t("fields"))){
@@ -171,7 +182,7 @@ function mapUI(used){
     lab.textContent=t("fields")[f];sel.dataset.f=f;sel.add(new Option(t("none"),""));
     h.cells.forEach((c,i)=>sel.add(new Option((i+1)+": "+c.slice(0,40),i)));
     sel.value=used&&used[f]!==undefined?used[f]:"";
-    sel.addEventListener("change",()=>{mapping={row:h.row,map:{}};for(const s of box.querySelectorAll("select")) if(s.value!=="") mapping.map[s.dataset.f]=+s.value;});
+    sel.addEventListener("change",()=>{mapping={row:h.row,head:headNames(h.cells),map:{}};for(const s of box.querySelectorAll("select")) if(s.value!=="") mapping.map[s.dataset.f]=+s.value;});
     wrap.append(lab,sel);box.append(wrap);
   }
   $("mapwrap").classList.remove("hide");
@@ -194,13 +205,15 @@ function runEngine(bytes,o){
   });
 }
 function busy(on){
+  running=on;$("out").inert=on;
   for(const id of ["run","file","register","profile"]) $(id).disabled=on;
   $("cancel").classList.toggle("hide",!on);$("prog").classList.toggle("hide",!on);if(on) $("prog").value=0;
 }
 /* All files or nothing: a fatal problem in one file discards the whole run. */
 async function process(){
-  if(!files.length) return;
+  if(!files.length||running) return;
   message(t("working"));busy(true);
+  const unmatched=[];
   const t0=performance.now(), parts=[];
   try{
     const rules=parseRules(), fxRates=parseRates();
@@ -211,7 +224,11 @@ async function process(){
       for(const k of approved){const [f,line]=k.split(":").map(Number);if(f===i) o.approved.push(line);}
       for(const [k,fix] of overrides){const [f,line]=k.split(":").map(Number);if(f===i) o.overrides[line]=fix;}
       for(const k of ["delimiter","dateOrder","decimal"]) if($(k).value) o[k]=$(k).value;
-      if(mapping){o.mapping=mapping.map;o.headerRow=mapping.row;}
+      const wanted=mapping||profileMap;
+      if(wanted){
+        const hit=locate(files[i].bytes,wanted);
+        if(hit){o.mapping=hit.map;o.headerRow=hit.row;} else unmatched.push(files[i].name);
+      }
       const r=await runEngine(files[i].bytes,o);
       if(r.error){res=null;$("out").classList.add("hide");
         if(r.error==="broken_quote") message(fmt(t("broken"),{f:files[i].name,l:r.line}));
@@ -224,7 +241,7 @@ async function process(){
     }
     decimals=parts.map((p)=>p.decimal);res=combine(parts);mapUI(parts[0].mapping);show();
     const bad=rules.filter((r)=>!E.validRate(r.rate)).map((r)=>r.kw);
-    message((res.rows.length?fmt(t("done"),{s:((performance.now()-t0)/1000).toFixed(2)}):t("nothing"))+(bad.length?" "+fmt(t("badrules"),{r:bad.join(", ")}):""));
+    message((res.rows.length?fmt(t("done"),{s:((performance.now()-t0)/1000).toFixed(2)}):t("nothing"))+(bad.length?" "+fmt(t("badrules"),{r:bad.join(", ")}):"")+(unmatched.length?" "+fmt(t("nomatch"),{f:unmatched.join(", ")}):""));
   }catch(e){res=null;$("out").classList.add("hide");message(e&&e.message==="abort"?t("canceled"):String(e&&e.message||e));}
   busy(false);
 }
@@ -242,7 +259,8 @@ function cents(text){const v=text.trim();return v===""?null:E.parseAmount(v,lang
 function reconcile(){
   const a=cents($("open").value), b=cents($("close").value), el=$("recon");
   if(a===null||b===null||!res){el.textContent="";return;}
-  const diff=b-(a+res.totals.checkedIncome-res.totals.checkedExpense);
+  const all=$("incdup").checked, x=res.totals;
+  const diff=b-(a+(all?x.income-x.expense:x.checkedIncome-x.checkedExpense));
   el.textContent=diff===0?t("reconok"):fmt(t("recondiff"),{d:money(diff)});el.className=diff===0?"":"warn";
 }
 function show(){
@@ -268,13 +286,14 @@ function toggle(r){
 }
 function openFix(r){
   fixing=r;$("fix").classList.remove("hide");$("fixtitle").textContent=files[r.f].name+" · "+r.line;
-  $("fixdate").value=r.date||"";$("fixamount").value=r.cents===null?"":money(r.cents).replace(lang==="de"?/\./g:/,/g,"");
+  $("fixdate").value=r.date||"";document.querySelector("label[for=fixamount]").textContent=t("famount")+" ("+($("baseCurrency").value.trim().toUpperCase()||"EUR")+")";$("fixamount").value=r.cents===null?"":money(r.cents).replace(lang==="de"?/\./g:/,/g,"");
 }
 function applyFix(){
   const r=fixing;if(!r) return;
   const fix={};
   if($("fixdate").value&&$("fixdate").value!==r.date) fix.date=$("fixdate").value;
   const a=$("fixamount").value.trim(), c=cents(a);
+  if(a&&c===null){message(t("badamount"));return;}
   if(a&&c!==null&&c!==r.cents) fix.amount=(c/100).toFixed(2).replace(".",decimals[r.f]);
   $("fix").classList.add("hide");fixing=null;
   if(!Object.keys(fix).length) return;
@@ -313,21 +332,22 @@ async function readJSON(file,format){
   if(!file||file.size>100*1024*1024) return null;
   try{const o=JSON.parse(await file.text());return o&&o.format===format?o:null;}catch(e){return null;}
 }
-$("file").addEventListener("change",(e)=>load(e.target.files));
+$("file").addEventListener("change",(e)=>{load(e.target.files);e.target.value="";});
 $("register").addEventListener("change",async(e)=>{
   const o=await readJSON(e.target.files[0],"optivance-register");
   if(!o||!Array.isArray(o.keys)||!Array.isArray(o.files)){message(t("badfile"));return;}
-  register={format:o.format,version:1,files:o.files.filter((x)=>x&&typeof x.hash==="string"),keys:o.keys.filter((k)=>typeof k==="string")};
+  saved=null;register={format:o.format,version:1,files:o.files.filter((x)=>x&&typeof x.hash==="string"),keys:o.keys.filter((k)=>typeof k==="string")};
   reset();message(fmt(t("loaded"),{f:e.target.files[0].name}));
 });
 $("savereg").addEventListener("click",()=>{
   const keys=new Set(register.keys);for(const r of X.usableRows(res,$("incdup").checked)) if(r.key) keys.add(r.key);
   const known=register.files.slice();for(const f of files) if(!known.some((x)=>x.hash===f.hash)) known.push({hash:f.hash,name:f.name,time:new Date().toISOString()});
-  save(JSON.stringify({format:"optivance-register",version:1,files:known,keys:Array.from(keys)}),"optivance-register.json","application/json");
+  saved={format:"optivance-register",version:1,files:known,keys:Array.from(keys)};
+  save(JSON.stringify(saved),"optivance-register.json","application/json");
 });
 const PROFILE=["delimiter","dateOrder","decimal","baseCurrency","fx","account","rules"];
 $("saveprofile").addEventListener("click",()=>{
-  const p={format:"optivance-profile",version:1,mapping,values:{}};
+  const p={format:"optivance-profile",version:1,mapping:mapping||profileMap,values:{}};
   for(const k of PROFILE) p.values[k]=$(k).value;
   save(JSON.stringify(p,null,1),"optivance-profile.json","application/json");
 });
@@ -336,12 +356,14 @@ $("profile").addEventListener("change",async(e)=>{
   if(!p||!p.values){message(t("badfile"));return;}
   for(const k of PROFILE) if(typeof p.values[k]==="string") $(k).value=p.values[k];
   const m=p.mapping;
-  mapping=m&&Number.isInteger(m.row)&&m.map&&Object.values(m.map).every(Number.isInteger)?m:null;
+  profileMap=m&&Array.isArray(m.head)&&m.head.every((h)=>typeof h==="string")&&m.map&&Object.values(m.map).every(Number.isInteger)?m:null;
+  mapping=null;
   reset();message(fmt(t("loaded"),{f:e.target.files[0].name}));
 });
 const drop=$("drop");
 for(const ev of ["dragover","dragleave","drop"]) drop.addEventListener(ev,(e)=>{e.preventDefault();drop.classList.toggle("over",ev==="dragover");if(ev==="drop") load(e.dataTransfer.files);});
 $("delimiter").addEventListener("change",()=>{mapping=null;});
+$("incdup").addEventListener("change",reconcile);
 $("run").addEventListener("click",process);
 $("cancel").addEventListener("click",()=>{if(worker&&worker.abort) worker.abort();});
 $("lang").addEventListener("change",(e)=>{lang=e.target.value;applyLang();});

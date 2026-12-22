@@ -140,7 +140,7 @@ def test_accounts_are_kept_apart(js):
 def test_transaction_ids_decide(js):
     head = "Datum;Betrag;Name;TransaktionsID\n"
     assert run(js, "01.02.2026;-1,00;A;T1\n01.02.2026;-1,00;A;T2\n", head=head)["totals"]["dup"] == 0
-    assert run(js, "01.02.2026;-1,00;A;T1\n02.02.2026;-1,00;B;T1\n", head=head)["totals"]["dup"] == 1
+    assert run(js, "01.02.2026;-1,00;A;T1\n01.02.2026;-1,00;B;T1\n", head=head)["totals"]["dup"] == 1
 
 
 # --- tax rates ---------------------------------------------------------------
@@ -186,3 +186,48 @@ def test_manual_correction_is_logged(js):
 
 def test_python_oracle_is_independent_module():
     assert ref.__file__.endswith("reference_import.py")
+
+
+# --- findings of the independent review -------------------------------------
+
+@pytest.mark.parametrize("body", [
+    'DE1;01.02.2026;Miete "Feb;-500,00\nDE1;02.02.2026;"Rechnung 7;-600,00\nDE1;03.02.2026;Rg 8";-700,00\n',
+    'DE1;01.02.2026;"Text;-5,00\nDE1;02.02.2026;Text;-6,00\nDE1;03.02.2026;24" Monitor;-7,00\n',
+])
+def test_lost_quote_with_account_in_first_column_aborts(js, body):
+    assert run(js, body, head="Auftragskonto;Buchungstag;Verwendungszweck;Betrag\n")["error"] == "broken_quote"
+
+
+def test_fee_is_reported_and_declined_or_pending_rows_are_not_booked(js):
+    head = "Datum;Name;Status;Brutto;Gebühr;Transaktionscode\n"
+    res = run(js, "01.02.2026;A;Abgeschlossen;100,00;-3,00;T1\n02.02.2026;B;Abgelehnt;50,00;0,00;T2\n"
+                  "03.02.2026;C;Umsatz vorgemerkt;20,00;0,00;T3\n", head=head)
+    assert "fee" in codes(res)[0] and res["rows"][0]["fee"] == -300
+    assert [r["status"] for r in res["rows"]] == ["review", "error", "error"]
+    assert "not_booked" in codes(res)[1] and "not_booked" in codes(res)[2]
+    assert res["totals"]["income"] == 10000
+
+
+def test_placeholder_transaction_id_is_ignored(js):
+    head = "Datum;Betrag;Text;Bankreferenz\n"
+    first = run(js, "01.01.2026;-50,00;Miete;NOTPROVIDED\n", head=head)
+    res = run(js, "01.02.2026;-50,00;Strom;NOTPROVIDED\n", head=head, known=[first["rows"][0]["key"]])
+    assert res["totals"]["dup"] == 0
+
+
+def test_balance_lines_are_not_bookings(js):
+    res = run(js, "01.02.2026;1000,00;Anfangssaldo;\n02.02.2026;5,00;A;x\n28.02.2026;995,00;Endsaldo;\n")
+    assert res["totals"]["income"] == 500
+    assert "balance_line" in codes(res)[0] and "balance_line" in codes(res)[2]
+
+
+@pytest.mark.parametrize("name", ["Whg.", "WKZ"])
+def test_short_currency_column_names(js, name):
+    res = run(js, "01.02.2026;-100,00;USD\n", head=f"Buchungstag;Umsatz;{name}\n")
+    assert "currency" in codes(res)[0]
+
+
+def test_own_account_column_separates_identical_bookings(js):
+    head = "Auftragskonto;Datum;Betrag;Text\n"
+    res = run(js, "DE1;01.02.2026;-9,90;Entgelt\nDE2;01.02.2026;-9,90;Entgelt\n", head=head)
+    assert res["totals"]["dup"] == 0

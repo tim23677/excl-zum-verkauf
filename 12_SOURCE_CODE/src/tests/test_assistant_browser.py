@@ -225,3 +225,43 @@ def test_cancel_discards_the_run(browser, files):
     assert page.is_hidden("#out") and page.is_enabled("#run")
     assert log["errors"] == []
     ctx.close()
+
+
+def write(files, name, text):
+    p = files["dir"] / name
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def test_saved_register_applies_to_the_next_load(browser, files):
+    ctx, page, _ = open_page(browser, files["de"])
+    f = write(files, "reg1.csv", "Datum;Betrag;Text\n01.02.2026;-5,00;Kaffee\n")
+    process(page, f)
+    download_text(page, "#savereg")
+    process(page, f)
+    expect(page.locator("#tbody")).to_contain_text("bereits früher importiert")
+    ctx.close()
+
+
+def test_mapping_is_located_per_file(browser, files):
+    """A profile with a manual mapping survives loading a file and copes with a different preamble length."""
+    ctx, page, _ = open_page(browser, files["de"])
+    prof = write(files, "prof.json", '{"format":"optivance-profile","version":1,"values":{},'
+                 '"mapping":{"row":1,"head":["tag","wert"],"map":{"date":0,"amount":1}}}')
+    page.set_input_files("#profile", str(prof))
+    expect(page.locator("#msg")).to_contain_text("Geladen")
+    process(page, write(files, "p.csv", "Tag;Wert\n01.02.2026;-1,00\n02.02.2026;-2,00\n"))
+    expect(page.locator("#kpis b").first).to_have_text("2")
+    ctx.close()
+
+
+def test_correction_rejects_unreadable_amount_visibly(browser, files):
+    ctx, page, _ = open_page(browser, files["de"])
+    process(page, write(files, "fix.csv", "Datum;Betrag;Text\n01.02.2026;-5,00;Kaffee\n"))
+    page.click("#tbody td button")
+    assert "EUR" in page.inner_text("label[for=fixamount]")
+    page.fill("#fixamount", "6.50")
+    page.click("#fixapply")
+    expect(page.locator("#fix")).to_be_visible()
+    expect(page.locator("#msg")).to_contain_text("Betrag")
+    ctx.close()
