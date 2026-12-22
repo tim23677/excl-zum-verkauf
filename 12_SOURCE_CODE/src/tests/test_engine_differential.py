@@ -76,13 +76,11 @@ def invariants(res):
 def test_random_files_of_all_formats_match(js, seed):
     cases = Cases(seed)
     for _ in range(1200):
-        kind, data, options = cases.next()
+        _, data, options = cases.next()
         if cases.R.random() < 0.35:       # second import: earlier rows are known
             earlier = ref.run(data, {"rules": []})
             options["known"] = [{k: r[k] for k in ("account", "date", "cents", "text", "purpose", "id", "e2e", "ref")}
                                 for r in earlier.get("rows", []) if r["status"] != "error"]
-        if kind == "csv" and any(len(x.split(";")) < 3 for x in data.decode("latin-1").splitlines()[:1]):
-            continue
         invariants(same(js, data, options))
 
 

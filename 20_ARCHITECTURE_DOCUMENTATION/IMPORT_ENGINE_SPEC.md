@@ -110,7 +110,7 @@ JPY, KRW, VND, CLP, ISK amounts are handled with 2 decimals like all others.
 A contradiction never changes the direction of a payment; the row stays in quarantine (cents null).
 
 ## 9 Rows
-- `text`, `purpose`: white space runs collapsed, trimmed. For cents > 0 a non-empty payer replaces text.
+- `text`, `purpose`: trimmed, control characters (U+0000–0008, 000E–001F, FFFE, FFFF) removed, cut after 32,000 characters (Excel limit 32,767), white space runs collapsed. For cents > 0 a non-empty payer replaces text.
 - Formula protection: value of text or purpose, untrimmed or cleaned, starting with = + - @ TAB CR: `inj` 1 and prefix "· ".
 - Errors, in this order: csv_quote (faults `quote`), csv_multiline, csv_columns, date_invalid, amount_invalid | sign_invalid | sign_conflict (at most one), amount_zero, currency_conflict, currency_unknown, currency_ambiguous, currency, capacity.
   A row with a structure fault (csv_*) carries only that code; date and cents null; `raw` = its raw physical line (at most 500 characters).
@@ -162,3 +162,20 @@ QIF is not supported: it has no account currency, no transaction id and an ambig
 {format, delimiter, dateOrder, decimal, decimalMixed, dateAmbiguous, signConvention, headerRow, preamble, skippedEmpty, lines, lineCheck, currencyAssumed, pending, balances, rows, totals}
 row: {line, date, valueDate, cents, cur, orig, text, purpose, cat, rate, net, status, dup, dupOf, inj, codes, pairLine, id, e2e, ref, account, iban, ruleNo, batch} plus rawDate, rawAmount, raw where applicable.
 `cur` = named or assumed currency ("" for structure faults, unknown, conflicting or ambiguous currency); `orig` null unless converted; `batch` 0 except camt.
+
+## 15 Matching (`match.js`)
+Order of the checks; the first that applies decides. `take` 2 = the user has to decide before the takeover.
+1. Own account (counterparty IBAN is one of the accounts in the files): internal transfer.
+2. Document numbers in the text. Separators are ignored for searching; if two invoices differ only in separators, the spelling in the text decides, otherwise nothing is proposed (`number_unclear`).
+   A number without letters needs a fitting amount or customer name as well (`number_only`). Cancelled invoices never match.
+   - Invoices and credit notes named together: only if their balance equals the payment, all are settled (certain); otherwise the user decides.
+   - Sum equal: certain. One invoice, unpaid, difference within the discount limit (3 % of gross): payment plus cash discount. Less: partial payment. More, or several invoices that do not add up: `take` 2.
+   - Converted foreign currency with a difference: never cash discount, `take` 2.
+   - Money out for a settled invoice: refund or chargeback, `take` 2.
+3. Keywords: transfer, private contribution or withdrawal, tax office.
+4. Reference of an open expense in the text and equal amount: expense paid (certain). Also for negative expenses (credit notes of suppliers).
+5. Equal amount and at least half of the words of the customer name, unambiguous: payment (likely). Equal amount only: listed as candidates, also when a category rule applies.
+6. Equal amount and supplier name of an open expense: expense paid (likely).
+7. Loan keywords: left open, because interest and repayment have to be split.
+8. Category rule. If the category belongs only to the other side, the entry is a refund (negative expense or income), `take` 2.
+Afterwards: an entry made by hand (no import reference) with the same signed amount and a date at most five days away sets `take` 2 (`already_recorded`), except for matches with number and amount. Each entry made by hand explains one transaction only.

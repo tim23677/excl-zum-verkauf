@@ -70,6 +70,7 @@
     const stop = Math.max(0, e - 65535);
     while (e >= stop && e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
     if (e < stop || e < 0) throw new FileProblem("not_a_zip");
+    const end = e;
     const count = d.getUint16(e + 10, true);
     let p = d.getUint32(e + 16, true);
     if (count > LIMIT.entries || count === 0xffff || p === 0xffffffff) throw new FileProblem("zip_too_big");
@@ -99,6 +100,7 @@
           return raw;
         } });
       }
+      if (p !== end && d.getUint32(p, true) === 0x02014b50) throw new FileProblem("zip_damaged");       // more entries than stated
     } catch (x) { throw x instanceof RangeError ? new FileProblem("zip_damaged") : x; }
     return map;
   }
@@ -154,7 +156,13 @@
     if (s.indexOf("&") < 0) return s;
     return s.replace(/&(#x[0-9a-fA-F]{1,6}|#\d{1,7}|\w+);/g, (m, e) => (e[0] === "#" ? String.fromCodePoint(Math.min(0x10ffff, e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1))) : ENT[e] !== undefined ? ENT[e] : m));
   }
-  const attr = (tag, name) => { const m = new RegExp("(?:^|\\s)" + name + '="([^"]*)"').exec(tag); return m ? unesc(m[1]) : null; };
+  const ATTR = new Map();                       // attribute name -> expression; called several times per cell
+  function attr(tag, name) {
+    let re = ATTR.get(name);
+    if (!re) ATTR.set(name, (re = new RegExp("(?:^|\\s)" + name + '="([^"]*)"')));
+    const m = re.exec(tag);
+    return m ? unesc(m[1]) : null;
+  }
   const colNo = (s) => { let n = 0; for (let i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n; };
   const colName = (n) => { let s = ""; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = (n - 1 - r) / 26; } return s; };
   const parseRef = (r) => { const m = /^\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/.exec(r); return m ? { c1: colNo(m[1]), r1: +m[2], c2: colNo(m[3] || m[1]), r2: +(m[4] || m[2]) } : null; };
@@ -218,6 +226,7 @@
         const rid = attr(m[1], "r:id"), rel = rels.get(rid);
         if (rel) wb.sheets.set(attr(m[1], "name"), rel.target);
       }
+      if (/<workbookPr\b[^>]*\sdate1904="(?:1|true)"/.test(wb.main)) throw new FileProblem("date1904");
       if (!wb.sheets.size) throw new FileProblem("not_a_workbook");
       wb.shared = [];
       if (wb.zip.has("xl/sharedStrings.xml")) {
@@ -247,7 +256,7 @@
 
     async text(name) {
       const s = this.edits.has(name) ? this.edits.get(name) : dec(await this.need(name));
-      if (typeof s === "string" && /<!(DOCTYPE|ENTITY)/i.test(s.slice(0, 4000))) throw new FileProblem("xml_forbidden", name);
+      if (typeof s === "string" && /<!(DOCTYPE|ENTITY)/i.test(s)) throw new FileProblem("xml_forbidden", name);
       return s;
     }
     async need(name) {
@@ -294,6 +303,9 @@
         }
         rows.set(r, rec);
       });
+      /* LibreOffice does not save the formula of a table column, only the formulas in the cells */
+      const list = [...rows.values()], end = list[list.length - 1];
+      for (const c of t.columns) if (c.formula === null && end && end.formulas[c.name] && list.every((x) => x.formulas[c.name])) c.formula = end.formulas[c.name];
       return [...rows.values()];
     }
 
@@ -356,6 +368,7 @@
       const known = new Set(t.columns.map((c) => c.name));
       const changes = new Map(), first = lastUsed + 1, end = lastUsed + records.length;
       if (end > 1048576) throw new FileProblem("sheet_full", t.sheet);
+      if (end > t.ref.r2) await this.freeBelow(name, t, end);
       records.forEach((rec, i) => {
         for (const key of Object.keys(rec)) if (!known.has(key)) throw new FileProblem("column_missing", name + "/" + key);
         const m = new Map();
@@ -368,6 +381,15 @@
       await this.setCells(t.sheet, changes);
       if (end > t.ref.r2) await this.growTable(t, end);
       return { first, count: records.length };
+    }
+
+    /* A table may only grow over empty cells: notes or a total row below it must not be overwritten */
+    async freeBelow(name, t, last) {
+      if (/<table\b[^>]*\stotalsRowCount="[1-9]/.test(await this.text(t.path))) throw new FileProblem("table_blocked", t.sheet + ", " + name);
+      for (const [ref, c] of await this.cells(t.sheet)) {
+        const a = parseRef(ref);
+        if (a.r1 > t.ref.r2 && a.r1 <= last && a.c1 >= t.ref.c1 && a.c1 <= t.ref.c2 && (c.f || (c.v !== null && c.v !== ""))) throw new FileProblem("table_blocked", t.sheet + "!" + ref);
+      }
     }
 
     async growTable(t, newLast) {
@@ -429,12 +451,20 @@
       const headText = dec(bytes.subarray(0, Math.min(bytes.length, 65536)));
       a = headText.indexOf("<sheetData");
       if (p < 0 || a < 0) throw new FileProblem("not_a_workbook", sheet);
+      /* rows below the last used one are empty (only formats); they are replaced, so every row number occurs once */
+      const stop = p;
+      for (;;) {
+        let q = p - 1;
+        while (q > 0 && !(bytes[q] === 60 && bytes[q + 1] === 114 && bytes[q + 2] === 111 && bytes[q + 3] === 119 && bytes[q + 4] <= 32)) q--;     // "<row "
+        if (q <= 0 || +attr(dec(bytes.subarray(q + 4, Math.min(q + 400, stop))).split(">")[0], "r") <= lastUsed) break;
+        p = q;
+      }
       const styles = [];
       for (const m of headText.slice(0, a).matchAll(/<col\b([^>]*?)\/?>/g)) for (let c = +attr(m[1], "min"); c <= Math.min(+attr(m[1], "max"), 64); c++) styles[c - 1] = attr(m[1], "style");
       const total = lastUsed + rows.length;
       let head = growDimension(headText.slice(0, a), total);
       const headBytes = enc.encode(headText.slice(0, a)).length;
-      let tail = dec(bytes.subarray(p));
+      let tail = dec(bytes.subarray(stop));
       let filterRef = "";
       tail = tail.replace(/(<autoFilter\b[^>]*?ref=")([^"]*)(")/, (m, x, ref, z) => { const r = parseRef(ref); filterRef = makeRef({ ...r, r2: Math.max(r.r2, total) }); return x + filterRef + z; });
       const list = [enc.encode(head), bytes.subarray(headBytes, p)];
@@ -473,7 +503,8 @@
         if (name === "xl/workbook.xml") files.push([name, main]);
         else if (drop && name === "[Content_Types].xml") files.push([name, (await this.text(name)).replace(/<Override\b[^>]*calcChain[^>]*\/>/, "")]);
         else if (drop && name === "xl/_rels/workbook.xml.rels") files.push([name, (await this.text(name)).replace(/<Relationship\b[^>]*calcChain[^>]*\/>/, "")]);
-        else files.push([name, this.edits.has(name) ? this.edits.get(name) : entry]);
+        else if (this.edits.has(name)) files.push([name, this.edits.get(name)]);
+        else { await entry.data(); files.push([name, entry]); }          // copied parts are checked as well
       }
       return writeZip(files);
     }

@@ -336,9 +336,9 @@ def build_scenarios(b):
         ws.write(3, 1 + j, n, b.F["th"])
     nd = b.L("nicht definiert", "not defined")
     ws.write(4, 0, b.L("Basis: Umsatz netto, hochgerechnet auf 12 Monate", "Base: revenue net, annualised to 12 months"), b.F["lab"])
-    b.wf(ws, "B5", f'=IF(BC_Months=0,0,({revenue(b, "BC_FYStart", "BC_YTD")})/BC_Months*12)', money, reg="scen_base_rev")
+    b.wf(ws, "B5", f'=IF(BC_YTD<BC_FYStart,0,({revenue(b, "BC_FYStart", "BC_YTD")})/(BC_YTD-BC_FYStart+1)*(BC_FYEnd-BC_FYStart+1))', money, reg="scen_base_rev")
     ws.write(5, 0, b.L("Basis: Ausgaben netto, hochgerechnet auf 12 Monate", "Base: expenses net, annualised to 12 months"), b.F["lab"])
-    b.wf(ws, "B6", f'=IF(BC_Months=0,0,({expenses(b, "BC_FYStart", "BC_YTD")})/BC_Months*12)', money, reg="scen_base_exp")
+    b.wf(ws, "B6", f'=IF(BC_YTD<BC_FYStart,0,({expenses(b, "BC_FYStart", "BC_YTD")})/(BC_YTD-BC_FYStart+1)*(BC_FYEnd-BC_FYStart+1))', money, reg="scen_base_exp")
     b.money_cf(ws, 4, 1, 5, 1)
     ws.write(7, 0, b.L("Annahme: Umsatzfaktor (100 % = Basis)", "Assumption: revenue factor (100% = base)"), b.F["lab"])
     ws.write(8, 0, b.L("Annahme: Ausgabenfaktor (100 % = Basis)", "Assumption: expense factor (100% = base)"), b.F["lab"])
@@ -463,7 +463,7 @@ def build_goals(b):
     goals = [
         (b.L("Umsatz netto – Gesamtjahr", "Revenue net – full year"), "g_rev", revenue(b, *YTD), money_in, b.L("Ist bis Stichtag gegen Jahresziel", "actual to as-of vs annual target"), True),
         (b.L("Überschuss – Gesamtjahr", "Surplus – full year"), "g_sur", f"({revenue(b, *YTD)})-({expenses(b, *YTD)})", money_in, b.L("Ist bis Stichtag gegen Jahresziel", "actual to as-of vs annual target"), True),
-        (b.L("Kassenbestand zum Stichtag (Mindestziel)", "Cash at as-of date (minimum target)"), "g_cash", f"IF(BC_YTD<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_YTD')}))", money_in, b.L("Stichtag", "as-of date"), True),
+        (b.L("Kassenbestand zum Stichtag (Mindestziel)", "Cash at as-of date (minimum target)"), "g_cash", f"IF(BC_AsOf<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_AsOf')}))", money_in, b.L("Stichtag", "as-of date"), True),
         (b.L("Überfällige Forderungen (Höchstziel)", "Overdue receivables (maximum target)"), "g_over", f"{b.sref('rec')}!B6", money_in, b.L("Stichtag; Ziel gilt als erreicht, wenn Ist ≤ Ziel", "as-of date; goal met if actual ≤ target"), False),
     ]
     for i, (lab, key, f, fm, basis, higher) in enumerate(goals):

@@ -2,11 +2,11 @@
 
 **Gemessen (V6, 2 Kerne, 8 GB, siehe `18_PERFORMANCE_BENCHMARKS`):**
 
-| Umsätze | Prüfen | Übernehmen | Mappe in LibreOffice öffnen | speichern |
+| Umsätze | Prüfen und abgleichen (Browser) | Übernehmen (Browser) | Mappe in LibreOffice öffnen | speichern |
 |---:|---:|---:|---:|---:|
-| 10.000 | 0,07 s | 0,6 s | 1,5 s | 3,2 s |
-| 100.000 | 0,45 s | 5 s | 5 s | 29 s |
-| 1.000.000 | 4,5 s | 105 s | 50 s | 317 s |
+| 10.000 | 0,4 s | 0,6 s | 1,5 s | 3,2 s |
+| 100.000 | 1,9 s | 3,4 s | 5 s | 29 s |
+| 1.000.000 | 18 s | 32 s | 50 s | 317 s |
 
 **Schluss:** Der Assistent ist nicht der Engpass. Bei großen Mengen kostet das Öffnen und Speichern der Tabellendatei am meisten Zeit, und das könnte ein Zusatzprogramm nicht ändern, solange das Ergebnis eine Excel-Datei ist. Dagegen stünden Installation, Signierung, Updates und Support auf mehreren Betriebssystemen.
 

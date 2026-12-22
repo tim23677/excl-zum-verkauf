@@ -10,7 +10,7 @@ const inv = (id, net, more) => ({ id, type: "inv", date: "2026-01-10", cust: "Mu
 const book = (over) => M.buildBook({ invoices: [inv("RE-2026-0001", 10000), inv("RE-2026-0002", 20000, { cust: "Atelier Brandt", date: "2026-01-05" }), inv("GS-2026-0003", 5000, { type: "cn" }), inv("RE-2026-0004", 7000, { canc: true }), inv("RE-2026-0005", 10000, { cust: "Weiss KG" })],
   payments: [], expenses: [{ row: 9, id: "A0007", supp: "Cloudwerk Software", desc: "", ref: "R-88123", bank: "", paid: null, gross: 11900 }, { row: 10, id: "A0008", supp: "Druckerei Meier", desc: "", ref: "", bank: "IMP-1", paid: null, gross: 5000 }],
   customers: ["Weiss KG", "Muster Handel GmbH"], suppliers: ["Stahl Nord"], ownAccounts: ["DE02 1234"], ...over });
-const row = (cents, text, more) => ({ cents, text, purpose: "", e2e: "", iban: "", cat: "", rate: null, codes: [], ruleNo: 0, ...more });
+const row = (cents, text, more) => ({ date: "2026-02-01", cents, text, purpose: "", e2e: "", iban: "", cat: "", rate: null, codes: [], ruleNo: 0, ...more });
 const post = (r, b) => { const p = M.propose(r, b || book()); return [p.post, p.conf, p.reasons.map((x) => x[0]).join(), p.parts.map((x) => x.inv + ":" + x.amt + ":" + x.type).join()]; };
 
 test("invoice numbers are found in every usual spelling and never invented", () => {
@@ -56,14 +56,15 @@ test("expenses that are already recorded are only marked as paid", () => {
 });
 
 test("movements without effect on the result", () => {
-  const kind = (r) => { const p = M.propose(r, book()); return [p.post, p.kind]; };
-  assert.deepEqual(kind(row(-100, "X", { iban: "DE021234" })), ["cash", M.KIND.transfer]);
-  assert.deepEqual(kind(row(-100, "Umbuchung")), ["cash", M.KIND.transfer]);
-  assert.deepEqual(kind(row(100, "Privateinlage")), ["cash", M.KIND.privIn]);
-  assert.deepEqual(kind(row(-100, "Privatentnahme")), ["cash", M.KIND.privOut]);
-  assert.deepEqual(kind(row(-100, "Finanzamt Köln")), ["cash", M.KIND.taxOut]);
-  assert.deepEqual(kind(row(100, "Finanzamt Köln")), ["cash", M.KIND.taxIn]);
-  assert.deepEqual(kind(row(-100, "Darlehen Rate")), ["open", M.KIND.loanOut]);
+  const words = S.words.de.kinds, kind = (r) => { const p = M.propose(r, book()); return [p.post, words[p.kind]]; };
+  assert.deepEqual(kind(row(-100, "X", { iban: "DE021234" })), ["cash", "Interner Transfer"]);
+  assert.deepEqual(kind(row(-100, "Umbuchung")), ["cash", "Interner Transfer"]);
+  assert.deepEqual(kind(row(-100, "Übertrag auf Tagesgeld")), ["cash", "Interner Transfer"]);
+  assert.deepEqual(kind(row(100, "Privateinlage")), ["cash", "Privateinlage"]);
+  assert.deepEqual(kind(row(-100, "Privatentnahme")), ["cash", "Privatentnahme"]);
+  assert.deepEqual(kind(row(-100, "Finanzamt Köln")), ["cash", "Steuerzahlung"]);
+  assert.deepEqual(kind(row(100, "Finanzamt Köln")), ["cash", "Steuererstattung"]);
+  assert.deepEqual(kind(row(-100, "Darlehen Rate")), ["open", "Darlehen Tilgung"]);
 });
 
 test("category rules come last and need a rate to be likely", () => {
@@ -196,4 +197,82 @@ test("worker interface: order, errors and progress", async () => {
   for (const m of ["undo", "redo", "insights", "plan", "unlink", "reset"]) await call(m);
   await call("setRules", { rules: [] }); await call("configure", {});
   await assert.rejects(call("inspect", { bytes: enc("x") }), { code: "not_a_zip" });
+});
+
+test("invoice and credit note paid in one amount settle both", () => {
+  const b = book({ invoices: [inv("RE-1", 100000), inv("GS-2", 2000, { type: "cn" })] });
+  assert.deepEqual(post(row(116620, "RE-1 abzgl. GS-2"), b), ["pay", 3, "invoice_in_text,amount_equal", "RE-1:119000:pay,GS-2:2380:ref"]);
+  assert.deepEqual(post(row(116000, "RE-1 abzgl. GS-2"), b).slice(0, 3), ["open", 0, "invoice_in_text,balance_differs"]);
+});
+
+test("numbers that differ only in separators are never mixed up", () => {
+  const b = book({ invoices: [inv("2026-1-12", 100000), inv("2026-11-2", 50000)] });
+  assert.deepEqual(post(row(59500, "Muster Handel 2026-11-2"), b).slice(3), ["2026-11-2:59500:pay"]);
+  assert.deepEqual(post(row(59500, "Muster Handel 2026112"), b).slice(0, 3), ["open", 0, "number_unclear"]);
+  const list = [{ id: "2026-1-12" }, { id: "2026-11-2" }, { id: "RE-7" }];
+  assert.equal(M.invoiceOf(list, "2026-11-2").id, "2026-11-2");
+  assert.equal(M.invoiceOf(list, "2026112"), null);
+  assert.equal(M.invoiceOf(list, "re 7").id, "RE-7");
+  assert.equal(M.invoiceOf(list, ""), null);
+});
+
+test("a plain number needs a fitting amount or name", () => {
+  const b = book({ invoices: [inv("1002", 100000)] });
+  assert.deepEqual(post(row(5000, "Fremder Kundennummer 1002"), b).slice(0, 3), ["open", 0, "number_only"]);
+  assert.equal(post(row(5000, "Muster Handel 1002"), b)[2], "invoice_in_text,partial");
+  assert.equal(post(row(119000, "Fremder 1002"), b)[1], 3);
+});
+
+test("entries made by hand are not booked again without a question", () => {
+  const b = book({ recorded: [{ id: "A1", date: "2026-02-03", cents: -119000 }, { id: "E1", date: "2026-02-20", cents: 700 }] });
+  const rent = row(-119000, "Vermieter", { cat: "Miete", rate: 0.19, ruleNo: 1 }), p = M.propose(rent, b);
+  assert.deepEqual([p.post, p.conf, p.reasons[0]], ["exp", 1, ["already_recorded", "A1"]]);
+  assert.equal(M.mustAsk(p), true);
+  M.reserve(p, b);
+  assert.equal(M.propose(rent, b).reasons[0][0], "rule", "one entry explains one transaction only");
+  assert.equal(post(row(700, "x", { cat: "Beratung", rate: 0.19 }), b)[2], "rule", "19 days apart: a different transaction");
+});
+
+test("a rule never hides an open invoice with the same amount", () => {
+  assert.deepEqual(post(row(11900, "Unbekannt Rechnung vom Mai", { cat: "Beratung", rate: 0.19, ruleNo: 1 })).slice(0, 3), ["open", 0, "amount_candidates"]);
+});
+
+test("converted amounts are not turned into cash discount", () => {
+  const p = M.propose(row(97200, "RE-1", { orig: 108000 }), book({ invoices: [inv("RE-1", 100000, { rate: 0 })] }));
+  assert.deepEqual([p.post, p.conf, p.parts.length, p.reasons[1]], ["pay", 1, 1, ["converted_differs", 2800]]);
+});
+
+test("money back lowers the side it belongs to", () => {
+  const b = book({ categories: { inc: ["Beratung"], exp: ["Material"] }, expenses: [{ row: 5, id: "A5", supp: "Stahl Nord", desc: "", ref: "D-7799", bank: "", paid: false, gross: -11900 }] });
+  assert.deepEqual(post(row(11900, "Stahl Nord D-7799", { cat: "Material", rate: 0.19 }), b).slice(0, 2), ["paid", 3]);
+  assert.deepEqual(post(row(500, "Kiosk", { cat: "Material", rate: 0.19 }), b).slice(0, 3), ["exp", 1, "rule,expense_refund"]);
+  assert.deepEqual(post(row(-500, "Kunde", { cat: "Beratung", rate: 0.19 }), b).slice(0, 3), ["inc", 1, "rule,income_refund"]);
+});
+
+test("texts keep their identity through the formula protection", () => {
+  for (const t of ["-20260102.1", "=1+1", "＝1+1", "@x", "+49 170"]) { assert.ok(X.safeText(t).startsWith("· "), t); assert.equal(X.plainText(X.safeText(t)), t); }
+  assert.equal(X.plainText("· normal"), "· normal");
+});
+
+test("damaged files with very many open tags or quotes end quickly", () => {
+  const F = require("../engine/formats.js"), P = require("../engine/parse.js");
+  const t0 = Date.now();
+  for (const s of ["<Document>" + "<!--".repeat(80000), "<Document>" + "<a".repeat(80000)]) { let r; try { r = F.readCamt(s); } catch (e) { r = { error: String(e) }; } assert.ok(r.error, s.slice(0, 20)); }
+  let n = 0;
+  P.parseCSV('a"\n'.repeat(400000), ";", () => { n++; return true; });
+  assert.equal(n, 400000);
+  assert.ok(Date.now() - t0 < 4000, `${Date.now() - t0} ms`);
+});
+
+test("session: file without header, account names like __proto__, invoice errors without side effects", async () => {
+  const s = new Session(S);
+  let r = s.addFile("a.csv", enc("01.02.2026;100,00;Kunde A\n02.02.2026;200,00;Kunde B\n"), { headerRow: -1, mapping: { date: 0, amount: 1, text: 2 }, account: "__proto__" });
+  assert.equal(r.summary.read, 2);
+  assert.equal(r.summary.income, 30000);
+  assert.deepEqual(Object.keys(r.summary.accounts), ["__proto__"]);
+  assert.equal({}.rows, undefined);
+  const before = JSON.stringify(s.rows[0]);
+  assert.throws(() => s.edit([0], { post: "pay", invoice: "X" }), { code: "invoice_unknown" });
+  assert.equal(JSON.stringify(s.rows[0]), before);
+  assert.equal(s.summary().canUndo, false);
 });

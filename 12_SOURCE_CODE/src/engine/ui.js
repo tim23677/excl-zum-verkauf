@@ -51,7 +51,7 @@
 
   /* ---------------------------------------------------------------- background worker with journal */
   const engine = {
-    worker: null, direct: null, waiting: new Map(), next: 1, journal: [], broken: false,
+    replay: 0, worker: null, direct: null, waiting: new Map(), next: 1, journal: [], broken: false,
     start() {
       this.waiting.clear();
       if (!this.broken) try {
@@ -75,8 +75,12 @@
       this.worker.terminate();
       const lost = [...this.waiting.values()];
       this.start();
-      const steps = this.journal.slice();
-      for (const [m, a] of steps) try { await this.send(m, a); } catch { /* the same step failed before as well */ }
+      /* a second click on Cancel starts again from the beginning; the older replay then stops */
+      const steps = this.journal.slice(), turn = ++this.replay;
+      for (const [m, a] of steps) {
+        if (turn !== this.replay) break;
+        try { await this.send(m, a); } catch { /* the same step failed before as well */ }
+      }
       for (const w of lost) w.no({ code: "cancelled" });
     },
   };
@@ -193,7 +197,7 @@
     });
     box.append(h("div", { class: "card" }, h("div", { class: "scroll", tabIndex: 0 }, t)));
   }
-  async function removeFile(i) { await run(async () => { refresh(await engine.change("removeFile", { index: i })); }); }
+  async function removeFile(i) { if (sum.canUndo && !confirm(T.rereadNote)) return; await run(async () => { refresh(await engine.change("removeFile", { index: i })); }); }
   async function changeFormat(i) { await run(async () => { const f = sum.files[i]; formatDialog({ name: f.name, index: i, header: await engine.send("headerOf", { index: i }), opts: f.opts, mapping: f.mapping }); }); }
 
   function formatDialog(x) {
@@ -206,12 +210,12 @@
     const draw = (m) => { fields.textContent = ""; for (const [f, label] of Object.entries(T.fields)) { maps[f] = h("select", {}); options(maps[f], [["", "–"], ...x.header.cells.map((c, i) => [i, `${i + 1}: ${c || "–"}${x.header.sample[i] ? " (" + x.header.sample[i].slice(0, 18) + ")" : ""}`])]); maps[f].value = m && m[f] !== undefined ? m[f] : ""; fields.append(h("label", {}, label, maps[f])); } };
     draw(o.mapping || x.mapping);
     const start = JSON.stringify(o.mapping || x.mapping || {});
-    const acc = h("input", { type: "text", value: o.account || "", maxLength: 60 }), inv = h("input", { type: "checkbox", checked: !!o.invert }), pname = h("input", { type: "text", maxLength: 40 });
+    const acc = h("input", { type: "text", value: o.account || "", maxLength: 60 }), inv = h("input", { type: "checkbox", checked: !!o.invert }), bare = h("input", { type: "checkbox", checked: o.headerRow === -1 }), pname = h("input", { type: "text", maxLength: 40 });
     prof.addEventListener("change", () => { const p = profiles[prof.value]; if (!p) return; for (const k of ["delimiter", "dateOrder", "decimal"]) pick[k].value = p[k] || ""; acc.value = p.account || ""; inv.checked = !!p.invert; if (p.mapping) draw(p.mapping); });
     d.append(h("h2", {}, fill(T.dlgHead, x.name)), x.isNew ? h("p", { class: "note" }, fill(T.noHeader, x.name)) : h("p", { class: "hint" }, T.rereadNote),
       Object.keys(profiles).length ? h("label", { class: "inline" }, T.profile, prof) : null,
       h("div", { class: "grid" }, sel("delimiter", [["", T.auto], [";", ";"], [",", ","], ["\t", "Tab"], ["|", "|"]]), sel("dateOrder", [["", T.auto], ["DMY", "31.12.2026"], ["MDY", "12/31/2026"], ["YMD", "2026-12-31"]]), sel("decimal", [["", T.auto], [",", "1.234,56"], [".", "1,234.56"]]), h("label", {}, T.accountName, acc)),
-      h("label", { class: "inline" }, inv, T.invert), h("h3", {}, T.columns), fields, h("div", { class: "grid" }, h("label", {}, T.profileName, pname)),
+      h("label", { class: "inline" }, bare, T.noHead), h("label", { class: "inline" }, inv, T.invert), h("h3", {}, T.columns), fields, h("div", { class: "grid" }, h("label", {}, T.profileName, pname)),
       h("div", { class: "row" }, h("button", { onclick: async () => {
         const opts = { ...baseOpts() };
         for (const k of ["delimiter", "dateOrder", "decimal"]) if (pick[k].value) opts[k] = pick[k].value;
@@ -219,7 +223,7 @@
         if (inv.checked) opts.invert = true;
         const m = {};
         for (const [f, s] of Object.entries(maps)) if (s.value !== "") m[f] = +s.value;
-        if (x.isNew || JSON.stringify(m) !== start) { opts.mapping = m; opts.headerRow = x.header.row; }
+        if (x.isNew || bare.checked || JSON.stringify(m) !== start) { opts.mapping = m; opts.headerRow = bare.checked ? -1 : x.header.row; }
         if (pname.value.trim()) { profiles[pname.value.trim()] = { ...opts, symbolMap: undefined, rates: undefined }; remember(); }
         d.close();
         await run(async () => {
@@ -340,7 +344,11 @@
   }
 
   /* ---------------------------------------------------------------- overview, plan, hints */
+  let numbering = "";
   function refresh(s) {
+    /* other files mean other row numbers: a selection must never move to different transactions */
+    const now = s.files.map((f) => f.name + "|" + f.size + "|" + f.totals.read).join("\n");
+    if (now !== numbering) { numbering = now; picked = new Set(); allPicked = false; open = null; }
     sum = s;
     show("work", s.read > 0);
     drawFiles();

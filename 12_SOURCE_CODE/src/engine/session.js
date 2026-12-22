@@ -51,14 +51,15 @@
       return { file: index, summary: this.summary() };
     }
     /* Columns of the first records, for the manual mapping */
-    header(bytes, opts) {
+    header(bytes, opts, found) {
       const s = E.decode(bytes.subarray(0, 262144)), d = (opts && opts.delimiter) || E.detectDelimiter(s), recs = [];
       E.parseCSV(s, d, (cells) => { recs.push(cells); return recs.length < 30; });
       let row = recs.findIndex((c) => c.filter((x) => x.trim() !== "").length > 1);
       if (row < 0) row = 0;
+      if (found !== undefined && found >= 0 && found < recs.length) row = found;
       return { delimiter: d, row, cells: (recs[row] || []).map((c) => c.slice(0, 60)), sample: (recs[row + 1] || []).map((c) => c.slice(0, 60)) };
     }
-    headerOf(index) { const f = this.files[index]; return f ? this.header(f.bytes, f.opts) : null; }
+    headerOf(index) { const f = this.files[index]; return f ? this.header(f.bytes, f.opts, f.info.headerRow) : null; }
     /* Read all files again, e.g. after a change of format, currency or mapping. Decisions of the user are discarded. */
     reprocess(index, opts, onProgress) {
       const list = this.files.map((f, i) => ({ name: f.name, bytes: f.bytes, opts: i === index ? opts : f.opts }));
@@ -137,7 +138,7 @@
     idsOfView(q) { this.query({ ...q, limit: 1 }); return this.view.ids; }
 
     summary() {
-      const s = { files: [], accounts: {}, read: 0, ok: 0, review: 0, error: 0, dup: 0, undecided: 0, taken: 0, skipped: 0, income: 0, expense: 0, posts: {}, canUndo: this.undoList ? this.undoList.length > 0 : false, canRedo: this.redoList ? this.redoList.length > 0 : false, linked: !!this.book, codes: {}, currencyNeeds: { symbols: [], codes: [] } };
+      const s = { files: [], accounts: Object.create(null), read: 0, ok: 0, review: 0, error: 0, dup: 0, undecided: 0, taken: 0, skipped: 0, income: 0, expense: 0, posts: {}, canUndo: this.undoList ? this.undoList.length > 0 : false, canRedo: this.redoList ? this.redoList.length > 0 : false, linked: !!this.book, codes: {}, currencyNeeds: { symbols: [], codes: [] } };
       const symbols = new Set(), codes = new Set();
       for (const f of this.files || []) s.files.push({ name: f.name, size: f.bytes.length, opts: f.opts, ...f.info });
       for (const r of this.rows || []) {
@@ -161,6 +162,8 @@
 
     /* ---------------------------------------------------------------- editing with undo */
     edit(ids, patch) {
+      if (patch.post === "pay" && !(this.book && M.invoiceOf(this.book.data.invoices, patch.invoice || ""))) throw problem("invoice_unknown", patch.invoice || "");
+      if (patch.rate !== undefined && patch.rate !== null && !(typeof patch.rate === "number" && patch.rate >= 0 && patch.rate <= this.settings.maxRate)) throw problem("rate_invalid");
       const before = [];
       for (const id of ids) {
         const r = this.rows[id];
@@ -172,7 +175,6 @@
         if (patch.cat !== undefined) { r.cat = patch.cat; r.manual |= 1; r.codes = r.codes.filter((c) => c !== "no_rule"); if (!r.cat) r.codes = r.codes.concat("no_rule"); }
         if (patch.rate !== undefined) {
           const v = patch.rate;
-          if (v !== null && !(typeof v === "number" && v >= 0 && v <= this.settings.maxRate)) throw problem("rate_invalid");
           r.rate = v; r.net = v === null ? null : E.netOf(Math.abs(r.cents), v); r.manual |= 1;
           r.codes = r.codes.filter((c) => c !== "rate_invalid");
         }
@@ -187,8 +189,7 @@
     setPost(r, p) {
       r.manual |= 2; r.post = p.post; r.conf = 3; r.reasons = [["by_hand"]]; r.parts = []; r.kind = -1; r.exp = 0; r.doc = "";
       if (p.post === "pay") {
-        const inv = this.book && this.book.data.invoices.find((i) => M.key(i.id) === M.key(p.invoice || ""));
-        if (!inv) throw problem("invoice_unknown", p.invoice || "");
+        const inv = M.invoiceOf(this.book.data.invoices, p.invoice);
         r.parts = [{ inv: inv.id, amt: Math.abs(r.cents), type: r.cents > 0 ? "pay" : "ref" }]; r.doc = inv.id; r.party = inv.cust || "";
       } else if (p.post === "cash") r.kind = p.kind;
       if (p.post === "pay" || p.post === "cash") r.codes = r.codes.filter((c) => c !== "no_rule");
@@ -237,11 +238,19 @@
       const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
       const set = await wb.cells(S.sheets.set[lang]), cell = (a) => (set.has(a) ? set.get(a).v : null);
       const data = {
-        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: M.cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
+        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: M.cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
         payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? M.cents(p.amt) : 0, bank: String(p.bank || "") })),
         expenses: exp.map((e) => { const net = M.cents(e.net); return { row: e.row, id: String(e.id === undefined ? "" : e.id), supp: String(e.supp || ""), desc: String(e.desc || ""), ref: String(e.ref === undefined ? "" : e.ref), bank: String(e.bank || ""), paid: typeof e.paid === "number", gross: typeof e.gin === "number" ? M.cents(e.gin) : net + M.taxOf(net, num(e.rate)) }; }),
         customers: cust.map((x) => String(x.name || "")).filter(Boolean), suppliers: supp.map((x) => String(x.name || "")).filter(Boolean),
       };
+      data.categories = { inc: catInc.map((x) => String(x.cat || "")), exp: catExp.map((x) => String(x.cat || "")) };
+      const grossOf = (e) => (typeof e.gin === "number" ? M.cents(e.gin) : M.cents(e.net) + M.taxOf(M.cents(e.net), num(e.rate))), own = (r) => !r.bank;
+      data.recorded = [
+        ...pay.filter((p) => own(p) && typeOf[p.type] !== "disc").map((p) => ({ id: String(p.id || p.inv || ""), date: iso(p.date), cents: typeOf[p.type] === "ref" ? -M.cents(p.amt) : M.cents(p.amt) })),
+        ...income.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: grossOf(e) })),
+        ...exp.filter((e) => own(e) && typeof e.paid === "number").map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.paid), cents: -grossOf(e) })),
+        ...cash.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: M.cents(e.amt) })),
+      ];
       /* bank rows that are already in the workbook */
       const cols = S.bank, known = [], sheet = S.sheets.bdata[lang];
       let ix = null, maxRef = 0;
@@ -253,7 +262,7 @@
         const get = (k) => (ix[k] === undefined || v[ix[k]] === undefined ? "" : v[ix[k]]);
         const d = get("date"), a = get("amt");
         seeRef(get("ref"));
-        if (typeof d === "number" && typeof a === "number") known.push({ account: String(get("account")), date: Z.isoOf(d), cents: M.cents(a), text: String(get("text")), purpose: String(get("purpose")), id: String(get("txid")), e2e: String(get("e2e")), ref: String(get("bankref")), line_: r });
+        if (typeof d === "number" && typeof a === "number") known.push({ account: X.plainText(get("account")), date: Z.isoOf(d), cents: M.cents(a), text: X.plainText(get("text")), purpose: X.plainText(get("purpose")), id: X.plainText(get("txid")), e2e: X.plainText(get("e2e")), ref: X.plainText(get("bankref")), line_: r });
       }, (headers) => {
         positions = {};
         cols.forEach((c) => { const n = headers.findIndex((h) => h === c.de || h === c.en); if (n >= 0) positions[c.key] = n; });
@@ -282,7 +291,14 @@
       return { name: b.name, lang: b.lang, company: b.company, currency: b.currency, catInc: b.catInc, catExp: b.catExp, rates: b.rates, maxRate: b.maxRate, invoices: list, kinds: b.words.kinds, bankRows: b.bankRows,
         capacity: E.MAX_ROWS, openExpenses: b.data.expenses.filter((e) => !e.paid && e.gross).length };
     }
-    unlink() { this.book = null; for (const r of this.rows) { r.post = "open"; r.parts = []; r.reasons = []; r.conf = 0; } return this.summary(); }
+    /* Without the workbook its rows no longer count as known, so the files are checked again */
+    unlink() {
+      const list = this.files;
+      this.book = null;
+      this.reset();
+      for (const f of list) this.addFile(f.name, f.bytes, f.opts);
+      return this.summary();
+    }
 
     /* Proposals for all rows from index `from`, in order of date, certain ones first, so that invoices are not used twice */
     matchAll(from) {
@@ -291,13 +307,12 @@
       for (const r of this.rows) if (r.id_ < from || r.manual & 2) if (r.take !== 0 && r.status !== "error" && r.status !== "dup") M.reserve(r, book);
       const todo = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
       const later = [];
-      for (const r of todo) { const p = M.propose(r, book); if (p.conf >= 3) { Object.assign(r, pick(p)); M.reserve(p, book); } else later.push(r); }
-      for (const r of later) { const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf > 0) M.reserve(p, book); }
+      for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); if (p.conf >= 3) { Object.assign(r, pick(p)); M.reserve(p, book); } else later.push(r); }
+      for (const r of later) { const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf > 0 || p.known) M.reserve(p, book); if (r.take === 1 && M.mustAsk(p)) { r.take = 2; r.asked = true; } }      // plausible but not certain: the user decides
       for (const r of todo) {
         if (r.post === "open") continue;
         r.codes = r.codes.filter((c) => c !== "no_rule" || r.post === "inc" || r.post === "exp");
         this.restate(r);
-        if (r.conf === 1 && r.take === 1 && (r.post === "pay" || r.post === "cash")) r.take = 2;       // plausible but not certain: the user decides
       }
       this.view = null;
     }
@@ -334,6 +349,7 @@
       if (b.bankRows + all.length > E.MAX_ROWS) throw problem("sheet_full", String(b.bankRows + all.length));
       if (onProgress) onProgress("write", 0, 1);
       const wb = await Z.Workbook.open(b.bytes);
+      const rawId = new Map(b.data.invoices.map((i) => [i.id, i.raw]));          // a number stays a number, otherwise Excel would not find the invoice
       const rec = { tblPay: [], tblInc: [], tblExp: [], tblCash: [] }, updates = [], bank = [], W = b.words;
       const heads = {};
       for (const t of Object.keys(rec)) heads[t] = wb.tables.get(t).columns.map((c) => c.name);
@@ -347,7 +363,7 @@
         if (k === "pay") {
           let effect = 0;
           r.parts.forEach((p, i) => {
-            put("tblPay", { id: r.parts.length > 1 ? ref + "/" + (i + 1) : ref, date: day(r.date), inv: p.inv, type: W["p_" + p.type], amt: money(p.amt), method: p.type === "disc" ? "" : b.method, bank: ref });
+            put("tblPay", { id: r.parts.length > 1 ? ref + "/" + (i + 1) : ref, date: day(r.date), inv: rawId.has(p.inv) ? rawId.get(p.inv) : p.inv, type: W["p_" + p.type], amt: money(p.amt), method: p.type === "disc" ? "" : b.method, bank: ref });
             effect += p.type === "pay" ? p.amt : p.type === "ref" ? -p.amt : 0;
           });
           if (effect !== r.cents) throw problem("control_total", ref);

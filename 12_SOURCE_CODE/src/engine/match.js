@@ -12,7 +12,7 @@
   const dayNo = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
 
   const WORDS = {
-    transfer: /\bUMBUCHUNG\b|\bÜBERTRAG\b|\bUEBERTRAG\b|\bINTERNAL TRANSFER\b|\bOWN ACCOUNT\b/,
+    transfer: /\bUMBUCHUNG\b|(?:^|[^A-ZÄÖÜ])ÜBERTRAG(?![A-ZÄÖÜ])|\bUEBERTRAG\b|\bINTERNAL TRANSFER\b|\bOWN ACCOUNT\b/,
     privIn: /PRIVATEINLAGE|PRIVATE CONTRIBUTION|OWNER CONTRIBUTION/, privOut: /PRIVATENTNAHME|PRIVATE WITHDRAWAL|OWNER WITHDRAWAL|OWNER DRAW/,
     tax: /\bFINANZAMT\b|\bFINANZKASSE\b|\bSTEUERKASSE\b|\bTAX OFFICE\b|\bHMRC\b|\bIRS\b/,
     loan: /\bDARLEHEN\b|\bTILGUNG\b|\bLOAN REPAYMENT\b/,
@@ -22,25 +22,39 @@
 
   /* Name similarity: share of the longer words of the customer name that occur in the bank text */
   const STOP = new Set(["GMBH", "UG", "AG", "KG", "OHG", "GBR", "EK", "INC", "LLC", "LTD", "CO", "UND", "AND", "DER", "DIE", "THE"]);
+  const wordsOf = new Map();                    // the same few names are compared with every transaction
   function nameScore(name, hay) {
-    const words = up(name).split(/[^A-Z0-9ÄÖÜß]+/).filter((w) => w.length > 2 && !STOP.has(w));
+    let words = wordsOf.get(name);
+    if (!words) {
+      words = up(name).split(/[^A-Z0-9ÄÖÜß]+/).filter((w) => w.length > 2 && !STOP.has(w));
+      if (wordsOf.size > 20000) wordsOf.clear();
+      wordsOf.set(name, words);
+    }
     if (!words.length) return 0;
     return words.filter((w) => hay.includes(w)).length / words.length;
   }
 
+  /* The number as written, only separators unified: "RE 2026/1-12" -> "RE-2026-1-12". Two numbers with the same key() stay different here. */
+  const shape = (v) => up(v).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean).join("-");
+  const same = (v) => up(v).trim();
+  const DAYS = 5;                      // an entry recorded by hand may carry a date a few days off the bank date
+
   /* invoices: {id, type "inv"|"cn", date, cust, net, rate, canc}; payments: {inv, type "pay"|"ref"|"disc", amt, date, bank}
    * expenses: {row, id, date, supp, desc, net, rate, gross, ref, due, paid}; all amounts in minor units */
   function buildBook(data) {
-    const invoices = new Map(), byAmount = new Map(), refs = new Set(), expByAmount = new Map(), expenseKeys = new Map();
+    const invoices = new Map(), byKey = new Map(), starts = new Set(), recorded = new Map(), byAmount = new Map(), expByAmount = new Map(), expenseKeys = new Map();
     for (const i of data.invoices) {
-      const k = key(i.id);
-      if (!k || invoices.has(k)) continue;                    // the first occurrence counts, as in the workbook
+      const k = same(i.id);
+      if (!key(k) || invoices.has(k)) continue;                    // the first occurrence counts, as in the workbook
       const net = i.type === "cn" ? -i.net : i.net;
-      invoices.set(k, { ...i, gross: i.canc ? 0 : net + taxOf(net, i.rate), paid: 0, open: 0, last: "" });
+      invoices.set(k, { ...i, gross: i.canc ? 0 : net + taxOf(net, i.rate), paid: 0, open: 0 });
+      const l = byKey.get(key(k)), entry = invoices.get(k);
+      if (l) l.push(entry); else { byKey.set(key(k), [entry]); for (let n = 1; n <= key(k).length; n++) starts.add(key(k).slice(0, n)); }
     }
+    /* entries made by hand, i.e. without a reference to an imported bank transaction */
+    for (const r of data.recorded || []) { if (!r.cents || !r.date) continue; const l = recorded.get(r.cents), e = { id: r.id, day: dayNo(r.date) }; if (l) l.push(e); else recorded.set(r.cents, [e]); }
     for (const p of data.payments) {
-      if (p.bank) refs.add(p.bank);
-      const i = invoices.get(key(p.inv));
+      const i = invoices.get(same(p.inv));
       if (i) i.paid += p.type === "ref" ? -p.amt : p.amt;
     }
     for (const i of invoices.values()) {
@@ -48,25 +62,29 @@
       if (i.open !== 0 && !i.canc) { const l = byAmount.get(i.open); if (l) l.push(i); else byAmount.set(i.open, [i]); }
     }
     for (const e of data.expenses) {
-      if (e.bank) refs.add(e.bank);
       if (e.paid || !e.gross) continue;
       const l = expByAmount.get(e.gross);
       if (l) l.push(e); else expByAmount.set(e.gross, [e]);
       for (const r of [e.ref, e.id]) if (key(r).length >= 4) expenseKeys.set(key(r), e);
     }
-    return { invoices, byAmount, expByAmount, expenseKeys, refs, customers: data.customers || [], suppliers: data.suppliers || [],
-      ownAccounts: new Set((data.ownAccounts || []).map(key).filter(Boolean)), discount: data.discount === undefined ? 0.03 : data.discount, used: new Map() };
+    return { invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, expenseKeys, customers: data.customers || [], suppliers: data.suppliers || [],
+      ownAccounts: new Set((data.ownAccounts || []).map(key).filter(Boolean)), discount: data.discount === undefined ? 0.03 : data.discount };
   }
 
   /* Invoice numbers written in the text. "RE-2026-0012", "RE 2026 0012" and "RE20260012" are the same number. */
   function findInvoices(text, book) {
     const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set();
+    found.unclear = [];
     for (let i = 0; i < parts.length; i++) {
       let joined = "";
       for (let n = 0; n < 5 && i + n < parts.length; n++) {
         joined += parts[i + n];
-        const hit = joined.length >= 3 && /\d/.test(joined) ? book.invoices.get(joined) : undefined;
-        if (hit && !seen.has(joined)) { seen.add(joined); found.push(hit); }
+        if (!book.starts.has(joined)) break;                  // no number begins like this
+        const list = joined.length >= 3 && /\d/.test(joined) ? book.byKey.get(joined) : undefined;
+        if (!list) continue;
+        const written = parts.slice(i, i + n + 1).join("-"), hits = list.length === 1 ? list : list.filter((x) => shape(x.id) === written);
+        if (hits.length !== 1) { found.unclear.push(...list); continue; }
+        if (!seen.has(hits[0])) { seen.add(hits[0]); found.push(hits[0]); }
       }
     }
     return found;
@@ -76,14 +94,30 @@
 
   /* row: engine row; -> {post, parts, kind, exp, cat, rate, doc, party, conf 0..3, reasons[]} ; post: pay inc exp paid cash skip open */
   function propose(row, book) {
+    const out = proposal(row, book);
+    if (out.conf >= 3 && (out.post === "pay" || out.post === "paid")) return out;      // an open item with number and amount: a different transaction
+    const day = dayNo(row.date), hit = (book.recorded.get(row.cents) || []).find((e) => Math.abs(e.day - day) <= DAYS);
+    if (hit) { out.known = hit; out.conf = Math.min(out.conf, 1); out.reasons = [["already_recorded", hit.id], ...out.reasons]; }
+    return out;
+  }
+  /* reasons that always need a decision by the user */
+  const ASK = new Set(["already_recorded", "expense_refund", "income_refund", "converted_differs"]);
+  const mustAsk = (p) => p.reasons.some((r) => ASK.has(r[0])) || (p.conf === 1 && (p.post === "pay" || p.post === "cash"));
+
+  function proposal(row, book) {
     const hay = up(row.text) + " " + up(row.purpose), c = row.cents;
     const out = { post: "open", parts: [], kind: -1, exp: 0, cat: row.cat, rate: row.rate, doc: "", party: "", conf: 0, reasons: [] };
     const done = (post, conf, ...reasons) => { out.post = post; out.conf = conf; out.reasons.push(...reasons); return out; };
     if (row.iban && book.ownAccounts.has(key(row.iban))) { out.kind = KIND.transfer; return done("cash", 3, ["own_account"]); }
 
     /* ---- invoices */
-    const named = findInvoices(row.text + " " + row.purpose + " " + (row.e2e || ""), book).filter((i) => !i.canc);
-    if (named.length) {
+    const named = findInvoices(row.text + " " + row.purpose + " " + (row.e2e || ""), book), unclear = named.unclear.map((i) => i.id);
+    if (unclear.length) return done("open", 0, ["number_unclear", unclear.join(", ")]);
+    const valid = named.filter((i) => !i.canc);
+    if (valid.length) return forInvoices(valid);
+    return withoutNumber();
+
+    function forInvoices(named) {
       out.party = named[0].cust || "";
       const open = named.filter((i) => (c > 0 ? i.open > 0 : i.open < 0));
       out.doc = (open.length ? open : named).map((i) => i.id).join(", ");
@@ -94,13 +128,24 @@
         }
         return done("open", 0, ["invoice_in_text", out.doc], ["invoice_settled"]);
       }
+      /* invoices and credit notes settled together: the balance of all named documents is what counts */
+      const all = named.filter((i) => i.open !== 0);
+      if (all.length > open.length) {
+        out.doc = all.map((i) => i.id).join(", ");
+        if (all.reduce((s, i) => s + i.open, 0) !== c) return done("open", 0, ["invoice_in_text", out.doc], ["balance_differs"]);
+        out.parts = all.map((i) => partOf(i, Math.abs(i.open), i.open > 0 ? "pay" : "ref"));
+        return done("pay", 3, ["invoice_in_text", out.doc], ["amount_equal"]);
+      }
       const total = open.reduce((s, i) => s + i.open, 0);
+      /* a number without letters can be a customer or contract number: then amount or name has to fit as well */
+      if (total !== c && open.every((i) => /^\d+$/.test(key(i.id))) && !open.some((i) => nameScore(i.cust, hay) >= 0.5)) return done("open", 0, ["number_only", out.doc]);
       if (total === c) {
         out.parts = open.map((i) => partOf(i, Math.abs(i.open), c > 0 ? "pay" : "ref"));
         return done("pay", 3, ["invoice_in_text", out.doc], ["amount_equal"]);
       }
       if (c > 0 && open.length === 1) {
         const i = open[0], missing = i.open - c;
+        if (row.orig !== null && row.orig !== undefined) { out.parts = [partOf(i, c)]; return done("pay", 1, ["invoice_in_text", i.id], ["converted_differs", Math.abs(missing)]); }
         if (missing > 0 && missing <= Math.floor(i.gross * book.discount) && i.paid === 0) {
           out.parts = [partOf(i, c), partOf(i, missing, "disc")];
           return done("pay", 2, ["invoice_in_text", i.id], ["discount", missing]);
@@ -118,25 +163,28 @@
       return done("pay", 1, ["invoice_in_text", open[0].id], ["amount_differs"]);
     }
 
+    function withoutNumber() {
     /* ---- movements without effect on the result */
     if (WORDS.transfer.test(hay)) { out.kind = KIND.transfer; return done("cash", 1, ["keyword"]); }
     if (WORDS.privIn.test(hay) && c > 0) { out.kind = KIND.privIn; return done("cash", 2, ["keyword"]); }
     if (WORDS.privOut.test(hay) && c < 0) { out.kind = KIND.privOut; return done("cash", 2, ["keyword"]); }
     if (WORDS.tax.test(hay)) { out.kind = c < 0 ? KIND.taxOut : KIND.taxIn; return done("cash", 2, ["keyword"]); }
 
+    let byReference = null;
+    for (const [k, e] of book.expenseKeys) if (e.gross === -c && key(hay).includes(k)) { byReference = e; break; }
+
     /* ---- amount only */
-    const same = (book.byAmount.get(c) || []).map((i) => ({ i, s: nameScore(i.cust, hay) })).sort((a, b) => b.s - a.s);
-    if (same.length) {
-      const best = same[0], unique = same.length === 1 || best.s > same[1].s;
+    const equal = (book.byAmount.get(c) || []).map((i) => ({ i, s: nameScore(i.cust, hay) })).sort((a, b) => b.s - a.s);
+    if (equal.length && !byReference) {
+      const best = equal[0], unique = equal.length === 1 || best.s > equal[1].s;
       if (best.s >= 0.5 && unique) {
         out.parts = [partOf(best.i, Math.abs(c), c > 0 ? "pay" : "ref")]; out.doc = best.i.id; out.party = best.i.cust;
         return done("pay", 2, ["amount_equal"], ["customer_name", best.i.cust]);
       }
-      if (c > 0 && !row.cat) return done("open", 0, ["amount_candidates", same.slice(0, 3).map((x) => x.i.id).join(", ")]);
+      if (c > 0) return done("open", 0, ["amount_candidates", equal.slice(0, 3).map((x) => x.i.id).join(", ")]);
     }
-    if (c < 0) {
-      let hit = null, why = "";
-      for (const [k, e] of book.expenseKeys) if (e.gross === -c && key(hay).includes(k)) { hit = e; why = "reference_in_text"; break; }
+    if (c !== 0) {                                              // c > 0: credit note of a supplier, recorded as a negative expense
+      let hit = byReference, why = "reference_in_text";
       if (!hit) {
         const list = (book.expByAmount.get(-c) || []).map((e) => ({ e, s: nameScore(e.supp || e.desc, hay) })).sort((a, b) => b.s - a.s);
         if (list.length && list[0].s >= 0.5 && (list.length === 1 || list[0].s > list[1].s)) { hit = list[0].e; why = "supplier_name"; }
@@ -149,15 +197,21 @@
     if (row.cat) {
       const list = c > 0 ? book.customers : book.suppliers;
       for (const n of list) if (nameScore(n, hay) === 1) { out.party = n; break; }
+      /* money back from a supplier lowers the expense; money back to a customer lowers the income */
+      const k = book.categories, only = (a, b) => k && k[a].includes(row.cat) && !k[b].includes(row.cat);
+      if (c > 0 && only("exp", "inc")) return done("exp", 1, ["rule", row.ruleNo], ["expense_refund"]);
+      if (c < 0 && only("inc", "exp")) return done("inc", 1, ["rule", row.ruleNo], ["income_refund"]);
       return done(c > 0 ? "inc" : "exp", row.rate === null ? 1 : 2, ["rule", row.ruleNo]);
     }
     return done("open", 0, ["nothing_found"]);
+    }
   }
 
   /* After a proposal the open amount of the invoice shrinks, so a second payment of the same file is not matched to a settled invoice */
   function reserve(p, book) {
+    if (p.known) for (const l of book.recorded.values()) { const n = l.indexOf(p.known); if (n >= 0) { l.splice(n, 1); break; } }
     for (const x of p.parts) {
-      const i = book.invoices.get(key(x.inv));
+      const i = book.invoices.get(same(x.inv));
       if (!i) continue;
       const list = book.byAmount.get(i.open);
       if (list) { const n = list.indexOf(i); if (n >= 0) list.splice(n, 1); }
@@ -204,7 +258,15 @@
     return out.sort((a, b) => order[a.type] - order[b.type] || (b.amount || 0) - (a.amount || 0)).slice(0, 60);
   }
 
-  const M = { buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
+  /* An invoice number typed by the user: exactly as in the workbook, otherwise the only one that differs in separators */
+  function invoiceOf(list, typed) {
+    const exact = list.find((i) => same(i.id) === same(typed));
+    if (exact) return exact;
+    const loose = key(typed) ? list.filter((i) => key(i.id) === key(typed)) : [];
+    return loose.length === 1 ? loose[0] : null;
+  }
+
+  const M = { invoiceOf, mustAsk, buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
   if (typeof module !== "undefined" && module.exports) module.exports = M;
   else root.OptiMatch = M;
 })(typeof self !== "undefined" ? self : this);

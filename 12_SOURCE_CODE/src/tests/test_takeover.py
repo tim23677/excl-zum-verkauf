@@ -199,3 +199,108 @@ def test_bank_dates_are_real_dates(tmp_path):
     session(tmp_path, ["link", {"name": "a", "bytes": f"@{path}"}], ["addFile", {"name": "b", "bytes": f"@{csv}"}], ["takeover", {}, str(out)])
     ws = openpyxl.load_workbook(out)["Bankdaten"]
     assert ws["A6"].value == dt.datetime(2028, 2, 29) and ws["C6"].data_type == "s"
+
+
+# ---------------------------------------------------------------- findings of the independent review
+def bank_file(tmp, name, rows):
+    path = tmp / name
+    path.write_text("Datum;Betrag;Name;Verwendungszweck\n" + "".join(f"{d};{amount(c)};{n};{p}\n" for d, c, n, p in rows), encoding="utf-8")
+    return ["addFile", {"name": name, "bytes": f"@{path}"}]
+
+
+def books(tmp):
+    """Professional with hand-made entries: rent paid, invoice R1 settled, invoice R2 and expense A2 open."""
+    ds = demo.make("de", "pro", "blank")
+    ds["open_cash"], ds["asof"] = 10000.0, dt.date(2026, 12, 31)
+    ds["customers"] = [{"id": "K1", "name": "Bergmann Technik", "city": "", "terms": 14, "mail": ""}]
+    inv = {"type": "Rechnung", "date": dt.date(2026, 3, 1), "due": None, "cust": "Bergmann Technik", "desc": "", "rate": 0.19, "ref": "", "canc": ""}
+    ds["invoices"] = [{**inv, "id": "R1-2026", "net": 1000.0}, {**inv, "id": 20262, "net": 500.0}]
+    ds["payments"] = [{"id": "Z1", "date": dt.date(2026, 3, 9), "inv": "R1-2026", "type": "Zahlung", "amt": 1190.0, "method": "", "bank": ""}]
+    e = {"cat": ds["cat_exp"][0], "supp": "", "desc": "x", "rate": 0.19, "gin": None, "bank": "", "due": dt.date(2026, 3, 1)}
+    ds["expense"] = [{**e, "id": "A1", "date": dt.date(2026, 3, 1), "net": 1000.0, "ref": "", "paid": dt.date(2026, 3, 2)}, {**e, "id": "A2", "date": dt.date(2026, 3, 5), "net": 200.0, "ref": "L-4711", "paid": None}]
+    path = tmp / "books.xlsx"
+    return path, B.build(str(path), "pro", "de", "demo", ds=ds)
+
+
+def test_hand_made_entries_are_asked_about_and_a_second_takeover_continues(tmp_path):
+    path, b = books(tmp_path)
+    link = ["link", {"name": "a", "bytes": f"@{path}"}]
+    one = bank_file(tmp_path, "1.csv", [("03.03.2026", -119000, "Vermieter", "Miete"), ("09.03.2026", 119000, "Bergmann", "ohne Nummer"), ("10.03.2026", -23800, "Lieferant", "L-4711"),
+                                        ("11.03.2026", -5000, "Finanzamt Köln", "USt"), ("12.03.2026", 30000, "Inhaber", "Privateinlage")])
+    rows = session(tmp_path, link, one, ["query", {}])[2]["rows"]
+    assert [(r["take"], r["reasons"][0][0]) for r in rows[:2]] == [(2, "already_recorded"), (2, "already_recorded")]
+    assert [r["post"] for r in rows[2:]] == ["paid", "cash", "cash"]
+    out = tmp_path / "one.xlsx"
+    res = session(tmp_path, link, one, ["edit", {"ids": [0, 1], "patch": {"take": 0}}], ["takeover", {}, str(out)])
+    assert res[-1]["protocol"]["settled"] == 1 and res[-1]["protocol"]["last"] == "IMP-000005"
+    wb = calculated(tmp_path, out)
+    assert cell(b, wb, "cash") == pytest.approx(10000 + 1190 - 1190 - 238 - 50 + 300)
+    assert cell(b, wb, "exp_ytd") == pytest.approx(1200)
+    kinds = [r[2].value for r in wb["Geldbewegungen"].iter_rows(min_row=6, max_row=7)] if "Geldbewegungen" in wb.sheetnames else None
+    assert kinds in (None, ["Steuerzahlung", "Privateinlage"])
+    # second takeover into the result: numbers go on, the settled expense is not proposed again, the numeric invoice number stays a number
+    link2 = ["link", {"name": "b", "bytes": f"@{out}"}]
+    two = bank_file(tmp_path, "2.csv", [("20.03.2026", -23800, "Lieferant", "L-4711"), ("21.03.2026", 59500, "Bergmann", "Rechnung 20262")])
+    rows = session(tmp_path, link2, two, ["query", {}])[2]["rows"]
+    assert [r["post"] for r in rows] == ["open", "pay"]
+    last = tmp_path / "two.xlsx"
+    res = session(tmp_path, link2, two, ["takeover", {}, str(last)])
+    assert res[-1]["protocol"]["first"] == "IMP-000006"
+    raw = openpyxl.load_workbook(last)
+    assert 20262 in [c.value for c in raw["Zahlungen"][b.TT["tblPay"].letter("inv")]]
+    assert [c.value for c in raw["Ausgaben"][b.TT["tblExp"].letter("bank")]].count("IMP-000003") == 1
+    assert cell(b, calculated(tmp_path, last), "rec_open") == pytest.approx(0)
+
+
+def test_workbook_saved_by_libreoffice_gets_formulas_in_new_rows(tmp_path):
+    path, b = books(tmp_path)
+    saved = tmp_path / "lo" / "books.xlsx"
+    subprocess.run(["soffice", f"-env:UserInstallation=file://{tmp_path}/profile", "--headless", "--convert-to", "xlsx", "--outdir", str(saved.parent), str(path)], check=True, capture_output=True, timeout=180)
+    out = tmp_path / "new.xlsx"
+    res = session(tmp_path, ["link", {"name": "a", "bytes": f"@{saved}"}], bank_file(tmp_path, "b.csv", [("21.03.2026", 59500, "Bergmann", "Rechnung 20262")]), ["takeover", {}, str(out)])
+    assert "protocol" in res[-1], res[-1]
+    wb = calculated(tmp_path, out)
+    assert cell(b, wb, "rec_open") == pytest.approx(0)
+    assert cell(b, wb, "cash") == pytest.approx(10000 + 595)
+
+
+def test_nothing_below_a_table_is_overwritten_and_emptied_bank_rows_do_no_harm(tmp_path):
+    path, b = make(tmp_path, "pro", "de")
+    wb = openpyxl.load_workbook(path)
+    pay, bank = wb["Zahlungen"], wb["Bankdaten"]
+    last_row = bank.max_row
+    for r in range(last_row - 2, last_row + 1):
+        for c in bank[r]:
+            c.value = None                                  # as after the Delete key: cells stay with their format
+            c.number_format = "0.00"
+    emptied = tmp_path / "emptied.xlsx"
+    wb.save(emptied)
+    add = bank_file(tmp_path, "b.csv", [("21.12.2026", 4711, "Neu", "a"), ("22.12.2026", -4712, "Neu", "b")])
+    out = tmp_path / "new.xlsx"
+    res = session(tmp_path, ["link", {"name": "a", "bytes": f"@{emptied}"}], add, ["edit", {"ids": [0, 1], "patch": {"take": 1}}], ["takeover", {}, str(out)])
+    assert "protocol" in res[-1], res[-1]
+    with zipfile.ZipFile(out) as z:
+        for name in z.namelist():
+            if name.startswith("xl/worksheets/sheet"):
+                numbers = [int(x) for x in re.findall(rb'<row\b[^>]*?\br="(\d+)"', z.read(name))]
+                assert numbers == sorted(set(numbers)), name
+    end = int(re.search(r":[A-Z]+(\d+)$", pay.tables["tblPay"].ref)[1])
+    pay.cell(end + 1, 2).value = "Notiz"
+    blocked = tmp_path / "blocked.xlsx"
+    wb.save(blocked)
+    book = session(tmp_path, ["link", {"name": "a", "bytes": f"@{blocked}"}])[0]["book"]
+    target = next(i for i in book["invoices"] if i["open"] > 100)
+    many = bank_file(tmp_path, "c.csv", [("21.12.2026", 1, "Neu", str(i)) for i in range(60)])
+    res = session(tmp_path, ["link", {"name": "a", "bytes": f"@{blocked}"}], many, ["edit", {"ids": list(range(60)), "patch": {"post": "pay", "invoice": target["id"], "take": 1}}], ["takeover", {}, str(out)])
+    assert res[-1]["failed"] == "table_blocked", res[-1]
+
+
+def test_identity_of_texts_with_formula_characters_survives_the_takeover(tmp_path):
+    path, _ = books(tmp_path)
+    ofx = tmp_path / "a.ofx"
+    ofx.write_text("OFXHEADER:100\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR<BANKACCTFROM><ACCTID>1</BANKACCTFROM><BANKTRANLIST>"
+                   "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260401<TRNAMT>-5.00<FITID>-20260102.1<NAME>Kiosk</STMTTRN></BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>", encoding="utf-8")
+    out, add = tmp_path / "o.xlsx", ["addFile", {"name": "a.ofx", "bytes": f"@{ofx}"}]
+    session(tmp_path, ["link", {"name": "a", "bytes": f"@{path}"}], add, ["takeover", {}, str(out)])
+    again = session(tmp_path, ["link", {"name": "a", "bytes": f"@{out}"}], add)[1]["summary"]
+    assert (again["dup"], again["taken"]) == (1, 0)

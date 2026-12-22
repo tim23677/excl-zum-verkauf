@@ -26,9 +26,15 @@
   };
 
   /* A leading formula character would be executed by spreadsheet programs when pasted */
+  const RISKY = /^\s*[=+\-@\uff1d\uff0b\uff0d\uff20]/;
   function safeText(s) {
     const v = String(s === null || s === undefined ? "" : s).replace(/[\t\r\n]+/g, " ");
-    return /^\s*[=+\-@]/.test(v) ? "· " + v.trim() : v;
+    return RISKY.test(v) ? "· " + v.trim() : v;
+  }
+  /* The text as it was before safeText, to compare new files with rows that are already in the workbook */
+  function plainText(s) {
+    const v = String(s === null || s === undefined ? "" : s);
+    return v.startsWith("· ") && RISKY.test(v.slice(2)) ? v.slice(2) : v;
   }
 
   function note(row, t) {
@@ -51,7 +57,7 @@
       case "line": return r.line;
       case "txid": return safeText(r.id);
       case "bankref": return safeText(r.ref);
-      case "cur": return r.orig === null || r.orig === undefined ? r.cur || cur : cur;
+      case "cur": return safeText(r.orig === null || r.orig === undefined ? r.cur || cur : cur);
       default: return "";                       // assignment, document and reference are filled by the takeover
     }
   }
@@ -143,7 +149,7 @@
     ]);
   }
 
-  const X = { labels: L, note, safeText, toTSV, toCSV, toXLSX };
+  const X = { labels: L, note, safeText, plainText, toTSV, toCSV, toXLSX };
   if (typeof module !== "undefined" && module.exports) module.exports = X;
   else root.OptivanceExport = X;
 })(typeof self !== "undefined" ? self : this);

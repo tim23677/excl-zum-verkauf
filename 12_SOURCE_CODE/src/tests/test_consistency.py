@@ -1,6 +1,7 @@
 """Consistency of version, features, documents, packages and published files. Checks of published files need BCP_PUBLISHED=1 (set by the build)."""
 import csv
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -139,6 +140,16 @@ def test_manifest_matches_the_files():
             assert "sha256" not in part or hashlib.sha256(data).hexdigest() == part["sha256"]
             h.update(data)
         assert h.hexdigest() == a["sha256"], a["file"]
+
+
+@published
+def test_packages_were_made_from_the_current_sources():
+    spec = importlib.util.spec_from_file_location("release_script", REPO / "13_BUILD_SYSTEM" / "build.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    m = json.loads((REPO / "22_RELEASE_MANIFEST" / "RELEASE_MANIFEST.json").read_text(encoding="utf-8"))
+    assert m["source_fingerprint"] == script.fingerprint(), "sources changed after the last release build: run 13_BUILD_SYSTEM/build.py"
+    assert m["regression_suite"] == "passed"
 
 
 @published

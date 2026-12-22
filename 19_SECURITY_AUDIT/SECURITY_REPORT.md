@@ -31,13 +31,24 @@ Kein Virenscanner war verfügbar.
 | Netzwerkverbindungen, Datenabfluss | CSP `default-src 'none'`, `connect-src 'none'`; der Browser blockiert jeden Versuch | Browsertest |
 | XML-Angriffe | DOCTYPE und ENTITY werden abgelehnt, keine externen Auflösungen | Tests mit CAMT-Datei und Arbeitsmappe |
 | ZIP-Bomben, unsichere Pfade, Makros | Grenzen für Anzahl, Größe und Packverhältnis; Pfade mit `..`, absolute Pfade und Makros werden abgelehnt | `test_hostile_workbooks_are_refused` |
-| Beschädigte Dateien | Prüfsummen jedes ZIP-Teils, Meldung statt Teilergebnis | derselbe Test |
-| Ressourcenerschöpfung | 200 MB je Datei, Hintergrundverarbeitung, Abbrechen, lineare Leser | Lasttest mit 400.000 Zeilen, Messungen bis 1.000.000 |
-| Datenverlust | Originale werden nie verändert; Übernahme erst nach Kontrollsumme und Kontrolllesen | `test_takeover.py` |
+| Beschädigte Dateien | Prüfsumme jedes gelesenen und jedes unverändert kopierten ZIP-Teils, Meldung statt Teilergebnis | derselbe Test |
+| Ressourcenerschöpfung | 200 MB je Datei, Hintergrundverarbeitung, Abbrechen; präparierte CSV- und XML-Dateien brechen sofort ab statt quadratisch zu rechnen | `engine.test.js`, Lasttest mit 400.000 Zeilen, Messungen bis 1.000.000 |
+| Datenverlust | Originale werden nie verändert; Übernahme erst nach Kontrollsumme und Kontrolllesen; Zellen unter einer Tabelle werden nie überschrieben | `test_takeover.py` |
 | Gespeicherte Daten im Browser | nur nach Zustimmung und nie Bankdaten | Browsertest |
-| Lieferkette | GitHub-Aktionen auf Commit festgelegt, Pakete mit Prüfsummen, Workflow nur mit Leserecht | `.github/workflows` |
+| Lieferkette | GitHub-Aktionen auf Commit festgelegt, Python-Pakete mit Prüfsummen, Gitleaks und OSV-Scanner mit Prüfsumme, Workflow nur mit Leserecht. Ausnahme: Semgrep wird mit fester Version, aber ohne Prüfsummen in einer eigenen Umgebung installiert | `.github/workflows` |
+
+## Unabhängige Durchsicht am 2026-12-22
+
+Drei getrennte Prüfläufe durch KI-Agenten ohne Kenntnis der Entstehung (Finanzlogik, Sicherheit und Robustheit, Architektur und Freigabe). Das ersetzt keine Prüfung durch Menschen. Codeausführung, Skripteinschleusung und Datenabfluss gelangen nicht. Behoben und mit Tests belegt wurden unter anderem:
+
+- doppelte Zeilennummern, wenn Zeilen in „Bankdaten“ geleert waren; überschriebene Notizen unter Tabellen; fehlende Formeln in Mappen, die LibreOffice gespeichert hatte
+- zweiter Klick auf „Abbrechen“ spielte Schritte doppelt ein; Auswahl wanderte nach dem Entfernen einer Datei auf andere Umsätze
+- quadratische Laufzeit bei präparierten Dateien; Konto namens `__proto__`; Formelzeichen in voller Breite
+- Transaktions-IDs mit führendem Formelzeichen wurden beim zweiten Import nicht wiedererkannt
 
 ## Restrisiken
+
+- CSV-Export: Ein Programm, das die Datei am falschen Trennzeichen teilt, kann aus dem Rest eines Textfelds eine Formel machen. Empfohlen ist der Weg über die Mappe oder der XLSX-Export.
 
 - Der Blattschutz ohne Passwort ist kein Sicherheitsmerkmal. Vertrauliche Mappen brauchen ein Dateikennwort oder ein verschlüsseltes Laufwerk.
 - `style-src 'unsafe-inline'` ist erlaubt. Es betrifft nur Darstellung, keine Skripte.

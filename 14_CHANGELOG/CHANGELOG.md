@@ -17,6 +17,9 @@
 - Widersprüche zwischen Vorzeichen und Soll/Haben wurden still aufgelöst. Jetzt Fehler.
 - Echte Doppelzahlungen und Dubletten wurden gleich behandelt. Jetzt drei Fälle.
 - Steuersätze über 100 % wurden angenommen. Jetzt Prüfung in Mappe, Regeln und Assistent.
+- Der Kassenbestand blieb am Ende des Geschäftsjahres stehen, obwohl Forderungen bis zum Stichtag weiterliefen. Jetzt gilt überall der Stichtag.
+- Lag das Anfangsdatum mitten im Jahr, zählten frühere Zahlungen in der Monatsauswertung zusätzlich zum Anfangsbestand.
+- Die Szenario-Basis zählte einen angefangenen Monat als vollen. Jetzt nach Tagen.
 - Verkaufsunterlagen verwiesen auf V4-Pakete. Jetzt erzeugt und bei jedem Build geprüft.
 - Bankdaten endeten still bei Zeile 500.005. Jetzt bis zur Grenze des Excel-Blatts, darüber mit Meldung.
 - Demodaten enthielten Lieferanten, die nicht zur Kostenart passten; Bankdaten der Branchen-Demos passten nicht zu den Buchungen.

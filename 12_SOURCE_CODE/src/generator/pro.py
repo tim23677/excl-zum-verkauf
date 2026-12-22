@@ -514,7 +514,7 @@ def build_liquidity(b):
     money = b.f(border=1, border_color=C.MID, num_format=fw.MONEY, bg_color=C.LIGHT)
     txt = b.f(border=1, border_color=C.MID, bg_color=C.LIGHT, text_wrap=True)
     ws.merge_range(3, 0, 3, 2, b.L("Stand zum Stichtag", "Position at the as-of date"), F["sec"])
-    cashf = f"IF(BC_YTD<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_YTD')}))"
+    cashf = f"IF(BC_AsOf<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_AsOf')}))"
     lines = [
         (b.L("Kassen-/Bankbestand", "Cash/bank balance"), "=" + cashf, "liq_cash"),
         (b.L("+ offene Forderungen (brutto)", "+ open receivables (gross)"), f'=SUM({inv.c("open")})', "liq_rec"),
@@ -629,7 +629,7 @@ def build_report(b):
         (b.L("Ausgaben netto", "Expenses net"), p_ytd, f"={expenses(b, *YTD)}"),
         (b.L("Überschuss", "Surplus"), p_ytd, f"={revenue(b, *YTD)}-{expenses(b, *YTD)}"),
         (b.L("Umsatz netto", "Revenue net"), b.L("Vorjahr (ganz)", "Prior year (full)"), f"={revenue(b, 'BC_PYStart', 'BC_PYEnd')}"),
-        (b.L("Kassenbestand", "Cash position"), b.L("zum Stichtag", "at as-of date"), f"=IF(BC_YTD<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_YTD')}))"),
+        (b.L("Kassenbestand", "Cash position"), b.L("zum Stichtag", "at as-of date"), f"=IF(BC_AsOf<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_AsOf')}))"),
         (b.L("Offene Forderungen", "Open receivables"), b.L("zum Stichtag", "at as-of date"), f"={b.sref('rec')}!B5"),
         (b.L("davon überfällig", "of which overdue"), b.L("zum Stichtag", "at as-of date"), f"={b.sref('rec')}!B6"),
         (b.L("Offene Verbindlichkeiten", "Open payables"), b.L("zum Stichtag", "at as-of date"), f"={b.sref('pab')}!B5"),

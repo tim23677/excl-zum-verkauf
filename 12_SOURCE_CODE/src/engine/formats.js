@@ -26,9 +26,14 @@
   function parseXml(s) {
     const top = { n: "", a: null, c: [], t: "" };
     const stack = [top];
-    const re = /<(?:\?[\s\S]*?\?|!--[\s\S]*?--|!\[CDATA\[([\s\S]*?)\]\]|\/([^\s>]+)\s*|([^\s/>!?][^\s/>]*)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?))>/g;
+    const re = /<(?:\?[\s\S]*?\?|!--[\s\S]*?--|!\[CDATA\[([\s\S]*?)\]\]|\/([^\s>]+)\s*|([^\s/>!?][^\s/>]*)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?))>/y;           // sticky: a damaged file fails at once
     let pos = 0, m;
-    while ((m = re.exec(s))) {
+    for (;;) {
+      const lt = s.indexOf("<", pos);
+      if (lt < 0) break;
+      re.lastIndex = lt;
+      m = re.exec(s);
+      if (!m) throw new Error("xml");
       const cur = stack[stack.length - 1];
       const between = s.slice(pos, m.index);
       if (between) {

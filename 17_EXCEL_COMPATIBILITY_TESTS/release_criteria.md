@@ -10,4 +10,4 @@ Freigabe je Plattform nur, wenn alle Punkte erfüllt sind:
 6. Kein Klasse-A- oder Klasse-B-Fehler offen.
 
 Plattformen: Excel 365 Windows, Excel 365 macOS, Excel 2024, Excel Online, LibreOffice Calc (LibreOffice: Berechnung geprüft, Bedienung nicht manuell getestet).
-Die Ordner `expected_screens` zeigen die erwartete Darstellung (LibreOffice-Rendering).
+Die erwartete Darstellung zeigen die Produktbilder in `03_PRODUCT_IMAGES` (LibreOffice-Rendering der Demodateien).

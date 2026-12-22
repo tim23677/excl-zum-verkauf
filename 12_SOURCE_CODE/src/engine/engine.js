@@ -60,9 +60,14 @@
   }
   const usable = (m) => m.date !== undefined && (m.amount !== undefined || m.debit !== undefined || m.credit !== undefined);
 
+  // eslint-disable-next-line no-control-regex
+  const CONTROL = /[\u0000-\u0008\u000e-\u001f\ufffe\uffff]/, CONTROL_ALL = /[\u0000-\u0008\u000e-\u001f\ufffe\uffff]/g;
+  const MAX_TEXT = 32000;                                   // an Excel cell holds 32,767 characters
   const MESSY = /\s\s|[^\S ]/;
   function clean(v) {
-    const t = v.trim();
+    let t = v.trim();
+    if (CONTROL.test(t)) t = t.replace(CONTROL_ALL, "").trim();       // not permitted in Excel files
+    if (t.length > MAX_TEXT) t = t.slice(0, MAX_TEXT);
     return MESSY.test(t) ? t.replace(/\s+/g, " ") : t;
   }
   function normId(v) {

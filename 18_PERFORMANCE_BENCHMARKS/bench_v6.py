@@ -45,7 +45,7 @@ def attempt(cmd, timeout=1200):
         return {"status": f"error: {e}"}
 
 
-def run(sizes, reps):
+def run(sizes, reps, workbooks=True):
     env = old.environment()
     with tempfile.TemporaryDirectory(prefix="bench6_") as tmp, OUT.open("a", encoding="utf-8") as fh:
         tmp = Path(tmp)
@@ -70,10 +70,10 @@ def run(sizes, reps):
                 note("v6", "import", n, rep, attempt(["node", "--max-old-space-size=6000", js, "v6", SRC / "engine", csv, schema]))
             made = attempt(["node", "--max-old-space-size=6000", js, "v6", SRC / "engine", csv, empty, schema, book6])
             note("v6", "takeover", n, 0, made)
-            if n <= 500_000:                                       # the V5 bank sheet ends at row 500,005
+            if workbooks and n <= 500_000:                                       # the V5 bank sheet ends at row 500,005
                 attempt(["node", "--max-old-space-size=6000", js, "v5", v5 / "engine", csv, rows])
                 attempt([sys.executable, HERE / "V4_V5_archiv" / "bench.py", "--build", v5 / "generator", n, rows, book5], 2400)
-            for rep in range(times):
+            for rep in range(times if workbooks else 0):
                 for version, book in (("v5", book5), ("v6", book6)):
                     if book.exists():
                         note(version, "workbook", n, rep, attempt([sys.executable, lo, book, "Bankdaten", "B6"]))
@@ -82,8 +82,8 @@ def run(sizes, reps):
 
 
 # ---------------------------------------------------------------- report
-ROWS = [("import", "import_s", "Import und Prüfung (s)"), ("import", "export_s", "Export für die Zwischenablage (s)"), ("import", "peak_rss_mb", "Arbeitsspeicher des Imports (MB)"), ("import", "cpu_s", "CPU-Zeit des Imports (s)"),
-        ("takeover", "takeover_s", "Übernahme in die Mappe samt Kontrolllesen (s)"), ("workbook", "file_bytes", "Dateigröße der Mappe (MB)"), ("workbook", "load_s", "Mappe öffnen (s)"), ("workbook", "full_recalc_s", "Vollständige Neuberechnung (s)"),
+ROWS = [("import", "import_s", "Import und Prüfung ohne verbundene Mappe (s)"), ("takeover", "import_s", "Import, Prüfung und Abgleich mit verbundener Mappe (s) – der normale Weg in V6"), ("import", "export_s", "Export für die Zwischenablage (s)"), ("import", "peak_rss_mb", "Arbeitsspeicher des Imports (MB)"), ("import", "cpu_s", "CPU-Zeit des Imports (s)"),
+        ("takeover", "takeover_s", "Übernahme in die Mappe samt Kontrolllesen (s)"), ("takeover", "peak_rss_mb", "Arbeitsspeicher des ganzen Weges mit verbundener Mappe (MB, Node)"), ("browser", "import_s", "Im Browser (Chromium): Import und Abgleich mit verbundener Mappe (s)"), ("browser", "takeover_s", "Im Browser (Chromium): neue Mappe erzeugen und prüfen (s)"), ("workbook", "file_bytes", "Dateigröße der Mappe (MB)"), ("workbook", "load_s", "Mappe öffnen (s)"), ("workbook", "full_recalc_s", "Vollständige Neuberechnung (s)"),
         ("workbook", "incremental_s", "Eine Zelle ändern (s)"), ("workbook", "save_s", "Mappe speichern (s)"), ("workbook", "peak_rss_mb", "Arbeitsspeicher LibreOffice (MB)"), ("workbook", "cpu_s", "CPU-Zeit LibreOffice (s)")]
 
 
@@ -93,7 +93,7 @@ def number(x):
 
 def report():
     data = [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines()]
-    env = data[-1]["env"]
+    env = next(d["env"] for d in reversed(data) if "libreoffice" in d["env"])
     sizes = sorted({d["n"] for d in data})
 
     def cell(kind, key, version, n):
@@ -135,8 +135,9 @@ if __name__ == "__main__":
     ap.add_argument("action", choices=["run", "report"])
     ap.add_argument("--sizes", default=SIZES)
     ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--no-workbooks", action="store_true", help="only the assistant, without the long LibreOffice measurements")
     args = ap.parse_args()
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     if args.action == "run":
-        run([int(x) for x in args.sizes.split(",")], args.reps)
+        run([int(x) for x in args.sizes.split(",")], args.reps, not args.no_workbooks)
     report()

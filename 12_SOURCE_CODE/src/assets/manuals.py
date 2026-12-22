@@ -192,8 +192,8 @@ class Manual:
         fmt = (lambda x: f"{x:.1f} s".replace(".", ",")) if self.lang == "de" else (lambda x: f"{x:.1f} s")
         for n, *times in rows:
             out.append([f"{n:,}".replace(",", "." if self.lang == "de" else ","), *(fmt(x) if x is not None else "–" for x in times)])
-        note = self.t(f"Gemessen mit Node und LibreOffice auf einem Rechner mit {env['cores']} Prozessorkernen und {env['ram_mb'] / 1024:.0f} GB Arbeitsspeicher, nicht mit Excel. Ihr Gerät kann deutlich abweichen.",
-                      f"Measured with Node and LibreOffice on a machine with {env['cores']} CPU cores and {env['ram_mb'] / 1024:.0f} GB of memory, not with Excel. Your device may differ considerably.")
+        note = self.t(f"Prüfen (mit Abgleich gegen die Mappe) und Übernehmen im Browser Chromium, Öffnen und Speichern mit LibreOffice gemessen, auf einem Rechner mit {env['cores']} Prozessorkernen und {env['ram_mb'] / 1024:.0f} GB Arbeitsspeicher, nicht mit Excel. Ihr Gerät kann deutlich abweichen.",
+                      f"Check (with matching against the workbook) and takeover measured in the browser Chromium, opening and saving with LibreOffice, on a machine with {env['cores']} CPU cores and {env['ram_mb'] / 1024:.0f} GB of memory, not with Excel. Your device may differ considerably.")
         return [table(out, [34 * mm] * 5), P(note, "note")]
 
     def kpis(self):
@@ -256,7 +256,7 @@ def measured():
     def mid(kind, key, n):
         v = [d[key] for d in data if d["version"] == "v6" and d["kind"] == kind and d["n"] == n and key in d]
         return median(v) if v else None
-    return [(n, mid("import", "import_s", n), mid("takeover", "takeover_s", n), mid("workbook", "load_s", n), mid("workbook", "save_s", n)) for n in (1000, 10_000, 100_000, 500_000)], data[-1]["env"]
+    return [(n, mid("browser", "import_s", n), mid("browser", "takeover_s", n), mid("workbook", "load_s", n), mid("workbook", "save_s", n)) for n in (10_000, 100_000, 250_000, 500_000)], data[-1]["env"]
 
 
 def contents(lang):

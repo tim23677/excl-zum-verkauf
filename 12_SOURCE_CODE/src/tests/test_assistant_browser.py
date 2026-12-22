@@ -289,6 +289,53 @@ def test_large_file_keeps_page_responsive_and_can_be_cancelled(make, files):
     assert len(p.page.query_selector_all("#rows tbody tr")) == 100
 
 
+def test_second_click_on_cancel_does_not_repeat_steps(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "big.csv")
+    p.until(lambda: p.kpis()[0] == 400_000)
+    p.bank(files["dir"] / "bank.csv")
+    p.until(lambda: p.kpis()[0] == 400_006)
+    p.page.set_input_files("#fileBank", str(files["dir"] / "big.csv"))
+    p.page.wait_for_selector("#bar:not(.hide)")
+    p.page.click("#cancel")
+    p.page.wait_for_timeout(300)
+    if p.page.is_visible("#cancel"):
+        p.page.click("#cancel")                        # while the earlier steps are being replayed
+    p.idle()
+    p.click("#undo") if p.page.is_enabled("#undo") else None
+    p.page.fill("#q", "xyz")                           # any query asks the worker, whose state is what counts
+    p.idle()
+    p.page.fill("#q", "")
+    p.until(lambda: "400.006" in p.page.inner_text("#page"))
+
+
+def test_selection_ends_when_files_change(make, files, tmp_path):
+    for name in ("alt", "neu"):
+        (tmp_path / f"{name}.csv").write_text(f"Datum;Betrag;Name\n01.03.2026;-5,00;{name}1\n02.03.2026;7,00;{name}2\n", encoding="utf-8")
+    p = make(files["de"])
+    p.bank(tmp_path / "alt.csv", tmp_path / "neu.csv")
+    for i in (1, 2):
+        p.page.check(f"#rows tbody tr:nth-child({i}) td:first-child input")
+    assert p.page.is_visible("#bulk")
+    p.page.click("#files tbody tr:nth-child(1) button:last-child")
+    p.idle()
+    assert p.kpis()[0] == 2 and "neu1" in p.page.inner_text("#rows")
+    assert not p.page.is_visible("#bulk") and not p.page.query_selector("#rows tbody input[type=checkbox]:checked")
+
+
+def test_file_without_header_keeps_its_first_transaction(make, files, tmp_path):
+    (tmp_path / "x.csv").write_text("01.03.2026;-5,00;Kiosk\n02.03.2026;7,00;Kunde\n03.03.2026;8,00;Kunde\n", encoding="utf-8")
+    p = make(files["de"])
+    p.page.set_input_files("#fileBank", str(tmp_path / "x.csv"))
+    p.page.wait_for_selector("#format[open]")
+    p.page.get_by_label("keine Kopfzeile").check()
+    maps = p.page.query_selector_all("#format .grid:nth-of-type(2) select")
+    for index, column in ((0, "0"), (2, "1"), (6, "2")):
+        maps[index].select_option(column)
+    p.click("#format .row button")
+    assert p.kpis()[0] == 3 and "Kiosk" in p.page.inner_text("#rows")
+
+
 def test_works_with_keyboard_and_on_a_phone(make, files):
     p = make(files["de"], viewport={"width": 390, "height": 800})
     p.bank(files["dir"] / "bank.csv")

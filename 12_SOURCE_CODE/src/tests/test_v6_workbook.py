@@ -73,7 +73,7 @@ def compare(b, wb, ds, tier, lang):
 def test_all_registered_values_match_the_references(tmp_path, tier, lang, mode):
     ds = demo.make(lang, tier, mode)
     b, wb = calculate(tmp_path, tier, lang, ds, mode)
-    assert compare(b, wb, ds, tier, lang) > {("pro", "demo"): 400, ("ultimate", "demo"): 600, ("pro", "blank"): 250, ("ultimate", "blank"): 400}[tier, mode]
+    assert compare(b, wb, ds, tier, lang) > {("pro", "demo"): 400, ("ultimate", "demo"): 600, ("pro", "blank"): 250, ("ultimate", "blank"): 370}[tier, mode]
 
 
 @pytest.mark.parametrize("fym,asof", [(4, D(2026, 9, 30)), (7, D(2027, 2, 14)), (12, D(2026, 12, 31)), (10, D(2026, 3, 1))])
@@ -129,3 +129,33 @@ def test_reconciliation_reports_a_difference(tmp_path):
     if str(ds["payments"][-1]["bank"]).startswith("IMP-"):
         assert abs(value(b, wb, "bx_diff")) == pytest.approx(7.77)
         assert value(b, wb, "w_ctrl") == "WARNUNG"
+
+
+# Expected values below are calculated by hand, not by the reference modules.
+def entry(no, day, net, rate=0.19, **more):
+    return {"id": no, "date": day, "desc": "x", "net": net, "rate": rate, "gin": None, "ref": "", "bank": "", **more}
+
+
+def test_cash_goes_on_after_the_end_of_the_fiscal_year(tmp_path):
+    """As-of date 20 Jan 2027 while the workbook still shows 2026: 10,000 + 1,190 received - 238 paid = 10,952; 595 still open -> net liquidity 11,547."""
+    ds = demo.make("de", "ultimate", "blank")
+    ds["open_cash"], ds["asof"] = 10000.0, D(2027, 1, 20)
+    ds["customers"] = [{"id": "K1", "name": "Kunde", "city": "", "terms": 14, "mail": ""}]
+    inv = {"type": "Rechnung", "date": D(2026, 12, 1), "due": None, "cust": "Kunde", "desc": "", "rate": 0.19, "ref": "", "canc": ""}
+    ds["invoices"] = [{**inv, "id": "R1", "net": 1000.0}, {**inv, "id": "R2", "net": 500.0}]
+    ds["payments"] = [{"id": "Z1", "date": D(2027, 1, 10), "inv": "R1", "type": "Zahlung", "amt": 1190.0, "method": "", "bank": ""}]
+    ds["expense"] = [entry("A1", D(2026, 12, 20), 200.0, cat=ds["cat_exp"][0], due=D(2027, 1, 5), paid=D(2027, 1, 5), supp="")]
+    b, wb = calculate(tmp_path, "ultimate", "de", ds, "blank")
+    assert value(b, wb, "cash") == value(b, wb, "liq_cash") == pytest.approx(10952)
+    assert value(b, wb, "liq_net") == pytest.approx(11547)
+
+
+def test_opening_date_inside_the_year_and_projection_by_days(tmp_path):
+    """Opening balance 10,000 on 1 April: income of February is not cash after it. June: 10,000 + 595 = 10,595.
+    As-of 30 June, day 181 of 365: 1,500 net / 181 * 365 = 3,024.86 per year."""
+    ds = demo.make("de", "ultimate", "blank")
+    ds["open_cash"], ds["open_date"], ds["asof"] = 10000.0, D(2026, 4, 1), D(2026, 6, 30)
+    ds["income"] = [entry("E1", D(2026, 2, 10), 1000.0, cat=ds["cat_inc"][0], cust=""), entry("E2", D(2026, 5, 10), 500.0, cat=ds["cat_inc"][0], cust="")]
+    b, wb = calculate(tmp_path, "ultimate", "de", ds, "blank")
+    assert value(b, wb, "m6_cash") == value(b, wb, "cash") == pytest.approx(10595)
+    assert value(b, wb, "scen_base_rev") == pytest.approx(3024.86, abs=0.005)

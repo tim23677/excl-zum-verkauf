@@ -14,13 +14,16 @@
 7. Assistent automatisch nur mit Chromium geprüft, nicht mit Edge, Firefox und Safari.
 8. Keine Tests mit echten Kontoauszügen und keine Tests mit echten Nutzern. Alle Daten sind erfunden; Banken weichen von Normen ab.
 9. Nach der Übernahme muss Excel oder LibreOffice die Mappe einmal berechnen. Vorschauprogramme zeigen bis dahin leere Ergebnisse.
-10. Wurde eine Mappe in einem anderen Programm gespeichert, können Formeln umgeschrieben sein. Der Assistent bricht dann mit einer Meldung ab.
+10. Von LibreOffice gespeicherte Mappen werden verarbeitet (geprüft). Schreibt ein anderes Programm die Formeln um, bricht der Assistent mit einer Meldung ab. Mappen mit dem Datumssystem 1904 werden abgelehnt.
 11. Umzug aus V4 und älter wird nicht unterstützt. Von Basic nach Professional wird das einfache Budget nicht übertragen; das Protokoll nennt es.
 12. QIF wird nicht gelesen. Sammelbuchungen in CAMT werden einzeln gelesen, wenn die Bank Einzelbeträge liefert, sonst als eine Summe.
 13. Buchungen in Fremdwährung gibt es nicht; umgerechnet wird beim Import mit eingetragenem Kurs.
-14. Große Mappen brauchen beim Speichern spürbar Zeit, siehe `18_PERFORMANCE_BENCHMARKS`.
-15. Videos haben keinen Ton. Sprecherskripte liegen bei.
-16. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
+14. Große Mappen brauchen Zeit und Arbeitsspeicher, auch im Browser, siehe `18_PERFORMANCE_BENCHMARKS`. Empfohlen sind bis etwa 100.000 Umsätze je Mappe.
+15. Von Hand erfasste Buchungen erkennt der Assistent an gleichem Betrag und bis zu fünf Tagen Abstand und fragt nach. Bei größerem Abstand gibt es keine Rückfrage.
+16. Der Projektumsatz zeigt den Rechnungsbetrag vor Skonto; das Ergebnis der Mappe berücksichtigt Skonto.
+17. Steuerquartale folgen dem eingestellten Geschäftsjahr. Beginnt es nicht im Januar, April, Juli oder Oktober, passen sie nicht zu Kalenderquartalen.
+18. Videos haben keinen Ton. Sprecherskripte liegen bei.
+19. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
 
 # Open items and known limitations (V6, summary)
 

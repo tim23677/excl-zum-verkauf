@@ -95,8 +95,11 @@ def trim(value: str) -> str:
     return value.strip(WS)
 
 
+CONTROL = re.compile("[\x00-\x08\x0e-\x1f\ufffe\uffff]")  # not permitted in Excel files
+
+
 def clean(value: str) -> str:
-    return trim(WS_RUN.sub(" ", value))
+    return WS_RUN.sub(" ", trim(CONTROL.sub("", trim(value)))[:32000])
 
 
 def round_half_up(value: Fraction) -> int:

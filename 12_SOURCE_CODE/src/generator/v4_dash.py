@@ -81,7 +81,7 @@ def build(b):
     ws = b.add_sheet("dash", C.EMERALD)
     FY, YTD = ("BC_FYStart", "BC_FYEnd"), ("BC_FYStart", "BC_YTD")
     nd = S("nicht definiert", "not defined")
-    cash = f"=IF(BC_YTD<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_YTD')}))"
+    cash = f"=IF(BC_AsOf<BC_OpenDate,BC_Open,BC_Open+({cash_net(b, 'BC_OpenDate', 'BC_AsOf')}))"
     c_rev_ytd = (S("UMSATZ – IST BIS STICHTAG", "REVENUE – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}", "#,##0", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "rev_ytd", True)
     c_exp_ytd = (S("AUSGABEN – IST BIS STICHTAG", "EXPENSES – ACTUAL TO AS-OF"), f"={expenses(b, *YTD)}", "#,##0", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "exp_ytd", True)
     c_sur_ytd = (S("ÜBERSCHUSS – IST BIS STICHTAG", "SURPLUS – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}-{expenses(b, *YTD)}", "#,##0", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_ytd", True)

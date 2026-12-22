@@ -62,7 +62,7 @@
     };
     let nextQuote = s.indexOf('"');
     if (nextQuote < 0) nextQuote = n;
-    let i = 0, line = 0;
+    let i = 0, line = 0, sep = -1;                    // sep: next delimiter at or after the reading position
     while (i < n) {
       line++;
       setLine(i);
@@ -97,8 +97,8 @@
           if (fault) break;
           cells.push(cell);
         } else {
-          let d = s.indexOf(delim, p);
-          if (d < 0 || d > end) d = end;
+          if (sep < p) { sep = s.indexOf(delim, p); if (sep < 0) sep = n; }
+          const d = sep > end ? end : sep;
           cells.push(s.slice(p, d));
           p = d;
         }
@@ -108,7 +108,7 @@
       }
       if (!fault && span > 1 && conts.some((c) => looksLikeRecord(c, delim))) fault = "multiline";
       const start = line;
-      if (fault) i = firstNext; else { i = next; line += span - 1; }
+      if (fault) { i = firstNext; sep = -1; } else { i = next; line += span - 1; }
       if (nextQuote < i) { nextQuote = s.indexOf('"', i); if (nextQuote < 0) nextQuote = n; }
       if (onRecord(fault ? raw.split(delim) : cells, start, fault ? 1 : span, fault, raw) === false) return line;
     }

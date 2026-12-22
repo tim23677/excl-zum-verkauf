@@ -148,7 +148,7 @@ def compute(ds, tier, today=None):
     for m in range(1, 13):
         s = shift(fy0, m - 1)
         e = eomonth(s.year, s.month)
-        rv, ex, ci, co = revenue(s, e), expenses(s, e), cash_in(s, e), cash_out(s, e)
+        rv, ex, ci, co = revenue(s, e), expenses(s, e), cash_in(max(s, open_date), e), cash_out(max(s, open_date), e)
         run += ci - co
         out.update({f"m{m}_rev": rv, f"m{m}_exp": ex, f"m{m}_sur": rv - ex, f"m{m}_cin": ci, f"m{m}_cout": co, f"m{m}_net": ci - co, f"m{m}_cash": run})
         for k, v in (("rev", rv), ("exp", ex), ("cin", ci), ("cout", co)):
@@ -179,7 +179,7 @@ def compute(ds, tier, today=None):
         out["pab_n"] = sum(1 for e in exp if e["open"] != 0)
         for n, (lo, hi) in enumerate(bk):
             out[f"pab_b{n}"] = sum(e["open"] for e in exp if lo <= e["dover"] <= hi)
-        cash_now = (open_cash + cash_net(open_date, ytd)) if ytd >= open_date else open_cash
+        cash_now = (open_cash + cash_net(open_date, asof)) if asof >= open_date else open_cash
         out["liq_cash"], out["liq_rec"], out["liq_pay"], out["liq_credit"] = cash_now, out["rec_open"], out["pab_open"], out["rec_credit"]
         out["liq_net"] = cash_now + out["rec_open"] - out["pab_open"] - out["rec_credit"]
         out["liq_rec30"] = sum(i["open"] for i in invs if asof <= i["duee"] <= asof + dt.timedelta(days=30))
@@ -227,8 +227,9 @@ def compute(ds, tier, today=None):
             out["be_safety"] = (u["be_units"] - q) / u["be_units"] if u["be_units"] > 0 else None
         if have_be:
             out["be_result"] = u["be_units"] * cm - u["be_fixed"]
-        base_rev = revenue(fy0, ytd) / months * 12 if months else 0
-        base_exp = expenses(fy0, ytd) / months * 12 if months else 0
+        passed, year = (ytd - fy0).days + 1, (fy1 - fy0).days + 1
+        base_rev = revenue(fy0, ytd) / passed * year if passed > 0 else 0
+        base_exp = expenses(fy0, ytd) / passed * year if passed > 0 else 0
         out["scen_base_rev"], out["scen_base_exp"] = base_rev, base_exp
         fr, fe = (0.85, 1.0, 1.15), (1.05, 1.0, 0.97)
         for j in range(3):

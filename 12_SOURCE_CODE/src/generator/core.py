@@ -366,8 +366,8 @@ def build_analysis(b):
         b.wf(ws, f"B{xl}", f"={revenue(b, s, e)}", money, reg=f"m{m}_rev")
         b.wf(ws, f"C{xl}", f"={expenses(b, s, e)}", money, reg=f"m{m}_exp")
         b.wf(ws, f"D{xl}", f"=B{xl}-C{xl}", money, reg=f"m{m}_sur")
-        b.wf(ws, f"E{xl}", f"={cash_in(b, s, e)}", money, reg=f"m{m}_cin")
-        b.wf(ws, f"F{xl}", f"={cash_out(b, s, e)}", money, reg=f"m{m}_cout")
+        b.wf(ws, f"E{xl}", f"={cash_in(b, f'MAX({s},BC_OpenDate)', e)}", money, reg=f"m{m}_cin")
+        b.wf(ws, f"F{xl}", f"={cash_out(b, f'MAX({s},BC_OpenDate)', e)}", money, reg=f"m{m}_cout")
         b.wf(ws, f"G{xl}", f"=E{xl}-F{xl}", money, reg=f"m{m}_net")
         prev = "$H$3" if m == 1 else f"H{xl - 1}"
         b.wf(ws, f"H{xl}", f"={prev}+G{xl}", money, reg=f"m{m}_cash")
