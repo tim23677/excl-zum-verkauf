@@ -20,6 +20,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "12_SOURCE_CODE/src/tests/*" = ["S101", "S311"]                     # pytest works with assert; random numbers are test data
+"24_DEV_TOOLS/tests/*" = ["S101", "S311"]                           # the same for the additional tests
 "12_SOURCE_CODE/src/generator/demo*.py" = ["S311"]                  # invented demo data from a fixed seed
 "12_SOURCE_CODE/src/generator/tests_*.py" = ["S311"]                # test data from a fixed seed
 

@@ -89,6 +89,14 @@
     return P.parseDate(v, "YMD") || "";
   }
 
+  // Purpose as free text, then numbers of documents and the structured reference (RF…) unless they are already there
+  function remittance(rmt) {
+    const words = kids(rmt, "Ustrd").map(text).filter(Boolean);
+    for (const st of kids(rmt, "Strd"))
+      for (const v of [...kids(st, "RfrdDocInf").map((d) => text(kid(d, "Nb"))), text(path(st, "CdtrRefInf", "Ref"))])
+        if (v && !words.join(" ").split(/\s+/).includes(v)) words.push(v);
+    return words.join(" ");
+  }
   function readCamt(s) {
     if (/<!(DOCTYPE|ENTITY)/i.test(s)) return { error: "xml_forbidden" };
     let doc;
@@ -130,7 +138,7 @@
           const rp = kid(t, "RltdPties");
           const inc = d !== "DBIT";
           const acct = path(rp, inc ? "DbtrAcct" : "CdtrAcct", "Id");
-          return { text: party(rp, inc ? "Dbtr" : "Cdtr"), purpose: kids(kid(t, "RmtInf"), "Ustrd").map(text).join(" ") || text(kid(e, "AddtlNtryInf")),
+          return { text: party(rp, inc ? "Dbtr" : "Cdtr"), purpose: remittance(kid(t, "RmtInf")) || text(kid(e, "AddtlNtryInf")),
             e2e: text(path(t, "Refs", "EndToEndId")), ref: text(path(t, "Refs", "AcctSvcrRef")) || entryRef, iban: text(kid(acct, "IBAN")) || text(path(acct, "Othr", "Id")) };
         };
         if (txs.length > 1) {
@@ -155,6 +163,15 @@
   }
 
   /* ---------------------------------------------------------------- MT940 */
+  // Slash codes (Netherlands, Belgium, SWIFT): /NAME/Muster/REMI/USTD//Rechnung 5. Each code separates once; a second one is text.
+  const SLASH = /\/(TRTP|TRCD|IBAN|BIC|NAME|REMI|EREF|MARF|CSID|CNTP|ORDP|BENM|RTRN|PREF|IREF|KREF|ULTB|ULTD|ULTC|ADDR|PURP|ISDT|OCMT|EXCH)\//g;
+  function slashCodes(s) {
+    const cuts = [], seen = new Set();
+    for (const m of s.matchAll(SLASH)) if (!seen.has(m[1])) { seen.add(m[1]); cuts.push([m[1], m.index, m.index + m[0].length]); }
+    if (!cuts.length || cuts[0][1] !== 0) return null;
+    return Object.fromEntries(cuts.map(([k, , from], i) => [k, s.slice(from, i + 1 < cuts.length ? cuts[i + 1][1] : s.length)]));
+  }
+  const unslashed = (v) => (v || "").replace(/[\s/]+$/, "").trim();
   const SEPA = /(EREF|KREF|MREF|CRED|DEBT|SVWZ|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+/g;
   function readMt940(s) {
     const records = [], balances = [];
@@ -217,7 +234,16 @@
             last.e2e = get.EREF || "";
             last.purpose = get.SVWZ !== undefined ? get.SVWZ : use.slice(0, tags[0].index).trim();
           } else last.purpose = use.trim();
-        } else last.purpose = f.lines.join(" ").trim();
+        } else {
+          const get = slashCodes(all.trim());
+          const other = get && get.CNTP ? get.CNTP.split("/") : [];           // account/BIC/name/town/
+          last.purpose = (get && unslashed((get.REMI || "").replace(/^(USTD|STRD)\/(\/|ISO\/|CUR\/)?/, ""))) || f.lines.join(" ").trim();
+          if (get) {
+            last.text = unslashed(get.NAME) || unslashed(other.slice(2, Math.max(3, other.length - 2)).join("/"));
+            last.iban = unslashed(get.IBAN) || (other[0] || "").trim();
+            last.e2e = unslashed(get.EREF);
+          }
+        }
       } else if (f.tag === "62F" || f.tag === "62M") {
         const b = bal(v);
         if (b && open !== null) balances.push({ account, open, close: b.v, sum, ok: readable && open + sum === b.v });

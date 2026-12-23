@@ -57,7 +57,7 @@ class Cases:
             L=[":20:X",":25:"+c(["12345/678","DE1"]),":28C:1",":60F:C260101EUR1000,00"]
             for _ in range(R.randint(0,5)):
                 L.append(":61:"+c(["260102","2612310102","260230","2601310201"])+c(["C","D","RC","RD","CR","DR"])+c(["100,","5,5","50,00","0,00","1.5"])+c(["NTRF","NMSC",""])+c(["NONREF","RE1",""])+c(["//REF1","","//REF2"]))
-                if R.random()<.8:L+= [":86:"+c(["166?00GUTSCHRIFT?20EREF+E1?21SVWZ+Rechnung 1?22 Teil?31DE99?32Kunde A?33 GmbH","Freitext Kunde","177?20Miete?32Vermieter","166?20SVWZ+A?60B?32=X"])]+([c(["weiter?21x"," Zeile 2"])] if R.random()<.3 else [])
+                if R.random()<.8:L+= [":86:"+c(["166?00GUTSCHRIFT?20EREF+E1?21SVWZ+Rechnung 1?22 Teil?31DE99?32Kunde A?33 GmbH","Freitext Kunde","177?20Miete?32Vermieter","166?20SVWZ+A?60B?32=X","/TRTP/SEPA/IBAN/DE9/BIC/X/NAME/Kunde A/REMI/USTD//Re 1/2 /NAME/ x/EREF/E1","/EREF/E1//CNTP/NL1/B/K/L BV/Ede//REMI/STRD/ISO/RF18/","/CNTP/NL1/B/Lief//REMI/=x/","/TRTP/KOSTEN","/EREF//NAME/A/REMI/"])]+([c(["weiter?21x"," Zeile 2"])] if R.random()<.3 else [])
             L+=[":62F:"+c(["C","D"])+"260131EUR"+c(["1000,00","1100,"]),"-"]
             return "\r\n".join(L).encode()
         def ofx():
@@ -67,7 +67,7 @@ class Cases:
                 t+=f"<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>{c(['20260102120000[+1:CET]','20260230','2026'])}{x}<FITID>{c(['A','B',''])}<NAME>{c(['Kunde A','A &amp; B','=x'])}<MEMO>m</STMTTRN>\n" if R.random()<.7 else f"<STMTTRN>\n<DTPOSTED>20260102\n{x}\n<FITID>Q\n{c(['','<CURRENCY><CURRATE>1.1<CURSYM>USD</CURRENCY>','<ORIGCURRENCY><CURRATE>1.1<CURSYM>USD</ORIGCURRENCY>'])}<NAME>N\n</STMTTRN>\n"
             return (t+"</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>").encode()
         def camt():
-            def tx(a,d):return f"<TxDtls><Refs><AcctSvcrRef>{c(['','R1'])}</AcctSvcrRef><EndToEndId>{c(['NOTPROVIDED','E1'])}</EndToEndId></Refs>"+(f"<Amt Ccy=\"EUR\">{a}</Amt>" if a else "")+f"<RltdPties><Dbtr>{c(['<Nm>Kunde A</Nm>','<Pty><Nm>K &amp; B</Nm></Pty>'])}</Dbtr><DbtrAcct><Id><IBAN>DE9</IBAN></Id></DbtrAcct><Cdtr><Nm>Lief</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Re 1</Ustrd><Ustrd>x</Ustrd></RmtInf></TxDtls>"
+            def tx(a,d):return f"<TxDtls><Refs><AcctSvcrRef>{c(['','R1'])}</AcctSvcrRef><EndToEndId>{c(['NOTPROVIDED','E1'])}</EndToEndId></Refs>"+(f"<Amt Ccy=\"EUR\">{a}</Amt>" if a else "")+f"<RltdPties><Dbtr>{c(['<Nm>Kunde A</Nm>','<Pty><Nm>K &amp; B</Nm></Pty>'])}</Dbtr><DbtrAcct><Id><IBAN>DE9</IBAN></Id></DbtrAcct><Cdtr><Nm>Lief</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Re 1</Ustrd><Ustrd>x</Ustrd>{c(['','<Strd><CdtrRefInf><Ref>RF18</Ref></CdtrRefInf></Strd>','<Strd><RfrdDocInf><Nb>x</Nb></RfrdDocInf><RfrdDocInf><Nb>RE 7</Nb></RfrdDocInf></Strd>'])}</RmtInf></TxDtls>"
             t="<?xml version=\"1.0\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE1</IBAN></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal><Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">110.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal>"
             for _ in range(R.randint(0,5)):
                 a=c(["100.00","5","0.5","100.00","x"]);d=c(["CRDT","DBIT"]);n=R.randint(0,3)

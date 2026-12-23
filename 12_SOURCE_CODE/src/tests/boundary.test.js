@@ -97,3 +97,25 @@ test("bank files: a balance needs both ends, the value date is kept", () => {
   const ofx = (more) => E.run(enc(`<OFX><CURDEF>EUR<STMTRS><CURDEF>EUR<ACCTID>K1<STMTTRN><DTPOSTED>20260402${more}<TRNAMT>1.00<FITID>A<NAME>x</STMTTRN></STMTRS></OFX>`), {}).rows[0].valueDate;
   assert.deepEqual([ofx("<DTUSER>20260403"), ofx("")], ["2026-04-03", ""]);
 });
+
+test("MT940 with slash codes: name, account, reference and purpose are separated", () => {
+  const row = (f86) => E.run(enc(`:20:S\r\n:25:NL1\r\n:60F:C261030EUR0,00\r\n:61:2611021102C10,00NTRFNONREF//B1\r\n:86:${f86}\r\n:62F:C261102EUR10,00\r\n-\r\n`), { rules: [] }).rows[0];
+  const four = (f86) => { const r = row(f86); return [r.text, r.iban, r.purpose, r.e2e]; };
+  assert.deepEqual(four("/TRTP/SEPA OVERBOEKING/IBAN/DE89370400440532013000/BIC/COBADEFFXXX/NAME/Example Tra\r\nding GmbH/REMI/USTD//Invoice 118/EREF/INV-118"), ["Example Trading GmbH", "DE89370400440532013000", "Invoice 118", "INV-118"]);
+  assert.deepEqual(four("/EREF/E-1//CNTP/NL91ABNA0417164300/ABNANL2A/Veld BV/Eindhoven//REMI/USTD//Invoice 5/"), ["Veld BV", "NL91ABNA0417164300", "Invoice 5", "E-1"]);
+  assert.deepEqual(four("/CNTP/NL1/ABNANL2A/A/B Handel BV/Ede//REMI/STRD/ISO/RF18539007547034/"), ["A/B Handel BV", "NL1", "RF18539007547034", ""]);
+  assert.deepEqual(four("/ORDP//NAME/A/S Nord/REMI/Rate 1/2 /NAME/ Rest/CSID/X1"), ["A/S Nord", "", "Rate 1/2 /NAME/ Rest", ""], "a code that was used before is text");
+  assert.deepEqual(four("/TRTP/KOSTEN/NAME/Bank"), ["Bank", "", "/TRTP/KOSTEN/NAME/Bank", ""], "without a purpose nothing is dropped");
+  assert.deepEqual(four("Rechnung /NAME/ 7/REMI/x"), ["", "", "Rechnung /NAME/ 7/REMI/x", ""], "free text stays free text");
+  assert.deepEqual(four("/ABC/DEF"), ["", "", "/ABC/DEF", ""]);
+});
+
+test("CAMT: structured references and document numbers belong to the purpose", () => {
+  const purpose = (rmt) => E.run(enc(`<Document><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE1</IBAN></Id></Acct><Ntry><Amt Ccy="EUR">5.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2026-11-02</Dt></BookgDt><NtryDtls><TxDtls><RmtInf>${rmt}</RmtInf></TxDtls></NtryDtls><AddtlNtryInf>Gutschrift</AddtlNtryInf></Ntry></Stmt></BkToCstmrStmt></Document>`), { rules: [] }).rows[0].purpose;
+  const ref = (x) => `<Strd><CdtrRefInf><Tp><CdOrPrtry><Cd>SCOR</Cd></CdOrPrtry></Tp><Ref>${x}</Ref></CdtrRefInf></Strd>`;
+  assert.equal(purpose(ref("RF18")), "RF18");
+  assert.equal(purpose("<Ustrd>Danke</Ustrd>" + ref("RF18")), "Danke RF18");
+  assert.equal(purpose("<Ustrd>zu RF18 Teil</Ustrd>" + ref("RF18")), "zu RF18 Teil", "no reference twice");
+  assert.equal(purpose("<Strd><RfrdDocInf><Nb>RE-7</Nb></RfrdDocInf><RfrdDocInf><Nb>RE-8</Nb></RfrdDocInf></Strd>" + ref("RF18")), "RE-7 RE-8 RF18");
+  assert.equal(purpose("<Strd></Strd>"), "Gutschrift");
+});

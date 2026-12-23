@@ -23,6 +23,20 @@ python mutation_engine.py --count 160 --out result.json
 python excel_check.py ORDNER                         # Prüfmappen für die Excel-Engine
 ```
 
+## Zusätzliche Prüfwerkzeuge
+
+In Cloud-Sitzungen installiert `.claude/hooks/session-start.sh` die Werkzeuge aus `24_DEV_TOOLS`. Fehlen sie, `24_DEV_TOOLS/setup.sh` ausführen; `python3 24_DEV_TOOLS/run.py` zeigt, ob alles in Ordnung ist.
+
+| Geändert | Ausführen |
+|---|---|
+| `12_SOURCE_CODE/src/engine` | `run.py bank property access browsers`, bei Logik auch `run.py mutation --files engine/<datei>.js` |
+| `12_SOURCE_CODE/src/generator` | `13_BUILD_SYSTEM/build.py --only workbooks`, dann `run.py format browsers` |
+| `.github` | `run.py workflows` |
+
+`run.py format` prüft das Dateiformat und ist kein Excel-Test.
+
+Der Fingerabdruck des Releases umfasst alles unter `12_SOURCE_CODE/src` (auch Tests), `build.py`, `requirements.lock` und `pyproject.toml`. Nach einer Änderung daran den vollständigen Build ausführen, zum Schluss `build.py --only checksums`.
+
 ## Feste Regeln
 
 1. Fehler zuerst mit einem Test nachstellen, dann beheben.

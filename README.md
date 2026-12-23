@@ -13,6 +13,7 @@ Controlling für Selbstständige und kleine Unternehmen: Excel-Arbeitsmappen in 
 | Kundenpakete ansehen | `01_PAYHIP_CUSTOMER_PACKAGES` |
 | wissen, was in Excel geprüft ist | [Excel-Bericht](17_EXCEL_COMPATIBILITY_TESTS/MICROSOFT_EXCEL_TEST_REPORT.md) |
 | bauen und testen | [Build](13_BUILD_SYSTEM/README_BUILD.md), [Architektur](20_ARCHITECTURE_DOCUMENTATION/ARCHITECTURE.md), [Arbeitsregeln](CLAUDE.md) |
+| weiterentwickeln | [Entwicklungswerkzeuge](24_DEV_TOOLS/README.md) |
 | Sicherheit prüfen | [Sicherheitsbericht](19_SECURITY_AUDIT/SECURITY_AUDIT_FINAL.md) |
 
 > Dieses Repository ist öffentlich und enthält die Verkaufspakete. Empfehlung: auf privat stellen.

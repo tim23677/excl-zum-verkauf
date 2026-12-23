@@ -1131,6 +1131,17 @@ def camt_balance(statement: ET.Element, *codes: str) -> int | None:
     return None
 
 
+def camt_purpose(detail: ET.Element | None) -> str:
+    """Ustrd texts, then every document number and creditor reference that is not yet a word of the purpose."""
+    purpose = " ".join(trim(n.text or "") for n in nodes(detail, "RmtInf/Ustrd") if trim(n.text or ""))
+    for block in nodes(detail, "RmtInf/Strd"):
+        for node in nodes(block, "RfrdDocInf/Nb") + nodes(block, "CdtrRefInf/Ref")[:1]:
+            number = trim(node.text or "")
+            if number and number not in re.split(r"\s+", purpose):
+                purpose = trim(purpose + " " + number)
+    return purpose
+
+
 def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
     """Movements of one booked entry, `line` still 0."""
     direction = camt_direction(entry)
@@ -1160,7 +1171,7 @@ def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
             amount=amount, raw_amount=raw, currency=currency,
             text=node_text(detail, f"RltdPties/{party}/Nm",
                            f"RltdPties/{party}/Pty/Nm"),
-            purpose=trim(" ".join(n.text or "" for n in nodes(detail, "RmtInf/Ustrd"))) or node_text(entry, "AddtlNtryInf"),
+            purpose=camt_purpose(detail) or node_text(entry, "AddtlNtryInf"),
             e2e=node_text(detail, "Refs/EndToEndId"),
             ref=trim(ref) + suffix if trim(ref) else "",
             iban=node_text(detail, f"RltdPties/{other}/Id/IBAN"),
@@ -1276,10 +1287,56 @@ def mt940_movement(content: list[str], account: str, currency: str) -> Movement:
     return result
 
 
+MT940_CODES = frozenset(["TRTP", "TRCD", "IBAN", "BIC", "NAME", "REMI", "EREF", "MARF", "CSID", "CNTP", "ORDP", "BENM", "RTRN", "PREF", "IREF", "KREF", "ULTB", "ULTD", "ULTC", "ADDR", "PURP", "ISDT", "OCMT", "EXCH"])
+
+
+def mt940_slash_fields(field: str) -> dict[str, str]:
+    """Fields of the notation /CODE/value/CODE/value, read piece by piece. Empty when the field does not begin with a code."""
+    pieces = field.split("/")
+    fields: dict[str, list[str]] = {}
+    current = ""
+    if len(pieces) < 3 or pieces[0] or pieces[1] not in MT940_CODES:
+        return {}
+    for i, piece in enumerate(pieces[1:], 1):
+        if piece in MT940_CODES and piece not in fields and i < len(pieces) - 1:
+            current = piece
+            fields[current] = []
+        else:
+            fields[current].append(piece)
+    return {code: "/".join(values) for code, values in fields.items()}
+
+
+def mt940_slash_details(movement: Movement, content: list[str]) -> bool:
+    fields = mt940_slash_fields(trim("".join(content)))
+
+    def value(code: str) -> str:
+        return trim(fields.get(code, "").rstrip("/ \t\r\n"))
+
+    account, _, rest = fields.get("CNTP", "").partition("/")
+    party = rest.partition("/")[2].split("/")         # name, town and the empty piece of the closing slash
+    movement.text = value("NAME") or trim("/".join(party[:-2] if len(party) > 3 else party[:1]))
+    movement.iban = value("IBAN") or trim(account)
+    movement.e2e = value("EREF")
+    purpose = value("REMI")
+    for kind in ("USTD/", "STRD/"):
+        if fields.get("REMI", "").startswith(kind):
+            purpose = fields["REMI"][len(kind):]
+            for sub in ("/", "ISO/", "CUR/"):
+                if purpose.startswith(sub):
+                    purpose = purpose[len(sub):]
+                    break
+            purpose = trim(purpose.rstrip("/ \t\r\n"))
+            break
+    movement.purpose = purpose or " ".join(content)
+    return bool(fields)
+
+
 def mt940_details(movement: Movement, content: list[str]) -> None:
     """Add the :86: field to a movement."""
     joined = "".join(content)
     parts = re.split(r"\?([0-9]{2})", joined)
+    if len(parts) == 1 and mt940_slash_details(movement, content):
+        return
     if len(parts) > 1:
         subfields: dict[str, str] = defaultdict(str)
         for number, value in zip(parts[1::2], parts[2::2], strict=False):

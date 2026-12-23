@@ -157,9 +157,11 @@ Checks: read = ok + review + error + dup; `lines` = physical lines of the file (
 ## 13 Other formats
 CAMT.053/052: entries `Ntry` with `Sts` missing or BOOK (code or text); others counted in `pending`. Several `TxDtls` with own amounts whose sum equals the entry amount and equal currency -> one row per TxDtls, otherwise one row per entry
 (text and purpose of the first TxDtls; `batch` = number of TxDtls). Fields: Amt/@Ccy, CdtDbtInd, RvslInd (a reversal keeps the direction of CdtDbtInd of the entry), BookgDt/Dt|DtTm, ValDt, counterparty = Dbtr/Nm for credits, Cdtr/Nm for debits (also below Pty),
-Ustrd joined with a blank (none: AddtlNtryInf of the entry), EndToEndId, AcctSvcrRef (of TxDtls, else entry), counterparty IBAN, account = Acct/Id/IBAN or Othr/Id. id empty; ref = AcctSvcrRef; when an entry is split into several rows ref gets "/n".
+purpose = Ustrd joined with a blank, then per Strd every RfrdDocInf/Nb and CdtrRefInf/Ref that is not yet a word of it (nothing at all: AddtlNtryInf of the entry), EndToEndId, AcctSvcrRef (of TxDtls, else entry), counterparty IBAN, account = Acct/Id/IBAN or Othr/Id. id empty; ref = AcctSvcrRef; when an entry is split into several rows ref gets "/n".
 DOCTYPE or ENTITY declarations are refused: {"error":"xml_forbidden"}; not well formed: {"error":"xml_invalid"}.
-MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma, `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN, SEPA tags EREF+ KREF+ MREF+ SVWZ+; `:62F:` closing balance.
+MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma, `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN, SEPA tags EREF+ KREF+ MREF+ SVWZ+;
+  or `:86:` beginning with a slash code (`/TRTP/…/IBAN/…/NAME/…/REMI/USTD//…/EREF/…`, `/CNTP/account/BIC/name/town//`): the lines are joined without a blank, each known code separates once (a repeated code is text), closing slashes are dropped,
+  text = NAME or the name in CNTP, purpose = REMI without USTD/STRD (none: the whole field), e2e = EREF, IBAN = IBAN or CNTP; `:62F:` closing balance.
 OFX: STMTTRN blocks: DTPOSTED, TRNAMT, FITID (id), NAME, MEMO, CURDEF, ACCTID. A CURRENCY block in a transaction means TRNAMT is in CURSYM (ORIGCURRENCY is information only).
 Balance check: when the file has opening and closing balances: `balances` [{account, open, close, sum, ok}] in minor units.
 QIF is not supported: it has no account currency, no transaction id and an ambiguous date format; a reliable import is not possible.
