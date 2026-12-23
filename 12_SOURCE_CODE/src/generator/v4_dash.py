@@ -12,8 +12,12 @@ def ref(b, key):
     return f"'{sh}'!{a1}"
 
 
-def grid(b, ws, r0, cards):
-    """cards: (label, formula, numfmt, sub, reg, money). 4 per row, each 3 columns wide, 5 rows high."""
+def grid(b, ws, r0, cards, groups=()):
+    """cards: (label, formula, numfmt, sub, reg, money). 4 per row, each 3 columns wide, 5 rows high. groups: (German, English) headings, one per row of cards,
+    written into the empty row above it."""
+    for i, texts in enumerate(groups):
+        ws.set_row(r0 + 5 * i - 1, 26)
+        ws.write(r0 + 5 * i - 1, 0, b.L(*texts), b.f(bold=True, font_size=11, font_color=C.NAVY, valign="vcenter"))
     for i, (lab, f, nf, sub, reg, money) in enumerate(cards):
         r, c = r0 + 5 * (i // 4), 3 * (i % 4)
         b.card(ws, r, c, c + 2, lab, f, nf, sub, reg=reg, money=money)
@@ -138,8 +142,8 @@ def build(b):
     ]
     if b.tier == "pro":
         head(b, ws, "Dashboard", "Dashboard", "Ergebnis, Forderungen, Verbindlichkeiten und Liquidität auf einen Blick. Werte sind Formeln.",
-             "Results, receivables, payables and liquidity at a glance. Values are formulas.", ["start", "inv", "rec", "pab", "liq", "rep", "ana"])
-        r = grid(b, ws, v6.alert_panel(b, ws, 5), pro_cards)
+             "Results, receivables, payables and liquidity at a glance. Values are formulas.", ["start", "inv", "rec", "liq", "rep", "ana", "pab"])
+        r = grid(b, ws, v6.alert_panel(b, ws, 5), pro_cards, (("Ergebnis und Kasse", "Result and cash"), ("Rendite und offene Posten", "Return and open items"), ("Liquidität und Steuern", "Liquidity and taxes")))
         a_lab = [S("nicht fällig", "not due"), "1–30", "31–60", "61–90", "> 90"]
         rows = [(a_lab[i], f"={ref(b, f'rec_b{i}')}") for i in range(5)]
         cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Altersstruktur Forderungen", "Chart data: receivables aging"), rows)
@@ -160,18 +164,19 @@ def build(b):
     ult = pro_cards[:8] + [
         link("PROGNOSE: TIEFSTER KASSENBESTAND", "FORECAST: LOWEST CASH", "fc_min", "#,##0", "12-Monats-Prognose laut Annahmen (keine Garantie)", "12-month forecast per assumptions (no guarantee)", True),
         link("ERSTER NEGATIVER MONAT", "FIRST NEGATIVE MONTH", "fc_firstneg", "General", "„keiner“ = im Prognosezeitraum nicht negativ", "“none” = not negative within the forecast", False),
-        link("SICHERHEITSABSTAND BREAK-EVEN", "BREAK-EVEN SAFETY MARGIN", "be_safety", "0.0%", "Abstand der Planmenge zur Gewinnschwelle", "distance of planned volume to break-even", False),
+        link("LIQUIDITÄTSREICHWEITE", "CASH RUNWAY", "h_runway", "0.0", "Monate · Kasse ÷ Netto-Abfluss (Ø 3 Monate)", "months · cash ÷ net outflow (avg. of 3 months)", False),
         link("DSO (FORDERUNGSLAUFZEIT)", "DSO (DAYS SALES OUTSTANDING)", "kpi_dso", "0.0", "Tage · vereinfacht, siehe Handbuch", "days · simplified, see manual", False),
-        link("LIQUIDITÄTSREICHWEITE", "CASH RUNWAY", "h_runway", "0.0", "Monate, bis der Bestand beim Netto-Abfluss der letzten 3 Monate aufgebraucht ist", "months until cash is used up at the net outflow of the last 3 months", False),
-        link("UMSATZWACHSTUM", "REVENUE GROWTH", "kpi_growth", "0.0%", "bis Stichtag gegen denselben Zeitraum im Vorjahr", "to as-of date vs same period last year", False),
-        link("LAGERWERT (EINSTAND)", "STOCK VALUE (COST)", "kpi_vst", "#,##0", "Bestand × Einstandspreis", "stock × cost price", True),
-        link("ZIEL 1 – ERREICHUNG", "GOAL 1 – ACHIEVEMENT", "goal0_pct", "0.0%", "Ist bis Stichtag ÷ Jahresziel (kein Hochrechnungswert)", "actual to as-of ÷ annual goal (not extrapolated)", False),
         link("FIXKOSTEN JE MONAT", "FIXED COSTS PER MONTH", "fix_month", "#,##0", "netto · aktive Posten", "net · active items", True),
-        link("SPARZIELE – FORTSCHRITT", "GOALS TRACKER – PROGRESS", "sgoal_prog", "0.0%", "erreicht ÷ Ziel, je Ziel max. 100 %", "achieved ÷ target, each goal max 100%", False),
-        link("UMSATZ VS. VORJAHR", "REVENUE VS PRIOR YEAR", "yc_rev_chg", "0.0%", "Berichtsjahr gegen Vorjahr, je volles Jahr", "reporting year vs prior year, full years each", False),
+        link("SICHERHEITSABSTAND BREAK-EVEN", "BREAK-EVEN SAFETY MARGIN", "be_safety", "0.0%", "Abstand der Planmenge zur Gewinnschwelle", "distance of planned volume to break-even", False),
+        link("LAGERWERT (EINSTAND)", "STOCK VALUE (COST)", "kpi_vst", "#,##0", "Bestand × Einstandspreis", "stock × cost price", True),
         link("KONZENTRATION GRÖSSTER KUNDE", "TOP-CUSTOMER CONCENTRATION", "kpi_conc", "0.0%", "Anteil am Umsatz (Rechnungen)", "share of revenue (invoices)", False),
+        link("UMSATZWACHSTUM", "REVENUE GROWTH", "kpi_growth", "0.0%", "bis Stichtag gegen denselben Zeitraum im Vorjahr", "to as-of date vs same period last year", False),
+        link("UMSATZ VS. VORJAHR", "REVENUE VS PRIOR YEAR", "yc_rev_chg", "0.0%", "Berichtsjahr gegen Vorjahr, je volles Jahr", "reporting year vs prior year, full years each", False),
+        link("ZIEL 1 – ERREICHUNG", "GOAL 1 – ACHIEVEMENT", "goal0_pct", "0.0%", "Ist bis Stichtag ÷ Jahresziel (kein Hochrechnungswert)", "actual to as-of ÷ annual goal (not extrapolated)", False),
+        link("SPARZIELE – FORTSCHRITT", "GOALS TRACKER – PROGRESS", "sgoal_prog", "0.0%", "erreicht ÷ Ziel, je Ziel max. 100 %", "achieved ÷ target, each goal max 100%", False),
     ]
-    r = grid(b, ws, v6.alert_panel(b, ws, 5), ult)
+    r = grid(b, ws, v6.alert_panel(b, ws, 5), ult, (("Ergebnis und Kasse", "Result and cash"), ("Rendite und offene Posten", "Return and open items"), ("Liquidität und Ausblick", "Liquidity and outlook"),
+                                                        ("Kosten und Risiken", "Costs and risks"), ("Wachstum und Ziele", "Growth and goals")))
     # not "+1": the chart would store that text as a number, and Excel reports the whole file as damaged
     fc_rows = [(f"M{i}", f"={ref(b, f'fc{i}_cash')}") for i in range(1, 13)]
     cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Prognose Kassenbestand", "Chart data: forecast cash"), fc_rows)

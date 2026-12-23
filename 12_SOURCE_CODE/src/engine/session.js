@@ -289,7 +289,7 @@
       const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
       const set = await wb.cells(S.sheets.set[lang]), cell = (a) => { const c = set.get(a); if (c && c.f && c.v === null) throw problem("not_calculated", S.sheets.set[lang] + "!" + a); return c ? c.v : null; };
       const data = {
-        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
+        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || iso(i.date) === null })),
         payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? cents(p.amt) : 0, bank: String(p.bank || "") })),
         expenses: exp.map((e) => { const net = cents(e.net); return { row: e.row, id: String(e.id === undefined ? "" : e.id), supp: String(e.supp || ""), desc: String(e.desc || ""), ref: String(e.ref === undefined ? "" : e.ref), bank: String(e.bank || ""), paid: typeof e.paid === "number", gross: typeof e.gin === "number" ? cents(e.gin) : net + M.taxOf(net, num(e.rate)) }; }),
         customers: cust.map((x) => String(x.name || "")).filter(Boolean), suppliers: supp.map((x) => String(x.name || "")).filter(Boolean),

@@ -191,7 +191,13 @@ def crop_content(im, share=1.0):
         c = body_of(c.crop((0, 0, clean_cut(c, int(c.width * share), axis=1), c.height)))
     if c.height < c.width * ratio * 0.72:
         c = c.crop((0, 0, clean_cut(c, int(c.height / (ratio * 0.72)), axis=1), c.height))
-    return c.crop((0, 0, c.width, clean_cut(c, int(c.width * ratio))))
+    end = clean_cut(c, int(c.width * ratio))
+    white = paper(c)
+    last = next((y for y in range(end - 1, 0, -1) if not white[y]), 0)
+    first = next((y for y in range(last, 0, -1) if white[y]), 0)
+    if end < c.height and first > end * 0.7 and last - first < 0.016 * c.width:       # a heading whose content is cut off does not stay behind
+        end = first
+    return c.crop((0, 0, c.width, end))
 
 
 def crop_charts(im):
@@ -211,7 +217,7 @@ def crop_charts(im):
     for y0, y1 in charts[1:]:
         if y1 - top <= limit * 1.25 and y0 - end < 0.08 * c.width:
             end = y1
-    return body_of(c.crop((0, max(0, top - 10), c.width, min(c.height, end + 10))), footer=0)
+    return body_of(c.crop((0, max(0, top - 3), c.width, min(c.height, end + 3))), footer=0)
 
 
 def b64png(im):
@@ -260,7 +266,7 @@ def two_columns(shot):
             edge = green[0]
     if not rows:
         return shot
-    return shot.crop((0, max(0, rows[0][0] - 14), edge - 8, min(shot.height, rows[-1][1] + 14)))
+    return shot.crop((0, max(0, rows[0][0] - 3), edge - 8, min(shot.height, rows[-1][1] + 14)))
 
 
 def first_chart(charts):
