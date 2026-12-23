@@ -17,17 +17,17 @@ import bench_v6 as B
 from bench_v61 import SIZES, version_of
 
 HERE = Path(__file__).resolve().parent
-NEW_SRC, OUT, LIMIT = HERE.parent / "12_SOURCE_CODE" / "src", HERE / "results_v62.jsonl", 300
+NEW_SRC, OUT, LIMIT = HERE.parent / "12_SOURCE_CODE" / "src", HERE / "results_v62.jsonl", 120
 WORST = {"other_names": "Gleicher Tag und Betrag, andere Namen (gegen bekannte Umsätze)", "other_ids": "Gleicher Tag und Betrag, andere Transaktions-ID (gegen bekannte Umsätze)",
          "same_text": "Gleicher Text, andere End-to-End-Referenz (in einer Datei)", "equal_invoices": "Gleich hohe offene Rechnungen, Zuordnung über den Namen"}
 WORST_SIZES = (1000, 3000, 6000, 12_000, 50_000, 100_000, 250_000, 500_000, 1_000_000)
 
 
-def node(*args):
+def node(*args, limit=LIMIT):
     try:
-        res = subprocess.run(["node", "--max-old-space-size=6000", *map(str, args)], capture_output=True, text=True, timeout=LIMIT)
+        res = subprocess.run(["node", "--max-old-space-size=6000", *map(str, args)], capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired:
-        return {"error": f"abgebrochen nach {LIMIT} s"}
+        return {"error": f"abgebrochen nach {limit} s"}
     return json.loads(res.stdout) if res.returncode == 0 else {"error": res.stderr.strip()[-200:]}
 
 
@@ -44,7 +44,7 @@ def measure(old):
         for case in WORST:
             stopped = set()
             for n in WORST_SIZES:
-                for rep in range(3 if n <= 100_000 else 1):
+                for rep in range(3 if n < 50_000 else 1):
                     for version, src in sources.items():
                         if version not in stopped:
                             row = node(HERE / "bench_worst.js", src, case, n)
@@ -57,7 +57,7 @@ def measure(old):
             for rep in range(1 if n >= 1_000_000 else 2 if n >= 500_000 else 3):
                 for version, src in sources.items():
                     made = Path(tmp, "o.xlsx")
-                    row = node(HERE / "bench_engine_v6.js", "v6", Path(src, "engine"), csv, book, schema, made)
+                    row = node(HERE / "bench_engine_v6.js", "v6", Path(src, "engine"), csv, book, schema, made, limit=900)
                     if made.exists():
                         row["file_bytes"] = made.stat().st_size
                         made.unlink()
@@ -88,7 +88,7 @@ def report():
         return [*lines, ""]
     env = data[-1]["env"]
     text = [f"# Leistung vorher und nachher ({before} gegen {after})", "",
-            "Gemessen mit `bench_v62.py`: gleicher Rechner, gleiche Dateien, Läufe im Wechsel, Median (kleine Größen drei Läufe, größte einer). Rohdaten: `results_v62.jsonl`.",
+            "Gemessen mit `bench_v62.py`: gleicher Rechner, gleiche Dateien, Läufe im Wechsel, Median (ungünstige Fälle ab 50.000 Zeilen ein Lauf, darunter drei; üblicher Weg drei, ab 500.000 zwei, bei 1.000.000 einer). Rohdaten: `results_v62.jsonl`.",
             f"Gemessen mit Node, nicht im Browser und nicht in Excel. Umgebung: {env.get('cpu')}, {env.get('cores')} Kerne, {env.get('ram_mb')} MB, Node {env.get('node')}.",
             f"„nicht fertig“: ein Lauf brauchte mehr als {LIMIT} Sekunden oder brach ab; größere Dateien wurden für diese Version dann nicht mehr gemessen.", "",
             "## Ungünstigste Fälle (viele gleiche Beträge am selben Tag)", ""]

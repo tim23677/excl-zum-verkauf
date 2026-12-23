@@ -130,7 +130,7 @@ def cover_svg(key, lang, w=1600, h=1200):
     inner += f'<rect x="110" y="610" width="{40 + text_width(name, 70) + 40}" height="110" rx="20" fill="{EMERALD}"/>' + left_text(name, 150, 690, 70, WHITE, True)
     for i, ln in enumerate(wrap(sub[lang], 46, 1020, False)):
         inner += left_text(ln, 110, 810 + i * 62, 46, WHITE, False, 0, 0.9)
-    tag = ("Excel-Vorlage · ohne Makros · Deutsch + Englisch" if lang == "de" else "Excel template · macro-free · German + English")
+    tag = ("Controlling-System für Excel · ohne Makros · Deutsch + Englisch" if lang == "de" else "Controlling system for Excel · macro-free · German + English")
     inner += left_text(tag, 110, 1000, 34, "#BFD3E6", False)
     inner += left_text(price, 110, 1100, 60, WHITE, True)
     inner += left_text(C.SLOGAN, w - 110 - text_width(C.SLOGAN, 32, False), 1100, 32, EMERALD, False)

@@ -29,13 +29,13 @@ Die Bilder entstehen vor den Dokumenten, weil die Handbücher sie enthalten.
 
 **Einzelne Schritte:** `--only docs`, `--from images`, `--until verify`, `--skip-regression` (spart etwa 25 Minuten, erlaubt aber keine Pakete).
 
-**Schutz vor veralteten Dateien:** Jeder Schritt merkt sich den Fingerabdruck der Quellen, der Tests, des Build-Skripts, der Paketversionen und der zitierten Messwerte und macht alle späteren Schritte ungültig. Gepackt wird nur, wenn alle Schritte einschließlich Regressionssuite und aller Scanner mit diesem Stand bestanden sind. Passt er beim Packen nicht mehr, bricht der Build ab und nennt die Schritte.
+**Schutz vor veralteten Dateien:** Jeder Schritt merkt sich den Fingerabdruck aller maßgeblichen Dateien (Quellen, Tests, Build-Skript, Paketversionen, Messwerte und Messskripte, Entwicklungswerkzeuge, Workflows, Hooks, Importregeln) und macht alle späteren Schritte ungültig. Gepackt wird nur, wenn alle Schritte einschließlich Regressionssuite und aller Scanner mit diesem Stand bestanden sind. Passt er beim Packen nicht mehr, bricht der Build ab und nennt die Schritte.
 
-**Reproduzierbarkeit:** Gleiche Quellen ergeben gleiche Dateien, wenn Werkzeuge und Tag gleich sind. Die leeren Mappen speichern zwischengerechnete Werte mit dem heutigen Datum, weil dort kein Stichtag eingetragen ist.
+**Reproduzierbarkeit:** Gleiche Quellen und Werkzeuge ergeben gleiche Dateien, unabhängig vom Tag: Die leeren Mappen speichern zwischengerechnete Werte zum Releasetag aus `config.py`.
 
 **Anbieterdaten:** `12_SOURCE_CODE/src/seller_config.json` ausfüllen, dann neu bauen.
 
-**Mutationstest:** `python3 12_SOURCE_CODE/src/tests/mutation_engine.py --count 160 --out ergebnis.json` baut kleine Fehler in eine Kopie ein und zählt, wie viele die schnellen Tests bemerken (etwa 45 Minuten, nicht Teil des Builds). Letztes Ergebnis: `10_QUALITY_ASSURANCE/mutation_engine_v61.json`.
+**Mutationstest:** `python3 12_SOURCE_CODE/src/tests/mutation_engine.py --count 160 --out ergebnis.json` baut kleine Fehler in eine Kopie ein und zählt, wie viele die schnellen Tests bemerken (etwa 45 Minuten, nicht Teil des Builds). Letztes Ergebnis: `10_QUALITY_ASSURANCE/mutation_engine_v62.json`.
 
 **Fehler suchen:** Die vollständige Ausgabe jedes Schritts liegt in `build/qa/`.
 

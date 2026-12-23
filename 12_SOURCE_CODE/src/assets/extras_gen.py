@@ -137,10 +137,10 @@ Es liegen noch keine Werte vor; Zielwerte erst nach den ersten Wochen festlegen.
 # Shopbeschreibung (Entwurf)
 
 ## Deutsch
-Optivance Digital – Smart Tools. Better Business. Controlling-Vorlagen für Selbstständige, Freelancer und kleine Unternehmen: lokal in Excel-Dateien, ohne Makros, ohne Abo. Support: {SELLER}.
+Optivance Digital – Smart Tools. Better Business. Controlling-Systeme auf Excel-Basis für Selbstständige, Freelancer und kleine Unternehmen: lokal in Excel-Dateien, ohne Makros, ohne Abo. Support: {SELLER}.
 
 ## English
-Optivance Digital – Smart Tools. Better Business. Controlling workbooks for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: {PR.seller('email', 'en')}.
+Optivance Digital – Smart Tools. Better Business. Excel-based controlling systems for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: {PR.seller('email', 'en')}.
 """)
     w(root, d + "meta_descriptions.md", """
 # Meta-Beschreibungen (Entwurf)
@@ -220,8 +220,31 @@ USt-IdNr. bzw. Wirtschafts-ID: {PR.seller("vat_id")}
 - Gesamtpreis inklusive Steuern bzw. Hinweis auf § 19 UStG.
 - Bereitstellung: Download unmittelbar nach Zahlung.
 - Widerrufsbelehrung mit Muster-Widerrufsformular.
-- Vorzeitiges Erlöschen des Widerrufsrechts bei digitalen Inhalten nur mit ausdrücklicher Zustimmung zum Beginn, Kenntnisbestätigung und Vertragsbestätigung (§ 356 BGB, aktuelle Fassung prüfen).
-- Seit 19.06.2026 gilt die elektronische Widerrufsfunktion (§ 356a BGB) bei Verbraucherverträgen über eine Online-Oberfläche, sofern ein Widerrufsrecht besteht. Vor Verkaufsstart klären, wie Payhip dies umsetzt und was der Verkäufer selbst bereitstellen muss. Falls nicht gelöst: nicht an Verbraucher verkaufen.
+- Informationen zu Funktionsweise, Interoperabilität und technischen Schutzmaßnahmen: .xlsx ohne Makros, Blattschutz ohne Passwort.
+
+## Widerrufsrecht: Was vor dem Verkauf an Verbraucher stehen muss
+
+Quellen, abgerufen am 23.12.2026: § 356 und § 356a BGB (gesetze-im-internet.de), Hilfeseite von Payhip „EU Right Of Withdrawal“.
+
+**Weg A: Das Widerrufsrecht erlischt mit dem Download (§ 356 Abs. 5 BGB).** Alle Bedingungen müssen vor dem Download erfüllt und nachweisbar sein:
+
+1. Der Käufer stimmt ausdrücklich zu, dass die Lieferung vor Ende der Widerrufsfrist beginnt (Kästchen, nicht vorausgewählt).
+2. Er bestätigt, dass er weiß, dass er dadurch sein Widerrufsrecht verliert.
+3. Er erhält die Vertragsbestätigung nach § 312f BGB, in der beides steht.
+
+Payhip empfiehlt dafür eine Pflichtfrage im Bezahlvorgang; die Antwort steht dann in der Kaufbestätigung.
+
+**Weg B: Widerrufsfunktion (§ 356a BGB, seit 19.06.2026).** Soweit ein Widerrufsrecht besteht:
+
+1. Gut sichtbare Schaltfläche „Vertrag widerrufen“ oder gleichbedeutend, während der ganzen Frist erreichbar.
+2. Abfrage von Name, Vertrag und elektronischem Weg für die Bestätigung.
+3. Zweite Schaltfläche „Widerruf bestätigen“ oder gleichbedeutend.
+4. Unverzügliche Eingangsbestätigung mit Inhalt, Datum und Uhrzeit auf einem dauerhaften Datenträger, zum Beispiel per E-Mail.
+
+Payhip bot laut Hilfeseite am 23.12.2026 noch keine eingebaute Widerrufsfunktion an, sondern verwies auf ein selbst verlinktes Formular. Ob ein solches Formular alle vier Punkte erfüllt und ob Weg A die Funktion entbehrlich macht, muss eine Rechtsberatung entscheiden. **Bis dahin nicht an Verbraucher verkaufen.**
+
+## Weitere Informationspflichten
+
 - Informationen zum gesetzlichen Gewährleistungsrecht für digitale Produkte (§§ 327 ff. BGB), inklusive Aktualisierungen.
 """)
     w(root, d + "warranty_and_liability_notes.md", BANNER + """

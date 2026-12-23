@@ -35,7 +35,15 @@ In Cloud-Sitzungen installiert `.claude/hooks/session-start.sh` die Werkzeuge au
 
 `run.py format` prüft das Dateiformat und ist kein Excel-Test.
 
-Der Fingerabdruck des Releases umfasst alles unter `12_SOURCE_CODE/src` (auch Tests), `build.py`, `requirements.lock` und `pyproject.toml`. Nach einer Änderung daran den vollständigen Build ausführen, zum Schluss `build.py --only checksums`.
+Der Fingerabdruck des Releases umfasst `12_SOURCE_CODE`, `13_BUILD_SYSTEM`, `18_PERFORMANCE_BENCHMARKS`, `24_DEV_TOOLS`, `.github`, `.claude`, `pyproject.toml` und die Importregeln, ohne Berichte (`relevant_files()` in `build.py`). Nach einer Änderung daran den vollständigen Build ausführen. Wurden nur Berichte geändert, genügt `build.py --from packages`; ein Test vergleicht die Berichte mit dem Master-Paket.
+
+## Vor jeder Aufgabe: passende Hilfen prüfen
+
+1. Vor dem Beginn prüfen, welche Skills, Plugins, Agenten, MCP-Server und Konnektoren in der Sitzung vorhanden sind, und die verwenden, die das Ergebnis verbessern. Nur nennen, was wirklich benutzt wurde.
+2. Zuordnung, wenn vorhanden: Fehler suchen → Skill für systematische Fehlersuche; neue Funktion → testgetriebene Entwicklung; Word, Excel, PDF → die Dateiformat-Skills; Bibliotheken → aktuelle Dokumentation (Context7); echtes Excel → Microsoft-365-Konnektor; GitHub → GitHub-Konnektor oder `git`; Marktdaten → Websuche mit Abrufdatum.
+3. Fremde Skills und Plugins nicht ungeprüft installieren; vorher nach `00_EXECUTIVE_SUMMARY/TOOLING_RESEARCH_AND_INSTALLATION.md` bewerten und das Ergebnis dort eintragen.
+4. Kostenpflichtige Dienste, Veröffentlichungen, Nachrichten an Dritte und Änderungen an Freigaben nur mit ausdrücklicher Zustimmung. Keine Kundendaten an Dienste geben.
+5. Fehlt eine Hilfe, ohne sie weiterarbeiten und die Lücke im Bericht nennen.
 
 ## Feste Regeln
 
