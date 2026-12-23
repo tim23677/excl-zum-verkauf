@@ -34,6 +34,7 @@ CAP = {
              "en": ["Business Control Pro: controlling in Excel, macro-free and local.", "Smart Tools. Better Business."]},
     "dashboard": {"de": ["Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.", "Alle Werte sind Formeln und rechnen automatisch."],
                   "en": ["The dashboard: KPIs and charts from your data.", "All values are formulas and calculate automatically."]},
+    "dashcharts": {"de": ["Diagramme zeigen Verlauf und Vergleich.", "Sie folgen denselben Zahlen wie die Karten."], "en": ["Charts show trend and comparison.", "They follow the same figures as the cards."]},
     "income": {"de": ["Einnahmen erfassen, Kategorien per Auswahlliste.", "Graue Spalten rechnen automatisch."],
                "en": ["Record income, categories via drop-down.", "Grey columns calculate automatically."]},
     "expenses": {"de": ["Ausgaben erfassen, mit Steuersatz und Referenz.", "Das Blatt Datenqualität zeigt Auffälligkeiten."],
@@ -215,7 +216,7 @@ def sheet_pictures(xlsx_dir, lang, tmp):
     for key, de, en in (("start", "Business Control Pro", "Business Control Pro"), ("settings", "Einstellungen", "Settings"), ("income", "Einnahmen", "Income"), ("quality", "Datenqualität", "Data Quality"), ("dashboard", "Dashboard", "Dashboard"), ("recon", "Bankauswertung", "Bank Analysis")):
         page = SH.find_page(titles, de if lang == "de" else en)
         out[key] = os.path.join(tmp, f"{lang}_sheet_{key}.png")
-        SH.crop_content(SH.raster(pdf, page, 150), 0.62).save(out[key])
+        SH.crop_content(SH.raster(pdf, page)).save(out[key])
     return out
 
 

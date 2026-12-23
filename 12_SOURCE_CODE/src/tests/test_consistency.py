@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -142,11 +143,56 @@ def test_manifest_matches_the_files():
         assert h.hexdigest() == a["sha256"], a["file"]
 
 
-@published
-def test_packages_were_made_from_the_current_sources():
+def build_script():
     spec = importlib.util.spec_from_file_location("release_script", REPO / "13_BUILD_SYSTEM" / "build.py")
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
+    return script
+
+
+def test_fingerprint_covers_everything_that_decides_about_the_release():
+    files = build_script().relevant_files()
+    needed = ("12_SOURCE_CODE/src/engine/parse.js", "12_SOURCE_CODE/src/generator/core.py", "12_SOURCE_CODE/src/assets/shots.py", "12_SOURCE_CODE/src/features.json", "12_SOURCE_CODE/src/seller_config.json",
+              "12_SOURCE_CODE/src/tests/reference_import.py", "13_BUILD_SYSTEM/build.py", "13_BUILD_SYSTEM/requirements.lock", "18_PERFORMANCE_BENCHMARKS/results_v6.jsonl", "24_DEV_TOOLS/run.py", "24_DEV_TOOLS/package-lock.json",
+              "24_DEV_TOOLS/setup.sh", ".github/workflows/ci.yml", ".github/workflows/release.yml", ".claude/settings.json", "pyproject.toml", "20_ARCHITECTURE_DOCUMENTATION/IMPORT_ENGINE_SPEC.md")
+    assert not set(needed) - set(files)
+    assert not [f for f in files if "node_modules" in f or "__pycache__" in f or ".venv" in f]
+    code = {p.relative_to(REPO).as_posix() for p in SRC.rglob("*") if p.suffix in {".py", ".js", ".json", ".css", ".html"} and not {"__pycache__", ".hypothesis", ".pytest_cache", "reports"} & set(p.parts)}
+    assert not code - set(files), sorted(code - set(files))[:5]
+
+
+def test_fingerprint_reacts_to_content_name_and_new_files(tmp_path):
+    script = build_script()
+    script.REPO = tmp_path
+    script.git("init", "-q")
+    folder = tmp_path / "24_DEV_TOOLS"
+    folder.mkdir()
+    seen = []
+    for name, text in (("a.py", "1"), ("a.py", "2"), ("b.py", ""), ("a.py", "2b.py")):      # changed, added, content moved between two files
+        (folder / name).write_text(text, encoding="utf-8")
+        seen.append(script.fingerprint())
+    (folder / "b.py").rename(folder / "c.py")
+    seen.append(script.fingerprint())
+    assert len(set(seen)) == len(seen)
+    (folder / "README.md").write_text("report", encoding="utf-8")
+    assert script.fingerprint() == seen[-1]
+
+
+@published
+def test_master_package_carries_the_current_reports():
+    script, folder = build_script(), REPO / "22_RELEASE_MANIFEST"
+    parts = sorted(folder.glob(PR.MASTER + "*"))
+    data = io.BytesIO(b"".join(p.read_bytes() for p in parts))
+    with zipfile.ZipFile(data) as z:
+        packed = {n.split("/", 1)[1]: n for n in z.namelist() if not n.endswith("/")}
+        listed = script.git("-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard", "--", *script.REPORTS).splitlines()
+        old = [f for f in listed if f != "19_SECURITY_AUDIT/sbom.cdx.json" and (REPO / f).is_file() and (f not in packed or z.read(packed[f]) != (REPO / f).read_bytes())]
+    assert not old, ("reports changed after packing, run build.py --from packages", old[:5])
+
+
+@published
+def test_packages_were_made_from_the_current_sources():
+    script = build_script()
     m = json.loads((REPO / "22_RELEASE_MANIFEST" / "RELEASE_MANIFEST.json").read_text(encoding="utf-8"))
     assert m["source_fingerprint"] == script.fingerprint(), "sources changed after the last release build: run 13_BUILD_SYSTEM/build.py"
     assert m["regression_suite"] == "passed"

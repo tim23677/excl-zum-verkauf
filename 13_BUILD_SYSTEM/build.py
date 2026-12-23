@@ -69,22 +69,31 @@ def sha(path):
         return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
-def fingerprint():
-    """Hash over everything that decides about the product: sources, tests, build script, tool settings, dependencies, quoted benchmark data."""
-    h = hashlib.sha256()
-    for p in (REPO / "13_BUILD_SYSTEM" / "build.py", REPO / "13_BUILD_SYSTEM" / "requirements.txt", REPO / "13_BUILD_SYSTEM" / "requirements.lock", REPO / "pyproject.toml", REPO / "18_PERFORMANCE_BENCHMARKS" / "results_v6.jsonl"):
-        h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
-    for p in sorted(SRC.rglob("*")):
-        rel = p.relative_to(SRC).as_posix()
-        if any(part.startswith(".") for part in rel.split("/")):          # caches of the test and lint tools exist only locally
-            continue
-        if p.is_file() and "__pycache__" not in rel and not rel.startswith("build/") and not rel.endswith(".pyc"):
-            h.update(rel.encode() + b"\0" + p.read_bytes() + b"\0")
-    return h.hexdigest()
-
-
 def git(*args):
     return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True).stdout.rstrip()  # nosec
+
+
+# Everything that decides about the product or about how it is checked. Reports are not listed: a test compares them with the master package.
+RELEVANT = ("12_SOURCE_CODE", "13_BUILD_SYSTEM", "24_DEV_TOOLS", "18_PERFORMANCE_BENCHMARKS", ".github", ".claude", ".gitignore", "pyproject.toml", "20_ARCHITECTURE_DOCUMENTATION/IMPORT_ENGINE_SPEC.md")
+RESULTS = re.compile(r"(^|/)(__pycache__|node_modules|\.venv|bin|obj|reports|\.stryker-tmp|\.pytest_cache|\.hypothesis|\.ruff_cache|\.mypy_cache)/")
+
+
+def relevant_files():
+    """Tracked and new files, without what git ignores and without reports in the tool folders."""
+    listed = git("-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard", "--", *RELEVANT).splitlines()
+    if not listed:
+        raise BuildError("the file list needs git and a clone of the repository")
+    text = ("13_BUILD_SYSTEM/", "18_PERFORMANCE_BENCHMARKS/", "24_DEV_TOOLS/")
+    return sorted({f for f in listed if (REPO / f).is_file() and not RESULTS.search(f) and not (f.startswith(text) and f.endswith(".md"))})
+
+
+def fingerprint():
+    """Hash over names, contents and lengths of all relevant files."""
+    h = hashlib.sha256()
+    for f in relevant_files():
+        data = (REPO / f).read_bytes()
+        h.update(f"{f}\0{len(data)}\0".encode() + data)
+    return h.hexdigest()
 
 
 def fresh(*folders):
@@ -288,7 +297,7 @@ def publish(_a):
     shutil.rmtree(q, ignore_errors=True)
     shutil.copytree(QA, q)
     shutil.copyfile(QA / "sbom.cdx.json", REPO / "19_SECURITY_AUDIT" / "sbom.cdx.json")
-    dirty = [line[3:] for line in git("status", "--porcelain", "--", "12_SOURCE_CODE", "13_BUILD_SYSTEM").splitlines()]
+    dirty = [line[3:] for line in git("status", "--porcelain", "--", *RELEVANT).splitlines()]
     status = "release candidate: " + ", ".join(PR.missing_seller_data()) + " missing" if PR.missing_seller_data() else "ready for the decision of the seller"
     manifest = {"product": PR.PRODUCT, "version": PR.VERSION, "status": status, "source_commit": git("rev-parse", "HEAD"), "source_commit_time": git("show", "-s", "--format=%cI", "HEAD"), "source_changed_after_commit": dirty,
                 "source_fingerprint": fingerprint(), "regression_suite": "passed" if json.loads((ROOT / "state.json").read_text(encoding="utf-8"))["tests"].get("regression") else "skipped",
