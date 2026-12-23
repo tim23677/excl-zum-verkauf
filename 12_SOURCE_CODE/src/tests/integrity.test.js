@@ -285,3 +285,39 @@ with zipfile.ZipFile(p, 'w', zipfile.ZIP_DEFLATED) as z:
   assert.equal((await wb.cells("Break-even")).get("B5").v, 4700);
   assert.deepEqual(log.missed, [["formula", "Break-even!B5", 1]]);
 });
+
+/* ---- found by the second round of the audit */
+test("confirmed overpayments, refunds and chargebacks are booked whatever the order of the file is", async () => {
+  const yes = (s) => s.edit(s.rows.filter((r) => r.take === 2).map((r) => r.id_), { take: 1 });
+  const cases = [["overpaid", [[["01.04.2026", "1000,00", "Bergmann", "R1", ""], ["05.04.2026", "290,00", "Bergmann", "R1", ""]]]],
+    ["refunds newest first", [[["09.04.2026", "-100,00", "Bergmann", "Gutschrift R1", ""], ["05.04.2026", "-200,00", "Bergmann", "Gutschrift R1", ""], ["01.04.2026", "1190,00", "Bergmann", "R1", ""]]]],
+    ["chargeback and new payment", [[["01.04.2026", "1190,00", "Bergmann", "R1", ""]], [["09.04.2026", "1190,00", "Bergmann", "R1", ""], ["05.04.2026", "-1190,00", "Bergmann", "Rücklastschrift R1", ""]]]]];
+  for (const [name, files] of cases) {
+    const s = await session();
+    /* the invoice number has only two characters in this test book, so the assignment is made as the proposal would make it */
+    files.forEach((f, i) => s.addFile(i + ".csv", csv(f, own)));
+    yes(s);
+    for (const r of s.rows) Object.assign(r, { post: "pay", manual: 0, conf: 1, parts: [{ inv: "R1", amt: Math.abs(r.cents), type: r.cents > 0 ? "pay" : "ref" }], doc: "R1", reasons: name === "overpaid" && r.cents === 29000 ? [["invoice_in_text", "R1"], ["overpaid", 10000]] : [["invoice_in_text", "R1"]] });
+    s.checkUse();
+    assert.equal(s.planInfo().incomplete, 0, name);
+  }
+});
+
+test("corrections of the forecast stay in their month when both files show other months", async () => {
+  const G = require("../engine/migrate.js"), a = path.join(dir, "fa.xlsx"), b = path.join(dir, "fb.xlsx");
+  execFileSync("python3", ["-c", "import sys,datetime as d;sys.path.insert(0,sys.argv[1]);import build,demo\nfor p,day in ((sys.argv[2],d.date(2027,2,15)),(sys.argv[3],d.date(2026,12,1))):\n ds=demo.make('de','ultimate','blank');ds['asof']=day;build.build(p,'ultimate','de','blank',ds=ds)", path.join(__dirname, "..", "generator"), a, b]);
+  /* both files with stored month labels, as programs save them; the months overlap */
+  const labelled = async (file, first, fill) => {
+    let w = await Z.Workbook.open(new Uint8Array(fs.readFileSync(file)), S);
+    if (fill) await w.setCells("Prognose", new Map([...Array(12)].map((_, i) => [i + 11, new Map([[4, { v: 1011 + i }]])])));
+    w = await Z.Workbook.open(await w.save(), S, true);                   // saving removes stored results, so the labels are put in afterwards
+    const part = w.sheets.get("Prognose"), files = [];
+    let n = 0;
+    const text = (await w.text(part)).replace(/<c r="A(1[1-9]|2[0-2])"([^>]*)>(<f>.*?<\/f>).*?<\/c>/g, (m, r, at, f) => { n++; return `<c r="A${r}"${at.replace(/ t="\w+"/, "")} t="str">${f}<v>M ${first + +r}</v></c>`; });
+    assert.equal(n, 12);
+    for (const [name, e] of w.zip) files.push([name, name === part ? text : e]);
+    return Z.writeZip(files);
+  };
+  const { bytes } = await G.migrate(S, await labelled(a, 2, true), await labelled(b, 0, false)), cells = await (await Z.Workbook.open(bytes, S, true)).cells("Prognose");
+  assert.deepEqual([...Array(12)].map((_, i) => cells.get("D" + (i + 11)).v), [...Array(12)].map((_, i) => 1011 + i));
+});

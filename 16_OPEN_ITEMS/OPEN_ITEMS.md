@@ -1,17 +1,17 @@
-# Offene Punkte und bekannte Einschränkungen (V6)
+# Offene Punkte und bekannte Einschränkungen (6.1)
 
 ## Vor dem Verkauf nötig (nur durch den Anbieter)
 
-1. **Microsoft Excel ist nicht getestet.** Das gilt auch für die vom Assistenten geschriebenen Mappen. Testpaket: `17_EXCEL_COMPATIBILITY_TESTS`.
+1. **Excel für Windows und Mac ist nicht getestet.** Geprüft sind Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 im Web. Eingabe, Druck, Blattschutz und das Aussehen der Diagramme hat noch niemand in Excel gesehen. Testpaket: `17_EXCEL_COMPATIBILITY_TESTS`.
 2. **Anbieterdaten fehlen:** `12_SOURCE_CODE/src/seller_config.json`.
 3. **Rechtstexte sind Entwürfe**, einschließlich Widerruf und Team-Lizenz. Deshalb liegt den Kundenpaketen noch keine Lizenzdatei bei.
 4. **Preise** sind Vorschläge. Die Marktpreise stammen aus Suchauszügen und wurden nicht auf den Seiten geprüft.
 5. **Marken- und Namensrecherche** fehlt.
-6. **Repository ist öffentlich** und enthält die verkauften Pakete.
+6. **Repository ist öffentlich** und enthält die Pakete. Wer es findet, braucht nichts zu kaufen. Empfehlung: vor dem Verkaufsstart auf privat stellen.
 
 ## Einschränkungen des Produkts
 
-7. Assistent automatisch nur mit Chromium geprüft, nicht mit Edge, Firefox und Safari.
+7. Assistent automatisch mit Chromium, Firefox und WebKit geprüft, nicht in Safari und Edge selbst und nicht mit einem Screenreader.
 8. Keine Tests mit echten Kontoauszügen und keine Tests mit echten Nutzern. Alle Daten sind erfunden; Banken weichen von Normen ab.
 9. Nach der Übernahme muss Excel oder LibreOffice die Mappe einmal berechnen. Vorschauprogramme zeigen bis dahin leere Ergebnisse.
 10. Von LibreOffice gespeicherte Mappen werden verarbeitet (geprüft). Schreibt ein anderes Programm die Formeln um, bricht der Assistent mit einer Meldung ab. Mappen mit dem Datumssystem 1904 werden abgelehnt.
@@ -23,8 +23,10 @@
 16. Der Projektumsatz zeigt den Rechnungsbetrag vor Skonto; das Ergebnis der Mappe berücksichtigt Skonto.
 17. Steuerquartale folgen dem eingestellten Geschäftsjahr. Beginnt es nicht im Januar, April, Juli oder Oktober, passen sie nicht zu Kalenderquartalen.
 18. Videos haben keinen Ton. Sprecherskripte liegen bei.
-19. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
+19. Das Ziel „Mappen 25 % kleiner“ ist nicht erreicht (4 % ab 10.000 Umsätzen). Die Umsätze selbst machen den größten Teil der Datei aus.
+20. „Marge“ und „Umsatzrendite“ im Ultimate-Dashboard zeigen im laufenden Jahr denselben Wert.
+21. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
 
-# Open items and known limitations (V6, summary)
+# Open items and known limitations (6.1, summary)
 
-Not tested in Microsoft Excel. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium only; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from versions before 5, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.
+Opening and calculation are checked with the Excel engine of Microsoft 365 on the web; Excel for Windows and Mac are not tested. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium, Firefox and WebKit; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from versions before 5, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.

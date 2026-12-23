@@ -1,5 +1,41 @@
 # Changelog
 
+## 6.1.0 – Ultimate Commercial Edition (Release Candidate)
+
+**Warum Sie 6.0.0 nicht verkaufen sollten:** Alle Ultimate-Dateien von 6.0.0 meldet Microsoft Excel als beschädigt. In Professional und Ultimate zeigte der Schnellimport in Excel falsche Kategorien. LibreOffice und openpyxl bemerkten beides nicht. Gefunden wurde es mit der Excel-Engine von Microsoft 365.
+
+**Behoben, in Excel sichtbar**
+- Zwei Namen waren in Ultimate doppelt vergeben, und die Beschriftung des Prognosediagramms war als Zahl gespeichert. Excel verweigerte deshalb die Datei.
+- Kategorieregeln im Blatt „Bankimport“ werteten in Excel nur eine Regel aus. Jetzt gleiches Ergebnis in beiden Programmen.
+- Die Angebotsvorlage zeigte ohne Firmennamen eine 0.
+- Leerzeichen am Rand eines Stichworts führten in Mappe und Assistent zu verschiedenen Kategorien.
+
+**Behoben, Datensicherheit beim Import**
+- Umsätze, deren Texte Trennzeichen enthielten, konnten als Dublette verwechselt und still ausgelassen werden (`A|B` + `C` gegen `A` + `B|C`).
+- Begann ein Name mit `+`, `-`, `=` oder `@`, wurde der Umsatz beim zweiten Import derselben Datei noch einmal gebucht.
+- Dieselbe Transaktions-ID einmal mit und einmal ohne Konto wurde zweimal gebucht. Jetzt Rückfrage.
+- Derselbe Umsatz aus zwei Bankformaten (CSV und CAMT) führt jetzt zu einer Rückfrage.
+- Wurde ein ausgelassener Umsatz später doch übernommen, konnte er eine Rechnung ein zweites Mal begleichen.
+- Nach einem Regelwechsel belegten ausgelassene Umsätze weiter ihre Rechnung.
+- Beträge und Summen außerhalb des in Excel exakten Bereichs werden mit Grund abgelehnt statt gerundet.
+- Texte wie `_x0041_` hätte Excel als „A“ angezeigt.
+
+**Behoben, Umzug**
+- Selbst eingetragene Formeln in Eingabefeldern gingen ohne Hinweis verloren. Jetzt wird ihr Wert übernommen und im Protokoll genannt.
+
+**Neu**
+- Nach Übernahme und Umzug wird die fertige Datei zurückgelesen und jedes geschriebene Feld verglichen, nicht nur Summen. Jede Abweichung stoppt den Vorgang.
+- Automatische Tests auch in Firefox und WebKit.
+- Prüfmappen, die sich in Excel selbst auswerten, und Regeln, die von Excel abgelehnte Dateien schon im Build erkennen.
+- Bedienung per Tastatur: Der Fokus bleibt nach jeder Entscheidung in derselben Zeile. Fehlermeldungen bleiben stehen und nennen Zeile und Grenze. Dateiliste passt auf das Telefon.
+
+**Schneller**
+- Bei 250.000 Umsätzen 32 %, bei 1.000.000 64 % schneller. Ab 100.000 Umsätzen mindestens 60 % weniger Arbeitsspeicher. Einzelheiten: `18_PERFORMANCE_BENCHMARKS/PERFORMANCE_BEFORE_AFTER.md`.
+
+**Geändert**
+- Paketnamen enden auf `_FINAL.zip`. Der Build verweigert Pakete, wenn eine Prüfung fehlschlug, übersprungen wurde oder von einem anderen Stand stammt.
+- CSV-Export: Texte sind auch dann harmlos, wenn ein Programm die Datei am falschen Trennzeichen teilt.
+
 ## 6.0.0 – Diamond Commercial Edition (Release Candidate)
 
 **Neu**

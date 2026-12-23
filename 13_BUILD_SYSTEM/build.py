@@ -335,7 +335,7 @@ def main():
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
     for name in todo:
         if name in ("packages", "publish"):
-            stale = [s for s in PRODUCING if state.get(s, {}).get("sources") != mark]
+            stale = [s for s in (*PRODUCING, *(["packages"] if name == "publish" else [])) if state.get(s, {}).get("sources") != mark]
             if stale:
                 raise BuildError(f"these steps failed, are missing or were made from other sources, run them again: {', '.join(stale)}")
             if not state["tests"].get("regression"):

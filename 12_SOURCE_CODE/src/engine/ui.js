@@ -91,12 +91,12 @@
     $("barText").textContent = (T.phase[p.phase] || T.phase.work) + (p.total > 1 ? " " + Math.round((p.done / p.total) * 100) + " %" : p.done ? " " + count(p.done) : "");
     $("fill").style.width = p.total > 1 ? Math.round((p.done / p.total) * 100) + "%" : "8%";
   }
-  async function run(work) {
+  async function run(work, onError) {
     busy++;
     show("toast", false);
     const timer = setTimeout(() => { if (busy) { $("fill").style.width = "4%"; $("barText").textContent = $("barText").textContent || T.phase.work; show("bar", true); } }, 180);
     try { return await work(); } catch (e) {
-      if (e && e.code === "cancelled") toast(T.cancelled); else toast(explain(e || {}), true);
+      if (e && e.code === "cancelled") toast(T.cancelled); else if (onError) onError(explain(e || {})); else toast(explain(e || {}), true);
       return undefined;
     } finally { clearTimeout(timer); busy--; if (!busy) { show("bar", false); $("barText").textContent = ""; } }
   }
@@ -172,6 +172,7 @@
   /* ---------------------------------------------------------------- bank files */
   const baseOpts = () => ({ symbolMap, rates });
   async function addFiles(list) {
+    const failed = [];                                                      // shown together at the end, otherwise the next file would hide the message
     for (const f of list) {
       await run(async () => {
         const bytes = await readFile(f), args = { name: f.name, bytes, opts: baseOpts() };
@@ -182,8 +183,9 @@
         engine.journal.push(["addFile", args]);
         note(f.name, r.summary.files[r.file].totals.read);
         refresh(r.summary);
-      });
+      }, (text) => failed.push(f.name + ": " + text));
     }
+    if (failed.length) toast(failed.join(" "), true);
   }
   function note(name, rows) { history.unshift({ d: new Date().toISOString().slice(0, 10), f: name.replace(/\d{5,}/g, "…").slice(0, 80), n: rows }); history = history.slice(0, 50); remember(); drawHistory(); }
 

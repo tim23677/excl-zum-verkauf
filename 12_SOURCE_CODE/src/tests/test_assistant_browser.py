@@ -289,7 +289,7 @@ def test_large_file_keeps_page_responsive_and_can_be_cancelled(make, files):
     p.page.set_input_files("#fileBank", str(files["dir"] / "big.csv"))
     p.until(lambda: p.kpis()[0] > 6)
     assert p.kpis()[0] == 400_006
-    assert len(p.page.query_selector_all("#rows tbody tr")) == 100
+    p.until(lambda: len(p.page.query_selector_all("#rows tbody tr")) == 100)          # the table follows the figures
 
 
 def test_second_click_on_cancel_does_not_repeat_steps(make, files):
@@ -392,6 +392,15 @@ def test_errors_stay_visible_and_name_the_row(make, files):
     assert p.page.is_visible("#toast.bad")
     p.page.click("#toast button")
     assert not p.page.is_visible("#toast")
+
+
+def test_error_of_one_file_survives_the_next_file(make, files, tmp_path):
+    (tmp_path / "kaputt.xml").write_text('<!DOCTYPE a [<!ENTITY x "y">]><Document><BkToCstmrStmt/></Document>', encoding="utf-8")
+    p = make(files["de"])
+    p.bank(tmp_path / "kaputt.xml", files["dir"] / "bank.csv")
+    p.page.wait_for_selector("#toast.bad")
+    assert "kaputt.xml" in p.page.inner_text("#toast")
+    assert p.kpis()[0] == 6
 
 
 def test_remembered_file_names_hide_account_numbers(make, files, tmp_path):

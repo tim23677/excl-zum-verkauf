@@ -218,6 +218,8 @@
         if (b && r.take !== 0 && r.status !== "error" && (r.post === "pay" || r.post === "paid")) list.push(r);
       }
       if (!list.length) return;
+      list.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.id_ - y.id_));                   // files often begin with the newest entry
+      const agreed = (r) => (r.manual & 2) !== 0 || r.reasons.some((x) => x[0] === "overpaid");              // an overpayment was asked and confirmed
       b.start = b.start || M.buildBook(b.data).invoices;
       const docs = new Map(), expenses = new Set();
       const use = (r, byHand) => {
@@ -234,7 +236,7 @@
         return true;
       };
       for (const r of list) if (r.manual & 2) use(r, true);
-      for (const r of list) if (!(r.manual & 2) && !use(r, false)) { r.codes = r.codes.concat("used_twice"); this.restate(r); }
+      for (const r of list) if (!(r.manual & 2) && !use(r, agreed(r))) { r.codes = r.codes.concat("used_twice"); this.restate(r); }
     }
     undo() { return this.swap(this.undoList, this.redoList); }
     redo() { return this.swap(this.redoList, this.undoList); }

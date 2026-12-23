@@ -36,9 +36,10 @@
     }
     return out;
   }
-  /* A field is identified by the nearest text to its left (or above) and the distance to it, not by its address: layouts may change */
+  /* A field is identified by the nearest fixed text to its left (or above) and the distance to it, not by its address: layouts may change.
+   * Calculated labels do not count: the months of a forecast differ from file to file. */
   function fieldKey(cells, c) {
-    const textAt = (col, row) => { const x = cells.get(Z.colName(col) + row); return x && !x.input && typeof x.v === "string" && x.v.trim() !== "" ? label(x.v) : ""; };
+    const textAt = (col, row) => { const x = cells.get(Z.colName(col) + row); return x && !x.input && !x.f && typeof x.v === "string" && x.v.trim() !== "" ? label(x.v) : ""; };
     for (let k = c.col - 1; k >= 1; k--) { const t = textAt(k, c.row); if (t) return "L|" + t + "|" + (c.col - k); }
     for (let r = c.row - 1; r >= Math.max(1, c.row - 60); r--) { const t = textAt(c.col, r); if (t) return "T|" + t + "|" + (c.row - r); }
     return "A|" + c.ref;
@@ -78,6 +79,7 @@
   }
 
   async function moveFields(S, lang, from, to, log, proof) {
+    const fromMajor = parseInt(log.from.split(" ")[1], 10), toMajor = parseInt(log.to.split(" ")[1], 10);          // between versions a new preset is no loss
     const oldStyles = await from.unlockedStyles(), newStyles = await to.unlockedStyles();
     const areas = (wb, sheet) => [...wb.tables.values()].filter((t) => t.sheet === sheet).map((t) => t.ref);
     for (const [key, names] of Object.entries(S.sheets)) {
@@ -92,7 +94,7 @@
         const hit = index.get(fieldKey(a, c)), t = hit && hit.length ? hit.shift() : null;
         if (c.f && t && t.f) { if (c.fx !== t.fx) log.missed.push(["preset", sheet + "!" + c.ref, 1]); continue; }          // formula preset by the product
         if (c.f && !t && targets.some((x) => x.ref === c.ref && x.f)) continue;                                            // preset, only its label was changed
-        if (!c.f && (c.v === null || c.v === "")) continue;
+        if (!c.f && (c.v === null || c.v === "")) { if (t && !t.f && t.v !== null && t.v !== "" && fromMajor === toMajor) log.missed.push(["kept", sheet + "!" + c.ref, 1]); continue; }
         if (c.f) { log.missed.push([c.v === null || !t ? "field" : "formula", sheet + "!" + c.ref, 1]); if (c.v === null || !t) continue; }
         if (!t) { log.missed.push(["field", sheet + "!" + c.ref, 1]); continue; }
         if (!changes.has(t.row)) changes.set(t.row, new Map());
