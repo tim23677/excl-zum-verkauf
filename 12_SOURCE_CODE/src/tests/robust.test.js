@@ -176,3 +176,34 @@ test("matching with very many invoices of the same amount stays fast", () => {
   assert.ok(t < 4, t.toFixed(1) + " s");
   assert.deepEqual([s.rows[17].doc, s.rows[17].conf], ["RE-100017", 2]);
 });
+
+test("very long lists with common words give the same candidates and stay fast", () => {
+  let seed = 11;
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  const often = ["FIRMA", "BAU", "NORD", "KÖLN"], word = () => (rnd(5) < 3 ? often[rnd(4)] : "W" + rnd(300));
+  const name = () => Array.from({ length: rnd(4) }, word).join(" "), make = (id) => ({ id, row: id, cust: name(), keys: rnd(3) ? ["K" + (1000 + rnd(60))] : [] });
+  const book = new M.SameAmount((x) => x.cust), plain = Array.from({ length: 1500 }, (_, i) => make(i));
+  plain.forEach((x) => book.add(x));
+  for (let k = 0; k < 600; k++) {
+    const hay = Array.from({ length: 1 + rnd(4) }, word).join(rnd(4) ? " " : ""), packed = "XK" + (1000 + rnd(70)) + "9";
+    const want = plain.map((i) => ({ i, s: M.nameScore(i.cust, hay) })).sort((a, b) => b.s - a.s).slice(0, 3);
+    assert.deepEqual(book.best(hay).map((x) => [x.i.id, x.s]), want.map((x) => [x.i.id, x.s]));
+    assert.equal(book.reference(packed), plain.find((e) => e.keys.some((q) => packed.includes(q))) || null);
+    if (rnd(10) < 8) {
+      const n = rnd(2) ? rnd(plain.length) : 0, [x] = plain.splice(n, 1);
+      assert.equal(book.withRow(x.row), x);
+      book.remove(x);
+      book.remove(x);
+      assert.equal(book.withRow(x.row), undefined);
+    } else { const x = make(5000 + k); plain.push(x); book.add(x); }
+    assert.equal(book.size, plain.length);
+  }
+  assert.deepEqual(book.list, plain);
+  // the ranking for a common word is made once, not once per transaction
+  const many = new M.SameAmount((x) => x.cust);
+  for (let i = 0; i < 20000; i++) many.add({ id: i, cust: "FIRMA NR" + i });
+  many.best("FIRMA NR1");
+  const kept = many.index.kept;
+  for (let i = 0; i < 20000; i++) { const [b] = many.best("FIRMA NR" + i + " RECHNUNG"); assert.equal(b.i.id, i); many.remove(b.i); }
+  assert.ok(kept > 0 && many.size === 0);
+});
