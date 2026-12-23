@@ -229,8 +229,8 @@
         if (bar.n && yearFirst) {
           /* a statement covers few years but many days: the part that hardly changes is the year */
           const same = (x) => x[1] - x[0] <= 2;
-          if (same(first) && !same(last)) return dot.n ? ask("DMY", ["DMY", "YMD"], true) : sure("YMD");
-          if (same(first) || !same(last) || last[1] < first[0]) return ask("DMY", ["DMY", "YMD"], dot.n > 0);          // "26-12-15": the 15th or 2015?
+          if (same(first) && !same(last) && first[1] >= last[0]) return dot.n ? ask("DMY", ["DMY", "YMD"], true) : sure("YMD");
+          if (same(first) || !same(last) || last[1] < first[0] || (last[0] >= 28 && last[0] > first[1])) return ask("DMY", ["DMY", "YMD"], dot.n > 0);          // "26-12-15": the 15th or 2015?
         }
         const dmy = dot.dmy || bar.dmy, mdy = dot.mdy || bar.mdy;
         if ((dmy && mdy) || (mdy && dot.n && !dot.mdy)) return ask("DMY", ["DMY", "MDY"], true);

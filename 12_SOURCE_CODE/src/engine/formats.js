@@ -194,6 +194,7 @@
     const d6 = (v) => P.mkDate(2000 + +v.slice(0, 2), +v.slice(2, 4), +v.slice(4, 6));
     for (const f of fields) {
       const v = f.lines[0];
+      if (!/^(?:2|13|34)/.test(f.tag)) begun = false;                        // more than the head of a message
       if (f.tag === "20") {
         if (unfinished) return { error: "file_incomplete" };
         begun = true; account = cur = ""; open = null; last = null;          // a new message names its own account and currency
@@ -202,13 +203,13 @@
       else if (f.tag === "60F" || f.tag === "60M") {
         const b = bal(v);
         if (unfinished) return { error: "file_incomplete" };
-        unfinished = true; begun = false;
+        unfinished = true;
         if (!b) warnings.add("balance_unreadable");
         cur = b ? b.cur : ""; open = b ? b.v : null; sum = 0; readable = true; last = null;
       } else if (f.tag === "61") {
         const m = /^(\d{6})(\d{4})?(RC|RD|C|D)([A-Z])?([\d.,]*)/.exec(v);
         last = { date: null, rawDate: v.slice(0, 6), valueDate: "", amount: null, rawAmount: v, cur, text: "", purpose: "", id: "", e2e: "", ref: "", account, iban: "", reversal: false, batch: 0 };
-        records.push(last); begun = false;
+        records.push(last);
         if (m) {
           const val = d6(m[1]);
           last.valueDate = val || "";
@@ -228,19 +229,20 @@
         const sub = {};
         const parts = all.split(/\?(\d{2})/);                              // a "?" without two digits belongs to the text
         const code = /^[A-Za-z0-9]{0,4}$/.test(parts[0].trim()), front = parts.length > 1 && !code ? parts[0].trim() : "";
-        const tagged = (use) => {
+        const tagged = (use, before) => {
           const tags = [], get = {};
-          if (/(EREF|KREF|MREF|CRED|DEBT|SVWZ)\+/.test(use)) for (const t of use.matchAll(SEPA)) if (!tags.some((x) => x[1] === "SVWZ") || t[1] === "ABWA" || t[1] === "ABWE") tags.push(t);          // "IBAN+BIC" in a sentence is text
+          let free = false;                                              // behind SVWZ+ stands free text
+          if (/(EREF|KREF|MREF|CRED|DEBT|SVWZ)\+/.test(use)) for (const t of use.matchAll(SEPA)) if (!free || t[1] === "ABWA" || t[1] === "ABWE") { tags.push(t); free = free || t[1] === "SVWZ"; }          // "IBAN+BIC" in a sentence is text
           tags.forEach((t, i) => { if (get[t[1]] === undefined) get[t[1]] = use.slice(t.index + t[0].length, i + 1 < tags.length ? tags[i + 1].index : use.length).trim(); });
           last.e2e = get.EREF || "";
-          last.purpose = [front, use.slice(0, tags.length ? tags[0].index : use.length).trim(), get.SVWZ].filter(Boolean).join(" ");
+          last.purpose = [before, use.slice(0, tags.length ? tags[0].index : use.length).trim(), get.SVWZ].filter(Boolean).join(" ");
         };
         if (parts.length > 3 || (parts.length > 1 && code)) {                 // one single "?20" behind a text is part of it
           let use = "";
           for (let i = 1; i < parts.length; i += 2) if (/^(2\d|6[0-3])$/.test(parts[i])) use += parts[i + 1]; else sub[parts[i]] = (sub[parts[i]] || "") + parts[i + 1];
           last.text = ((sub[32] || "") + (sub[33] || "")).trim();
           last.iban = (sub[31] || "").trim();
-          tagged(use);
+          tagged(use, front);
         } else {
           const get = slashCodes(all.trim());
           const other = get && get.CNTP ? get.CNTP.split("/") : [];           // account/BIC/name/town/
@@ -249,7 +251,7 @@
             last.text = unslashed(get.NAME) || unslashed(other.slice(2, Math.max(3, other.length - 2)).join("/"));
             last.iban = unslashed(get.IBAN) || (other[0] || "").trim();
             last.e2e = unslashed(get.EREF);
-          } else if (all.includes("SVWZ+")) tagged(all);
+          } else if (all.includes("SVWZ+")) tagged(all, "");
         }
         last = null;                                                     // one text for each transaction
       } else if (f.tag === "62F" || f.tag === "62M") {

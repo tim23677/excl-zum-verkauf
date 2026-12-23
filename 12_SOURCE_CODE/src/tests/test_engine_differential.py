@@ -187,6 +187,11 @@ def test_mt940_closing_balance_is_never_skipped_silently(js, close, expected):
         assert [b["ok"] for b in res["balances"]] == {"agrees": [True], "differs": [False], "warning": []}[expected]
 
 
+def test_interim_report_without_transactions_in_the_last_message(js):
+    first = MT.format(text="Text", close="C260131EUR105,00")
+    assert same(js, (first + "\n:20:Y\n:25:DE1\n:34F:EUR0,\n:90D:0EUR0,\n:90C:0EUR0,").encode())["totals"]["read"] == 1
+
+
 def test_mt940_opening_balance_unreadable(js):
     res = same(js, MT.format(text="Text", close="C260131EUR105,00").replace("EUR100,00", "EUR100.00").encode())
     assert res["warnings"] == ["balance_unreadable"] and res["balances"] == [] and res["totals"]["read"] == 1
@@ -195,7 +200,7 @@ def test_mt940_opening_balance_unreadable(js):
 @pytest.mark.parametrize(("text", "name", "purpose", "e2e"), [
     ("166?00GUTSCHRIFT?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("N051?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("Lieferung ok?20 Stueck RE-77", "", "Lieferung ok?20 Stueck RE-77", ""),
     ("Lieferung EREF+E1SVWZ+Rechnung 7ABWA+Otto", "", "Lieferung Rechnung 7", "E1"), ("EREF+E1 ohne Zweck", "", "EREF+E1 ohne Zweck", ""),
-    ("MUSTER GMBH EREF+E1 SVWZ+Rechnung 5", "", "MUSTER GMBH Rechnung 5", "E1"), ("SEPA GUTSCHRIFT?20Rechnung 7?31DE99?32Muster", "Muster", "SEPA GUTSCHRIFT Rechnung 7", ""), ("166?20Neue IBAN+BIC 4711?32Muster", "Muster", "Neue IBAN+BIC 4711", ""),
+    ("GUTSCHRIFT?20SVWZ+Rechnung 7", "", "GUTSCHRIFT?20 Rechnung 7", ""), ("MUSTER GMBH EREF+E1 SVWZ+Rechnung 5", "", "MUSTER GMBH Rechnung 5", "E1"), ("SEPA GUTSCHRIFT?20Rechnung 7?31DE99?32Muster", "Muster", "SEPA GUTSCHRIFT Rechnung 7", ""), ("166?20Neue IBAN+BIC 4711?32Muster", "Muster", "Neue IBAN+BIC 4711", ""),
     ("166?20EREF+E2SVWZ+Neue IBAN+BIC 4711ABWA+Otto?32Muster", "Muster", "Neue IBAN+BIC 4711", "E2")])
 def test_mt940_text_fields(js, text, name, purpose, e2e):
     row = same(js, MT.format(text=text, close="C260131EUR105,00").encode())["rows"][0]
@@ -225,7 +230,8 @@ def test_ofx_variants(js, parts, read):
 
 
 @pytest.mark.parametrize(("dates", "first", "asked"), [
-    (["23-01-01", "24-01-01", "25-01-01", "26-01-01"], None, True), (["23-01-26", "28-01-26", "29-01-26"], "2026-01-23", False), (["23-01-15", "24-05-15", "26-12-15"], None, True), (["27-12-26", "31-12-26"], None, True), (["20261231T120000", "20261231 1200"], "2026-12-31", False), (["20261231 12"], None, False)])
+    (["23-01-01", "24-01-01", "25-01-01", "26-01-01"], None, True), (["23-01-26", "28-01-26", "29-01-26"], "2026-01-23", False), (["23-01-15", "24-05-15", "26-12-15"], None, True), (["27-12-26", "31-12-26"], None, True), (["15-01-23", "15-05-24", "16-03-25", "15-12-26"], None, True), (["23-01-31", "24-05-31", "25-04-30", "26-12-31"], None, True),
+    (["26-01-03", "26-01-28", "26-02-27"], "2026-01-03", False), (["20261231T120000", "20261231 1200"], "2026-12-31", False), (["20261231 12"], None, False)])
 def test_dates_with_short_years_and_compact_times(js, dates, first, asked):
     res = same(js, ("Datum;Betrag;Name\n" + "".join(f"{d};1,00;A\n" for d in dates)).encode())
     assert res["dateAmbiguous"] is asked

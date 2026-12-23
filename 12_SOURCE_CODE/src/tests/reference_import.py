@@ -397,10 +397,12 @@ def detect_date_order(cells: list[str]) -> tuple[str, bool, bool, list[str]]:
         def steady(part: int) -> bool:
             numbers = [int(m[part]) for m, _ in bars]
             return max(numbers) - min(numbers) <= 2
-        match steady(1), steady(4):
+        low = {part: min(int(m[part]) for m, _ in bars) for part in (1, 4)}
+        high = {part: max(int(m[part]) for m, _ in bars) for part in (1, 4)}
+        match steady(1) and (steady(4) or high[1] >= low[4]), steady(4):
             case True, False:
                 return ("DMY", True, True, ["DMY", "YMD"]) if points else ("YMD", False, False, [])
-            case False, True if max(int(m[4]) for m, _ in bars) >= min(int(m[1]) for m, _ in bars):
+            case False, True if high[4] >= low[1] and not (low[4] >= 28 and low[4] > high[1]):
                 pass
             case _:
                 return "DMY", True, bool(points), ["DMY", "YMD"]
@@ -1446,6 +1448,8 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
     check = Statement()
     page_open = unreadable = begun = False
     for tag, content in mt940_fields(text):
+        if tag[:2] not in {*map(str, range(20, 30)), "13", "34"}:
+            begun = False
         if tag == "20":
             if page_open:
                 raise ImportFailure("file_incomplete")
@@ -1456,12 +1460,12 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
         elif tag in ("60F", "60M"):
             if page_open:
                 raise ImportFailure("file_incomplete")
-            page_open, begun = True, False
+            page_open = True
             opening, currency = mt940_balance(content[0])
             unreadable |= opening is None
             check = Statement(account, opening)  # SPEC: every page (:60M: to :62M:) is checked on its own
         elif tag == "61":
-            current, begun = mt940_movement(content, account, currency), False
+            current = mt940_movement(content, account, currency)
             movements.append(current)
             check.book(current.amount.cents)
         elif tag == "86" and current is not None:
@@ -1498,7 +1502,8 @@ def unescape(value: str) -> str:
         if m[1] in names:
             return names[m[1]]
         code = int(m[1][2:], 16) if m[1][1] == "x" else int(m[1][1:])
-        return chr(code) if 0 < code <= 0x10FFFF else m[0]
+        allowed = code in (9, 10, 13) or 32 <= code < 0xD800 or 0xE000 <= code < 0xFFFE or 0xFFFF < code <= 0x10FFFF
+        return chr(code) if allowed else m[0]
 
     return re.sub(r"&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);", replace, value)
 

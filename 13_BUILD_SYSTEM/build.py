@@ -117,6 +117,11 @@ def digest(*folders):
     return h.hexdigest()
 
 
+def results_now():
+    """Hash of every test result in build/qa."""
+    return {p.relative_to(QA).as_posix(): sha(p) for p in sorted(QA.rglob("*")) if p.is_file() and p.name != "build_summary.json"}
+
+
 def fingerprint():
     """Hash over names, contents and lengths of all relevant files."""
     h = hashlib.sha256()
@@ -391,8 +396,9 @@ def main():
                 raise BuildError("the regression suite was skipped; packages need the complete tests")
             if not state["security"].get("complete"):
                 raise BuildError("not all security scanners were available; packages need all of them")
-        if name in ("packages", "publish") and state.get("results") != digest("qa"):
-            raise BuildError("the test results in build/qa were changed after the last step, run the tests again")
+        results, now = state.setdefault("results", {}), results_now()
+        if name in ("packages", "publish") and results != now:
+            raise BuildError(f"files in build/qa were changed outside of the build, run the tests again: {sorted(f for f in {*results, *now} if results.get(f) != now.get(f))[:5]}")
         for made, folders in OUTPUT.items():                      # what was tested is what gets packed
             if names.index(made) < names.index(name) and state.get(made, {}).get("sources") == mark and state[made].get("output") != digest(*folders):
                 raise BuildError(f"the result of the step {made} was changed afterwards in build/, run it again")
@@ -401,15 +407,22 @@ def main():
             state.pop(later, None)
         state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         began = time.time()
-        extra = STEPS[name](a) or {}
+        try:
+            extra = STEPS[name](a) or {}
+        finally:                                                  # what a step writes or removes belongs to the build, also when it fails
+            after = results_now()
+            for f in {*now, *after}:
+                if now.get(f) != after.get(f):
+                    results.pop(f, None)
+                    if f in after:
+                        results[f] = after[f]
+            state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         if fingerprint() != mark:
             raise BuildError("the sources were changed during the build, please start again")
         state[name] = {"sources": mark, "seconds": round(time.time() - began, 1), **({"output": digest(*OUTPUT[name])} if name in OUTPUT else {}), **extra}
         state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         QA.mkdir(exist_ok=True)
         (QA / "build_summary.json").write_text(json.dumps({"version": PR.VERSION, "sources": mark, "steps": {k: "ok" for k in names if state.get(k, {}).get("sources") == mark}}, indent=1) + "\n", encoding="utf-8")
-        state["results"] = digest("qa")
-        state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         print(f"    ok, {state[name]['seconds']} s", flush=True)
     print("BUILD OK")
 

@@ -273,3 +273,36 @@ def test_start_sheet_names_the_version_that_was_checked_in_excel(tmp_path):
         assert engine in text
         assert (f"ersion {result['version']})" in text) is (result["version"] != PR.VERSION)
         assert "ohne Rechnung" not in text and "without an invoice" not in text
+
+
+def test_build_notices_changed_test_results_but_accepts_its_own(tmp_path, monkeypatch):
+    script = build_script()
+    monkeypatch.setattr(script, "ROOT", tmp_path)
+    monkeypatch.setattr(script, "QA", tmp_path / "qa")
+    monkeypatch.setattr(script, "COPY", tmp_path / "src")
+    monkeypatch.setattr(script, "fingerprint", lambda: "same")
+    (tmp_path / "qa").mkdir()
+    fail = {"packages": True}
+
+    def step(name):
+        def work(_a):
+            (tmp_path / "qa" / f"{name}.txt").write_text(name, encoding="utf-8")
+            if fail.pop(name, None):
+                raise script.BuildError("first attempt")
+            return {"regression": True, "complete": True}
+        return work
+    monkeypatch.setattr(script, "STEPS", {n: step(n) for n in script.STEPS})
+
+    def build(*args):
+        monkeypatch.setattr(sys, "argv", ["build.py", *args])
+        script.main()
+    with pytest.raises(SystemExit, match="first attempt"):
+        build()
+    build("--from", "packages")                    # the log of the failed step is no reason to stop
+    (tmp_path / "qa" / "tests.txt").write_text("better", encoding="utf-8")
+    for args in (("--from", "packages"), ("--only", "videos"), ("--from", "packages")):
+        if args[1] == "videos":
+            build(*args)                           # a later step does not legalise the change
+        else:
+            with pytest.raises(SystemExit, match="changed outside of the build"):
+                build(*args)

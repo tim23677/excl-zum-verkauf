@@ -66,7 +66,10 @@ def main():
     a = ap.parse_args()
     jobs = random.Random(6).sample(sorted(set(candidates())), a.count)
     with ThreadPoolExecutor(2) as pool:
-        left = [x for x in pool.map(survives, jobs) if x]
+        left = []
+        for n, x in enumerate(pool.map(survives, jobs), 1):
+            left += [x] if x else []
+            print(f"{n}/{len(jobs)}, not noticed: {len(left)}", flush=True)
     result = {"mutants": len(jobs), "killed": len(jobs) - len(left), "survived": sorted(left)}
     if a.out:
         Path(a.out).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
