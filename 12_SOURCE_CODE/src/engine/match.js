@@ -23,16 +23,78 @@
   /* Name similarity: share of the longer words of the customer name that occur in the bank text */
   const STOP = new Set(["GMBH", "UG", "AG", "KG", "OHG", "GBR", "EK", "INC", "LLC", "LTD", "CO", "UND", "AND", "DER", "DIE", "THE"]);
   const wordsOf = new Map();                    // the same few names are compared with every transaction
-  function nameScore(name, hay) {
+  function nameWords(name) {
     let words = wordsOf.get(name);
     if (!words) {
       words = up(name).split(/[^A-Z0-9ÄÖÜß]+/).filter((w) => w.length > 2 && !STOP.has(w));
       if (wordsOf.size > 20000) wordsOf.clear();
       wordsOf.set(name, words);
     }
+    return words;
+  }
+  function nameScore(name, hay) {
+    const words = nameWords(name);
     if (!words.length) return 0;
     return words.filter((w) => hay.includes(w)).length / words.length;
   }
+
+  /* Items with the same open amount. Long lists (monthly fees, instalments) are searched through their words instead of comparing every name
+   * with every transaction; both ways give the same answers. */
+  const LONG = 48;
+  class SameAmount {
+    constructor(nameOf) { this.nameOf = nameOf; this.list = []; this.index = null; }
+    add(x) { this.list.push(x); if (this.index) this.enter(x); }
+    remove(x) {
+      const n = this.list.indexOf(x);
+      if (n < 0) return;
+      this.list.splice(n, 1);
+      if (this.index) { const ix = this.index, slot = ix.items.lastIndexOf(x); ix.items[slot] = null; ix.total[slot] = 0; if (ix.items.length > 2 * LONG + 2 * this.list.length) this.index = null; }
+    }
+    enter(x) {
+      const ix = this.index, slot = ix.items.length, words = nameWords(this.nameOf(x));
+      const put = (map, lengths, w) => { const l = map.get(w); if (l) l.push(slot); else { map.set(w, [slot]); lengths.add(w.length); } };
+      ix.items.push(x); ix.total.push(words.length);
+      for (const w of words) put(ix.words, ix.lengths, w);
+      for (const k of x.keys || []) put(ix.refs, ix.refLengths, k);
+    }
+    build() { this.index = { items: [], total: [], words: new Map(), lengths: new Set(), refs: new Map(), refLengths: new Set() }; for (const x of this.list) this.enter(x); }
+    /* the entries of map that occur in the text */
+    static found(map, lengths, text) {
+      const hit = new Set();
+      for (const n of lengths) for (let i = 0; i + n <= text.length; i++) { const w = text.slice(i, i + n); if (map.has(w)) hit.add(w); }
+      return hit;
+    }
+    /* the best three {i, s} by name score, equal ones in the order of the list */
+    best(hay) {
+      if (this.list.length <= LONG) return this.list.map((i) => ({ i, s: nameScore(this.nameOf(i), hay) })).sort((a, b) => b.s - a.s).slice(0, 3);
+      if (!this.index) this.build();
+      const ix = this.index, hit = SameAmount.found(ix.words, ix.lengths, hay);
+      if (!hit.size) return this.list.slice(0, 3).map((i) => ({ i, s: 0 }));
+      const count = new Uint16Array(ix.items.length), top = [];
+      for (const w of hit) for (const slot of ix.words.get(w)) count[slot]++;
+      for (let k = 0; k < count.length; k++) {
+        if (ix.items[k] === null) continue;
+        const s = count[k] ? count[k] / ix.total[k] : 0;
+        if (top.length === 3 && s <= top[2].s) continue;
+        let p = top.length;
+        while (p > 0 && top[p - 1].s < s) p--;
+        top.splice(p, 0, { i: ix.items[k], s });
+        if (top.length > 3) top.pop();
+      }
+      return top;
+    }
+    /* first item whose own or document number is written in the text (separators removed) */
+    reference(packed) {
+      if (this.list.length <= LONG) return this.list.find((e) => e.keys.some((k) => packed.includes(k))) || null;
+      if (!this.index) this.build();
+      const ix = this.index;
+      let first = Infinity;
+      for (const k of SameAmount.found(ix.refs, ix.refLengths, packed)) for (const slot of ix.refs.get(k)) if (ix.items[slot] !== null) { first = Math.min(first, slot); break; }
+      return first === Infinity ? null : ix.items[first];
+    }
+  }
+  const putAmount = (map, amount, x, nameOf) => { let l = map.get(amount); if (!l) map.set(amount, l = new SameAmount(nameOf)); l.add(x); };
+  const custOf = (i) => i.cust, suppOf = (e) => e.supp || e.desc;
 
   /* The number as written, only separators unified: "RE 2026/1-12" -> "RE-2026-1-12". Two numbers with the same key() stay different here. */
   const shape = (v) => up(v).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean).join("-");
@@ -59,12 +121,11 @@
     }
     for (const i of invoices.values()) {
       i.open = i.canc ? 0 : i.gross - i.paid;
-      if (i.open !== 0 && !i.canc) { const l = byAmount.get(i.open); if (l) l.push(i); else byAmount.set(i.open, [i]); }
+      if (i.open !== 0 && !i.canc) putAmount(byAmount, i.open, i, custOf);
     }
     for (const e of data.expenses) {
       if (e.paid || !e.gross) continue;
-      const l = expByAmount.get(e.gross), x = { ...e, keys: [e.ref, e.id].map(key).filter((k) => k.length >= 4) };
-      if (l) l.push(x); else expByAmount.set(e.gross, [x]);
+      putAmount(expByAmount, e.gross, { ...e, keys: [e.ref, e.id].map(key).filter((k) => k.length >= 4) }, suppOf);
     }
     return { changes: 0, invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, customers: data.customers || [], suppliers: data.suppliers || [],
       ownAccounts: new Set((data.ownAccounts || []).map(key).filter(Boolean)), discount: data.discount === undefined ? 0.03 : data.discount };
@@ -180,24 +241,23 @@
     if (WORDS.privOut.test(hay) && c < 0) { out.kind = KIND.privOut; return done("cash", 2, ["keyword"]); }
     if (WORDS.tax.test(hay)) { out.kind = c < 0 ? KIND.taxOut : KIND.taxIn; return done("cash", 2, ["keyword"]); }
 
-    const due = book.expByAmount.get(-c) || [], packed = due.length ? key(hay) : "";
-    const byReference = due.find((e) => e.keys.some((k) => packed.includes(k))) || null;
+    const due = book.expByAmount.get(-c), byReference = due ? due.reference(key(hay)) : null;
 
     /* ---- amount only */
-    const equal = (book.byAmount.get(c) || []).map((i) => ({ i, s: nameScore(i.cust, hay) })).sort((a, b) => b.s - a.s);
-    if (equal.length && !byReference) {
+    const bills = book.byAmount.get(c), equal = bills && !byReference ? bills.best(hay) : [];
+    if (equal.length) {
       const best = equal[0], unique = equal.length === 1 || best.s > equal[1].s;
       if (best.s >= 0.5 && unique) {
         out.parts = [partOf(best.i, Math.abs(c), c > 0 ? "pay" : "ref")]; out.doc = best.i.id; out.party = best.i.cust;
         return done("pay", 2, ["amount_equal"], ["customer_name", best.i.cust]);
       }
-      if (c > 0) return done("open", 0, ["amount_candidates", equal.slice(0, 3).map((x) => x.i.id).join(", ")]);
+      if (c > 0) return done("open", 0, ["amount_candidates", equal.map((x) => x.i.id).join(", ")]);
     }
     if (c !== 0) {                                              // c > 0: credit note of a supplier, recorded as a negative expense
       let hit = byReference, why = "reference_in_text";
       if (!hit) {
-        const list = due.map((e) => ({ e, s: nameScore(e.supp || e.desc, hay) })).sort((a, b) => b.s - a.s);
-        if (list.length && list[0].s >= 0.5 && (list.length === 1 || list[0].s > list[1].s)) { hit = list[0].e; why = "supplier_name"; }
+        const list = due ? due.best(hay) : [];
+        if (list.length && list[0].s >= 0.5 && (list.length === 1 || list[0].s > list[1].s)) { hit = list[0].i; why = "supplier_name"; }
       }
       if (hit) { out.exp = hit.row; out.doc = hit.id; out.party = hit.supp || ""; return done("paid", why === "supplier_name" ? 2 : 3, ["amount_equal"], [why, hit.id]); }
     }
@@ -225,12 +285,12 @@
       const i = book.invoices.get(same(x.inv));
       if (!i) continue;
       const list = book.byAmount.get(i.open);
-      if (list) { const n = list.indexOf(i); if (n >= 0) list.splice(n, 1); }
+      if (list) list.remove(i);
       const d = x.type === "ref" ? -x.amt : x.amt;
       i.paid += d; i.open -= d;
-      if (i.open !== 0) { const l = book.byAmount.get(i.open); if (l) l.push(i); else book.byAmount.set(i.open, [i]); }
+      if (i.open !== 0) putAmount(book.byAmount, i.open, i, custOf);
     }
-    if (p.exp) { const l = book.expByAmount.get(-p.cents) || [], n = l.findIndex((e) => e.row === p.exp); if (n >= 0) l.splice(n, 1); }
+    if (p.exp) { const l = book.expByAmount.get(-p.cents), e = l && l.list.find((x) => x.row === p.exp); if (e) l.remove(e); }
   }
 
   /* ---------------------------------------------------------------- hints: recurring payments, outliers, dependency, missing payments */
@@ -277,7 +337,7 @@
     return loose.length === 1 ? loose[0] : null;
   }
 
-  const M = { invoiceOf, same, mustAsk, buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
+  const M = { SameAmount, invoiceOf, same, mustAsk, buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
   if (typeof module !== "undefined" && module.exports) module.exports = M;
   else root.OptiMatch = M;
 })(typeof self !== "undefined" ? self : this);

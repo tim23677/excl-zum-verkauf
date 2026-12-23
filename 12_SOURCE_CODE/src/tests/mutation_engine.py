@@ -41,7 +41,7 @@ def survives(job):
         for d in ("engine", "generator"):
             shutil.copytree(HERE.parent / d, src / d, ignore=shutil.ignore_patterns("__pycache__"))
         (src / "tests").mkdir()
-        for f in ("engine.test.js", "engine_bridge.js", "session.test.js", "integrity.test.js", "boundary.test.js", "make_books.py", "session_cli.js", "reference_import.py", "import_cases.py", "test_engine_differential.py"):
+        for f in ("engine.test.js", "engine_bridge.js", "session.test.js", "integrity.test.js", "boundary.test.js", "robust.test.js", "make_books.py", "session_cli.js", "reference_import.py", "import_cases.py", "test_engine_differential.py"):
             shutil.copyfile(HERE / f, src / "tests" / f)
         shutil.copyfile(HERE.parent / "product.py", src / "product.py")
         p = src / "engine" / name
@@ -49,7 +49,7 @@ def survives(job):
         lines[no] = lines[no][:start] + new + lines[no][end:]
         p.write_text("\n".join(lines) + "\n", encoding="utf-8")
         try:
-            if subprocess.run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js", "boundary.test.js"], cwd=src / "tests", capture_output=True, timeout=90).returncode:
+            if subprocess.run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js", "boundary.test.js", "robust.test.js"], cwd=src / "tests", capture_output=True, timeout=90).returncode:
                 return None
             if subprocess.run(["python3", "-m", "pytest", "-x", "-p", "no:cacheprovider", "test_engine_differential.py"], cwd=src / "tests", capture_output=True, timeout=240).returncode:
                 return None

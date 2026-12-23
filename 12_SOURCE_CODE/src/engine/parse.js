@@ -27,17 +27,36 @@
     return null;
   }
 
-  function decode(bytes) {
-    let s;
-    if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) s = new TextDecoder("utf-8").decode(bytes.subarray(3));
-    else if (bytes[0] === 0xff && bytes[1] === 0xfe) s = new TextDecoder("utf-16le").decode(bytes.subarray(2));
-    else if (bytes[0] === 0xfe && bytes[1] === 0xff) s = new TextDecoder("utf-16be").decode(bytes.subarray(2));
-    else {
-      try { s = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { s = new TextDecoder("windows-1252").decode(bytes); }
+  /* Bytes of UTF-8 inside a file that is not UTF-8 as a whole, or bytes that Windows-1252 does not know: names may be wrong */
+  function looksMixed(bytes) {
+    const more = (i) => (bytes[i] & 0xc0) === 0x80;
+    for (let i = bytes.indexOf(0xc3); i >= 0; i = bytes.indexOf(0xc3, i + 1)) if (more(i + 1)) return true;
+    for (let i = bytes.indexOf(0xe2); i >= 0; i = bytes.indexOf(0xe2, i + 1)) if (more(i + 1) && more(i + 2)) return true;
+    return [0x81, 0x8d, 0x8f, 0x90, 0x9d].some((b) => bytes.includes(b));
+  }
+
+  /* -> {text, encoding, unsure} or {error}. Damaged bytes are never dropped or replaced in silence.
+   * part: only the beginning of a file is given, a character cut at the end is no fault */
+  function decode(bytes, part) {
+    const strict = (label, b) => { try { return new TextDecoder(label, { fatal: true, ignoreBOM: true }).decode(b, { stream: !!part }); } catch { return null; } };
+    let encoding = "utf-8", text, unsure = false;
+    if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) text = strict(encoding, bytes.subarray(3));
+    else if (bytes[0] === 0xff && bytes[1] === 0xfe) text = strict(encoding = "utf-16le", bytes.subarray(2));
+    else if (bytes[0] === 0xfe && bytes[1] === 0xff) text = strict(encoding = "utf-16be", bytes.subarray(2));
+    else if (bytes.includes(0)) {
+      /* UTF-16 without a mark has its zero bytes on one side only and in many characters; every other zero byte is damage */
+      let even = 0, odd = 0;
+      for (let i = bytes.indexOf(0); i >= 0; i = bytes.indexOf(0, i + 1)) if (i % 2) odd++; else even++;
+      if ((even && odd) || (even + odd) * 20 < bytes.length * 3) return { error: "encoding_invalid" };
+      text = strict(encoding = even ? "utf-16be" : "utf-16le", bytes);
+    } else {
+      text = strict(encoding, bytes);
+      if (text === null) { encoding = "windows-1252"; text = new TextDecoder(encoding).decode(bytes); unsure = looksMixed(bytes); }
     }
-    s = s.indexOf("\0") >= 0 ? s.split("\0").join("") : s;
+    if (text === null || text.indexOf("\0") >= 0) return { error: "encoding_invalid" };
     /* lone CR line ends (old exports): one normal form keeps the reader linear */
-    return /\r(?!\n)/.test(s) ? s.replace(/\r\n?/g, "\n") : s;
+    if (/\r(?!\n)/.test(text)) text = text.replace(/\r\n?/g, "\n");
+    return { text, encoding, unsure };
   }
 
   /* ---------------------------------------------------------------- CSV */
@@ -148,10 +167,11 @@
   const RE_YMD8 = /^\d{8}$/;
   const pad2 = (v) => (v < 10 ? "0" + v : "" + v);
 
+  /* Date without its time; "" when something else follows, such as the end of a period */
   function cutTime(s) {
     s = s.trim();
     const m = s.search(/[ T]/);
-    return m < 0 ? s : s.slice(0, m);
+    return m < 0 ? s : /^\s*\d{1,2}[:.]\d{2}/.test(s.slice(m + 1)) ? s.slice(0, m) : "";
   }
 
   function mkDate(y, m, d) {
@@ -161,6 +181,14 @@
     return d <= dim ? y + "-" + pad2(m) + "-" + pad2(d) : null;
   }
 
+  /* Date of an XML file: 2026-12-31, also with time or time zone */
+  function parseIso(raw) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}.*|Z|[+-]\d{2}:\d{2})?$/.exec(raw.trim());
+    return m ? mkDate(+m[1], +m[2], +m[3]) : null;
+  }
+
+  const real = (y, m, d) => mkDate(2000 + (y % 100), m, d) !== null;
+
   function parseDate(raw, order) {
     const s = cutTime(raw);
     if (RE_YMD8.test(s)) return mkDate(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8));
@@ -168,26 +196,45 @@
     if (!m) return null;
     const a = m[1], b = m[3], c = m[4];
     if (a.length === 4) return c.length <= 2 ? mkDate(+a, +b, +c) : null;
-    if (order === "YMD" || a.length > 2 || (c.length !== 2 && c.length !== 4)) return null;
+    if (a.length > 2 || (c.length !== 2 && c.length !== 4)) return null;
+    if (order === "YMD") return a.length === 2 && c.length === 2 ? mkDate(2000 + +a, +b, +c) : null;
     const y = c.length === 2 ? 2000 + +c : +c;
     return order === "MDY" ? mkDate(y, +a, +b) : mkDate(y, +b, +a);
   }
 
+  /* Finds the order of day, month and year of a column. Dates with points and dates with - or / are judged apart, because "31.12.2025" says
+   * nothing about "02/03/2026". Whatever the values do not prove is a question to the user (ambiguous, choices). */
   function dateOrderDetector() {
-    let sep = null, firstBig = false, secondBig = false;
+    const dot = { n: 0, dmy: false, mdy: false }, bar = { n: 0, dmy: false, mdy: false };
+    let first = [99, -1], last = [99, -1], yearFirst = true;               // smallest and largest first and last part of dates such as 26-12-31
     return {
       add(v) {
         const m = RE_DATE.exec(cutTime(v));
-        if (!m || m[1].length === 4) return;
-        if (sep === null) sep = m[2];
-        if (+m[1] > 12) firstBig = true;
-        if (+m[3] > 12) secondBig = true;
+        if (!m || m[1].length > 2 || (m[4].length !== 2 && m[4].length !== 4)) return;
+        const a = +m[1], b = +m[3], c = +m[4], short = m[1].length === 2 && m[4].length === 2;
+        const dmy = real(c, b, a), mdy = real(c, a, b), ymd = short && a >= 15 && a <= 40 && real(a, b, c);
+        if (!dmy && !mdy && !ymd) return;                                    // no date in any order: proves nothing
+        const k = m[2] === "." ? dot : bar;
+        k.n++;
+        if (dmy && !mdy) k.dmy = true;
+        if (mdy && !dmy) k.mdy = true;
+        if (k === dot) return;
+        if (!ymd) yearFirst = false;
+        else { first = [Math.min(first[0], a), Math.max(first[1], a)]; last = [Math.min(last[0], c), Math.max(last[1], c)]; }
       },
       result() {
-        if (sep === null) return { order: "YMD", ambiguous: false };
-        if (firstBig) return { order: "DMY", ambiguous: false };
-        if (secondBig) return { order: "MDY", ambiguous: false };
-        return { order: "DMY", ambiguous: sep !== "." };
+        const ask = (order, choices, mixed) => ({ order, ambiguous: true, mixed, choices }), sure = (order) => ({ order, ambiguous: false, mixed: false, choices: [] });
+        if (!dot.n && !bar.n) return sure("YMD");
+        if (bar.n && yearFirst) {
+          /* a statement covers few years but many days: the part that hardly changes is the year */
+          const same = (x) => x[1] - x[0] <= 2;
+          if (same(first) && !same(last)) return dot.n ? ask("DMY", ["DMY", "YMD"], true) : sure("YMD");
+          if (same(first) || !same(last)) return ask("DMY", ["DMY", "YMD"], dot.n > 0);
+        }
+        const dmy = dot.dmy || bar.dmy, mdy = dot.mdy || bar.mdy;
+        if ((dmy && mdy) || (mdy && dot.n && !dot.mdy)) return ask("DMY", ["DMY", "MDY"], true);
+        if (bar.n && !bar.dmy && !bar.mdy) return ask(mdy ? "MDY" : "DMY", ["DMY", "MDY"], false);
+        return sure(mdy ? "MDY" : "DMY");
       },
     };
   }
@@ -297,7 +344,7 @@
     return Number((2n * BigInt(cents) * 1000000n + bd) / (2n * bd));
   }
 
-  const P = { MAX_CENTS, CODES, isIso, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, mkDate, dateOrderDetector,
+  const P = { MAX_CENTS, CODES, isIso, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, parseIso, mkDate, dateOrderDetector,
     splitAmount, toMinor, decimalDetector, convert, netOf };
   if (typeof module !== "undefined" && module.exports) module.exports = P;
   else root.OptiParse = P;

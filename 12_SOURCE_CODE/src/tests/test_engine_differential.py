@@ -1,6 +1,7 @@
 """Differential, property and fuzz tests: shipped engine.js against the independent Python oracle."""
 import base64
 import json
+import random
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,22 @@ def test_random_files_of_all_formats_match(js, seed):
         invariants(same(js, data, options))
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_days_with_very_many_equal_amounts_match(js, seed):
+    """Above 16 known entries of one day and amount the engine searches an index instead of the list: same answers, first entry of the list."""
+    r = random.Random(seed)
+    stem = ["MUSTER", "MUSTERM", "MUSTERMANN", "MUSTERMANN GMBH", "MUST", "", "ANDERE", "ANDERE FIRMA", "Z" * 40, "Z" * 41]
+
+    def name():
+        return r.choice(stem) + r.choice(["", "", "", " ", " A", "X", " KG"])
+
+    for _ in range(120):
+        known = [{"account": r.choice(["", "DE1", "de1", "DE2"]), "date": "2026-01-01", "cents": 500, "text": r.choice(["", "", "", "· ="]) + name(), "purpose": "alt",
+                  "id": r.choice(["", "", "T1", "T2", "t3", "NONREF"]), "e2e": "", "ref": ""} for _ in range(r.randint(15, 90))]
+        rows = [";".join(["01.01.2026", "5,00", name(), r.choice(["", "T1", "T3", "T9"]), r.choice(["", "DE1", "DE2", "DE3"]), r.choice(["", "", "E1", "E2"])]) for _ in range(40)]
+        same(js, ("Datum;Betrag;Name;Transaktions-ID;Auftragskonto;End-to-End-ID\n" + "\n".join(rows)).encode(), {"rules": [], "known": known})
+
+
 @pytest.mark.parametrize("seed", range(3))
 def test_importing_the_same_file_twice_adds_nothing(js, seed):
     cases = Cases(1000 + seed)
@@ -108,7 +125,7 @@ def test_importing_the_same_file_twice_adds_nothing(js, seed):
 date = st.one_of(
     st.builds(lambda d, m, y, s: f"{d:02d}{s}{m:02d}{s}{y}", st.integers(0, 33), st.integers(0, 13), st.sampled_from([2024, 2025, 2026, 26, 1989]), st.sampled_from(".-/")),
     st.builds(lambda d, m: f"2026-{m:02d}-{d:02d}", st.integers(1, 31), st.integers(1, 12)),
-    st.sampled_from(["", "x", "29.02.2024", "29.02.2025", "20260301", "01.02.2026 12:00", "2026-03-01T10:00:00", "1.2.26"]))
+    st.sampled_from(["", "x", "29.02.2024", "29.02.2025", "20260301", "01.02.2026 12:00", "2026-03-01T10:00:00", "1.2.26", "26-12-31", "31/12/25", "2026-01-02 - 2026-01-05"]))
 amount = st.one_of(
     st.builds(lambda c, sign, cur: sign[0] + f"{c // 100:,}".replace(",", ".") + f",{c % 100:02d}" + sign[1] + cur,
               st.integers(0, 10**9), st.sampled_from([("", ""), ("-", ""), ("", "-"), ("(", ")"), ("", " S"), ("", " H"), ("+", "")]), st.sampled_from(["", " €", " EUR"])),

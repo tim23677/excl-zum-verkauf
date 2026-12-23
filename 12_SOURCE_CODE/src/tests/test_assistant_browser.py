@@ -433,3 +433,55 @@ def test_two_files_without_header_are_asked_one_after_the_other(make, files, tmp
             maps[at].select_option(col)
         p.page.click("#format .row button")
     p.until(lambda: "Kiosk a" in p.page.inner_text("#rows") and "Kiosk b" in p.page.inner_text("#rows"))
+
+
+def test_guide_shows_the_next_step(make, files):
+    p = make(files["de"])
+    assert "Bankdateien wählen" in p.page.inner_text("#guide")
+    p.bank(files["dir"] / "bank.csv")
+    text = p.page.inner_text("#guide")
+    assert "Bankdateien gelesen: 1" in text and "2 unlesbare Zeilen ansehen" in text and "1 Entscheidungen treffen" in text
+    p.page.get_by_role("button", name="2 unlesbare Zeilen ansehen").click()
+    p.until(lambda: len(p.page.query_selector_all("#rows tbody tr")) == 2)
+    fixes = p.page.inner_text("#fixes")
+    assert "Das Datum gibt es nicht" in fixes and "Tragen Sie ihn" not in fixes
+    assert p.log == []
+
+
+def test_mixed_and_short_dates_are_asked(make, files, tmp_path):
+    (tmp_path / "m.csv").write_text("Datum;Betrag;Name\n31/01/2026;5,00;A\n01/31/2026;6,00;B\n02/03/2026;7,00;C\n", encoding="utf-8")
+    (tmp_path / "y.csv").write_text("Datum;Betrag;Name\n26-12-27;5,00;A\n", encoding="utf-8")
+    p = make(files["de"])
+    p.bank(tmp_path / "m.csv")
+    assert "verschiedene Datumsformate" in p.page.inner_text("#ask") and p.kpis()[3] == 1
+    p.page.get_by_role("button", name="Monat zuerst").click()
+    p.idle()
+    assert "03.02.2026" in p.page.inner_text("#rows") and not p.page.inner_text("#ask")
+    p = make(files["de"])
+    p.bank(tmp_path / "y.csv")
+    p.page.get_by_role("button", name="Jahr zuerst").click()
+    p.idle()
+    assert "27.12.2026" in p.page.inner_text("#rows")
+
+
+def test_cut_files_are_refused_and_balances_explained(make, files, tmp_path):
+    ofx = ("<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR<BANKACCTFROM><ACCTID>K1</BANKACCTFROM><BANKTRANLIST><STMTTRN><DTPOSTED>20260102<TRNAMT>-500.00<FITID>1<NAME>Miete</STMTTRN>"
+           "</BANKTRANLIST><LEDGERBAL><BALAMT>1200.50</LEDGERBAL></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>")
+    (tmp_path / "gut.ofx").write_text(ofx, encoding="utf-8")
+    (tmp_path / "halb.ofx").write_text(ofx[:200], encoding="utf-8")
+    p = make(files["de"])
+    p.bank(tmp_path / "halb.ofx", tmp_path / "gut.ofx")
+    p.page.wait_for_selector("#toast.bad")
+    assert "halb.ofx" in p.page.inner_text("#toast") and "Ende fehlt" in p.page.inner_text("#toast")
+    assert p.kpis()[0] == 1 and "1.200,50, nicht prüfbar" in p.page.inner_text("#files")
+
+
+def test_takeover_warns_when_the_balance_differs(make, files, tmp_path):
+    (tmp_path / "s.sta").write_text(":20:S\r\n:25:DE1\r\n:60F:C260101EUR0,00\r\n:61:2601020102C10,00NTRFNONREF\r\n:86:166?20Test?32Kunde\r\n:62F:C260102EUR25,00\r\n-", encoding="utf-8")
+    p = make(files["de"])
+    asked = []
+    p.page.on("dialog", lambda d: asked.append(d.message))
+    p.book(workbook("pro", "de", "demo"))
+    p.bank(tmp_path / "s.sta")
+    p.save("#takeover", tmp_path / "o.xlsx")
+    assert "s.sta" in asked[0] and "Es können Umsätze fehlen" in asked[0]

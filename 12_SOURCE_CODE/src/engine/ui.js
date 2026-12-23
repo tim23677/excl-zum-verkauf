@@ -154,6 +154,7 @@
     show("unlink", !!book);
     $("bookInfo").textContent = book ? `${book.name}${book.company ? " · " + book.company : ""} · ${book.currency} · ${fill(T.openDocs, { n: count(book.invoices.length) })}` : "";
     $("cats").textContent = ""; $("invoices").textContent = "";
+    drawGuide();
     if (!book) return;
     for (const c of new Set([...book.catInc, ...book.catExp])) $("cats").append(h("option", { value: c }));
     for (const i of book.invoices.slice(0, 2000)) $("invoices").append(h("option", { value: i.id }, `${i.cust} · ${money(i.open)}`));
@@ -196,9 +197,11 @@
     if (!sum.files.length) return;
     const names = [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""], t = h("table", {}, h("thead", {}, h("tr", {}, names.map((x) => h("th", {}, x)))), h("tbody"));
     sum.files.forEach((f, i) => {
-      const bal = f.balances.length ? (f.balances.every((b) => b.ok) ? h("span", { class: "pill ok" }, T.fBalOk) : h("span", { class: "pill error" }, T.fBalBad)) : "–";
+      const known = f.balances.filter((b) => b.ok !== null), single = f.balances.filter((b) => b.ok === null);
+      const bal = known.length ? (known.every((b) => b.ok) ? h("span", { class: "pill ok" }, T.fBalOk) : h("span", { class: "pill error" }, T.fBalBad)) : single.length ? h("small", {}, single.map((b) => fill(T.fBalOnly, { s: money(b.close) })).join(" · ")) : "–";
       const extra = [f.format === "csv" ? fill(T.fFormatNote, { d: f.delimiter === "\t" ? "Tab" : f.delimiter, o: T.orders[f.dateOrder] || f.dateOrder, c: f.decimal }) : "", f.pending ? fill(T.fPending, { n: f.pending }) : "", f.currencyAssumed ? fill(T.fAssumed, { n: count(f.currencyAssumed), c: book ? book.currency : "EUR" }) : ""].filter(Boolean).join(" · ");
-      t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra)), ...[f.totals.read, f.now.review, f.now.error, f.now.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
+      const warn = f.warnings.map((w) => T.warn[w] || w).join(" · ");
+      t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra), warn && h("small", { class: "warn" }, "⚠ " + warn)), ...[f.totals.read, f.now.review, f.now.error, f.now.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
         h("td", { class: "n" }, f.format === "csv" && h("button", { class: "quiet", onclick: () => changeFormat(i) }, T.fChange), " ", h("button", { class: "quiet", onclick: () => removeFile(i) }, T.fRemove))));
     });
     for (const tr of t.tBodies[0].rows) for (const td of tr.cells) if (names[td.cellIndex]) td.dataset.h = names[td.cellIndex];
@@ -251,7 +254,7 @@
     box.textContent = "";
     const again = async (i, opts) => run(async () => { const args = { index: i, opts }; const r = await engine.send("reprocess", args); if (r.error) throw { code: r.error }; engine.journal.push(["reprocess", args]); refresh(r.summary); });
     sum.files.forEach((f, i) => {
-      if (f.dateAmbiguous) box.append(h("div", { class: "note" }, fill(T.askDate, f.name), h("div", { class: "row" }, h("button", { onclick: () => again(i, { ...f.opts, dateOrder: "DMY" }) }, T.dmy), h("button", { onclick: () => again(i, { ...f.opts, dateOrder: "MDY" }) }, T.mdy))));
+      if (f.dateAmbiguous) box.append(h("div", { class: "note" }, fill(f.dateMixed ? T.askDateMixed : T.askDate, f.name), h("div", { class: "row" }, f.dateChoices.map((c) => h("button", { onclick: () => again(i, { ...f.opts, dateOrder: c }) }, T[c.toLowerCase()])))));
     });
     const all = async () => run(async () => { for (let i = 0; i < sum.files.length; i++) { const args = { index: i, opts: { ...sum.files[i].opts, symbolMap, rates } }; const r = await engine.send("reprocess", args); if (r.error) throw { code: r.error }; engine.journal.push(["reprocess", args]); refresh(r.summary); } });
     const need = sum.currencyNeeds || { symbols: [], codes: [] };
@@ -361,12 +364,34 @@
   }
 
   /* ---------------------------------------------------------------- overview, plan, hints */
+  const goTo = (set) => { clearFilters(); set(); page = 0; loadRows(); $("rows").scrollIntoView({ block: "center" }); };
+  /* The way to the finished workbook: what is done and what comes next */
+  function drawGuide() {
+    const list = $("guide"), s = sum && sum.read ? sum : null, G = T.guide;
+    list.textContent = "";
+    const step = (done, yes, no, act) => list.append(h("li", { class: done ? "done" : act ? "next" : "" }, h("span", { "aria-hidden": "true" }, done ? "✓" : "○"), " ", !done && act ? h("button", { class: "link", onclick: act }, no) : done ? yes : no));
+    step(!!book, G.book, G.bookOpen, () => $("fileBook").click());
+    step(!!s, fill(G.files, { n: s ? count(s.files.length) : 0 }), G.filesOpen, () => $("fileBank").click());
+    if (!s) return;
+    step(!s.error, G.errors, fill(G.errorsOpen, { n: count(s.error) }), () => goTo(() => { $("fStatus").value = "error"; }));
+    step(!s.undecided, G.ask, fill(G.askOpen, { n: count(s.undecided) }), () => goTo(() => { $("fTake").value = "2"; }));
+    if (book) step(false, G.ready, G.readyOpen, s.undecided ? null : () => $("takeover").scrollIntoView({ block: "center" }));
+  }
+  /* For every kind of unreadable row: what it means and what helps */
+  function drawFixes() {
+    const box = $("fixes"), codes = Object.keys(T.fix).filter((c) => sum.codes[c]), L = X.labels[lang].codes;
+    box.textContent = "";
+    if (!codes.length) return;
+    box.append(h("details", { class: "note", open: sum.error > 0 && sum.error < 50 }, h("summary", {}, T.fixHead), h("ul", {}, codes.map((c) => h("li", {}, h("b", {}, `${L[c]} (${count(sum.codes[c])}): `), T.fix[c]))),
+      sum.error ? h("button", { class: "quiet", onclick: () => goTo(() => { $("fStatus").value = "error"; }) }, T.fixShow) : null));
+  }
   let numbering = "";
   function refresh(s) {
     /* other files mean other row numbers: a selection must never move to different transactions */
     const now = s.files.map((f) => f.name + "|" + f.size + "|" + f.totals.read).join("\n");
     if (now !== numbering) { numbering = now; picked = new Set(); allPicked = false; open = null; }
     sum = s;
+    drawGuide();
     show("work", s.read > 0);
     drawFiles();
     drawQuestions();
@@ -379,6 +404,7 @@
     if (s.undecided) kpi("review", count(s.undecided), T.kAsk, () => { $("fTake").value = "2"; });
     kpi("", money(s.income), T.kIn); kpi("", money(s.expense), T.kOut);
     options($("fAccount"), [["", T.account + ": " + T.all], ...Object.keys(s.accounts).filter(Boolean).map((a) => [a, a])], true);
+    drawFixes();
     $("undo").disabled = !s.canUndo; $("redo").disabled = !s.canRedo;
     $("done").textContent = "";
     loadRows();
@@ -393,20 +419,21 @@
     const t = h("table", {}, h("thead", {}, h("tr", {}, T.planHead.map((x, i) => h("th", { class: i ? "n" : "" }, x)))), h("tbody"));
     for (const k of ["pay", "inc", "exp", "paid", "cash", "open", "skip"]) { const x = p.sums[k]; if (x) t.tBodies[0].append(h("tr", {}, h("td", {}, T.planTarget[k]), h("td", { class: "n" }, count(x.n)), h("td", { class: "n" + (x.sum < 0 ? " neg" : "") }, money(x.sum)))); }
     box.append(h("div", { class: "scroll" }, t), h("p", { class: "hint" }, T.planOnce));
-    const jump = (set) => h("button", { class: "quiet", onclick: () => { clearFilters(); set(); page = 0; loadRows(); $("rows").scrollIntoView({ block: "center" }); } }, T.planShow);
+    const jump = (set) => h("button", { class: "quiet", onclick: () => goTo(set) }, T.planShow);
     if (p.undecided) box.append(h("p", { class: "note" }, fill(T.planUndecided, { n: count(p.undecided) }), " ", jump(() => { $("fTake").value = "2"; })));
     if (p.incomplete) box.append(h("p", { class: "note" }, fill(T.planIncomplete, { n: count(p.incomplete) }), " ", jump(() => { $("fStatus").value = "review"; })));
   }
   async function takeover() {
     const p = await engine.send("plan", {});
-    if (!window.confirm(fill(T.takeConfirm, { n: count(p.rows), f: book.name }))) return;
+    const wrong = sum.files.filter((f) => f.balances.some((b) => b.ok === false)).map((f) => f.name).join(", ");
+    if (!window.confirm((wrong ? fill(T.takeBalance, { f: wrong }) + "\n\n" : "") + fill(T.takeConfirm, { n: count(p.rows), f: book.name }))) return;
     await run(async () => {
       const r = await engine.send("takeover", {}), q = r.protocol, name = book.name.replace(/\.xlsx$/i, "").replace(/_\d{4}-\d\d-\d\d_\d{4}$/, "") + "_" + stamp() + ".xlsx", copy = r.bytes.slice(), old = bookBytes, oldName = book.name;
       save(r.bytes, name, XLSX);
       const box = $("done");
       box.textContent = "";
       box.append(h("div", { class: "note good" }, h("b", {}, T.doneHead), h("p", {}, name), h("p", {}, fill(T.doneText, { n: count(q.rows), a: q.first, b: q.last, x: money(q.assigned), y: money(q.ledger) })), h("p", {}, T.doneNext),
-        h("div", { class: "row" }, h("button", { onclick: async () => { await engine.change("reset", {}); engine.journal = []; sum = null; show("work", false); $("files").textContent = ""; $("ask").textContent = ""; box.textContent = ""; await engine.change("unlink", {}); book = null; bookBytes = null; drawBook(); await linkBook(name, copy); window.scrollTo(0, 0); } }, T.again),
+        h("div", { class: "row" }, h("button", { onclick: async () => { await engine.change("reset", {}); engine.journal = []; sum = null; drawGuide(); show("work", false); $("files").textContent = ""; $("ask").textContent = ""; box.textContent = ""; await engine.change("unlink", {}); book = null; bookBytes = null; drawBook(); await linkBook(name, copy); window.scrollTo(0, 0); } }, T.again),
           h("button", { class: "quiet", onclick: () => save(old, oldName.replace(/\.xlsx$/i, "") + (lang === "de" ? "_Sicherung_" : "_backup_") + stamp() + ".xlsx", XLSX) }, T.backup))));
     });
   }
@@ -453,7 +480,7 @@
   function diagnosis() {
     /* structure only: no names, texts, amounts, account numbers or file names */
     const o = { product: "Optivance Import Assistant " + VERSION, schema: SCHEMA.version, browser: navigator.userAgent, language: lang, worker: !engine.direct, workbook: book ? { language: book.lang, currency: book.currency, bankRows: book.bankRows } : null,
-      files: sum ? sum.files.map((f) => ({ format: f.format, sizeKB: Math.round(f.size / 1024), delimiter: f.delimiter, dateOrder: f.dateOrder, decimal: f.decimal, signConvention: f.signConvention, columns: Object.keys(f.mapping || {}), rows: f.totals.read, ok: f.totals.ok, review: f.totals.review, error: f.totals.error, dup: f.totals.dup, lineCheck: f.lineCheck })) : [], messages: sum ? sum.codes : {} };
+      files: sum ? sum.files.map((f) => ({ format: f.format, encoding: f.encoding, warnings: f.warnings, dateAmbiguous: f.dateAmbiguous, dateMixed: f.dateMixed, balances: f.balances.map((b) => b.ok), sizeKB: Math.round(f.size / 1024), delimiter: f.delimiter, dateOrder: f.dateOrder, decimal: f.decimal, signConvention: f.signConvention, columns: Object.keys(f.mapping || {}), rows: f.totals.read, ok: f.totals.ok, review: f.totals.review, error: f.totals.error, dup: f.totals.dup, lineCheck: f.lineCheck })) : [], messages: sum ? sum.codes : {} };
     save(JSON.stringify(o, null, 1), "Optivance_Diagnose_" + stamp() + ".json", "application/json");
   }
 

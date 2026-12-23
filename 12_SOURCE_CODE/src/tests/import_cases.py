@@ -13,12 +13,12 @@ class Cases:
     def _build(self):
         R = self.R
         c = R.choice
-        def date(): return c([f"{R.randint(0,32):02d}.{R.randint(0,13):02d}.2026",f"{R.randint(1,28):02d}.01.2026","01.01.2026","2026-02-03","01/02/2026","13/02/26","","x","20260301","2026-03-01T10:00:00","1.2.26","29.02.2025"])
+        def date(): return c([f"{R.randint(0,32):02d}.{R.randint(0,13):02d}.2026",f"{R.randint(1,28):02d}.01.2026","01.01.2026","2026-02-03","01/02/2026","13/02/26","","x","20260301","2026-03-01T10:00:00","1.2.26","29.02.2025"]) if R.random()<.8 else c(["26-12-01","26-12-31","31/12/25","12/31/2026","01-02-26","31.12.2026 - 02.01.2027","01/02/2026 9:15","99/99/2026","40-01-31"])
         def amt():
             b=c(["100","100,00","1.234,56","1,234.56","5","0","0,00",",5","7.5","1 234,50","10,00 5","1'234.50","1.234","abc","","1000000000000","1000000000001","999999999999,99","12,345","50,00","50,00","50,00"])
             pre=c([""]*8+["-","+","(","€","$ ","-€","USD ","− ","EUR","Fr. ","S","kr "]);suf=c([""]*8+["-"," €"," EUR"," USD","USD",")"," S","H"," S EUR","EUR H"," $"," kr"," zł","EURO"," XYZ"," usd","EUR USD"," ¥ JPY"])
             return pre+b+suf
-        def txt(): return c(["Kunde A","Miete","Storno","=1+1"," =2","+49","Kunde A","Kunde A","","Straße  x","a\"b","\"A;B\"","\"Z\n2\"","\"Z\n01.02.2026;5;x\"","\"offen","Rücklastschrift","\"\"","· x","\tT","A|B","A","B|C","C","Kundenname lang GmbH","Kundenname","KUNDENNAME LANG"])
+        def txt(): return c(["Kunde A","Miete","Storno","=1+1"," =2","+49","Kunde A","Kunde A","","Straße  x","a\"b","\"A;B\"","\"Z\n2\"","\"Z\n01.02.2026;5;x\"","\"offen","Rücklastschrift","\"\"","· x","\tT","A|B","A","B|C","C","Kundenname lang GmbH","Kundenname","KUNDENNAME LANG","K\x02unde","R\x1f"])
         def idv(): return c(["","","T1","T2","t1","NOTPROVIDED","NONREF"])
         HEAD=[("Datum","date"),("Betrag","amt"),("Betrag in USD","amt"),("Betrag (EUR)","amt"),("Soll","amt"),("Haben","amt"),("Soll/Haben","sh"),("Name","txt"),("Verwendungszweck","txt"),("Währung","cur"),("Transaktions-ID","id"),("End-to-End-Referenz","id"),("Bankreferenz","id"),("Auftragskonto","acc"),("Wertstellung","date"),("IBAN","acc"),("Zahlungspflichtiger","txt"),("","sh")]
         gen={"date":date,"amt":amt,"txt":txt,"id":idv,"sh":lambda:c(["S","H","s","H","C","D","","x"]),"cur":lambda:c(["","EUR","EUR","usd","$","kr","Euro","XX","€","CHF"]),"acc":lambda:c(["","DE1","de1","DE2"])}
@@ -62,11 +62,28 @@ class Cases:
             L+=[":62F:"+c(["C","D"])+"260131EUR"+c(["1000,00","1100,","1005,50"]),"-"]
             return "\r\n".join(L).encode()
         def ofx():
+            if R.random()<.5: return ofx2()
             t="OFXHEADER:100\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>"+c(["EUR","USD"])+"\n<BANKACCTFROM><ACCTID>1</BANKACCTFROM><BANKTRANLIST>"
             for _ in range(R.randint(0,5)):
                 x=c(["<TRNAMT>-5.00","<TRNAMT>10,5","<TRNAMT>x","<TRNAMT>100"])
                 t+=f"<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>{c(['20260102120000[+1:CET]','20260230','2026'])}{x}<FITID>{c(['A','B',''])}<NAME>{c(['Kunde A','A &amp; B','=x'])}<MEMO>m</STMTTRN>\n" if R.random()<.7 else f"<STMTTRN>\n<DTPOSTED>20260102\n{x}\n<FITID>Q\n{c(['','<CURRENCY><CURRATE>1.1<CURSYM>USD</CURRENCY>','<ORIGCURRENCY><CURRATE>1.1<CURSYM>USD</ORIGCURRENCY>'])}<NAME>N\n</STMTTRN>\n"
             return (t+"</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>").encode()
+        def ofx2():
+            xml=R.random()<.4;end=lambda n,v,must=False:f"<{n}>{v}</{n}>" if xml or must or R.random()<.4 else f"<{n}>{v}"+c(["","\n"])
+            def tx():
+                f=[end("TRNTYPE","DEBIT"),end("DTPOSTED",c(["20260102","20260102120000[+1:CET]","20260230",""])),end("TRNAMT",c(["-5.00","10,5","1,234.56","+7","x",""])),end("FITID",c(["A","B","C",""]))]
+                f+=R.sample([end("NAME",c(["Kunde A","A &amp; B","M & S",""])),"<PAYEE>"+end("NAME","Payee")+"</PAYEE>",end("MEMO",c(["m","&#228;","<![CDATA[a]]>" if xml else "a",""])),end("DTUSER","20260103"),"<BANKACCTTO>"+end("BANKID","9")+end("ACCTID","DE9")+"</BANKACCTTO>","<CURRENCY>"+end("CURRATE","1.1")+end("CURSYM","USD")+"</CURRENCY>"],R.randint(0,4))
+                if R.random()<.3:R.shuffle(f)
+                if R.random()<.03:f.append(end("TRNAMT","9"))
+                return "<STMTTRN>"+"".join(f)+"</STMTTRN>"
+            t=("<?xml version=\"1.0\"?>\n<?OFX OFXHEADER=\"200\"?>\n" if xml else c(["OFXHEADER:100\nDATA:OFXSGML\n\n",""]))+"<OFX><SIGNONMSGSRSV1><SONRS><STATUS>"+end("CODE","0")+"</STATUS></SONRS></SIGNONMSGSRSV1>"
+            for kind in R.sample([("BANKMSGSRSV1","STMTTRNRS","STMTRS","BANKACCTFROM"),("CREDITCARDMSGSRSV1","CCSTMTTRNRS","CCSTMTRS","CCACCTFROM")],R.randint(0,2) if R.random()<.3 else 1):
+                a,b,s,k=kind
+                t+=f"<{a}><{b}>"+end("TRNUID","1")+f"<{s}>"+end("CURDEF",c(["EUR","EUR","USD"]))+f"<{k}>"+end("ACCTID",c(["K1","K2",""]))+f"</{k}><BANKTRANLIST>"+end("DTSTART","20260101")+"".join(tx() for _ in range(R.randint(0,4)))+"</BANKTRANLIST>"
+                if R.random()<.2:t+="<BANKTRANLISTP><STMTTRNP>"+end("TRNAMT","1")+"</STMTTRNP></BANKTRANLISTP>"
+                if R.random()<.6:t+="<LEDGERBAL>"+end("BALAMT",c(["100.00","-5","x",""]))+end("DTASOF","20260131")+"</LEDGERBAL>"
+                t+=f"</{s}></{b}></{a}>"
+            return (t+"</OFX>"+c(["","\n"])).encode()
         def camt():
             def tx(a,d):return f"<TxDtls><Refs><AcctSvcrRef>{c(['','R1'])}</AcctSvcrRef><EndToEndId>{c(['NOTPROVIDED','E1'])}</EndToEndId></Refs>"+(f"<Amt Ccy=\"EUR\">{a}</Amt>" if a else "")+f"<RltdPties><Dbtr>{c(['<Nm>Kunde A</Nm>','<Pty><Nm>K &amp; B</Nm></Pty>'])}</Dbtr><DbtrAcct><Id><IBAN>DE9</IBAN></Id></DbtrAcct><Cdtr><Nm>Lief</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Re 1</Ustrd><Ustrd>x</Ustrd>{c(['','<Strd><CdtrRefInf><Ref>RF18</Ref></CdtrRefInf></Strd>','<Strd><RfrdDocInf><Nb>x</Nb></RfrdDocInf><RfrdDocInf><Nb>RE 7</Nb></RfrdDocInf></Strd>'])}</RmtInf></TxDtls>"
             t="<?xml version=\"1.0\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE1</IBAN></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal><Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">110.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal>"
@@ -79,4 +96,12 @@ class Cases:
 
     def next(self):
         kind = self.R.choice(["csv"] * 5 + ["mt940", "ofx", "camt"])
-        return kind, self.make[kind](), self.make["options"]()
+        return kind, self.damage(self.make[kind]()), self.make["options"]()
+
+    def damage(self, data):
+        """One file in eight is cut off, has a wrong byte or lacks a piece in the middle."""
+        R = self.R
+        if len(data) < 4 or R.random() > 0.125:
+            return data
+        i = R.randrange(1, len(data))
+        return R.choice([data[:i], data[:i] + R.choice([b"\0", b"\xff", b"\x02", b"\xc3\xbc", b"<", b"&", b"\xe2\x82\xac"]) + data[i:], data[:i] + data[i + R.randint(1, 40):]])

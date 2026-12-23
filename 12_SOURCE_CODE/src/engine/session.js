@@ -58,7 +58,7 @@
     }
     /* Columns of the first records, for the manual mapping */
     header(bytes, opts, found) {
-      const s = E.decode(bytes.subarray(0, 262144)), d = (opts && opts.delimiter) || E.detectDelimiter(s), recs = [];
+      const s = E.decode(bytes.subarray(0, 262144), true).text || "", d = (opts && opts.delimiter) || E.detectDelimiter(s), recs = [];
       E.parseCSV(s, d, (cells) => { recs.push(cells); return recs.length < 30; });
       let row = recs.findIndex((c) => c.filter((x) => x.trim() !== "").length > 1);
       if (row < 0) row = 0;

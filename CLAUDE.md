@@ -17,7 +17,7 @@ pip install --require-hashes -r 13_BUILD_SYSTEM/requirements.lock
 python 13_BUILD_SYSTEM/build.py                      # alles, etwa 45 Minuten
 python 13_BUILD_SYSTEM/build.py --until tests --skip-regression
 cd 12_SOURCE_CODE/src/tests
-node --test engine.test.js session.test.js integrity.test.js boundary.test.js
+node --test engine.test.js session.test.js integrity.test.js boundary.test.js robust.test.js
 python -m pytest test_reference_import.py test_engine_differential.py
 python mutation_engine.py --count 160 --out result.json
 python excel_check.py ORDNER                         # Prüfmappen für die Excel-Engine
