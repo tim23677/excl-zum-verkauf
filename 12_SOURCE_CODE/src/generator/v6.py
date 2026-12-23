@@ -334,7 +334,7 @@ def build_start(b):
     inc, exp = b.TT["tblInc"], b.TT["tblExp"]
     entries = f'COUNT({inc.c("date")})+COUNT({exp.c("date")})' + (f'+COUNT({b.TT["tblInv"].c("date")})' if b.pro else "")
     steps = [
-        ("set", L("Firmenname, Berichtsjahr, Anfangsbestand eintragen (gelbe Felder)", "Enter company, reporting year, opening balance (yellow fields)"), 'BC_Company<>""', L("Pflicht", "required")),
+        ("set", L("Firmenname und Anfangsbestand eintragen (gelbe Felder), Berichtsjahr nur bei Bedarf", "Enter company and opening balance (yellow fields), reporting year only if needed"), 'BC_Company<>""', L("Pflicht", "required")),
         ("exp", L("Erste Einnahme oder Ausgabe direkt unter der Tabelle erfassen", "Record the first income or expense right below the table"), f"{entries}>0", L("Pflicht", "required")),
     ]
     if b.pro:

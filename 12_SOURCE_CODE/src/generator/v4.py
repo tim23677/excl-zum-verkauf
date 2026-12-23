@@ -118,7 +118,7 @@ def extend_schema(b):
         Col("first", "Erste Fälligkeit", "First due date", "date", 13, dv=dvd),
         Col("last", "Letzte Fälligkeit (optional)", "Last due date (optional)", "date", 15, dv={**dvd, "ignore_blank": True}),
         Col("mi", "Monate je Intervall", "Months per interval", "c_int", 10, f=lambda T: "=" + iv_months(b, T.r("iv"))),
-        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 12,
+        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 18,
             f=lambda T: (f'=IF(OR(NOT(ISNUMBER({T.r("first")})),{T.r("mi")}=0,{T.r("first")}>=BC_AsOf),0,'
                          f'ROUNDUP(((YEAR(BC_AsOf)-YEAR({T.r("first")}))*12+MONTH(BC_AsOf)-MONTH({T.r("first")}))/{T.r("mi")},0))')),
         Col("next", "Nächste Fälligkeit ab Stichtag", "Next due date from as-of", "c_date", 15, f=nxt),

@@ -67,12 +67,12 @@ def make(lang, tier, mode, seed=7, scale=1.0, supplier_of=None):
             import demo_pro
             demo_pro.extend(ds, lang, tier, seed, supplier_of or demo_pro.SUPPLIER_OF)
         if tier == "lite":
-            # V3: Lite-Demo bewusst klein (3 Monate), damit sie sich klar von Basic unterscheidet
+            # one year only (Basic compares two), complete from January so that the first months are not empty
             def keep(r):
-                return r["date"] >= D(2026, 7, 1)
+                return r["date"] >= D(2026, 1, 1)
             ds["income"] = [r for r in ds["income"] if keep(r)]
             ds["expense"] = [r for r in ds["expense"] if keep(r)]
-            ds["open_date"] = D(2026, 7, 1)
+            ds["open_date"] = D(2026, 1, 1)
         if tier != "lite":
             import demo_v4
             demo_v4.extend(ds, lang, tier)

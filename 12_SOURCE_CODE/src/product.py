@@ -41,12 +41,17 @@ def seller(key, lang="de"):
     return entry["value"] or f"[{entry['label_' + lang]}: " + ("vom Anbieter einzutragen]" if lang == "de" else "to be entered by the seller]")
 
 
+def excel_result():
+    """Result file of the check with the Excel engine."""
+    name = Path("17_EXCEL_COMPATIBILITY_TESTS") / "excel_engine_results.json"
+    return json.loads(next(p / name for p in HERE.parents if (p / name).exists()).read_text(encoding="utf-8"))
+
+
 def excel_status(lang="de"):
     """What is proven about Microsoft Excel. The automatic check uses the calculation engine of Excel for the web; it is not a test of the
     desktop programs. A result of the desktop test entered by the seller replaces the second sentence."""
     desktop = SELLER["excel_test"]["value"]
-    found = next(p / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json" for p in HERE.parents if (p / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json").exists())
-    result = json.loads(found.read_text(encoding="utf-8"))
+    result = excel_result()
     if any(f["verdict"] != "PASS" for f in result["files"]):
         raise SystemExit("excel_engine_results.json contains a failed check: no text may claim that Excel was checked")
     current = result["version"] == VERSION                       # never claim the check of an older version for this one

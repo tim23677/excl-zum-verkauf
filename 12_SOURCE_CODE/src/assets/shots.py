@@ -28,7 +28,7 @@ FRAME = (60, 168, 1480, 676)  # x, y, w, h of the white screenshot frame
 # (key, needle DE, needle EN, title DE, title EN, subtitle DE, subtitle EN)
 ULT = [
     ("dashboard", "Management-Dashboard", "Management Dashboard", "Management-Dashboard", "Management dashboard",
-     "20 Kennzahlen, Diagramme und Prognose auf einen Blick", "20 KPIs, charts and outlook at a glance"),
+     "Ergebnis, offene Posten und Liquidität auf einen Blick", "Results, open items and liquidity at a glance"),
     ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung und Abgleich", "Bank analysis and reconciliation", "Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht", "Bank and entries agree – or you see where they do not"),
     ("health", "Unternehmensgesundheit", "Company Health", "Unternehmensgesundheit", "Company health", "Kennzahlen und Warnhinweise auf Basis Ihrer Daten", "Key figures and warnings based on your data"),
     ("receivables", "Forderungen", "Receivables", "Forderungen und Altersstruktur", "Receivables and aging",
@@ -42,7 +42,7 @@ ULT = [
     ("quote", "Dokumenttyp", "Document type", "Angebots- und Rechnungsvorlage", "Quote and invoice template",
      "Zum Ausfüllen und Drucken – ohne automatischen Versand", "To fill in and print – no automatic sending"),
     ("projects", "Projekte und Projektcontrolling", "Projects and Project", "Projektcontrolling", "Project controlling",
-     "Budget, Ist und Marge je Projekt", "Budget, actual and margin per project"),
+     "Ist, Ergebnis und Marge je Projekt", "Actual, result and margin per project"),
     ("breakeven", "Break-even-Analyse", "Break-even Analysis", "Break-even-Analyse", "Break-even analysis",
      "Ab welchem Umsatz sich das Geschäft trägt", "The revenue at which the business breaks even"),
     ("scenarios", "Szenarien", "Scenarios", "Szenarien", "Scenarios",
@@ -61,9 +61,9 @@ ULT = [
      "Laufende Verträge und Kündigungsfristen im Blick", "Running contracts and notice periods at a glance"),
     ("quality", "Datenqualität", "Data Quality", "Datenqualität", "Data quality",
      "Formel- und Datenprüfungen vor dem Abschluss", "Formula and data checks before closing"),
-    ("income", "Einnahmen", "Income", "Einnahmen und Ausgaben", "Income and expenses", "Erfassung in Tabellen mit Auswahllisten", "Entry in tables with dropdown lists"),
+    ("income", "Einnahmen", "Income", "Einnahmen erfassen", "Record income", "Erfassung in Tabellen mit Auswahllisten", "Entry in tables with dropdown lists"),
     ("invoices", "Rechnungen", "Invoices", "Rechnungsverwaltung", "Invoice management", "Rechnungen und Gutschriften mit Status", "Invoices and credit notes with status"),
-    ("customers", "Kunden", "Customers", "Kunden und Lieferanten", "Customers and suppliers", "Stammdaten mit Umsatz und offenen Posten", "Master data with revenue and open items"),
+    ("customers", "Kunden", "Customers", "Kunden", "Customers", "Stammdaten mit Umsatz und offenen Posten", "Master data with revenue and open items"),
 ]
 PRO = [
     ("dashboard", "Dashboard", "Dashboard", "Dashboard", "Dashboard", "Einnahmen, Ausgaben, Forderungen und Liquidität", "Income, expenses, receivables and liquidity"),
@@ -169,6 +169,14 @@ def clean_cut(im, limit, axis=0, lowest=0.62):
     return limit
 
 
+def column_end(c, limit):
+    """Last border between two table columns up to the limit, so that no column is cut; without a table a gap in the text."""
+    low = c.crop((0, int(c.height * 0.6), c.width, c.height)).convert("L")
+    line = low.point(lambda v: 255 if 190 <= v <= 234 else 0).resize((c.width, 1), Image.BOX).get_flattened_data()
+    edges = [x for x in range(int(limit * 0.72), min(limit, c.width)) if line[x] > 150]
+    return edges[-1] + 1 if edges else clean_cut(c, limit, axis=1)
+
+
 def body_of(im, footer=0.06):
     """The printed content without margins and page footer."""
     w, h = im.size
@@ -181,16 +189,42 @@ def body_of(im, footer=0.06):
 
 
 # sheets with many columns: share of the width that is shown, so that the text can be read
-PART = {"income": 0.62, "expenses": 0.62, "invoices": 0.5, "budget": 0.56, "stress": 0.62, "dunning": 0.8, "invest": 0.66, "fixed": 0.8}
+PART = {"customers": 0.83, "income": 0.66, "expenses": 0.66, "invoices": 0.5, "budget": 0.56, "budget_basic": 0.83, "stress": 0.604, "dunning": 0.8, "invest": 0.66, "fixed": 0.84, "goals": 0.7}
+WHOLE = {"customers", "goals", "subs", "budget_basic", "fixed", "projects"}                 # few rows: all columns of the share stay, although the image does not fill the frame
+ROWS = {"bankanalysis": (0.24, 0.482), "stress": (0, 0.53)}                                       # the part of a long sheet that the title speaks of (share of its height)
+COLUMNS = {"projects": (0.5, ((0, 0.157), (0.4025, 0.757))), "subs": (0.49, ((0, 0.2787), (0.461, 0.5025), (0.733, 0.873)))}               # below this share of the height only these columns, as with hidden columns
 
 
-def crop_content(im, share=1.0):
+def picked(im, key):
+    """The rows or columns of a sheet that show what the title of the image promises."""
+    c = body_of(im)
+    if key in ROWS:
+        a, b = (round(c.height * v) for v in ROWS[key])
+        white = paper(c)
+        a, b = (next((y for y in range(at, at + 80) if white[min(y, c.height - 1)]), at) for at in (a, b))
+        return body_of(c.crop((0, a, c.width, b)), footer=0)
+    if key in COLUMNS:
+        cut, spans = COLUMNS[key]
+        y, boxes = round(c.height * cut), [(round(a * c.width), round(b * c.width)) for a, b in spans]
+        out = Image.new("RGB", (sum(b - a for a, b in boxes), c.height), (255, 255, 255))
+        out.paste(c.crop((0, 0, out.width, y)), (0, 0))
+        x = 0
+        for a, b in boxes:
+            out.paste(c.crop((a, y, b, c.height)), (x, y))
+            x += b - a
+        return out
+    return im
+
+
+def crop_content(im, share=1.0, whole=False, footer=0.06):
     """The part of a sheet that fills the frame, so that its text stays readable: the top of tall sheets, the left of very wide ones."""
-    c, ratio = body_of(im), (FRAME[3] - 24) / (FRAME[2] - 24)
+    c, ratio = body_of(im, footer), (FRAME[3] - 24) / (FRAME[2] - 24)
     if share < 1:
-        c = body_of(c.crop((0, 0, clean_cut(c, int(c.width * share), axis=1), c.height)))
-    if c.height < c.width * ratio * 0.72:
-        c = c.crop((0, 0, clean_cut(c, int(c.height / (ratio * 0.72)), axis=1), c.height))
+        c = body_of(c.crop((0, 0, column_end(c, int(c.width * share)), c.height)), footer=0)
+    if not whole and c.height < c.width * ratio * 0.72:
+        c = c.crop((0, 0, column_end(c, int(c.height / (ratio * 0.72))), c.height))
+    if c.height <= c.width * ratio * 1.25:                               # a little taller than the frame: show all of it
+        return c
     end = clean_cut(c, int(c.width * ratio))
     white = paper(c)
     last = next((y for y in range(end - 1, 0, -1) if not white[y]), 0)
@@ -226,15 +260,20 @@ def b64png(im):
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def compose_image(shot, title, sub, edition, lang, path, renderer=None):
+def compose_image(shot, title, sub, edition, lang, path, renderer=None, hidden=False):
     fx, fy, fw, fh = FRAME
     sw, sh = shot.size
     sc = min((fw - 24) / sw, (fh - 24) / sh)
     nw, nh = int(sw * sc), int(sh * sc)
     ix, iy = fx + (fw - nw) // 2, fy + (fh - nh) // 2
+    if nh + 24 < fh:                                                     # the white card is as tall as its content
+        fy, fh = iy - 12, nh + 24
     small = shot.resize((nw, nh), Image.LANCZOS)
     foot = ("Echter Screenshot aus dem Produkt · fiktive Demodaten · Darstellung: LibreOffice" if lang == "de"
             else "Real screenshot from the product · fictional demo data · rendered with LibreOffice")
+    if hidden:
+        foot = foot.replace(" aus dem Produkt", "").replace(" from the product", "")
+        foot = foot.replace("LibreOffice", "LibreOffice, Spalten ausgeblendet" if lang == "de" else "LibreOffice, some columns hidden")
     if renderer:
         foot = foot.replace("LibreOffice", renderer)
     body = BR.symbol(80, 40, 90)
@@ -383,7 +422,7 @@ def laptop_image(shot, edition, lang, path):
     sc = min(940 / shot.size[0], 540 / shot.size[1])
     nw, nh = int(shot.size[0] * sc), int(shot.size[1] * sc)
     small = shot.resize((nw, nh), Image.LANCZOS)
-    body = frame_head(f"Business Control Pro {NAMES[edition]}", "Lokal in Excel-Datei, ohne Abo" if de else "A local Excel file, no subscription")
+    body = frame_head(f"Business Control Pro {NAMES[edition]}", "Lokal in einer Excel-Datei, ohne Abo" if de else "A local Excel file, no subscription")
     body += '<rect x="300" y="190" width="1000" height="600" rx="28" fill="#1B2430"/><rect x="320" y="210" width="960" height="560" rx="8" fill="#FFFFFF"/>'
     body += f'<image x="{320 + (960 - nw) // 2}" y="{210 + (560 - nh) // 2}" width="{nw}" height="{nh}" xlink:href="data:image/png;base64,{b64png(small)}"/>'
     body += '<path d="M190 790 H1410 L1370 828 H230 Z" fill="#C9D3E0"/><rect x="720" y="790" width="160" height="12" rx="6" fill="#9AA8BA"/>'
@@ -405,10 +444,10 @@ def build_edition(edition, xlsx_dir, out_dir, pdf_dir, rows, report):
                 continue
             idx += 1
             sheet = raster(pdf, page)
-            shot = crop_content(sheet, PART.get(key, 1.0))
+            shot = crop_content(picked(sheet, key), PART.get(f"{key}_{edition}", PART.get(key, 1.0)), key in WHOLE or f"{key}_{edition}" in WHOLE, 0 if key in ROWS or key in COLUMNS else 0.06)
             name = f"{edition}_{lang}_{idx:02d}_{key}.png"
             title, sub = (tde, sde) if lang == "de" else (ten, sen)
-            compose_image(shot, title, sub, edition, lang, os.path.join(out_dir, name))
+            compose_image(shot, title, sub, edition, lang, os.path.join(out_dir, name), hidden=key in COLUMNS)
             alt = (f"Business Control Pro {NAMES[edition]}: {title} – {sub}. Screenshot mit fiktiven Demodaten." if lang == "de"
                    else f"Business Control Pro {NAMES[edition]}: {title} – {sub}. Screenshot with fictional demo data.")
             rows.append((name, lang, edition, alt))
@@ -460,13 +499,20 @@ TEXTS = {"assistant": (("Import-Assistent: prüfen und zuordnen", "Rechnungen, S
          "takeover": (("Übernahme mit Vorschau und Kontrolle", "Jeder Umsatz genau einmal gebucht, Ihre Originaldatei bleibt unverändert"), ("Takeover with preview and control", "Every transaction posted exactly once, your original file stays unchanged"))}
 
 
+def browser_for(p, lang):
+    """Chromium in the language of the pictures: date fields follow the browser, not the page."""
+    locale = "de-DE" if lang == "de" else "en-GB"
+    name = locale.replace("-", "_")
+    return p.chromium.launch(args=[f"--lang={locale}"], env={**os.environ, "LANGUAGE": name, "LANG": name + ".UTF-8"}), locale
+
+
 def assistant_images(xlsx_dir, assistant_dir, out_dir, rows):
     """Screenshots of the shipped Import Assistant with the demo workbook and an invented statement (headless Chromium)."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
-        browser = p.chromium.launch()
         for lang in ("de", "en"):
-            context = browser.new_context(viewport={"width": 1040, "height": 860}, device_scale_factor=2, accept_downloads=True, locale="de-DE" if lang == "de" else "en-US")
+            browser, locale = browser_for(p, lang)
+            context = browser.new_context(viewport={"width": 1040, "height": 860}, device_scale_factor=2, accept_downloads=True, locale=locale)
             page = context.new_page()
             page.on("dialog", lambda d: d.accept())
             page.goto("file://" + os.path.abspath(os.path.join(assistant_dir, PR.ASSISTANT[lang])))
@@ -497,7 +543,7 @@ def assistant_images(xlsx_dir, assistant_dir, out_dir, rows):
             page.wait_for_timeout(300)
             page.evaluate("document.querySelector('#toast').className = 'toast hide'")
             shots["takeover"] = Image.open(io.BytesIO(page.locator("#work > .card").last.screenshot())).convert("RGB")
-            context.close()
+            browser.close()
             for key, shot in shots.items():
                 title, sub = TEXTS[key][0 if lang == "de" else 1]
                 shot = shot.crop((0, 0, shot.width, clean_cut(shot, int(shot.width * (FRAME[3] - 24) / (FRAME[2] - 24)))))
@@ -505,7 +551,6 @@ def assistant_images(xlsx_dir, assistant_dir, out_dir, rows):
                     name = f"{edition}_{lang}_02_{key}.png"
                     compose_image(shot, title, sub, edition, lang, os.path.join(out_dir, name), renderer="Chromium")
                     rows.append((name, lang, edition, f"Business Control Pro {NAMES[edition]}: {title}. " + ("Screenshot mit erfundenen Daten." if lang == "de" else "Screenshot with invented data.")))
-        browser.close()
 
 
 def main(xlsx_dir, out_dir, assistant_dir):

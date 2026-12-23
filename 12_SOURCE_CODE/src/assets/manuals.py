@@ -38,6 +38,7 @@ ST = {
     "h1": ParagraphStyle("h1", fontName="LSB", fontSize=17, leading=21, textColor=NAVY, spaceBefore=6, spaceAfter=8, keepWithNext=1),
     "h2": ParagraphStyle("h2", fontName="LSB", fontSize=12, leading=15, textColor=EMERALD, spaceBefore=10, spaceAfter=4, keepWithNext=1),
     "p": ParagraphStyle("p", fontName="LS", fontSize=9.6, leading=13.2, textColor=colors.HexColor("#1A2433"), spaceAfter=4, alignment=TA_LEFT),
+    "q": ParagraphStyle("q", fontName="LS", fontSize=9.6, leading=13.2, textColor=colors.HexColor("#1A2433"), spaceBefore=4, spaceAfter=1, keepWithNext=1),
     "b": ParagraphStyle("b", fontName="LS", fontSize=9.6, leading=13, leftIndent=12, bulletIndent=2, spaceAfter=2),
     "c": ParagraphStyle("c", fontName="LS", fontSize=8.4, leading=10.6),
     "cb": ParagraphStyle("cb", fontName="LSB", fontSize=8.4, leading=10.6, textColor=colors.white),
@@ -69,13 +70,14 @@ def table(rows, widths, head=True):
         style += [("BACKGROUND", (0, 0), (-1, 0), NAVY)]
     style += [("BACKGROUND", (0, i), (-1, i), LIGHT) for i in range(2, len(rows), 2)]
     t.setStyle(TableStyle(style))
+    t.spaceAfter = 8
     return t
 
 
 class Doc(BaseDocTemplate):
-    def __init__(self, path, title, foot, logo):
+    def __init__(self, path, title, foot, logo, lang="de-DE"):
         super().__init__(path, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=22 * mm, bottomMargin=18 * mm,
-                         title=title, author=PR.BRAND, subject=title, invariant=1)
+                         title=title, author=PR.BRAND, subject=title, invariant=1, lang=lang)
         self.foot, self.logo = foot, logo
         fr = Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="f")
         self.addPageTemplates([PageTemplate(id="cover", frames=[fr], onPage=self._cover), PageTemplate(id="body", frames=[fr], onPage=self._body)])
@@ -115,10 +117,10 @@ def cover(story, title, sub, extra):
 
 
 def input_fields(xlsx, ed, lg):
-    """Read the demo workbook: per sheet the table input/formula columns and the labelled yellow input cells."""
+    """Read the blank workbook (the demo contents are no input fields): per sheet the table input/formula columns and the labelled yellow input cells."""
     import openpyxl
     from openpyxl.utils import range_boundaries
-    wb = openpyxl.load_workbook(os.path.join(xlsx, f"bcp_{ed}_{lg}_demo.xlsx"))
+    wb = openpyxl.load_workbook(os.path.join(xlsx, f"bcp_{ed}_{lg}_blank.xlsx"))
     out = []
     for ws in wb:
         entry, calc, single, in_table = [], [], [], set()
@@ -167,7 +169,7 @@ class Manual:
 
     def compat(self):
         excel = PR.SELLER["excel_test"]["value"] or self.t("NICHT GETESTET – Test durch den Anbieter steht aus", "NOT TESTED – test by the seller pending")
-        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not")],
+        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not") + ("" if PR.excel_result()["version"] == PR.VERSION else f" ({PR.excel_result()['version']})")],
                 ["LibreOffice Calc 24.2", self.t("Alle Formelergebnisse damit berechnet und geprüft", "All formula results calculated and verified with it")],
                 [self.t("Offline-Seite im Browser", "Offline page in the browser"), self.t("Automatisch getestet mit Chromium, Firefox und WebKit. Safari und Edge selbst: nicht getestet", "Tested automatically with Chromium, Firefox and WebKit. Safari and Edge themselves: not tested")],
                 ["Google Sheets, Apple Numbers", self.t("Nicht unterstützt", "Not supported")]]
@@ -208,7 +210,7 @@ class Manual:
     def faq(self):
         out = []
         for q, a in self.rows(T.FAQ, 2):
-            out += [P(f"<b>{html.escape(q)}</b>"), P(html.escape(a))]
+            out += [P(f"<b>{html.escape(q)}</b>", "q"), P(html.escape(a))]
         return out
 
     def shot(self, key):
@@ -259,6 +261,9 @@ def measured():
     return [(n, mid("browser", "import_s", n), mid("browser", "takeover_s", n), mid("workbook", "load_s", n), mid("workbook", "save_s", n)) for n in (10_000, 100_000, 250_000, 500_000)], data[-1]["env"]
 
 
+LANG = {"de": "de-DE", "en": "en-GB"}
+
+
 def contents(lang):
     toc = TableOfContents()
     toc.levelStyles = [ParagraphStyle("toc", fontName="LS", fontSize=10.5, leading=18, textColor=NAVY)]
@@ -273,7 +278,7 @@ def manual(edition, lang, sheets, logo, out, xlsx, images):
     cover(s, f"{PR.PRODUCT}<br/>{name}", ("Handbuch · Version " if de else "Manual · version ") + PR.VERSION, f"{PR.SLOGAN}<br/>{PR.BRAND}")
     s += contents(lang) + Manual(edition, lang, sheets, xlsx, images).story()
     s.append(P("Support: " + PR.seller("email", lang), "note"))
-    Doc(path, foot, foot, logo).multiBuild(s)
+    Doc(path, foot, foot, logo, LANG[lang]).multiBuild(s)
     return path
 
 
@@ -298,7 +303,7 @@ def quickstart(lang, logo, out):
         only = "" if low == "lite" else " <b>(Professional, Ultimate)</b>"
         s.append(Paragraph(html.escape(de if lang == "de" else en) + only, ST["b"], bulletText=f"{i}."))
     s += [P(files, "h2"), table(rows, [72 * mm, 98 * mm]), P(note, "note"), P("Support: " + PR.seller("email", lang), "note")]
-    Doc(path, f"{PR.PRODUCT} · {title}", f"{PR.PRODUCT} · {title}", logo).build(s)
+    Doc(path, f"{PR.PRODUCT} · {title}", f"{PR.PRODUCT} · {title}", logo, LANG[lang]).build(s)
     return path
 
 

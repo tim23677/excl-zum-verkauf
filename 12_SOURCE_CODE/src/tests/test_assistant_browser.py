@@ -440,8 +440,8 @@ def test_guide_shows_the_next_step(make, files):
     assert "Bankdateien wählen" in p.page.inner_text("#guide")
     p.bank(files["dir"] / "bank.csv")
     text = p.page.inner_text("#guide")
-    assert "Bankdateien gelesen: 1" in text and "2 unlesbare Zeilen ansehen" in text and "1 Entscheidungen treffen" in text
-    p.page.get_by_role("button", name="2 unlesbare Zeilen ansehen").click()
+    assert "Bankdateien gelesen: 1" in text and "Unlesbare Zeilen ansehen (2)" in text and "Entscheidungen treffen (1)" in text
+    p.page.get_by_role("button", name="Unlesbare Zeilen ansehen (2)").click()
     p.until(lambda: len(p.page.query_selector_all("#rows tbody tr")) == 2)
     fixes = p.page.inner_text("#fixes")
     assert "Das Datum gibt es nicht" in fixes and "Tragen Sie ihn" not in fixes
@@ -485,3 +485,30 @@ def test_takeover_warns_when_the_balance_differs(make, files, tmp_path):
     p.bank(tmp_path / "s.sta")
     p.save("#takeover", tmp_path / "o.xlsx")
     assert "s.sta" in asked[0] and "Es können Umsätze fehlen" in asked[0]
+
+
+def test_keyboard_focus_is_visible_on_every_file_field(make, files):
+    p = make(files["de"])
+    for field, seen in (("#fileBook", "#dropBook"), ("#fileBank", "#dropBank")):
+        p.page.focus("#lang")
+        for _ in range(40):
+            p.page.keyboard.press("Tab")
+            if p.page.evaluate("s => document.activeElement === document.querySelector(s)", field):
+                break
+        style = p.page.evaluate("s => { const c = getComputedStyle(document.querySelector(s)); return [c.outlineStyle, parseFloat(c.outlineWidth)] }", seen)
+        assert style[0] == "solid" and style[1] >= 2, (field, style)
+    assert not p.log
+
+
+def test_empty_file_and_unreadable_balance_are_explained(make, files, tmp_path):
+    p = make(files["de"])
+    empty, mt = tmp_path / "leer.csv", tmp_path / "auszug.sta"
+    empty.write_text("\n\n", encoding="utf-8")
+    p.page.set_input_files("#fileBank", str(empty))
+    p.until(lambda: "Die Datei ist leer" in p.page.inner_text("body"))
+    mt.write_text(":20:X\n:25:DE1\n:60F:C260101EUR100,00\n:61:2601020102C5,00NTRF\n:86:Text\n:62F:C260131EUR105,00\n"
+                  ":20:Y\n:25:DE2\n:60F:C260101EUR100,00\n:61:2601020102C5,00NTRF\n:86:Text\n:62F:C260131EUR105.00\n-", encoding="utf-8")
+    p.bank(mt)
+    text = p.page.inner_text("#files")
+    assert "nicht lesbar" in text and "stimmt" not in text and "null" not in text
+    assert "null" not in p.page.inner_text("body")

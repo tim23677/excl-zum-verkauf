@@ -507,7 +507,7 @@ def build_kpis(b):
         (b.L("Umsatzwachstum zum Vorjahreszeitraum", "Revenue growth vs same period prior year"), p_ytd,
          f'=IF(({revenue(b, "BC_PYStart", "EDATE(BC_YTD,-12)")})=0,"{nd}",({rv})/({revenue(b, "BC_PYStart", "EDATE(BC_YTD,-12)")})-1)', pc, "kpi_growth",
          b.L("Umsatz YTD ÷ Umsatz gleicher Zeitraum Vorjahr − 1", "Revenue YTD ÷ revenue same period prior year − 1")),
-        (b.L("Forderungsreichweite DSO (Näherung)", "Days sales outstanding DSO (approximation)"), p_asof,
+        (b.L("Forderungsreichweite seit Jahresbeginn (Näherung)", "Receivables in days of revenue, year to date (approximation)"), p_asof,
          f'=IF(({rv})<=0,"{nd}",SUM({inv.c("open")})/({rv})*{days})', nm, "kpi_dso",
          b.L("Offene Forderungen (brutto) ÷ Umsatz (netto) × Tage – Näherung wegen brutto/netto", "Open receivables (gross) ÷ revenue (net) × days – approximation because of gross/net")),
         (b.L("Anteil überfälliger Forderungen", "Share of overdue receivables"), p_asof,

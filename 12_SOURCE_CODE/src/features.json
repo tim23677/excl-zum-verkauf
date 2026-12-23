@@ -332,8 +332,8 @@
     {
      "id": "move",
      "from": "lite",
-     "de": "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen",
-     "en": "Data move from V5 and smaller editions, backup check",
+     "de": "Datenumzug aus einer früheren Version (V5) oder kleineren Edition, Prüfung von Sicherungen",
+     "en": "Data move from an earlier version (V5) or a smaller edition, backup check",
      "sheets": []
     }
    ]
