@@ -67,4 +67,4 @@ Gemessen mit Node, nicht im Browser und nicht in Excel. Umgebung: Intel(R) Xeon(
 | Mindestens 40 % weniger Arbeitsspeicher | -60 % / -60 % / -69 % / -69 % |
 | Mindestens 25 % kleinere Mappen | -4 % / -4 % / -4 % / -4 %. **Nicht erreicht.** Der größte Teil der Datei sind die Umsätze selbst; Felder wegzulassen würde Nachweise kosten. |
 
-Öffnen, Berechnen und Speichern in LibreOffice sind bei 100.000 Zeilen gegenüber 6.0.0 nicht messbar schneller (Laden 5,0–5,6 s gegen 4,8–4,9 s, Speichern 23,9–26,3 s gegen 26,6–27,2 s). In Excel wurde keine Zeit gemessen.
+Öffnen, Berechnen und Speichern in LibreOffice sind bei 100.000 Zeilen gegenüber der alten Version nicht messbar schneller (Laden 5,0–5,6 s gegen 4,8–4,9 s, Speichern 23,9–26,3 s gegen 26,6–27,2 s). In Excel wurde keine Zeit gemessen.
