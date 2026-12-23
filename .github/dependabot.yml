@@ -1,0 +1,28 @@
+# Monthly update proposals, one pull request per group. Security updates come at once when they are enabled in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {actions: {patterns: ["*"]}}
+  # These packages build the product: after an update, requirements.lock must be renewed and the release build must run again.
+  - package-ecosystem: pip
+    directory: /13_BUILD_SYSTEM
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {build: {patterns: ["*"]}}
+  - package-ecosystem: pip
+    directory: /24_DEV_TOOLS
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {dev-python: {patterns: ["*"]}}
+  - package-ecosystem: npm
+    directory: /24_DEV_TOOLS
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {dev-npm: {patterns: ["*"]}}
+  - package-ecosystem: nuget
+    directory: /24_DEV_TOOLS/excel_format
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}

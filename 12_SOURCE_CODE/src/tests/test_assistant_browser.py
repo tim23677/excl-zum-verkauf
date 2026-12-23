@@ -1,4 +1,6 @@
-"""Browser tests of the built Import Assistant in headless Chromium: privacy, rendering, decisions, takeover, move, backup check."""
+"""Browser tests of the built Import Assistant: privacy, rendering, decisions, takeover, move, backup check.
+
+Runs in headless Chromium; BCP_BROWSER=firefox or BCP_BROWSER=webkit selects another engine."""
 import json
 import os
 import re
@@ -27,7 +29,7 @@ CSV = ("Buchungstag;Betrag;Buchungstext;Verwendungszweck\r\n"
 @pytest.fixture(scope="module")
 def browser():
     with sync_api.sync_playwright() as p:
-        b = p.chromium.launch()
+        b = getattr(p, os.environ.get("BCP_BROWSER", "chromium")).launch()
         yield b
         b.close()
 
@@ -286,7 +288,7 @@ def test_large_file_keeps_page_responsive_and_can_be_cancelled(make, files):
     p.page.set_input_files("#fileBank", str(files["dir"] / "big.csv"))
     p.until(lambda: p.kpis()[0] > 6)
     assert p.kpis()[0] == 400_006
-    assert len(p.page.query_selector_all("#rows tbody tr")) == 100
+    p.until(lambda: len(p.page.query_selector_all("#rows tbody tr")) == 100)       # the table follows the counters a moment later (seen in WebKit)
 
 
 def test_second_click_on_cancel_does_not_repeat_steps(make, files):
