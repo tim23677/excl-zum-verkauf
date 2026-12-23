@@ -1,7 +1,7 @@
 """Build the four customer ZIPs, the Payhip seller folders and the commercial master ZIP; unpack and verify every ZIP.
 
 Usage: python3 -I package.py BUILD_DIR
-Run docs_gen.py first (it fills BUILD_DIR/master). ZIPs are deterministic: sorted entries, fixed timestamps and permissions.
+Run by build.py, which fills BUILD_DIR/commercial before. ZIPs are deterministic: sorted entries, fixed timestamps and permissions.
 """
 import csv
 import glob
@@ -180,7 +180,7 @@ def check_seller_folder(base):
 
 
 def master(root, customers):
-    m = os.path.join(root, "master")
+    m = os.path.join(root, "commercial")          # copy of BUILD_DIR/master plus the reports, made by build.py
     for f in sorted(glob.glob(os.path.join(root, "videos", "*"))):
         copy(f, os.path.join(m, "04_PRODUCT_VIDEOS"))
     for f in sorted(x for x in glob.glob(os.path.join(root, "payhip_images", "*")) if os.path.isfile(x)):

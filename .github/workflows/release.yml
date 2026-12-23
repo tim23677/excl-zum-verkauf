@@ -27,7 +27,9 @@ jobs:
         with: {node-version: "22"}
       - name: Version matches the sources
         env: {WANTED: "${{ inputs.version }}"}
-        run: grep -qxF "VERSION = \"$WANTED\"" 12_SOURCE_CODE/src/generator/config.py
+        run: |
+          [[ "$WANTED" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -qxF "VERSION = \"$WANTED\"" 12_SOURCE_CODE/src/generator/config.py
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc poppler-utils ffmpeg fonts-liberation fonts-crosextra-carlito
       - run: pip install --require-hashes -r 13_BUILD_SYSTEM/requirements.lock
       - run: playwright install --with-deps chromium firefox webkit
@@ -40,7 +42,7 @@ jobs:
           3abcfd7126c453a00421487e721b296e0cb68085bd431d6cef60872774170fc8  /tmp/osv-scanner
           SUMS
           mkdir -p "$HOME/bin" && tar xzf /tmp/gitleaks.tar.gz -C "$HOME/bin" gitleaks && install /tmp/osv-scanner "$HOME/bin/osv-scanner"
-          python -m venv "$HOME/semgrep" && "$HOME/semgrep/bin/pip" install -q semgrep==1.190.0      # own environment: its dependencies stay out of the build
+          python -m venv "$HOME/semgrep" && "$HOME/semgrep/bin/pip" install -q --require-hashes -r 24_DEV_TOOLS/semgrep.lock      # own environment: its dependencies stay out of the build
           ln -s "$HOME/semgrep/bin/semgrep" "$HOME/bin/semgrep"
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Complete build with all tests and checks

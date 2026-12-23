@@ -32,7 +32,7 @@ jobs:
           SUMS
           mkdir -p "$HOME/bin" && tar xzf gitleaks_8.24.3_linux_x64.tar.gz -C "$HOME/bin" gitleaks && install osv-scanner "$HOME/bin/osv-scanner"
           rm gitleaks_8.24.3_linux_x64.tar.gz osv-scanner
-          python -m venv "$HOME/semgrep" && "$HOME/semgrep/bin/pip" install -q semgrep==1.190.0      # own environment: its dependencies stay out of the build
+          python -m venv "$HOME/semgrep" && "$HOME/semgrep/bin/pip" install -q --require-hashes -r 24_DEV_TOOLS/semgrep.lock      # own environment: its dependencies stay out of the build
           ln -s "$HOME/semgrep/bin/semgrep" "$HOME/bin/semgrep"
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: JavaScript syntax

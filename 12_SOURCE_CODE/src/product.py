@@ -45,9 +45,14 @@ def excel_status(lang="de"):
     """What is proven about Microsoft Excel. The automatic check uses the calculation engine of Excel for the web; it is not a test of the
     desktop programs. A result of the desktop test entered by the seller replaces the second sentence."""
     desktop = SELLER["excel_test"]["value"]
+    found = next(p / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json" for p in HERE.parents if (p / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json").exists())
+    result = json.loads(found.read_text(encoding="utf-8"))
+    if any(f["verdict"] != "PASS" for f in result["files"]):
+        raise SystemExit("excel_engine_results.json contains a failed check: no text may claim that Excel was checked")
+    current = result["version"] == VERSION                       # never claim the check of an older version for this one
     if lang == "de":
-        return "Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. " + (f"Excel für Windows und Mac: {desktop}" if desktop else "Excel für Windows und Mac: noch nicht getestet")
-    return "Opening and calculation checked with the Excel engine of Microsoft 365 (web). " + (f"Excel for Windows and Mac: {desktop}" if desktop else "Excel for Windows and Mac: not tested yet")
+        return f"Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft{'' if current else ' (Version ' + result['version'] + ')'}. " + (f"Excel für Windows und Mac: {desktop}" if desktop else "Excel für Windows und Mac: noch nicht getestet")
+    return f"Opening and calculation checked with the Excel engine of Microsoft 365 (web){'' if current else ' (version ' + result['version'] + ')'}. " + (f"Excel for Windows and Mac: {desktop}" if desktop else "Excel for Windows and Mac: not tested yet")
 
 
 def missing_seller_data():

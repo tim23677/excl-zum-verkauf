@@ -163,7 +163,7 @@ def test_fingerprint_covers_everything_that_decides_about_the_release():
 
 def test_fingerprint_reacts_to_content_name_and_new_files(tmp_path):
     script = build_script()
-    script.REPO = tmp_path
+    script.REPO, script.SRC = tmp_path, tmp_path / "12_SOURCE_CODE" / "src"
     script.git("init", "-q")
     folder = tmp_path / "24_DEV_TOOLS"
     folder.mkdir()
@@ -176,6 +176,35 @@ def test_fingerprint_reacts_to_content_name_and_new_files(tmp_path):
     assert len(set(seen)) == len(seen)
     (folder / "README.md").write_text("report", encoding="utf-8")
     assert script.fingerprint() == seen[-1]
+    # everything that is copied from the sources counts, also with odd names, in folders called bin or reports, and when git ignores it
+    (script.SRC / "assets" / "reports").mkdir(parents=True)
+    (tmp_path / ".git" / "info" / "exclude").write_text("hidden.py\n", encoding="utf-8")
+    for name in ('a"b.py', "tab\there.py", "reports/x.py", "hidden.py"):
+        (script.SRC / "assets" / name).write_text(name, encoding="utf-8")
+        seen.append(script.fingerprint())
+    assert len(set(seen)) == len(seen)
+    (script.SRC / "link").symlink_to(tmp_path)
+    with pytest.raises(SystemExit, match="links are not allowed"):
+        script.fingerprint()
+
+
+def test_changed_results_in_the_build_folder_are_noticed(tmp_path):
+    script = build_script()
+    script.ROOT = tmp_path
+    (tmp_path / "assistant").mkdir()
+    page = tmp_path / "assistant" / "a.html"
+    page.write_text("1", encoding="utf-8")
+    before = script.digest("assistant")
+    page.write_text("2", encoding="utf-8")
+    assert script.digest("assistant") != before
+    for folder in ("out_xlsx", "assistant", "payhip_images", "master", "videos", "release"):
+        assert any(folder in folders for folders in script.OUTPUT.values())
+
+
+def test_excel_check_is_only_claimed_for_the_checked_version():
+    result = json.loads((REPO / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json").read_text(encoding="utf-8"))
+    for lang in ("de", "en"):
+        assert (result["version"] in PR.excel_status(lang)) is (result["version"] != PR.VERSION)
 
 
 @published
@@ -185,9 +214,10 @@ def test_master_package_carries_the_current_reports():
     data = io.BytesIO(b"".join(p.read_bytes() for p in parts))
     with zipfile.ZipFile(data) as z:
         packed = {n.split("/", 1)[1]: n for n in z.namelist() if not n.endswith("/")}
-        listed = script.git("-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard", "--", *script.REPORTS).splitlines()
-        old = [f for f in listed if f != "19_SECURITY_AUDIT/sbom.cdx.json" and (REPO / f).is_file() and (f not in packed or z.read(packed[f]) != (REPO / f).read_bytes())]
-    assert not old, ("reports changed after packing, run build.py --from packages", old[:5])
+        listed = {f for f in script.files_in_git(*script.REPORTS) if f != "19_SECURITY_AUDIT/sbom.cdx.json" and (REPO / f).is_file()}
+        old = [f for f in listed if f not in packed or z.read(packed[f]) != (REPO / f).read_bytes()]
+        gone = [f for f in packed if f.split("/")[0] in script.REPORTS and f not in listed and f != "19_SECURITY_AUDIT/sbom.cdx.json"]
+    assert not old and not gone, ("reports changed after packing, run build.py --from packages", old[:5], gone[:5])
 
 
 @published

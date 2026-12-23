@@ -308,14 +308,15 @@
   const ofxAmount = (raw) => minor(raw, true, true);
 
   /* without comments; a comment sign inside a CDATA section is text */
+  const NOTE = "<!" + "--";                                                    // written in two parts: together it would change how a browser reads the script
   function dropComments(s) {
-    let out = "", from = 0, pos = 0, note = s.indexOf("<!--"), data = s.indexOf("<![CDATA[");
+    let out = "", from = 0, pos = 0, note = s.indexOf(NOTE), data = s.indexOf("<![CDATA[");
     while (note >= 0) {
       const inData = data >= 0 && data < note, end = s.indexOf(inData ? "]]>" : "-->", (inData ? data : note) + (inData ? 9 : 4));
       if (end < 0) { if (!inData) break; data = -1; continue; }
       if (!inData) { out += s.slice(from, note); from = end + 3; }
       pos = end + 3;
-      if (note < pos) note = s.indexOf("<!--", pos);
+      if (note < pos) note = s.indexOf(NOTE, pos);
       if (data >= 0 && data < pos) data = s.indexOf("<![CDATA[", pos);
     }
     return out + s.slice(from);
