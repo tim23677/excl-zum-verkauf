@@ -240,7 +240,7 @@ def crop_content(im, share=1.0, whole=False, footer=0.06):
     white = paper(c)
     last = next((y for y in range(end - 1, 0, -1) if not white[y]), 0)
     first = next((y for y in range(last, 0, -1) if white[y]), 0)
-    if end < c.height and first > end * 0.7 and last - first < 0.03 * c.width:       # a heading whose content is cut off does not stay behind
+    if end < c.height and first > end * 0.7 and last - first < 0.05 * c.width:       # a heading whose content is cut off does not stay behind
         end = first
     return c.crop((0, 0, c.width, end))
 
