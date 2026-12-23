@@ -10,6 +10,7 @@ Controlling für Selbstständige und kleine Unternehmen: Excel-Arbeitsmappen in 
 | verkaufen | [Payhip-Anleitung](02_PAYHIP_UPLOAD_READY/PAYHIP_UPLOAD_GUIDE.md), [Checkliste](15_RELEASE_CHECKLIST/RELEASE_CHECKLIST.md) |
 | Kundenpakete ansehen | `01_PAYHIP_CUSTOMER_PACKAGES` |
 | bauen und testen | [Build](13_BUILD_SYSTEM/README_BUILD.md), [Architektur](20_ARCHITECTURE_DOCUMENTATION/ARCHITECTURE.md) |
+| weiterentwickeln | [Entwicklungswerkzeuge](24_DEV_TOOLS/README.md) |
 | Sicherheit prüfen | [Sicherheitsbericht](19_SECURITY_AUDIT/SECURITY_REPORT.md) |
 
 > Dieses Repository ist öffentlich und enthält die Verkaufspakete. Empfehlung: auf privat stellen.

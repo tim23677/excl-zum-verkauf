@@ -24,14 +24,14 @@ import product as PR  # noqa: E402
 
 published = pytest.mark.skipif(not os.environ.get("BCP_PUBLISHED"), reason="only after the build step publish")
 # places where older version numbers belong: history, archive, comparison
-HISTORY = re.compile(r"archiv|IST_ANALYSE|SOLL_IST|14_CHANGELOG|CHANGED_FILES|18_PERFORMANCE|FINAL_REPORT|/tests/|fixtures|SHA256SUMS|10_QUALITY_ASSURANCE/(?!v6)|21_USER|23_HIGH|comparable_products|SECURITY_REPORT|ARCHITECTURE|build\.py|README\.md$")
+HISTORY = re.compile(r"archiv|IST_ANALYSE|SOLL_IST|14_CHANGELOG|CHANGED_FILES|18_PERFORMANCE|FINAL_REPORT|/tests/|fixtures|SHA256SUMS|10_QUALITY_ASSURANCE/(?!v6)|21_USER|23_HIGH|comparable_products|SECURITY_REPORT|ARCHITECTURE|build\.py|24_DEV_TOOLS|README\.md$")
 TEXT = {".md", ".csv", ".json", ".srt", ".html", ".svg", ".toml", ".yml", ".txt"}
 
 
 def repo_files():
     for p in REPO.rglob("*"):
         rel = p.relative_to(REPO).as_posix()
-        if p.is_file() and not rel.startswith(("build/", ".git/")) and "__pycache__" not in rel:
+        if p.is_file() and not rel.startswith(("build/", ".git/")) and not {"__pycache__", "node_modules", ".venv", ".stryker-tmp"} & set(rel.split("/")):
             yield p, rel
 
 
