@@ -210,9 +210,16 @@
     const work = (last) => {
       const cut = last ? rest.length : rest.lastIndexOf("<row");
       if (cut <= 0) return;
-      const re = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g, part = rest.slice(0, cut);
-      let m;
-      while ((m = re.exec(part))) onRow(+attr(m[1], "r"), m[1], m[2] || "");
+      const part = rest.slice(0, cut);
+      for (let p = part.indexOf("<row"); p >= 0; p = part.indexOf("<row", p)) {
+        const c = part.charCodeAt(p + 4), z = part.indexOf(">", p);
+        if (c !== 32 && c !== 62 && c !== 47 && c !== 9 && c !== 10 && c !== 13) { p += 4; continue; }            // <rowBreaks>
+        const closed = z > 0 && part.charCodeAt(z - 1) === 47, end = closed ? z : part.indexOf("</row>", z);
+        if (z < 0 || end < 0) throw new FileProblem("zip_damaged", "row");                // ends at once instead of searching again from every row
+        const tag = part.slice(p + 4, closed ? z - 1 : z);
+        onRow(+attr(tag, "r"), tag, closed ? "" : part.slice(z + 1, end));
+        p = end + 1;
+      }
       rest = rest.slice(cut);
     };
     let waiting = 0;

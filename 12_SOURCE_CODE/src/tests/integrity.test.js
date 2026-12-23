@@ -137,3 +137,44 @@ test("amounts in the workbook that cannot be exact are named", async () => {
   await wb.appendRows("tblPay", [{ Rechnungsnr: undefined }].map(() => ({ "Zahlungs-ID": "Z9", "Rechnungsnr.": "R1", "Betrag brutto (positiv)": 12345678901234567 })));
   await assert.rejects(new Session(S).linkWorkbook("b.xlsx", await wb.save()), (e) => e.code === "amount_range");
 });
+
+test("a workbook with unclosed rows ends at once with a message", async () => {
+  const wb = await Z.Workbook.open(BOOK, S), part = wb.sheets.get("Bankdaten"), files = [];
+  for (const [n, e] of wb.zip) files.push([n, n === part ? "<worksheet><sheetData>" + '<row r="1">'.repeat(400000) + "</sheetData></worksheet>" : e]);
+  const bytes = await Z.writeZip(files), start = Date.now();
+  await assert.rejects(new Session(S).linkWorkbook("b.xlsx", bytes), (e) => e.code === "zip_damaged");
+  assert.ok(Date.now() - start < 5000);
+});
+
+test("row breaks are no rows, and pieces of any size give the same rows", async () => {
+  const wb = await Z.Workbook.open(BOOK, S), out = [];
+  await wb.readList("Bankdaten", S.bankHeaderRow, (v, r) => out.push([r, ...v]));
+  const part = wb.sheets.get("Bankdaten"), text = new TextDecoder().decode(await wb.need(part)), row = '<row r="6"><c r="A6"><v>46000</v></c><c r="C6" t="inlineStr"><is><t>ä€😀 &amp; &lt;b&gt;</t></is></c></row>';
+  const changed = text.replace("</sheetData>", row + "</sheetData>").replace("</worksheet>", '<rowBreaks count="1"><brk id="5"/></rowBreaks></worksheet>'), files = [];
+  for (const [n, e] of wb.zip) files.push([n, n === part ? changed : e]);
+  const again = await Z.Workbook.open(await Z.writeZip(files), S), found = [];
+  await again.readList("Bankdaten", S.bankHeaderRow, (v, r) => found.push([r, v[0], v[2]]));
+  assert.deepEqual(found, [[6, 46000, "ä€😀 & <b>"]]);
+});
+
+test("transactions of a move between workbooks arrive field by field", async () => {
+  const G = require("../engine/migrate.js"), blank = path.join(dir, "blank.xlsx");
+  execFileSync("python3", ["-c", "import sys;sys.path.insert(0,sys.argv[1]);import build;build.build(sys.argv[2],'ultimate','de','blank')", path.join(__dirname, "..", "generator"), blank]);
+  const s = new Session(S);
+  await s.linkWorkbook("b.xlsx", BOOK);
+  s.addFile("a.csv", mixed());
+  s.edit(s.rows.filter((r) => r.take === 2).map((r) => r.id_), { take: 1 });
+  const from = (await s.takeover()).bytes, target = new Uint8Array(fs.readFileSync(blank)), { bytes, log } = await G.migrate(S, from, target);
+  assert.equal(log.bank.rows, 5);
+  const t = new Session(S);
+  await t.linkWorkbook("n.xlsx", bytes);
+  assert.deepEqual(t.book.known.map((k) => [k.date, k.cents, k.text]), s.rows.map((r) => [r.date, r.cents, X.plainText(X.safeText(r.text))]));
+  const real = Z.Workbook.prototype.save;
+  Z.Workbook.prototype.save = async function () {
+    const good = await real.call(this), wb = await Z.Workbook.open(good, S), part = wb.sheets.get("Ausgaben"), files = [], text = new TextDecoder().decode(await wb.need(part)), bad = text.replace(">Stahl Nord<", ">Stahl Nerd<");
+    assert.notEqual(bad, text);
+    for (const [n, e] of wb.zip) files.push([n, n === part ? bad : e]);
+    return Z.writeZip(files);
+  };
+  try { await assert.rejects(G.migrate(S, from, target), (e) => e.code === "verify_failed"); } finally { Z.Workbook.prototype.save = real; }
+});

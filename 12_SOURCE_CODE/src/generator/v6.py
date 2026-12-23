@@ -382,8 +382,8 @@ def build_start(b):
           "Not accounting software, no tax or legal advice. Tax rates are your inputs. The currency is display only, nothing is converted."),
         L("Vor jedem Import und vor dem Jahreswechsel eine Kopie der Datei mit Datum im Namen speichern. Der Blattschutz (ohne Passwort) verhindert versehentliches Überschreiben und ist keine Verschlüsselung.",
           "Save a copy of the file with the date in its name before every import and at year-end. Sheet protection (no password) prevents accidental overwriting; it is not encryption."),
-        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, geprüft mit LibreOffice; der Test in Microsoft Excel steht noch aus. Hilfe: " + ("Schnellstart (PDF) im Paket." if b.tier == "lite" else "Handbuch mit häufigen Fragen (PDF) im Paket."),
-          f"Macro-free, local, no internet connection. Version {C.VERSION}, verified with LibreOffice; the test in Microsoft Excel is still pending. Help: " + ("quick start (PDF) in the package." if b.tier == "lite" else "manual with frequent questions (PDF) in the package.")),
+        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, Berechnung geprüft mit LibreOffice und der Excel-Engine von Microsoft 365. Hilfe: " + ("Schnellstart (PDF) im Paket." if b.tier == "lite" else "Handbuch mit häufigen Fragen (PDF) im Paket."),
+          f"Macro-free, local, no internet connection. Version {C.VERSION}, calculation checked with LibreOffice and the Excel engine of Microsoft 365. Help: " + ("quick start (PDF) in the package." if b.tier == "lite" else "manual with frequent questions (PDF) in the package.")),
     ]
     for s in notes:
         r += 1

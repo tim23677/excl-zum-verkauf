@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import product as PR  # noqa: E402 - needs the path above
+import excel_rules  # noqa: E402 - path set by product
 
 STAMP = PR.C.RELEASED.timetuple()[:6]
 SKIP_DIRS = {"__pycache__", "build", ".ruff_cache", ".pytest_cache", ".hypothesis"}
@@ -72,6 +73,9 @@ def verify(target):
         wrong = (present ^ set(listed)) | {r for r, d in listed.items() if r in present and sha(os.path.join(top, r)) != d}
         if wrong:
             raise SystemExit(f"{target}: files differ from SHA256SUMS.txt: {sorted(wrong)[:5]}")
+        broken = {r: found for r in present if r.endswith(".xlsx") and (found := excel_rules.problems(os.path.join(top, r)))}
+        if broken:
+            raise SystemExit(f"{target}: Excel would report damaged files: {broken}")
         return len(present) + 1
 
 
@@ -88,14 +92,14 @@ def readme(tier):
              f"4. `{PR.ASSISTANT['de']}` prüft Kontoauszüge und übernimmt sie; mit `Beispiel_Kontoauszug.csv` und der Demo-Datei können Sie das ausprobieren." if bank
              else f"4. `{TOOLS['de']}` zieht Daten aus V5 oder in eine größere Edition um und prüft Sicherungen.",
              "", "Makrofrei, ohne Internetverbindung. Werkzeug für Planung und Controlling, keine Buchhaltungssoftware, keine Steuer- oder Rechtsberatung.",
-             "Berechnung geprüft mit LibreOffice. Microsoft Excel: " + (PR.SELLER["excel_test"]["value"] or "noch nicht getestet") + ".", "Support: " + PR.seller("email"),
+             "Berechnung geprüft mit LibreOffice. " + PR.excel_status("de") + ".", "Support: " + PR.seller("email"),
              "", "## English", "", "1. Extract the whole ZIP and open the folder `English`.",
              f"2. `bcp_{tier}_en_blank.xlsx` is empty for your figures, `…_demo.xlsx` contains invented examples." + ("" if tier == "lite" else " Industry examples are in the subfolder."),
              "3. Make a copy of the empty file and follow the steps on the start page.",
              f"4. `{PR.ASSISTANT['en']}` checks bank statements and takes them over; try it with `Sample_Bank_Statement.csv` and the demo file." if bank
              else f"4. `{TOOLS['en']}` moves data from V5 or into a larger edition and checks backups.",
              "", "Macro-free, no internet connection. A planning and controlling tool, not accounting software, not tax or legal advice.",
-             "Calculation verified with LibreOffice. Microsoft Excel: " + (PR.SELLER["excel_test"]["value"] or "not tested yet") + ".", "Support: " + PR.seller("email", "en"), ""]
+             "Calculation verified with LibreOffice. " + PR.excel_status("en") + ".", "Support: " + PR.seller("email", "en"), ""]
     return "\n".join(lines)
 
 
@@ -152,8 +156,8 @@ def seller_folder(root, m, tier, zip_path):
         f"# {facts['product']} {PR.VERSION}", "", f"- **Produktname:** {facts['product']} – {seo[0]}", f"- **Product name:** {facts['product']} – {seo[1]}", f"- **Preisvorschlag:** {PR.price(tier, 'de')}",
         f"- **Kundendatei:** `{PR.ZIPS[tier]}`, {facts['bytes'] / 1e6:.1f} MB", f"- **SHA-256:** `{facts['sha256']}`", "- **Titelbild:** `cover.png` (Englisch: `cover_en.png`)", f"- **Bilder:** {len(images)} in `images/`, Alt-Texte in `alt_texts.csv`",
         "- **Beschreibung:** `description_de.md`, `description_en.md`", "- **Videos (Ordner `04_PRODUCT_VIDEOS`):** " + ", ".join(f"`{v}`" for v in VIDEOS[tier]), f"- **Suchbegriffe:** {seo[2]}",
-        "- **Kompatibilität:** .xlsx ohne Makros, mit LibreOffice berechnet und geprüft. Microsoft Excel: " + (PR.SELLER["excel_test"]["value"] or "nicht getestet"), f"- **Support:** {PR.seller('email')}", "",
-        "## Vor dem Veröffentlichen", "", "- [ ] Anbieterdaten in `seller_config.json` ausgefüllt und neu gebaut", "- [ ] Test in Microsoft Excel durchgeführt", "- [ ] Rechtstexte geprüft, Widerrufsfunktion geklärt",
+        "- **Kompatibilität:** .xlsx ohne Makros, mit LibreOffice berechnet und geprüft. " + PR.excel_status("de"), f"- **Support:** {PR.seller('email')}", "",
+        "## Vor dem Veröffentlichen", "", "- [ ] Anbieterdaten in `seller_config.json` ausgefüllt und neu gebaut", "- [ ] Test in Excel für Windows oder Mac durchgeführt", "- [ ] Rechtstexte geprüft, Widerrufsfunktion geklärt",
         "- [ ] Prüfsumme der hochgeladenen Datei verglichen", "- [ ] Testkauf und ZIP entpackt", ""]), encoding="utf-8")
     check_seller_folder(base)
 

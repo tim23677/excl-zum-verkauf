@@ -14,8 +14,8 @@ BRAND = C.BRAND
 SLOGAN = C.SLOGAN
 TIERS = ("lite", "basic", "pro", "ultimate")
 NAMES = {"lite": "Lite", "basic": "Basic", "pro": "Professional", "ultimate": "Ultimate"}
-ZIPS = {t: f"OPTIVANCE_{NAMES[t].upper()}_{MAJOR}.zip" for t in TIERS}
-MASTER = f"OPTIVANCE_BUSINESS_CONTROL_PRO_{MAJOR}_DIAMOND_COMMERCIAL_MASTER.zip"
+ZIPS = {t: f"OPTIVANCE_{NAMES[t].upper()}_FINAL.zip" for t in TIERS}
+MASTER = "OPTIVANCE_BUSINESS_CONTROL_PRO_ULTIMATE_COMMERCIAL_MASTER.zip"
 ASSISTANT = {"de": "Optivance_Import_Assistent.html", "en": "Optivance_Import_Assistant.html"}
 
 MATRIX = json.loads((HERE / "features.json").read_text(encoding="utf-8"))
@@ -39,6 +39,15 @@ def seller(key, lang="de"):
     """Seller data, or a clearly marked gap. Nothing is invented."""
     entry = SELLER[key]
     return entry["value"] or f"[{entry['label_' + lang]}: " + ("vom Anbieter einzutragen]" if lang == "de" else "to be entered by the seller]")
+
+
+def excel_status(lang="de"):
+    """What is proven about Microsoft Excel. The automatic check uses the calculation engine of Excel for the web; it is not a test of the
+    desktop programs. A result of the desktop test entered by the seller replaces the second sentence."""
+    desktop = SELLER["excel_test"]["value"]
+    if lang == "de":
+        return "Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. " + (f"Excel für Windows und Mac: {desktop}" if desktop else "Excel für Windows und Mac: noch nicht getestet")
+    return "Opening and calculation checked with the Excel engine of Microsoft 365 (web). " + (f"Excel for Windows and Mac: {desktop}" if desktop else "Excel for Windows and Mac: not tested yet")
 
 
 def missing_seller_data():

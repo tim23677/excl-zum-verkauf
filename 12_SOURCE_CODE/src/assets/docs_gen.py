@@ -133,10 +133,10 @@ def common(lang):
     if lang == "de":
         return ("Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. "
                 "Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.",
-                f"Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: {excel or 'noch nicht durchgeführt'}. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.")
+                f"Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. {PR.excel_status('de')}. Google Sheets und Apple Numbers werden nicht unterstützt.")
     return ("A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. "
             "Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.",
-            f"Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: {excel or 'not carried out yet'}. Google Sheets, Excel Online and Apple Numbers are not supported.")
+            f"Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. {PR.excel_status('en')}. Google Sheets and Apple Numbers are not supported.")
 
 
 def description(tier, lang):
@@ -171,10 +171,10 @@ SEO = {
 # ------------------------------------------------------------------ support
 CANNED = [
     ("Begrüßung / Greeting", "Hallo [Name], danke für Ihre Nachricht zu Business Control Pro. Welche Edition und welche Datei (Dateiname) nutzen Sie, und mit welchem Programm und welcher Version öffnen Sie sie?\n\nHello [name], thank you for your message about Business Control Pro. Which edition and file (file name) are you using, and which application and version do you open it with?"),
-    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Zum Excel-Test gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Excel test status: [status from seller_config.json]."),
+    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft. Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web). For Excel on Windows and Mac: [status from seller_config.json]."),
     ("Keine Steuerberatung / No tax advice", "Business Control Pro ist ein Controlling-Werkzeug und gibt keine Steuer- oder Rechtsberatung. Bitte klären Sie steuerliche Fragen mit Ihrer Steuerberatung.\n\nBusiness Control Pro is a controlling tool and gives no tax or legal advice. Please clarify tax questions with your tax advisor."),
     ("Fehlerbericht anfordern / Request bug details", "Bitte senden Sie: Dateiname, Programm und Version, Betriebssystem, Blattname, Zelladresse, was Sie erwartet haben und was angezeigt wird. Bitte keine echten Kundendaten.\n\nPlease send: file name, application and version, operating system, sheet name, cell address, what you expected and what is shown. Please no real customer data."),
-    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. In Microsoft Excel noch nicht getestet.\n\nWe recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Not yet tested in Microsoft Excel."),
+    ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Bei solchen Mengen nur mit LibreOffice gemessen.\n\nWe recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Such volumes were measured with LibreOffice only."),
     ("Überschriebene Formeln / Overwritten formulas", "Kopieren Sie die Formel aus der Zeile darüber in die betroffene Zelle oder nutzen Sie eine frische Kopie der leeren Version und übernehmen Sie Ihre Daten als Werte.\n\nCopy the formula from the row above into the affected cell, or use a fresh copy of the blank version and move your data in as values."),
     ("Widerruf/Erstattung / Refund", "[Antworttext nach Festlegung der Widerrufs- und Erstattungsregelung durch den Verkäufer einsetzen]"),
     ("Feature-Wunsch / Feature request", "Danke für den Vorschlag. Wir notieren ihn für künftige Versionen; eine Zusage zu Terminen können wir nicht geben.\n\nThank you for the suggestion. We note it for future versions; we cannot promise dates."),
@@ -382,7 +382,8 @@ Status: **{"bereit zur Entscheidung" if not PR.missing_seller_data() else "RELEA
 |---|---|---|
 | Automatische Tests und Sicherheitsprüfungen | `10_QUALITY_ASSURANCE/v6/build_summary.json` | bei jedem Build geprüft |
 | Pakete entpackt und gegen Prüfsummen verglichen | `22_RELEASE_MANIFEST/RELEASE_MANIFEST.json` | bei jedem Build geprüft |
-| Test in Microsoft Excel | `17_EXCEL_COMPATIBILITY_TESTS` | {excel or "**offen**"} |
+| Excel-Engine von Microsoft 365 (Web): Öffnen und Berechnen | `17_EXCEL_COMPATIBILITY_TESTS/MICROSOFT_EXCEL_TEST_REPORT.md` | geprüft |
+| Test in Excel für Windows oder Mac | `17_EXCEL_COMPATIBILITY_TESTS` | {excel or "**offen**"} |
 | Anbieterdaten | `seller_config.json` | {"**offen:** " + gaps if gaps else "ausgefüllt"} |
 | Rechtstexte, Widerrufsfunktion | `09_LEGAL_DRAFTS` | **offen**, Entwürfe |
 | Preise und Team-Lizenz | `11_MARKET_RESEARCH` | Entscheidung des Anbieters |
@@ -396,7 +397,7 @@ Kunden erhalten nur die vier ZIPs aus `01_PAYHIP_CUSTOMER_PACKAGES`.
 
 1. `00_EXECUTIVE_SUMMARY/FINAL_REPORT.md` – was sich geändert hat und was offen ist
 2. `15_RELEASE_CHECKLIST` – was vor dem Verkauf fehlt
-3. `17_EXCEL_COMPATIBILITY_TESTS` – Test in Microsoft Excel
+3. `17_EXCEL_COMPATIBILITY_TESTS` – was in Excel geprüft ist und was Sie noch testen sollten
 4. `02_PAYHIP_UPLOAD_READY/PAYHIP_UPLOAD_GUIDE.md` – Veröffentlichung
 
 Es wurde nichts auf einer Verkaufsplattform veröffentlicht.
@@ -456,7 +457,7 @@ def excel_tests(xlsx_dir, out):
     w(os.path.join(d, "README_EXCEL_TESTS.md"), """
 # Excel-Testpaket für den Verkäufer
 
-Alle Ergebnisse der Entwicklung stammen aus LibreOffice 24.2. **Ein LibreOffice-Test ist kein Excel-Test.** Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
+Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft, siehe `MICROSOFT_EXCEL_TEST_REPORT.md`. **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
 
 - Microsoft Excel 365 (Windows) – Status: NICHT GETESTET
 - Microsoft Excel 365 (macOS) – Status: NICHT GETESTET

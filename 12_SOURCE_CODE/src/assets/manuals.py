@@ -167,10 +167,10 @@ class Manual:
 
     def compat(self):
         excel = PR.SELLER["excel_test"]["value"] or self.t("NICHT GETESTET – Test durch den Anbieter steht aus", "NOT TESTED – test by the seller pending")
-        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel],
+        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not")],
                 ["LibreOffice Calc 24.2", self.t("Alle Formelergebnisse damit berechnet und geprüft", "All formula results calculated and verified with it")],
                 [self.t("Offline-Seite: Chromium", "Offline page: Chromium"), self.t("Automatisch getestet. Edge, Firefox und Safari: nicht getestet", "Tested automatically. Edge, Firefox and Safari: not tested")],
-                ["Excel Online, Google Sheets, Apple Numbers", self.t("Nicht unterstützt", "Not supported")]]
+                ["Google Sheets, Apple Numbers", self.t("Nicht unterstützt", "Not supported")]]
         return [table(rows, [75 * mm, 95 * mm])]
 
     def sheets_table(self):
@@ -280,10 +280,10 @@ def manual(edition, lang, sheets, logo, out, xlsx, images):
 QUICK = {
     "de": ("Schnellstart", "In fünf Minuten startklar", "Dateien im Paket", [["Datei", "Bedeutung"], ["…_blank.xlsx", "leer, für Ihre Zahlen"], ["…_demo.xlsx", "erfundene Beispieldaten zum Ausprobieren"], ["…_industry_….xlsx", "Branchen-Beispiel (ab Basic)"],
            [PR.ASSISTANT["de"], "Bankimport, Umzug und Sicherungsprüfung (Professional, Ultimate)"], ["Optivance_Umzug_und_Sicherung.html", "Umzug und Sicherungsprüfung (Lite, Basic)"], ["_de_ / _en_", "Deutsch / Englisch"]],
-           "Kein Internet und keine Makros nötig. Nicht in Microsoft Excel getestet, solange der Anbieter nichts anderes angibt; bitte zuerst die Demo-Datei öffnen."),
+           "Kein Internet und keine Makros nötig. Bitte zuerst die Demo-Datei öffnen. Was in Excel geprüft ist, steht in README_LIESMICH.md."),
     "en": ("Quick start", "Ready in five minutes", "Files in the package", [["File", "Meaning"], ["…_blank.xlsx", "empty, for your figures"], ["…_demo.xlsx", "invented sample data to try things out"], ["…_industry_….xlsx", "industry sample (from Basic)"],
            [PR.ASSISTANT["en"], "bank import, move and backup check (Professional, Ultimate)"], ["Optivance_Move_and_Backup.html", "move and backup check (Lite, Basic)"], ["_de_ / _en_", "German / English"]],
-           "No internet and no macros needed. Not tested in Microsoft Excel unless the seller states otherwise; please open the demo file first."),
+           "No internet and no macros needed. Please open the demo file first. README_LIESMICH.md states what was checked in Excel."),
 }
 
 

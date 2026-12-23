@@ -1,4 +1,7 @@
-"""Browser tests of the built Import Assistant in headless Chromium: privacy, rendering, decisions, takeover, move, backup check."""
+"""Browser tests of the built Import Assistant in headless browsers: privacy, rendering, decisions, takeover, move, backup check.
+
+BCP_BROWSERS=chromium,firefox,webkit selects the engines (default: chromium). WebKit is the engine of Safari, but it is not Safari on a Mac.
+"""
 import json
 import os
 import re
@@ -24,10 +27,10 @@ CSV = ("Buchungstag;Betrag;Buchungstext;Verwendungszweck\r\n"
        "99.99.2026;abc;kaputt;kaputt\r\n")
 
 
-@pytest.fixture(scope="module")
-def browser():
+@pytest.fixture(scope="module", params=os.environ.get("BCP_BROWSERS", "chromium").split(","))
+def browser(request):
     with sync_api.sync_playwright() as p:
-        b = p.chromium.launch()
+        b = getattr(p, request.param).launch()
         yield b
         b.close()
 

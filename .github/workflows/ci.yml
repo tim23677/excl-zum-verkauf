@@ -44,7 +44,7 @@ jobs:
       - name: Import engine, unit and differential tests
         working-directory: 12_SOURCE_CODE/src/tests
         run: |
-          node --test engine.test.js session.test.js
+          node --test engine.test.js session.test.js integrity.test.js
           python -m pytest test_reference_import.py test_engine_differential.py test_consistency.py
 
   product:
@@ -61,8 +61,9 @@ jobs:
         with: {node-version: "22"}
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc poppler-utils ffmpeg fonts-liberation fonts-crosextra-carlito
       - run: pip install --require-hashes -r 13_BUILD_SYSTEM/requirements.lock
-      - run: playwright install --with-deps chromium
+      - run: playwright install --with-deps chromium firefox webkit
       - name: Build workbooks and assistant, compare formulas, run all tests except the long scenario suite
+        env: {BCP_BROWSERS: "chromium,firefox,webkit"}
         run: python 13_BUILD_SYSTEM/build.py --until tests --skip-regression
       - name: Published packages match manifest and documents
         working-directory: 12_SOURCE_CODE/src/tests

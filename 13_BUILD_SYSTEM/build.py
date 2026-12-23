@@ -147,6 +147,9 @@ def workbooks(_a):
     (ROOT / "docs_src" / "sheets.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+    run([PY, COPY / "generator" / "excel_rules.py", *sorted(XLSX.glob("*.xlsx"))], log="excel_rules.txt")
+
+
 def assistant(_a):
     fresh("assistant")
     run([PY, COPY / "engine" / "build_assistant.py", ROOT / "assistant"])
@@ -159,7 +162,7 @@ def verify(_a):
 
 def tests(a):
     t, env = SRC / "tests", {"BCP_XLSX": str(XLSX), "BCP_ASSISTANT": str(ROOT / "assistant")}
-    res = run(["node", "--test", "engine.test.js", "session.test.js"], cwd=t, log="node_unit_tests.txt")
+    res = run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js"], cwd=t, log="node_unit_tests.txt")
     print("   ", " ".join(re.findall(r"# (pass \d+|fail \d+)", res.stdout)))
     res = run([PY, "-m", "pytest", "--ignore=test_consistency.py"], cwd=t, env=env, log="pytest.txt")
     print("   ", res.stdout.strip().splitlines()[-1])
@@ -229,6 +232,10 @@ def packages(_a):
         keep = {n.split("/")[1] for n in WRITTEN if n.startswith(folder + "/")}
         shutil.copytree(REPO / folder, ROOT / "master" / folder, ignore=lambda path, names, keep=keep: IGNORE(path, names) | (keep & set(names)), dirs_exist_ok=True)
     shutil.copytree(QA, ROOT / "master" / "10_QUALITY_ASSURANCE" / "v6", dirs_exist_ok=True)
+    tests_dir = ROOT / "master" / "17_EXCEL_COMPATIBILITY_TESTS"
+    for p in (REPO / "17_EXCEL_COMPATIBILITY_TESTS").iterdir():          # hand-written reports and measured results next to the generated files
+        if p.is_file() and not (tests_dir / p.name).exists():
+            shutil.copyfile(p, tests_dir / p.name)
     print(run([PY, COPY / "assets" / "package.py", ROOT], log="package.log", isolated=True).stdout.rstrip())
 
 
@@ -281,7 +288,8 @@ def publish(_a):
     shutil.copytree(QA, q)
     shutil.copyfile(QA / "sbom.cdx.json", REPO / "19_SECURITY_AUDIT" / "sbom.cdx.json")
     dirty = [line[3:] for line in git("status", "--porcelain", "--", "12_SOURCE_CODE", "13_BUILD_SYSTEM").splitlines()]
-    manifest = {"product": PR.PRODUCT, "version": PR.VERSION, "source_commit": git("rev-parse", "HEAD"), "source_commit_time": git("show", "-s", "--format=%cI", "HEAD"), "source_changed_after_commit": dirty,
+    status = "release candidate: " + ", ".join(PR.missing_seller_data()) + " missing" if PR.missing_seller_data() else "ready for the decision of the seller"
+    manifest = {"product": PR.PRODUCT, "version": PR.VERSION, "status": status, "source_commit": git("rev-parse", "HEAD"), "source_commit_time": git("show", "-s", "--format=%cI", "HEAD"), "source_changed_after_commit": dirty,
                 "source_fingerprint": fingerprint(), "regression_suite": "passed" if json.loads((ROOT / "state.json").read_text(encoding="utf-8"))["tests"].get("regression") else "skipped",
                 "tools": {"python": sys.version.split()[0], "node": run(["node", "--version"]).stdout.strip(), "libreoffice": run(["soffice", "--version"]).stdout.strip()},
                 "workbooks": {p.name: sha(p) for p in sorted(XLSX.glob("*.xlsx"))}, "assistant": {p.name: sha(p) for p in sorted((ROOT / "assistant").glob("*.html"))}, "artifacts": entries}

@@ -1,6 +1,6 @@
 [project]
 name = "optivance-business-control-pro"
-version = "6.0.0"
+version = "6.1.0"
 description = "Generator, import assistant, tests and release build of Optivance Business Control Pro"
 requires-python = ">=3.13"
 classifiers = ["Private :: Do Not Upload"]
