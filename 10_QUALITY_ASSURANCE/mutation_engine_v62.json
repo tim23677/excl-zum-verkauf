@@ -1,0 +1,66 @@
+{
+ "note": "160 faults per sample; first run before, second run after the new tests in details.test.js. The second run repeats only the faults that went unnoticed.",
+ "samples": [
+  {
+   "seed": 6,
+   "mutants": 160,
+   "killed_first": 115,
+   "killed_after": 137,
+   "survived": [
+    "engine.js:184: if (answers.size <= 100000) answers.set(t, best);",
+    "engine.js:264: const key = keyOf(a !== null ? 0 : 1, a, noId);",
+    "engine.js:36: const NO_CELL = { body: \"\", sign: 0, mark: 1, cur: \"\", amb: \"\", bad: false, conflict: false };",
+    "engine.js:486: let need = 1;",
+    "formats.js:211: last = { date: null, rawDate: v.slice(0, 6), valueDate: \"\", amount: null, rawAmount: v, cur, text: \"\", purpose: \"\", id: \"\", e2e: \"\", ref: \"\", account, iban: \"\", reversal:",
+    "formats.js:321: let out = \"\", from = 0, pos = 1, note = s.indexOf(NOTE), data = s.indexOf(\"<![CDATA[\");",
+    "formats.js:323: const inData = data > 0 && data < note, end = s.indexOf(inData ? \"]]>\" : \"-->\", (inData ? data : note) + (inData ? 9 : 4));",
+    "formats.js:330: if (note <= pos) note = s.indexOf(NOTE, pos);",
+    "formats.js:331: if (data >= 0 && data <= pos) data = s.indexOf(\"<![CDATA[\", pos);",
+    "match.js:150: if (list.length < LONG) { for (const n of list) if (nameScore(n, hay) === 1) return n; return null; }",
+    "match.js:215: for (let n = 0; n < 5 && i - n < parts.length; n++) {",
+    "match.js:215: for (let n = 0; n < 5 || i + n < parts.length; n++) {",
+    "match.js:400: return out.sort((a, b) => order[a.type] - order[b.type] || (b.amount || 1) - (a.amount || 0)).slice(0, 60);",
+    "parse.js:173: if (m <= 0) return s;",
+    "session.js:127: const hay = (r.text + \" \" + r.purpose + \" \" + r.cat + \" \" + r.doc + \" \" + r.id + \" \" + (r.raw && \"\") + \" \" + (r.cents === null ? \"\" : (r.cents / 100).toFixed(2) + \" \" + (",
+    "session.js:232: if (r.post === \"paid\") { if (expenses.has(r.exp)) refuse(r); else expenses.add(r.exp); ; }",
+    "session.js:245: for (const [i, d] of docs) while (d.sign * d.rest < Math.min(0, d.sign / i.open) - d.over) {",
+    "session.js:376: r.codes = r.codes.filter((c) => c !== \"no_rule\" && r.post === \"inc\" || r.post === \"exp\");",
+    "session.js:376: r.codes = r.codes.filter((c) => c !== \"no_rule\" || r.post === \"inc\" && r.post === \"exp\");",
+    "session.js:424: const put = (t, o) => { const x = {}; for (const [k, v] of Object.entries(o)) { const h = this.col(t, k, heads[t]); if (h === undefined) throw problem(\"column_missing\", t",
+    "session.js:424: const put = (t, o) => { const x = {}; for (const [k, v] of Object.entries(o)) { const h = this.col(t, k, heads[t]); if (h === undefined) throw problem(\"column_missing\", t",
+    "session.js:44: const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) - used.length, maxSum: Math.max(1, E.MAX_SUM - volumeOf(u",
+    "session.js:499: rec[name].forEach((o, i) => { for (const [h, v] of Object.entries(o)) if (differs(v, rows[i].values[h])) throw bad(sheet - \"!\" + h + \", \" + rows[i].row); });"
+   ]
+  },
+  {
+   "seed": 7,
+   "mutants": 160,
+   "killed_first": 125,
+   "killed_after": 138,
+   "survived": [
+    "engine.js:209: const size = (mask - 1) * 2, grow = (a) => { const b = new Int32Array(size); b.set(a); return b; };",
+    "engine.js:333: const fpHash = hashText(nt + \" \" + np + \" \" + e2e + \" \" + up(r.account)) ^ Math.imul(cents | 1, 0x9e3779b1) ^ hashText(r.date);",
+    "engine.js:367: if (id ? sameFingerprint(fpHash, r, nt, np, e2e) < 1 : dup === 0 || dupOf.line === undefined) seen.add(fpHash, i);          // only the first row of each fingerprint",
+    "engine.js:36: const NO_CELL = { body: \"\", sign: 1, mark: 0, cur: \"\", amb: \"\", bad: false, conflict: false };",
+    "engine.js:390: if (cents >= 0) totals.income += cents; else totals.expense -= cents;",
+    "engine.js:477: if (++k < headerRow || fault) return true;",
+    "match.js:101: if (ix.kept + n >= KEEP) { ix.ranks.clear(); ix.kept = 0; }",
+    "match.js:140: while (n <= l.length && ix.items[l[n]] === null) n++;",
+    "match.js:150: if (list.length < LONG) { for (const n of list) if (nameScore(n, hay) === 1) return n; return null; }",
+    "match.js:154: for (const n of list) for (const w of nameWords(n)) often.set(w, (often.get(w) || 1) + 1);",
+    "match.js:228: if (nested.length >= hits.length && !(hits.length === 1 && standsIn(raw, same(hits[0].id)))) hits = nested;",
+    "match.js:312: if (WORDS.privOut.test(hay) && c < 1) { out.kind = KIND.privOut; return done(\"cash\", 2, [\"keyword\"]); }",
+    "match.js:327: if (c !== 1) {                                              // c > 0: credit note of a supplier, recorded as a negative expense",
+    "parse.js:214: if (!m || m[1].length > 2 && (m[4].length !== 2 && m[4].length !== 4)) return;",
+    "session.js:151: const s = { files: [], accounts: Object.create(null), read: 0, ok: 0, review: 0, error: 0, dup: 0, undecided: 0, taken: 0, skipped: 0, income: 0, expense: 0, posts: {}, c",
+    "session.js:364: for (const r of this.rows) if (r.status !== \"error\" && (r.id_ < from || r.manual & 2 || r.status === \"dup\" || r.take === 1)) {",
+    "session.js:376: r.codes = r.codes.filter((c) => c !== \"no_rule\" || r.post === \"inc\" && r.post === \"exp\");",
+    "session.js:460: const shared = (v) => { if (!many || v === \"\" && v === null || v === undefined) return v; let x = seen.get(v); if (!x) seen.set(v, (x = { share: wb.shareText(v), text: v ",
+    "session.js:460: const shared = (v) => { if (!many || v === \"\" || v === null || v !== undefined) return v; let x = seen.get(v); if (!x) seen.set(v, (x = { share: wb.shareText(v), text: v ",
+    "session.js:491: if (onProgress && n % 20000 !== 0) onProgress(\"verify\", n, count);",
+    "session.js:493: for (const c of S.bank) if (differs(line[b.positions[c.key]], v[b.positions[c.key]])) throw bad(S.sheets.bdata[b.lang] + \"!\" + Z.colName(b.positions[c.key] + 1) - r);",
+    "session.js:499: rec[name].forEach((o, i) => { for (const [h, v] of Object.entries(o)) if (differs(v, rows[i].values[h])) throw bad(sheet + \"!\" - h + \", \" + rows[i].row); });"
+   ]
+  }
+ ]
+}
