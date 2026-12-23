@@ -20,7 +20,8 @@ ORDER = {
 }
 
 
-def build(path, tier, lang, mode, ds=None, cache=None, render=False):
+def build(path, tier, lang, mode, ds=None, cache=None, render=False, finish=None):
+    """finish: called with the builder before the file is closed; used by tests to add their own sheets."""
     ds = ds if ds is not None else demo.make(lang, tier, mode)
     b = Builder(path, tier, lang, mode, ds, cache=cache, render=render)
     b.wb.set_properties({"title": f"{C.PRODUCT} {C.TIER_NAME[tier]}", "author": C.BRAND, "company": C.BRAND, "created": C.RELEASED,
@@ -64,6 +65,8 @@ def build(path, tier, lang, mode, ds=None, cache=None, render=False):
     v4_dash.build(b)
     core.build_dq(b)
     b.apply_money()
+    if finish:
+        finish(b)
     b.wb.close()
     return b
 

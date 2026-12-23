@@ -142,6 +142,7 @@ class Builder:
         self.cache = cache or {}
         self.render = render
         self.money_ranges = []
+        self.defined = set()          # defined names, lower case
         self.wb = xlsxwriter.Workbook(path, {"strings_to_numbers": False, "strings_to_formulas": False,
                                              "strings_to_urls": False})
         self.fc = []                  # (sheet, a1) of all formula cells
@@ -460,6 +461,10 @@ class Builder:
         ch.set_plotarea({"layout": {"x": 0.1, "y": 0.16, "width": 0.86, "height": 0.6}} if legend else {})
 
     def define_name(self, name, formula):
+        """Excel refuses a workbook in which one name is defined twice; LibreOffice does not notice it."""
+        if name.lower() in self.defined:
+            raise ValueError(f"name defined twice: {name}")
+        self.defined.add(name.lower())
         self.wb.define_name(name, formula)
 
     def month_name(self, m):

@@ -172,7 +172,8 @@ def build(b):
         link("KONZENTRATION GRÖSSTER KUNDE", "TOP-CUSTOMER CONCENTRATION", "kpi_conc", "0.0%", "Anteil am Umsatz (Rechnungen)", "share of revenue (invoices)", False),
     ]
     r = grid(b, ws, v6.alert_panel(b, ws, 5), ult)
-    fc_rows = [(f"+{i}", f"={ref(b, f'fc{i}_cash')}") for i in range(1, 13)]
+    # not "+1": the chart would store that text as a number, and Excel reports the whole file as damaged
+    fc_rows = [(f"M{i}", f"={ref(b, f'fc{i}_cash')}") for i in range(1, 13)]
     cats, vals = chart_data_block(b, ws, 13, S("Chartdaten: Prognose Kassenbestand", "Chart data: forecast cash"), fc_rows)
     a_lab = [S("nicht fällig", "not due"), "1–30", "31–60", "61–90", "> 90"]
     ar_rows = [(a_lab[i], f"={ref(b, f'rec_b{i}')}") for i in range(5)]

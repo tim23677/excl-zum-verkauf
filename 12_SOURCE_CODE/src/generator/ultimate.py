@@ -209,9 +209,6 @@ def inputs_fmt(b, nf="General", **kw):
 
 def build(b):
     ds = b.ds
-    for name, f in b.define_name_later:
-        if name in ("lst_Proj", "lst_Item"):
-            b.define_name(name, f)
     master_like(b, "proj", "tblProj", "Projekte und Projektcontrolling", "Projects and Project Controlling", ds["projects"],
                 "Umsatz und Kosten werden über die Spalte „Projekt“ in Rechnungen, Einnahmen und Ausgaben zugeordnet.",
                 "Revenue and costs are assigned through the “Project” column in invoices, income and expenses.")

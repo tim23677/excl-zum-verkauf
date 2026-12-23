@@ -181,8 +181,11 @@ def extend_schema(b):
     def f_rmax(T):
         r = T.r
         hay = f'{r("txt")}&" "&{r("pur")}'
-        return (f'=IF(OR({r("typ")}="",{r("txt")}&{r("pur")}=""),0,SUMPRODUCT(MAX(ISNUMBER(SEARCH(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({R("kw")},"~","~~"),"*","~*"),"?","~?"),{hay}))*({R("kw")}<>"")*'
-                f'((({R("scope")}={r("typ")})+({R("scope")}="{both}")+({R("scope")}=""))>0)*({BIG}-(ROW({R("kw")})-ROW({hs(TT["tblRule"], "kw")}))))))')
+        # AGGREGATE(15,6,position/condition,1) = first matching rule. Not SUMPRODUCT(MAX(...)): Excel then reads only one row of the
+        # rule table inside SUBSTITUTE, LibreOffice all of them, so both programs would show different categories.
+        hit = (f'ISNUMBER(SEARCH(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({R("kw")},"~","~~"),"*","~*"),"?","~?"),{hay}))*({R("kw")}<>"")*'
+               f'((({R("scope")}={r("typ")})+({R("scope")}="{both}")+({R("scope")}=""))>0)')
+        return f'=IF(OR({r("typ")}="",{r("txt")}&{r("pur")}=""),0,IFERROR({BIG}-_xlfn.AGGREGATE(15,6,(ROW({R("kw")})-ROW({hs(TT["tblRule"], "kw")}))/({hit}),1),0))'
 
     def f_idx(T):
         return f'=IF({T.r("rmax")}=0,"",{BIG}-{T.r("rmax")})'
@@ -606,7 +609,7 @@ def build_quote(b):
         ws.set_row(rr, 30)
     b.wf(ws, "E4", f'=IF(B4="{dtypes[1]}","{L("Rechnungsvorlage", "Invoice template")}",IF(B4="{dtypes[0]}","{L("Angebotsvorlage", "Quote template")}","{L("Vorlage", "Template")}"))',
          b.f(bold=True, font_color=C.NAVY, font_size=12))
-    b.wf(ws, "E5", "=BC_Company", b.f(font_color=C.GREY))
+    b.wf(ws, "E5", '=BC_Company&""', b.f(font_color=C.GREY))
     r0 = 11
     for j, h in enumerate([L("Beschreibung", "Description"), L("Menge", "Qty"), L("Einzelpreis netto", "Unit price net"), L("Steuersatz", "Tax rate"),
                            L("Netto", "Net"), L("Steuer", "Tax"), L("Brutto", "Gross")]):
