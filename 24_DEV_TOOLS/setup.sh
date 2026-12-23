@@ -17,5 +17,8 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 dotnet restore excel_format --locked-mode
 dotnet build excel_format -c Release --no-restore
 if [ "${1:-}" != "--no-browsers" ]; then .venv/bin/playwright install --with-deps chromium firefox webkit; fi
-[ "${1:-}" = "--no-browsers" ] || touch .venv/ready
+# The hashes tell .claude/hooks/session-start.sh whether the installation is complete and current
+if [ "${1:-}" != "--no-browsers" ]; then
+  (cd .. && sha256sum 13_BUILD_SYSTEM/requirements.lock 24_DEV_TOOLS/{requirements.txt,package-lock.json,setup.sh} 24_DEV_TOOLS/excel_format/{packages.lock.json,Program.cs} > 24_DEV_TOOLS/.venv/ready)
+fi
 echo "Ready. Next: python3 24_DEV_TOOLS/run.py"
