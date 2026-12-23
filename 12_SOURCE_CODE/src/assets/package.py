@@ -15,8 +15,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-import excel_rules  # noqa: E402 - path set by product
+HERE = Path(__file__).resolve()
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[1]), str(HERE.parents[1] / "generator")]
+import excel_rules  # noqa: E402 - needs the path above
 
 import product as PR  # noqa: E402 - needs the path above
 
@@ -74,7 +75,8 @@ def verify(target):
         wrong = (present ^ set(listed)) | {r for r, d in listed.items() if r in present and sha(os.path.join(top, r)) != d}
         if wrong:
             raise SystemExit(f"{target}: files differ from SHA256SUMS.txt: {sorted(wrong)[:5]}")
-        broken = {r: found for r in present if r.endswith(".xlsx") and (found := excel_rules.problems(os.path.join(top, r)))}
+        # the V5 sample files for the tests of moving data keep their old faults on purpose
+        broken = {r: found for r in present if r.endswith(".xlsx") and "/tests/fixtures/" not in r and (found := excel_rules.problems(os.path.join(top, r)))}
         if broken:
             raise SystemExit(f"{target}: Excel would report damaged files: {broken}")
         return len(present) + 1

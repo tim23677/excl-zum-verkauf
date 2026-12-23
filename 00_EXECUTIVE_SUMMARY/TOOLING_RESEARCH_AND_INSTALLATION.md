@@ -32,7 +32,7 @@ Selbst geschrieben statt eingebunden: `excel_rules.py` (Regeln, an denen Excel D
 | ESLint, Biome | 10.17.0, MIT; 2.6.12 | Für 11 Dateien ohne Abhängigkeiten reichen Syntaxprüfung, Semgrep und Tests; ESLint brächte viele Pakete mit. |
 | StrykerJS | 10.2.0, Apache-2.0 | Unterstützt den Aufbau als eine HTML-Datei nur mit Umbau; eigener Mutationstest vorhanden. |
 | mutmut, vulture, radon | 3.10.0, 2.16, 6.0.1 | Kein Befund erwartet, der die bestehenden Prüfungen ergänzt. |
-| HyperFormula | 4.0.0, eigene Lizenz | Lizenzbedingungen, und kein Ersatz für echtes Excel. |
+| HyperFormula | 4.0, eigene Lizenz | Lizenzbedingungen, und kein Ersatz für echtes Excel. |
 | formulas (Python) | 1.3.4 | Rechnet nicht alle verwendeten Funktionen; echtes Excel steht zur Verfügung. |
 | memray, scalene, py-spy | 1.21.0, 2.4.0, 0.4.4 | Der Engpass liegt im JavaScript; dort wurde mit Node gemessen. |
 | Lighthouse | 13.9.1 | Bewertet Webseiten im Netz; der Assistent ist eine lokale Datei. |
