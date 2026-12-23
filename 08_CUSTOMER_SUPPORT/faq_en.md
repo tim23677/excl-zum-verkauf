@@ -12,9 +12,9 @@ No, there are none. If a file asks for macros, it is not from us.
 
 No. Workbook and offline page open no connection.
 
-**4. Does the workbook run in Google Sheets, Excel Online or Numbers?**
+**4. Does the workbook run in Excel for the web, Google Sheets or Numbers?**
 
-That is not supported and was not tested.
+In Excel for the web, opening and calculation were checked, working with it was not. Google Sheets and Numbers are not supported.
 
 **5. How do I change categories and tax rates?**
 
@@ -62,7 +62,7 @@ No. You see a preview and confirm. The result is a new file.
 
 **16. Which browsers work?** (from Professional)
 
-Tested automatically with Chromium. Other current browsers should work but were not tested.
+Tested automatically with Chromium, Firefox and WebKit. Not tested in Safari or Edge themselves.
 
 **17. Are reminders sent?** (from Professional)
 

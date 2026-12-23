@@ -2,13 +2,15 @@
 
 Stand der Recherche: 2026-12-21. Quelle: öffentliche Suchergebnisse (Web-Suche); die Preise stammen aus den Textauszügen der Fundstellen. Sie wurden **nicht** auf den Seiten selbst nachgeprüft, enthalten teils befristete Aktionspreise, gelten für unterschiedliche Währungen und Länder-Shops und ändern sich. Eine Trefferseite zeigt teils auch ähnliche Artikel; dann steht dieselbe URL in mehreren Zeilen und führt nicht direkt zum genannten Artikel. Es werden keine Verkaufszahlen, Bewertungen oder Suchvolumina behauptet; solche Daten liegen nicht vor.
 
-Erfasst: 36 kostenpflichtige Vergleichsprodukte und 5 kostenlose Angebote (zusammen 41). Tabelle: `comparable_products.csv` (Trennzeichen Semikolon).
+Erfasst: 44 kostenpflichtige Vergleichsprodukte und 5 kostenlose Angebote (zusammen 49). Tabelle: `comparable_products.csv` (Trennzeichen Semikolon).
 
 ## Beobachtungen (nur aus den erfassten Fundstellen)
 
 - Einfache Einnahmen-/Ausgaben- und Rechnungs-Tracker liegen bei den erfassten Angeboten überwiegend zwischen ca. 3 und 25 (Währungseinheiten laut Fundstelle).
 - Cashflow-/Forecast-Modelle mit Dashboard liegen bei den erfassten Angeboten zwischen ca. 20 und 112; die teuersten erfassten Angebote (ca. 93 bis 112) sind 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.
 - Deutschsprachige Angebote in den Fundstellen konzentrieren sich auf EÜR/Kleinunternehmer (ca. 6 bis 29 €). Eine Kombination aus Rechnungen, Forderungen, Mahnentwürfen, Bankimport und Controlling-Rechnern in einer Datei wurde in den abgerufenen Ergebnissen nicht gefunden; das ist keine Aussage über den gesamten Markt, nur über diese Recherche.
+- Deutsche Fachportale für Rechnungswesen und Controlling verkaufen einzelne Excel-Werkzeuge deutlich teurer als Etsy: in den Fundstellen 25 bis 119 EUR, ein Beraterpaket für 579 EUR (Abruf 23.12.2026). Für Professional und Ultimate sind diese Portale der passendere Vergleich als Etsy.
+- Kontoauszüge in Excel umzuwandeln gibt es kostenlos im Browser und als Kaufprogramm (z. B. 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.
 - Kostenlose Vorlagen sind verbreitet (Beispiele in der Tabelle). Eine kostenlose Lite-Edition dient als Einstieg.
 
 ## Preisvorschlag (Hypothese, vom Verkäufer zu entscheiden)

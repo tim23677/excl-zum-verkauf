@@ -1,6 +1,6 @@
 # Business Control Pro Lite
 
-Preisvorschlag: kostenlos
+**Unternehmenszahlen in Excel im Griff, ohne verpflichtendes monatliches Software-Abonnement.**
 
 Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimit.
 
@@ -18,7 +18,9 @@ Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimi
 
 ## Technik
 
-Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: noch nicht durchgeführt. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.
+Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. Excel für Windows und Mac: noch nicht getestet. Google Sheets und Apple Numbers werden nicht unterstützt.
+
+Die Seite für Umzug und Sicherungsprüfung läuft in einem aktuellen Browser am Computer, ohne Internet.
 
 ## Gut zu wissen
 

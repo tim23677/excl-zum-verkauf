@@ -6,7 +6,7 @@
   "component": {
    "type": "application",
    "name": "optivance-business-control-pro",
-   "version": "6.0.0"
+   "version": "6.1.0"
   },
   "properties": [
    {
@@ -61,8 +61,8 @@
   {
    "type": "library",
    "name": "pillow",
-   "version": "13.0.0.post1",
-   "purl": "pkg:pypi/pillow@13.0.0.post1",
+   "version": "13.0.0",
+   "purl": "pkg:pypi/pillow@13.0.0",
    "licenses": [
     {
      "license": {
@@ -218,7 +218,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "6534dee2d3f401f7457e4e9e5efa4723a63c8cb07d01370277f14552bc371dcf"
+     "content": "3f90e8028172b5942183d7661ce2caf6bd9c4e23bf6719ae0c66d06323752ee0"
     }
    ]
   },
@@ -228,7 +228,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "371bdb9fde2c04005ab7dafdf42e12f14f7e1ac05de6753812f26ad6d72d31a4"
+     "content": "24a05aca3e753905a991897ea05723595adffd5283fa0f73d9dd43c906d3b29a"
     }
    ]
   },
@@ -238,7 +238,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "edce1ac8df5ebe8f4576688216c9a13340827d1a7cf7045f211e3574c602d590"
+     "content": "363a173a3958b2b7c1bd4b88091c60d025ed4bee9e305c95a1f29c0b83353f95"
     }
    ]
   },
@@ -248,7 +248,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "5cdb19b3551013846dfd63e8873c7cea69b452256519a40dd31da5c5aa341fd6"
+     "content": "8f9a4a5cff3389979152d139b316aae8e7ab704a275ea593989ce870ed2e4729"
     }
    ]
   },
@@ -258,7 +258,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "c2cf76a8a305871e34546f4a31c469dc0618abe2eb08c88671df3883ed9c9b8f"
+     "content": "2d37f20ae332d1b9c8fa079912a6a31fb3e52e442eeeb55e288c8dcb17becdac"
     }
    ]
   },
@@ -268,7 +268,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "45512b987c80f2b9b38271c0116bf345c9f2aaddcd6ea6f5699e58026a866565"
+     "content": "d1da506a22d16060f7812617f2d9393b2c0156f512e82c7dddd80eb16b19a4ca"
     }
    ]
   },
@@ -278,7 +278,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "718d8d3f03f87db7c8a766fbf5a4de38056d6de63301ab44c004c7a2c653e557"
+     "content": "d405180e7cb89bd47161568d68a69a0bb96a6bd7c8feca88cf188eff8267e96a"
     }
    ]
   },
@@ -288,7 +288,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "02a3bd13f1dd7e84374a04dfb9fac3dd39cb77819788163541dab3bc00f7f56b"
+     "content": "2f2b52c108885a1fe412ca02cd758d68053733f4bfe7d58937b370e511e24ac7"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "b589e2b779cea6cdbe2458c4361d640ba63ddf1c52c3501c732a3f1385003bbe"
+     "content": "700f20132c05b8e71aa186944ec132973aefc31af19367dfdf9f3e6b70f8e124"
     }
    ]
   },
@@ -318,7 +318,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "8a1e5d4f55f43f8d5ad1ff821e911b1357a9cab6719534959d7fdf5f41f2e8d9"
+     "content": "ee8ce7efbaad5755a6a44e031b47e6f6fa1dcb97300a81b0710654697f0aee47"
     }
    ]
   }

@@ -1,6 +1,6 @@
 # Business Control Pro Ultimate
 
-Preisvorschlag: 79,99 EUR
+**Professionelles Unternehmenscontrolling mit lokalem Bankimport und ohne verpflichtendes monatliches Software-Abonnement.**
 
 Alles aus Professional, dazu Projekte, Lager, Preiskalkulation, Prognose, Szenarien und Rechner für größere Entscheidungen.
 
@@ -14,7 +14,9 @@ Alles aus Professional, dazu Projekte, Lager, Preiskalkulation, Prognose, Szenar
 
 ## Technik
 
-Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Test in Microsoft Excel: noch nicht durchgeführt. Google Sheets, Excel Online und Apple Numbers werden nicht unterstützt.
+Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. Excel für Windows und Mac: noch nicht getestet. Google Sheets und Apple Numbers werden nicht unterstützt.
+
+Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit.
 
 ## Gut zu wissen
 

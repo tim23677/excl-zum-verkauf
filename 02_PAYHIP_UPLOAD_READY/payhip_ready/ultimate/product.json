@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Ultimate",
- "version": "6.0.0",
+ "version": "6.1.0",
  "price_proposal_eur": 79.99,
- "file": "OPTIVANCE_ULTIMATE_V6.zip",
- "sha256": "5302038e0bfae9709b6436c70432a31760d4c4a8342e2b063f1128a26bebced7",
- "bytes": 5686146,
+ "file": "OPTIVANCE_ULTIMATE_FINAL.zip",
+ "sha256": "3c947d4e7cda5eea477ca2dcaff32a3cd466ad60e77be5104c28a528e2582cb2",
+ "bytes": 5752955,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -307,7 +307,7 @@
  "compatibility": {
   "format": "xlsx, macro-free",
   "libreoffice": "calculated and verified",
-  "microsoft_excel": "not tested",
+  "microsoft_excel": "Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet",
   "google_sheets": "not supported"
  },
  "features_de": [

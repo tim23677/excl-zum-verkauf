@@ -12,9 +12,9 @@ Nein, es gibt keine. Verlangt eine Datei Makros, stammt sie nicht von uns.
 
 Nein. Arbeitsmappe und Offline-Seite bauen keine Verbindung auf.
 
-**4. Läuft die Mappe in Google Sheets, Excel Online oder Numbers?**
+**4. Läuft die Mappe in Excel im Web, Google Sheets oder Numbers?**
 
-Das wird nicht unterstützt und wurde nicht getestet.
+In Excel im Web sind Öffnen und Berechnen geprüft, die Bedienung nicht. Google Sheets und Numbers werden nicht unterstützt.
 
 **5. Wie ändere ich Kategorien und Steuersätze?**
 
@@ -62,7 +62,7 @@ Nein. Sie sehen eine Vorschau und bestätigen. Das Ergebnis ist eine neue Datei.
 
 **16. Welche Browser gehen?** (ab Professional)
 
-Automatisch getestet mit Chromium. Andere aktuelle Browser sollten gehen, sind aber nicht getestet.
+Automatisch getestet mit Chromium, Firefox und WebKit. In Safari und Edge selbst nicht getestet.
 
 **17. Werden Mahnungen verschickt?** (ab Professional)
 

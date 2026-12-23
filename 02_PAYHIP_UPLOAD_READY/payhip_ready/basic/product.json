@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Basic",
- "version": "6.0.0",
+ "version": "6.1.0",
  "price_proposal_eur": 14.99,
- "file": "OPTIVANCE_BASIC_V6.zip",
- "sha256": "cc5d4ef3e81534e5937e37fd77156d874ab7afd6f46eb622249f9604ee372659",
- "bytes": 2101246,
+ "file": "OPTIVANCE_BASIC_FINAL.zip",
+ "sha256": "b081e6d48d404488cfbf85ea09ec372f41c7e146216baa69146838758f96e2ae",
+ "bytes": 2154668,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -135,7 +135,7 @@
  "compatibility": {
   "format": "xlsx, macro-free",
   "libreoffice": "calculated and verified",
-  "microsoft_excel": "not tested",
+  "microsoft_excel": "Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet",
   "google_sheets": "not supported"
  },
  "features_de": [

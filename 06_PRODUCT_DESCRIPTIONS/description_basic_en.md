@@ -1,6 +1,6 @@
 # Business Control Pro Basic
 
-Proposed price: EUR 14.99
+**Your business figures under control in Excel, without a mandatory monthly software subscription.**
 
 For those who plan as well as record: budget, fixed costs, goals and comparison with the prior year.
 
@@ -14,7 +14,9 @@ For those who plan as well as record: budget, fixed costs, goals and comparison 
 
 ## Technical
 
-Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: not carried out yet. Google Sheets, Excel Online and Apple Numbers are not supported.
+Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet. Google Sheets and Apple Numbers are not supported.
+
+The page for moving data and checking backups runs in a current desktop browser, without internet.
 
 ## Good to know
 

@@ -1,6 +1,6 @@
 # Excel-Testpaket für den Verkäufer
 
-Alle Ergebnisse der Entwicklung stammen aus LibreOffice 24.2. **Ein LibreOffice-Test ist kein Excel-Test.** Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
+Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft, siehe `MICROSOFT_EXCEL_TEST_REPORT.md`. **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
 
 - Microsoft Excel 365 (Windows) – Status: NICHT GETESTET
 - Microsoft Excel 365 (macOS) – Status: NICHT GETESTET

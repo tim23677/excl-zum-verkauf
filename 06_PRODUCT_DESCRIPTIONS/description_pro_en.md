@@ -1,6 +1,6 @@
 # Business Control Pro Professional
 
-Proposed price: EUR 39.99
+**Professional business controlling with a local bank import and without a mandatory monthly software subscription.**
 
 Invoices, open items and bank statement in one flow: the Import Assistant assigns bank transactions, the workbook shows whether bank and entries agree.
 
@@ -25,7 +25,9 @@ Invoices, open items and bank statement in one flow: the Import Assistant assign
 
 ## Technical
 
-Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Test in Microsoft Excel: not carried out yet. Google Sheets, Excel Online and Apple Numbers are not supported.
+Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet. Google Sheets and Apple Numbers are not supported.
+
+The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit.
 
 ## Good to know
 

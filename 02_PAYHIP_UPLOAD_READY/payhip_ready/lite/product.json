@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Lite",
- "version": "6.0.0",
+ "version": "6.1.0",
  "price_proposal_eur": 0,
- "file": "OPTIVANCE_LITE_V6.zip",
- "sha256": "29fea20544f94a005c8374758528eab6e983446b4096f8da21249e880bd26b5c",
- "bytes": 491486,
+ "file": "OPTIVANCE_LITE_FINAL.zip",
+ "sha256": "9c961709041cd680fc89ae56469d4cd3ea82baa5148a14c9bdc1dbd0731c62a4",
+ "bytes": 519009,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -102,7 +102,7 @@
  "compatibility": {
   "format": "xlsx, macro-free",
   "libreoffice": "calculated and verified",
-  "microsoft_excel": "not tested",
+  "microsoft_excel": "Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet",
   "google_sheets": "not supported"
  },
  "features_de": [
