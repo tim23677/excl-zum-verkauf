@@ -4,7 +4,7 @@ Excel-Mappen (Generator in Python) und ein Offline-Assistent (JavaScript). Über
 
 ## Zu Beginn
 
-`24_DEV_TOOLS/setup.sh` installiert alle Werkzeuge. Danach zeigt `python3 24_DEV_TOOLS/run.py`, ob alles in Ordnung ist. Einzelheiten: `24_DEV_TOOLS/README.md`.
+In Cloud-Sitzungen installiert `.claude/hooks/session-start.sh` alle Werkzeuge von selbst. Fehlen sie (lokal, oder wenn das Repo erst später hinzukam), `24_DEV_TOOLS/setup.sh` ausführen. Danach zeigt `python3 24_DEV_TOOLS/run.py`, ob alles in Ordnung ist. Einzelheiten: `24_DEV_TOOLS/README.md`.
 
 ## Nach einer Änderung
 
