@@ -26,11 +26,13 @@
   }
   const show = (id, on) => $(id).classList.toggle("hide", !on);
   let toastTimer = 0;
+  /* errors stay until they are closed or the next message comes; everything else disappears by itself */
   function toast(text, bad) {
-    $("toast").textContent = text;
+    $("toast").textContent = "";
+    $("toast").append(text, ...(bad ? [" ", h("button", { class: "quiet", onclick: () => show("toast", false) }, T.close)] : []));
     $("toast").className = "toast" + (bad ? " bad" : "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => show("toast", false), bad ? 9000 : 4500);
+    if (!bad) toastTimer = setTimeout(() => show("toast", false), 4500);
   }
   function explain(e) {
     const s = T.errors[e.code] || T.errors.unexpected;
@@ -91,6 +93,7 @@
   }
   async function run(work) {
     busy++;
+    show("toast", false);
     const timer = setTimeout(() => { if (busy) { $("fill").style.width = "4%"; $("barText").textContent = $("barText").textContent || T.phase.work; show("bar", true); } }, 180);
     try { return await work(); } catch (e) {
       if (e && e.code === "cancelled") toast(T.cancelled); else toast(explain(e || {}), true);
@@ -182,19 +185,20 @@
       });
     }
   }
-  function note(name, rows) { history.unshift({ d: new Date().toISOString().slice(0, 10), f: name.slice(0, 80), n: rows }); history = history.slice(0, 50); remember(); drawHistory(); }
+  function note(name, rows) { history.unshift({ d: new Date().toISOString().slice(0, 10), f: name.replace(/\d{5,}/g, "…").slice(0, 80), n: rows }); history = history.slice(0, 50); remember(); drawHistory(); }
 
   function drawFiles() {
     const box = $("files");
     box.textContent = "";
     if (!sum.files.length) return;
-    const t = h("table", {}, h("thead", {}, h("tr", {}, [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""].map((x) => h("th", {}, x)))), h("tbody"));
+    const names = [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""], t = h("table", {}, h("thead", {}, h("tr", {}, names.map((x) => h("th", {}, x)))), h("tbody"));
     sum.files.forEach((f, i) => {
       const bal = f.balances.length ? (f.balances.every((b) => b.ok) ? h("span", { class: "pill ok" }, T.fBalOk) : h("span", { class: "pill error" }, T.fBalBad)) : "–";
       const extra = [f.format === "csv" ? fill(T.fFormatNote, { d: f.delimiter === "\t" ? "Tab" : f.delimiter, o: T.orders[f.dateOrder] || f.dateOrder, c: f.decimal }) : "", f.pending ? fill(T.fPending, { n: f.pending }) : "", f.currencyAssumed ? fill(T.fAssumed, { n: count(f.currencyAssumed), c: book ? book.currency : "EUR" }) : ""].filter(Boolean).join(" · ");
       t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra)), ...[f.totals.read, f.now.review, f.now.error, f.now.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
         h("td", { class: "n" }, f.format === "csv" && h("button", { class: "quiet", onclick: () => changeFormat(i) }, T.fChange), " ", h("button", { class: "quiet", onclick: () => removeFile(i) }, T.fRemove))));
     });
+    for (const tr of t.tBodies[0].rows) for (const td of tr.cells) if (names[td.cellIndex]) td.dataset.h = names[td.cellIndex];
     box.append(h("div", { class: "card" }, h("div", { class: "scroll", tabIndex: 0 }, t)));
   }
   async function removeFile(i) { if (sum.canUndo && !confirm(T.rereadNote)) return; await run(async () => { refresh(await engine.change("removeFile", { index: i })); }); }
@@ -254,7 +258,7 @@
     }
     for (const c of need.codes) {
       const inp = h("input", { type: "text", inputMode: "decimal", size: 10, placeholder: "0,0000", "aria-label": T.rateHint });
-      box.append(h("div", { class: "note" }, fill(T.askRate, c), inp, book ? book.currency : "EUR", " ", h("button", { onclick: () => { const v = inp.value.trim().replace(",", "."); if (!/^\d{1,9}(\.\d{1,8})?$/.test(v) || Number(v) === 0) { inp.focus(); return; } rates = { ...rates, [c]: v }; all(); } }, T.setIt), h("small", {}, " " + T.rateHint)));
+      box.append(h("div", { class: "note" }, fill(T.askRate, c), inp, book ? book.currency : "EUR", " ", h("button", { onclick: () => { const v = inp.value.trim().replace(",", "."); if (!/^\d{1,9}(\.\d{1,8})?$/.test(v) || Number(v) === 0) { inp.setAttribute("aria-invalid", "true"); inp.focus(); toast(T.rateBad, true); return; } rates = { ...rates, [c]: v }; all(); } }, T.setIt), h("small", {}, " " + T.rateHint)));
     }
   }
 
@@ -281,6 +285,9 @@
   }
   function drawRows() {
     const L = X.labels[lang], head = $("rows").tHead, body = $("rows").tBodies[0];
+    /* the table is drawn again after every decision: the keyboard focus goes back to the same field of the same transaction */
+    const was = document.activeElement, tr = was && body.contains(was) ? was.closest("tr") : null, FIELD = "input,select,button";
+    const spot = tr && { id: tr.dataset.id, row: tr.sectionRowIndex, n: [...tr.querySelectorAll(FIELD)].indexOf(was) };
     head.textContent = ""; body.textContent = "";
     const th = (label, key) => h("th", key && sort === SORT[key] ? { "aria-sort": desc ? "descending" : "ascending" } : {}, key ? h("button", { onclick: () => { if (sort === SORT[key]) desc = !desc; else { sort = SORT[key]; desc = false; } page = 0; loadRows(); } }, label + (sort === SORT[key] ? (desc ? " ▼" : " ▲") : "")) : label);
     const boxAll = h("input", { type: "checkbox", "aria-label": T.pickAll, checked: view.rows.length > 0 && view.rows.every((r) => allPicked || picked.has(r.id_)), onchange: (e) => { allPicked = false; for (const r of view.rows) if (e.target.checked) picked.add(r.id_); else picked.delete(r.id_); drawRows(); } });
@@ -288,8 +295,8 @@
     for (const r of view.rows) {
       const err = r.status === "error";
       const catIn = h("input", { type: "text", value: r.cat, list: "cats", disabled: err, "aria-label": T.hCat, onchange: (e) => edit([r.id_], { cat: e.target.value.trim() }) });
-      const rateIn = h("input", { type: "text", class: "num", size: 5, inputMode: "decimal", value: r.rate === null ? "" : String(Math.round(r.rate * 1e4) / 100).replace(".", lang === "de" ? "," : "."), placeholder: T.noRate, disabled: err, "aria-label": T.setRate, onchange: (e) => { const v = rateOf(e.target.value); if (v === undefined) { toast(T.errors.rate_invalid, true); e.target.value = ""; return; } edit([r.id_], { rate: v }); } });
-      body.append(h("tr", { class: r.status + (r.take === 0 ? " out" : "") },
+      const rateIn = h("input", { type: "text", class: "num", size: 5, inputMode: "decimal", value: r.rate === null ? "" : String(Math.round(r.rate * 1e4) / 100).replace(".", lang === "de" ? "," : "."), placeholder: T.noRate, disabled: err, "aria-label": T.setRate, onchange: (e) => { const v = rateOf(e.target.value); if (v === undefined) { e.target.setAttribute("aria-invalid", "true"); toast(fill(T.taxBad, r.line, Math.round((book ? book.maxRate : 0.3) * 100)), true); return; } edit([r.id_], { rate: v }); } });
+      body.append(h("tr", { class: r.status + (r.take === 0 ? " out" : ""), "data-id": r.id_ },
         h("td", {}, h("input", { type: "checkbox", disabled: err, checked: allPicked || picked.has(r.id_), "aria-label": `${T.line} ${r.line}`, onchange: (e) => { if (allPicked) { allPicked = false; picked = new Set(view.rows.map((x) => x.id_)); } if (e.target.checked) picked.add(r.id_); else picked.delete(r.id_); drawBulk(); } })),
         h("td", {}, day(r.date) || r.rawDate || "", h("small", {}, `${T.line} ${r.line}`)),
         h("td", { class: "n" + (r.cents < 0 ? " neg" : "") }, r.cents === null ? r.rawAmount || "" : money(r.cents)),
@@ -302,6 +309,11 @@
     if (!view.rows.length) body.append(h("tr", {}, h("td", { colSpan: 8 }, T.none)));
     const names = ["", T.hDate, T.hAmount, T.hText, T.hCat, T.hPost, T.hNote, T.hTake];
     for (const tr of body.rows) for (const td of tr.cells) if (names[td.cellIndex]) td.dataset.h = names[td.cellIndex];
+    if (spot) {
+      const now = [...body.rows].find((x) => x.dataset.id === spot.id) || body.rows[Math.min(spot.row, body.rows.length - 1)], list = [...now.querySelectorAll(FIELD)].filter((x) => !x.disabled);
+      const to = now.querySelectorAll(FIELD)[spot.n] || list[list.length - 1];
+      if (to) to.focus({ preventScroll: true });
+    }
     const from = page * PAGE;
     $("page").textContent = fill(T.page, { a: count(view.total ? from + 1 : 0), b: count(Math.min(view.total, from + PAGE)), n: count(view.total), s: money(view.sum) });
     $("prev").disabled = page === 0; $("next").disabled = from + PAGE >= view.total;
@@ -522,7 +534,7 @@
   $("cancel").addEventListener("click", () => engine.cancel());
   $("lang").addEventListener("change", (e) => { lang = e.target.value; applyLang(); remember(); });
   $("remember").addEventListener("change", () => { if ($("remember").checked) { remember(); drawHistory(); } else { try { localStorage.removeItem(STORE); } catch { /* storage not available */ } show("forget", false); drawHistory(); } });
-  $("forget").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch { /* storage not available */ } history = []; $("remember").checked = false; show("forget", false); drawHistory(); });
+  $("forget").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch { /* storage not available */ } history = []; profiles = {}; $("remember").checked = false; show("forget", false); drawHistory(); });
   $("diag").addEventListener("click", diagnosis);
   window.addEventListener("beforeunload", (e) => { if (sum && sum.read && engine.journal.some((s) => s[0] === "edit")) e.preventDefault(); });
 

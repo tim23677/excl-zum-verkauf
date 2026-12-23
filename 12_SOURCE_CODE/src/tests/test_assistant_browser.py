@@ -364,3 +364,49 @@ def test_reduced_page_for_small_editions(make, files):
     p = make(files["tools"])
     assert not p.page.is_visible("#tab-import") and p.page.is_visible("#p-move")
     assert "Umzug und Sicherung" in p.page.title() and p.log == []
+
+
+def test_keyboard_focus_stays_in_the_row_after_a_decision(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    spot = "(() => { const a = document.activeElement, t = a.closest('#rows tr'); return t ? t.dataset.id + '/' + [...t.querySelectorAll('input,select')].indexOf(a) : a.tagName; })()"
+    row = p.page.query_selector_all("#rows tbody tr select[aria-label]")[1]
+    row.focus()
+    before = p.page.evaluate(spot)
+    assert "/" in before
+    row.select_option("0")
+    p.idle()
+    p.page.wait_for_timeout(300)
+    assert p.page.evaluate(spot) == before
+
+
+def test_errors_stay_visible_and_name_the_row(make, files):
+    p = make(files["de"])
+    p.bank(files["dir"] / "bank.csv")
+    p.page.fill("#rows tbody tr:first-child input.num", "500")
+    p.page.keyboard.press("Tab")
+    p.page.wait_for_selector("#toast.bad")
+    assert re.search(r"Zeile \d+: .*zwischen 0 und \d+ %", p.page.inner_text("#toast"))
+    assert p.page.get_attribute("#rows tbody tr:first-child input.num", "aria-invalid") == "true"
+    p.page.wait_for_timeout(10_000)
+    assert p.page.is_visible("#toast.bad")
+    p.page.click("#toast button")
+    assert not p.page.is_visible("#toast")
+
+
+def test_remembered_file_names_hide_account_numbers(make, files, tmp_path):
+    name = "Umsaetze_DE89370400440532013000.csv"
+    (tmp_path / name).write_bytes((files["dir"] / "bank.csv").read_bytes())
+    p = make(files["de"])
+    p.page.check("#remember")
+    p.bank(tmp_path / name)
+    assert "Umsaetze_DE" in p.page.evaluate("JSON.stringify(localStorage)")
+    assert "0532013000" not in p.page.evaluate("JSON.stringify(localStorage)")
+
+
+def test_file_list_fits_on_a_phone(make, files):
+    p = make(files["de"], viewport={"width": 390, "height": 800})
+    p.bank(files["dir"] / "bank.csv")
+    for b in p.page.query_selector_all("#files button"):
+        box = b.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 390, b.inner_text()

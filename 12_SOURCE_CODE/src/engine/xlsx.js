@@ -164,11 +164,39 @@
     if (!NEEDS_ESC.test(s)) return s;
     return s.replace(BAD_CHARS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  /* "_x0041_" in a cell text means the character A in this file format, so an underscore that only looks like it is written as a code itself */
+  const LOOKS_LIKE_CODE = /_(?=x[0-9a-fA-F]{4}_)/g, CODE = /_x([0-9a-fA-F]{4})_/g;
+  const escText = (s) => (s.indexOf("_x") < 0 ? esc(s) : esc(s.replace(LOOKS_LIKE_CODE, "_x005F_")));
+  const unescText = (s) => (s.indexOf("_x") < 0 ? unesc(s) : unesc(s).replace(CODE, (m, h) => String.fromCharCode(parseInt(h, 16))));
   const EDGE_SPACE = /^\s|\s$|\s\s|[\t\r\n]/;        // only then white space needs protection
   const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
   function unesc(s) {
     if (s.indexOf("&") < 0) return s;
     return s.replace(/&(#x[0-9a-fA-F]{1,6}|#\d{1,7}|\w+);/g, (m, e) => (e[0] === "#" ? String.fromCodePoint(Math.min(0x10ffff, e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1))) : ENT[e] !== undefined ? ENT[e] : m));
+  }
+  /* Elements with one name in document order as [whole, attributes, content]. Linear: a missing end tag is an error instead of a new search from every start */
+  function* elements(s, tag) {
+    const open = "<" + tag, close = "</" + tag + ">";
+    for (let p = s.indexOf(open); p >= 0; p = s.indexOf(open, p)) {
+      const at = p + open.length, c = s.charCodeAt(at);
+      if (c !== 62 && c !== 32 && c !== 47 && c !== 9 && c !== 10 && c !== 13) { p = at; continue; }             // a longer name
+      const z = s.indexOf(">", at);
+      if (z < 0) throw new FileProblem("zip_damaged", tag);
+      if (s.charCodeAt(z - 1) === 47) { yield [s.slice(p, z + 1), s.slice(at, z - 1), undefined]; p = z + 1; continue; }
+      const end = s.indexOf(close, z);
+      if (end < 0) throw new FileProblem("zip_damaged", tag);
+      p = [p, end + close.length];
+      yield [s.slice(p[0], p[1]), s.slice(at, z), s.slice(z + 1, end)];
+      p = p[1];
+    }
+  }
+  const contentOf = (s, tag) => { for (const m of elements(s, tag)) return m[2] || ""; return null; };
+  /* text of <is> or <si> without the reading aids of Asian scripts */
+  function richText(s) {
+    if (s.indexOf("<rPh") >= 0) { let out = ""; let p = 0; for (const m of elements(s, "rPh")) { const at = s.indexOf(m[0], p); out += s.slice(p, at); p = at + m[0].length; } s = out + s.slice(p); }
+    let x = "";
+    for (const m of elements(s, "t")) x += unescText(m[2] || "");
+    return x;
   }
   const ATTR = new Map();                       // attribute name -> expression; called several times per cell
   function attr(tag, name) {
@@ -186,20 +214,20 @@
 
   /* 1 column, 2 "s" for a shared text, 3 number or index, 4 text */
   const PLAIN_CELL = /^<c r="([A-Z]+)\d+"(?: s="\d+")?(?:(?: t="(s)")?><v>(-?\d+(?:\.\d+)?)<\/v>| t="inlineStr"><is><t(?: xml:space="preserve")?>([^<]*)<\/t><\/is>)<\/c>$/;
-  const RE_CELL = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
 
   /* cell XML -> {ref, s, v, f}; v is number | string | boolean | null */
   function readCell(attrs, inner, shared) {
     const t = attr(attrs, "t"), out = { ref: attr(attrs, "r"), s: attr(attrs, "s"), v: null, f: false, err: t === "e" };
     if (!inner) return out;
     out.f = /<f[\s>/]/.test(inner);
-    if (t === "inlineStr") { let x = ""; for (const m of inner.replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)) x += unesc(m[1]); out.v = x; return out; }
-    const m = /<v[^>]*>([\s\S]*?)<\/v>/.exec(inner);
-    if (!m) return out;
-    if (t === "s") out.v = shared[+m[1]] === undefined ? "" : shared[+m[1]];
-    else if (t === "str" || t === "e" || t === "d") out.v = unesc(m[1]);
-    else if (t === "b") out.v = m[1] === "1";
-    else { const n = m[1].trim() === "" ? NaN : Number(m[1]); out.v = Number.isFinite(n) ? n : null; }          // an empty <v> is no result, not 0
+    if (t === "inlineStr") { out.v = richText(inner); return out; }
+    if (out.f) out.fx = contentOf(inner, "f");
+    const v = contentOf(inner, "v");
+    if (v === null) return out;
+    if (t === "s") out.v = shared[+v] === undefined ? "" : shared[+v];
+    else if (t === "str" || t === "e" || t === "d") out.v = unescText(v);
+    else if (t === "b") out.v = v === "1";
+    else { const n = v.trim() === "" ? NaN : Number(v); out.v = Number.isFinite(n) ? n : null; }          // an empty <v> is no result, not 0
     return out;
   }
 
@@ -209,6 +237,8 @@
     let rest = "";
     const work = (last) => {
       const cut = last ? rest.length : rest.lastIndexOf("<row");
+      if (cut < 0) rest = rest.slice(-4);                                              // nothing of interest so far
+      if (rest.length > 1 << 26) throw new FileProblem("zip_damaged", "row");              // no real row is that long
       if (cut <= 0) return;
       const part = rest.slice(0, cut);
       for (let p = part.indexOf("<row"); p >= 0; p = part.indexOf("<row", p)) {
@@ -265,11 +295,7 @@
       wb.shared = [];
       if (wb.zip.has("xl/sharedStrings.xml")) {
         const s = await wb.text("xl/sharedStrings.xml");
-        for (const m of s.matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)) {
-          let x = "";
-          if (m[1]) for (const t of m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)) x += unesc(t[1] || "");
-          wb.shared.push(x);
-        }
+        for (const m of elements(s, "si")) wb.shared.push(richText(m[2] || ""));
       }
       wb.tables = new Map();
       for (const [sheet, path] of wb.sheets) {
@@ -278,11 +304,11 @@
           const xml = await wb.text(rel.target), head = /<table\b([^>]*)>/.exec(xml);
           if (!head) throw new FileProblem("not_a_workbook", rel.target);
           const columns = [];
-          for (const c of xml.matchAll(/<tableColumn\b([^>]*?)(?:\/>|>([\s\S]*?)<\/tableColumn>)/g)) {
-            const f = c[2] && /<calculatedColumnFormula[^>]*>([\s\S]*?)<\/calculatedColumnFormula>/.exec(c[2]);
-            columns.push({ name: attr(c[1], "name").replace(/_x000a_/gi, "\n"), formula: f ? f[1] : null });
+          for (const c of elements(xml, "tableColumn")) {
+            const f = c[2] ? contentOf(c[2], "calculatedColumnFormula") : null;
+            columns.push({ name: attr(c[1], "name").replace(/_x000a_/gi, "\n"), formula: f });
           }
-          const table = attr(head[1], "displayName") || attr(head[1], "name"), known = schema && schema.tables[table] ? Object.values(schema.tables[table].cols) : [];
+          const table = attr(head[1], "displayName") || attr(head[1], "name"), known = schema && Object.hasOwn(schema.tables, table) ? Object.values(schema.tables[table].cols) : [];
           for (const c of columns) {
             const k = known.find((x) => x.de === c.name || x.en === c.name);
             c.calc = k ? k.calc : undefined;
@@ -320,7 +346,7 @@
       if (!path) return out;
       const src = this.edits.get(path);
       eachRow(src === undefined ? await this.need(path) : enc.encode(src), (r, tag, inner) => {
-        for (const m of inner.matchAll(RE_CELL)) { const c = readCell(m[1], m[2], this.shared); if (c.ref) out.set(c.ref, c); }
+        for (const m of elements(inner, "c")) { const c = readCell(m[1], m[2], this.shared); if (c.ref) out.set(c.ref, c); }
       });
       return out;
     }
@@ -332,13 +358,13 @@
       const rows = new Map(), path = this.sheets.get(t.sheet), src = this.edits.get(path);
       eachRow(src === undefined ? await this.need(path) : enc.encode(src), (r, tag, inner) => {
         if (r <= t.ref.r1 || r > t.ref.r2) return;
-        const rec = { row: r, values: {}, styles: {}, formulas: {}, empty: true };
-        for (const m of inner.matchAll(RE_CELL)) {
+        const rec = { row: r, values: Object.create(null), styles: Object.create(null), formulas: Object.create(null), empty: true };
+        for (const m of elements(inner, "c")) {
           const c = readCell(m[1], m[2], this.shared), a = parseRef(c.ref);
           const col = t.columns[a.c1 - t.ref.c1];
           if (a.c1 < t.ref.c1 || !col) continue;
           rec.styles[col.name] = c.s;
-          if (c.f) { rec.formulas[col.name] = /<f[^>]*>([\s\S]*?)<\/f>/.exec(m[2]); if (rec.formulas[col.name]) rec.formulas[col.name] = rec.formulas[col.name][1]; if (col.formula === null) {
+          if (c.f) { rec.formulas[col.name] = c.fx; if (col.formula === null) {
             if (c.err && col.calc === false) throw new FileProblem("cell_error", t.sheet + "!" + c.ref);
             if (col.calc === false && c.v === null && !this.uncalculated) throw new FileProblem("not_calculated", t.sheet + "!" + c.ref);
             rec.values[col.name] = c.v; if (col.calc !== true) rec.empty = false;
@@ -356,10 +382,10 @@
 
     /* styles.xml: index -> cell is an input (unlocked) */
     async unlockedStyles() {
-      const s = await this.text("xl/styles.xml"), xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(s), out = new Set();
-      if (!xfs) return out;
+      const s = await this.text("xl/styles.xml"), xfs = contentOf(s, "cellXfs"), out = new Set();
+      if (xfs === null) return out;
       let i = 0;
-      for (const m of xfs[1].matchAll(/<xf\b[^>]*?(?:\/>|>([\s\S]*?)<\/xf>)/g)) { if (m[1] && /<protection\b[^>]*locked="(0|false)"/.test(m[1])) out.add(String(i)); i++; }
+      for (const m of elements(xfs, "xf")) { if (m[2] && /<protection\b[^>]*locked="(0|false)"/.test(m[2])) out.add(String(i)); i++; }
       return out;
     }
 
@@ -375,7 +401,7 @@
       let k = 0;
       const build = (r, tag, inner) => {
         const cells = new Map();
-        for (const m of inner.matchAll(RE_CELL)) cells.set(parseRef(attr(m[1], "r")).c1, { xml: m[0], s: attr(m[1], "s") });
+        for (const m of elements(inner, "c")) cells.set(parseRef(attr(m[1], "r")).c1, { xml: m[0], s: attr(m[1], "s") });
         for (const [c, val] of changes.get(r)) {
           const s = val.s !== undefined && val.s !== null ? val.s : cells.has(c) ? cells.get(c).s : null;
           cells.set(c, { xml: cellXml(colName(c) + r, val, s) });
@@ -383,7 +409,7 @@
         const list = [...cells.keys()].sort((x, y) => x - y).map((c) => cells.get(c).xml).join("");
         return `<row r="${r}"${tag.replace(/\s(?:r|spans)="[^"]*"/g, "").replace(/\s+$/, "")}>${list}</row>`;
       };
-      for (const m of body.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+      for (const m of elements(body, "row")) {
         const r = +attr(m[1], "r");
         while (k < todo.length && todo[k] < r) rowsOut.push(build(todo[k++], "", ""));
         if (k < todo.length && todo[k] === r) { rowsOut.push(build(r, m[1], m[2] || "")); k++; } else rowsOut.push(m[0]);
@@ -478,11 +504,10 @@
       const reader = rowReader((r, tag, inner) => {
         if (r < headerRow) return;
         const vals = [];
-        RE_CELL.lastIndex = 0;
-        for (let m; (m = RE_CELL.exec(inner));) {
+        for (const m of elements(inner, "c")) {
           const quick = PLAIN_CELL.exec(m[0]);                    // the form this program writes; every other form goes through the full reader
           if (quick && quick[3] !== undefined) { vals[colNo(quick[1]) - 1] = quick[2] === undefined ? +quick[3] : this.shared[+quick[3]]; continue; }
-          if (quick) { const t = unesc(quick[4]); if (t !== "") vals[colNo(quick[1]) - 1] = t; continue; }
+          if (quick) { const t = unescText(quick[4]); if (t !== "") vals[colNo(quick[1]) - 1] = t; continue; }
           const c = readCell(m[1], m[2], this.shared);
           if (c.v !== null && c.v !== "") vals[parseRef(c.ref).c1 - 1] = c.v;
         }
@@ -561,7 +586,7 @@
         const name = "xl/sharedStrings.xml", old = await this.text(name), at = old.lastIndexOf("</sst>");
         if (at < 0) throw new FileProblem("not_a_workbook", name);
         const head = old.slice(0, at).replace(/(<sst\b[^>]*?)\s(?:count|uniqueCount)="\d+"/, "$1").replace(/(<sst\b[^>]*?)\s(?:count|uniqueCount)="\d+"/, "$1");      // both counts are optional
-        this.edits.set(name, head + this.newShared.map((t) => `<si><t xml:space="preserve">${esc(t)}</t></si>`).join("") + "</sst>");
+        this.edits.set(name, head + this.newShared.map((t) => `<si><t xml:space="preserve">${escText(t)}</t></si>`).join("") + "</sst>");
       }
       const inputs = await this.unlockedStyles();
       for (const path of this.sheets.values()) {
@@ -622,7 +647,7 @@
     if (typeof v === "number") { if (!Number.isFinite(v)) throw new FileProblem("bad_number", ref); return `<c r="${ref}"${st}><v>${v}</v></c>`; }
     if (typeof v === "boolean") return `<c r="${ref}"${st} t="b"><v>${v ? 1 : 0}</v></c>`;
     if (typeof v === "object") return v.date === undefined ? `<c r="${ref}"${st} t="s"><v>${v.share}</v></c>` : `<c r="${ref}"${st}><v>${serial(v.date)}</v></c>`;
-    return `<c r="${ref}"${st} t="inlineStr"><is><t${EDGE_SPACE.test(v) ? ' xml:space="preserve"' : ""}>${esc(v.length > 32000 ? v.slice(0, 32000) : v)}</t></is></c>`;
+    return `<c r="${ref}"${st} t="inlineStr"><is><t${EDGE_SPACE.test(v) ? ' xml:space="preserve"' : ""}>${escText(v.length > 32000 ? v.slice(0, 32000) : v)}</t></is></c>`;
   }
 
   const Z = { storedValue, join, FileProblem, Workbook, openZip, writeZip, crc32, esc, unesc, colName, colNo, parseRef, serial, isoOf, cellXml, isRowIndependent, LIMIT };

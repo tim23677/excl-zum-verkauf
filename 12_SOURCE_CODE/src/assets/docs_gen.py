@@ -68,6 +68,14 @@ MARKET = [
     ("Selar", "Invoice & Payment Manager — Excel Template", "$15.11", "https://selar.com/5nahs77927"),
     ("Digistore24", "Einnahmenüberschussrechnung (EÜR) 2027 für Kleinunternehmer (MS Excel)", "14,50 € inkl. MwSt.", "https://www.digistore24.com/product/766490"),
     ("Digistore24", "Einnahmenüberschussrechnung (EÜR) 2027 mit MS Excel (Unternehmer und Kleinunternehmer)", "29 €", "https://www.digistore24.com/product/766494"),
+    ("Excel-Vorlagen-Markt", "RS Liquiditätsplanung L (Excel-Tool)", "25,00 EUR (Abruf 23.12.2026)", "https://www.excel-vorlagen-markt.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Controller-Stellen", "Rollierende Liquiditätsplanung auf Wochenbasis (Fimovi)", "59,50 EUR inkl. MwSt. (Abruf 23.12.2026)", "https://www.controller-stellen.de/Marktplatz/Excel-Tools/Rollierende-Liquiditaetsplanung-auf-Wochenbasis.html"),
+    ("becomepro", "Excel Liquiditätsplanung – Tabellenvorlage für Cashflow", "80,00 EUR (Abruf 23.12.2026)", "https://becomepro.de/excel-liquiditaetsplanung-tabellenvorlage-fuer-cashflow/"),
+    ("Rechnungswesen-Portal", "Finanzmanagement Paket mit 15 Excel Vorlagen", "99,00 EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Rechnungswesen-Portal", "RS-Plan – Unternehmensplanung", "119,- EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Rechnungswesen-Portal", "Excel-Paket: Controlling (Ditz)", "579,00 EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Gumroad", "Small Business Finance Spreadsheet Bundle (5 Excel + Google Sheets workbooks)", "$14.99 (Abruf 23.12.2026)", "https://marjanarbab.gumroad.com/l/smallbusinessfinancebundle"),
+    ("itch.io", "Camtwright: CAMT.053 & MT940 to Excel (Windows-Programm)", "$19.99 (Abruf 23.12.2026)", "https://karelialabs.itch.io/camtwright"),
     ("FinancialAha", "Business Financial Statements Bundle (Cash Flow Forecast, P&L, Balance Sheet; Excel and Google Sheets)", "$57 (bundle of 3 at $19 each)", "https://www.financialaha.com/spreadsheet-templates/business-financial-statements-bundle/"),
 ]
 FREE = [
@@ -100,6 +108,8 @@ def market(out):
              "- Einfache Einnahmen-/Ausgaben- und Rechnungs-Tracker liegen bei den erfassten Angeboten überwiegend zwischen ca. 3 und 25 (Währungseinheiten laut Fundstelle).",
              "- Cashflow-/Forecast-Modelle mit Dashboard liegen bei den erfassten Angeboten zwischen ca. 20 und 112; die teuersten erfassten Angebote (ca. 93 bis 112) sind 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.",
              "- Deutschsprachige Angebote in den Fundstellen konzentrieren sich auf EÜR/Kleinunternehmer (ca. 6 bis 29 €). Eine Kombination aus Rechnungen, Forderungen, Mahnentwürfen, Bankimport und Controlling-Rechnern in einer Datei wurde in den abgerufenen Ergebnissen nicht gefunden; das ist keine Aussage über den gesamten Markt, nur über diese Recherche.",
+             "- Deutsche Fachportale für Rechnungswesen und Controlling verkaufen einzelne Excel-Werkzeuge deutlich teurer als Etsy: in den Fundstellen 25 bis 119 EUR, ein Beraterpaket für 579 EUR (Abruf 23.12.2026). Für Professional und Ultimate sind diese Portale der passendere Vergleich als Etsy.",
+             "- Kontoauszüge in Excel umzuwandeln gibt es kostenlos im Browser und als Kaufprogramm (z. B. 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.",
              "- Kostenlose Vorlagen sind verbreitet (Beispiele in der Tabelle). Eine kostenlose Lite-Edition dient als Einstieg.", "",
              "## Preisvorschlag (Hypothese, vom Verkäufer zu entscheiden)", "",
              "| Edition | Preis | Einordnung |", "|---|---|---|",
@@ -118,6 +128,15 @@ def market(out):
 
 
 # ------------------------------------------------------------------ descriptions
+# The central promise. Lite and Basic have no bank import, so they must not claim one.
+CLAIM = {
+    True: ("Professionelles Unternehmenscontrolling mit lokalem Bankimport und ohne verpflichtendes monatliches Software-Abonnement.", "Professional business controlling with a local bank import and without a mandatory monthly software subscription."),
+    False: ("Unternehmenszahlen in Excel im Griff, ohne verpflichtendes monatliches Software-Abonnement.", "Your business figures under control in Excel, without a mandatory monthly software subscription."),
+}
+BROWSER = {
+    True: ("Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit.", "The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit."),
+    False: ("Die Seite für Umzug und Sicherungsprüfung läuft in einem aktuellen Browser am Computer, ohne Internet.", "The page for moving data and checking backups runs in a current desktop browser, without internet."),
+}
 INTRO = {
     "lite": ("Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimit.", "Income, expenses and surplus at a glance. Free and without a time limit."),
     "basic": ("Für alle, die nicht nur erfassen, sondern planen: Budget, Fixkosten, Ziele und der Vergleich mit dem Vorjahr.", "For those who plan as well as record: budget, fixed costs, goals and comparison with the prior year."),
@@ -129,7 +148,6 @@ INTRO = {
 
 
 def common(lang):
-    excel = PR.SELLER["excel_test"]["value"]
     if lang == "de":
         return ("Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. "
                 "Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.",
@@ -146,8 +164,8 @@ def description(tier, lang):
     if below:
         points.insert(0, (f"Alles aus {PR.NAMES[below]}" if de else f"Everything in {PR.NAMES[below]}"))
     scope, tech = common(lang)
-    return "\n".join([f"# {PR.PRODUCT} {PR.NAMES[tier]}", "", ("Preisvorschlag: " if de else "Proposed price: ") + PR.price(tier, lang), "", INTRO[tier][ix], "", "## " + ("Das bekommen Sie" if de else "What you get"), "",
-                      *(f"- {p}" for p in points), "", "## " + ("Technik" if de else "Technical"), "", tech, "", "## " + ("Gut zu wissen" if de else "Good to know"), "", scope, "", "Support: " + PR.seller("email", lang)])
+    return "\n".join([f"# {PR.PRODUCT} {PR.NAMES[tier]}", "", "**" + CLAIM[tier in ("pro", "ultimate")][ix] + "**", "", INTRO[tier][ix], "", "## " + ("Das bekommen Sie" if de else "What you get"), "",
+                      *(f"- {p}" for p in points), "", "## " + ("Technik" if de else "Technical"), "", tech, "", BROWSER[tier in ("pro", "ultimate")][ix], "", "## " + ("Gut zu wissen" if de else "Good to know"), "", scope, "", "Support: " + PR.seller("email", lang)])
 
 
 def descriptions(out):
@@ -222,7 +240,7 @@ def legal(out):
       "9. **Anwendbares Recht, Gerichtsstand.** [festlegen]\n")
     w(os.path.join(d, "license_terms_draft_en.md"), f"# Licence terms (draft)\n\n{LEGAL_BANNER}\n"
       f"**Provider:** {PR.seller('name', 'en')}, {PR.seller('legal_form', 'en')}, {PR.seller('address', 'en')}, {PR.seller('email', 'en')}\n\n"
-      "1. **Subject.** Business Control Pro is a set of Excel workbooks (.xlsx) and documents in the purchased edition (Lite, Basic, Professional or Ultimate).\n"
+      "1. **Subject.** Business Control Pro is a set of Excel workbooks (.xlsx), offline pages for the browser (.html, including the Import Assistant from Professional) and documents in the purchased edition (Lite, Basic, Professional or Ultimate).\n"
       "2. **Single licence.** The purchase entitles [one natural person / one company – seller to define] to use the files for their own business or private purposes on [number] devices.\n"
       "3. **Not permitted.** Passing on, reselling, lending, publishing or making the files (also modified) available to third parties; removing copyright or trademark notices. [exceptions to be defined by the seller]\n"
       "4. **Own data.** Data entered by the user belongs to the user. The files do not transmit data to the provider.\n"

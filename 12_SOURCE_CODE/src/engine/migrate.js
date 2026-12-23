@@ -12,7 +12,7 @@
   const label = (s) => String(s).replace(/\([^)]*\)/g, "").replace(/[\s:*]+/g, " ").trim().toUpperCase();
   /* date columns are left out of the control totals: a sum of dates means nothing to the reader */
   const DATES = ["date", "due", "paid", "start", "end", "first", "last", "cancel", "td", "rdate"];
-  const dateNames = (S, name) => new Set(S.tables[name] ? DATES.flatMap((k) => (S.tables[name].cols[k] ? [S.tables[name].cols[k].de, S.tables[name].cols[k].en] : [])) : []);
+  const dateNames = (S, name) => new Set(Object.hasOwn(S.tables, name) ? DATES.flatMap((k) => (S.tables[name].cols[k] ? [S.tables[name].cols[k].de, S.tables[name].cols[k].en] : [])) : []);
   const filledRows = async (wb, name) => (await wb.tableRows(name)).filter((r) => !r.empty);
 
   /* Version text on the start sheet ("v5.0.0") */
@@ -50,7 +50,7 @@
       const rows = await filledRows(from, name), target = to.tables.get(name);
       if (!rows.length) continue;
       if (!target) { log.missed.push(["table", t.sheet, rows.length]); log.tables.push({ sheet: t.sheet, read: rows.length, written: 0, sum: null }); continue; }
-      const names = new Map(), cols = S.tables[name] ? Object.values(S.tables[name].cols) : [];
+      const names = new Map(), cols = Object.hasOwn(S.tables, name) ? Object.values(S.tables[name].cols) : [];
       for (const c of t.columns) {
         if (c.formula !== null) continue;
         const inputs = target.columns.filter((x) => x.formula === null);
@@ -83,13 +83,17 @@
     for (const [key, names] of Object.entries(S.sheets)) {
       const sheet = names[lang];
       if (key === "bdata" || !from.sheets.has(sheet)) continue;
-      const a = await from.cells(sheet), filled = inputCells(a, oldStyles, areas(from, sheet)).filter((c) => !c.f && c.v !== null && c.v !== "");
+      const a = await from.cells(sheet), fields = inputCells(a, oldStyles, areas(from, sheet)).sort((x, y) => x.row - y.row || x.col - y.col), filled = fields.filter((c) => !c.f && c.v !== null && c.v !== "");
       if (!to.sheets.has(sheet)) { if (filled.length) log.missed.push(["sheet", sheet, filled.length]); continue; }
       const b = await to.cells(sheet), index = new Map(), changes = new Map();
-      const targets = inputCells(b, newStyles, areas(to, sheet));
+      const targets = inputCells(b, newStyles, areas(to, sheet)).sort((x, y) => x.row - y.row || x.col - y.col);
       for (const c of targets) { const k = fieldKey(b, c); if (index.has(k)) index.get(k).push(c); else index.set(k, [c]); }
-      for (const c of filled) {
+      for (const c of fields) {                                            // empty ones too, so that equally named fields keep their order
         const hit = index.get(fieldKey(a, c)), t = hit && hit.length ? hit.shift() : null;
+        if (c.f && t && t.f) { if (c.fx !== t.fx) log.missed.push(["preset", sheet + "!" + c.ref, 1]); continue; }          // formula preset by the product
+        if (c.f && !t && targets.some((x) => x.ref === c.ref && x.f)) continue;                                            // preset, only its label was changed
+        if (!c.f && (c.v === null || c.v === "")) continue;
+        if (c.f) { log.missed.push([c.v === null || !t ? "field" : "formula", sheet + "!" + c.ref, 1]); if (c.v === null || !t) continue; }
         if (!t) { log.missed.push(["field", sheet + "!" + c.ref, 1]); continue; }
         if (!changes.has(t.row)) changes.set(t.row, new Map());
         changes.get(t.row).set(t.col, { v: c.v });

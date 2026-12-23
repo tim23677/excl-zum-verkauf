@@ -20,6 +20,7 @@ from pathlib import Path
 
 GEN = Path(__file__).resolve().parent.parent / "generator"
 sys.path.insert(0, str(GEN))
+import excel_rules  # noqa: E402
 import openpyxl  # noqa: E402 - needs the path above
 import reference_v4  # noqa: E402
 import tests_run as T  # noqa: E402
@@ -30,7 +31,6 @@ from xlsxwriter.utility import xl_col_to_name  # noqa: E402
 
 import build as B  # noqa: E402
 import demo  # noqa: E402
-import excel_rules  # noqa: E402
 import reference  # noqa: E402
 
 EMPTY = "\u2205"            # expected result "" (an empty text)

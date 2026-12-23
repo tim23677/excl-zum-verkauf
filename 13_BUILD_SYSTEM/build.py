@@ -5,10 +5,10 @@
     python3 13_BUILD_SYSTEM/build.py --list             show the steps
     python3 13_BUILD_SYSTEM/build.py --only docs        one step
     python3 13_BUILD_SYSTEM/build.py --from docs        this step and all later ones
-    python3 13_BUILD_SYSTEM/build.py --skip-regression  without the long scenario suite (about 25 minutes)
+    python3 13_BUILD_SYSTEM/build.py --skip-regression  without the long scenario suite (about 25 minutes); enough for a check, not for packages
 
-Work happens in ./build (not in git). A failing step stops the build. Every step records the fingerprint of the sources it used;
-packaging refuses to run when an earlier step was made from other sources, so stale files cannot reach a package.
+Work happens in ./build (not in git). A failing step stops the build. Every step records the fingerprint of the sources it used and
+invalidates all later ones. Packaging refuses to run when an earlier step failed, was skipped or was made from other sources.
 """
 import argparse
 import hashlib
@@ -70,15 +70,15 @@ def sha(path):
 
 
 def fingerprint():
-    """Hash over everything that decides about the product: sources (without tests), build script, dependencies, quoted benchmark data."""
+    """Hash over everything that decides about the product: sources, tests, build script, tool settings, dependencies, quoted benchmark data."""
     h = hashlib.sha256()
-    for p in (REPO / "13_BUILD_SYSTEM" / "build.py", REPO / "13_BUILD_SYSTEM" / "requirements.txt", REPO / "18_PERFORMANCE_BENCHMARKS" / "results_v6.jsonl"):
+    for p in (REPO / "13_BUILD_SYSTEM" / "build.py", REPO / "13_BUILD_SYSTEM" / "requirements.txt", REPO / "13_BUILD_SYSTEM" / "requirements.lock", REPO / "pyproject.toml", REPO / "18_PERFORMANCE_BENCHMARKS" / "results_v6.jsonl"):
         h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
     for p in sorted(SRC.rglob("*")):
         rel = p.relative_to(SRC).as_posix()
         if any(part.startswith(".") for part in rel.split("/")):          # caches of the test and lint tools exist only locally
             continue
-        if p.is_file() and not rel.startswith("tests/") and "__pycache__" not in rel and not rel.startswith("build/") and not rel.endswith(".pyc"):
+        if p.is_file() and "__pycache__" not in rel and not rel.startswith("build/") and not rel.endswith(".pyc"):
             h.update(rel.encode() + b"\0" + p.read_bytes() + b"\0")
     return h.hexdigest()
 
@@ -162,7 +162,7 @@ def verify(_a):
 
 def tests(a):
     t, env = SRC / "tests", {"BCP_XLSX": str(XLSX), "BCP_ASSISTANT": str(ROOT / "assistant")}
-    res = run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js"], cwd=t, log="node_unit_tests.txt")
+    res = run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js", "boundary.test.js"], cwd=t, log="node_unit_tests.txt")
     print("   ", " ".join(re.findall(r"# (pass \d+|fail \d+)", res.stdout)))
     res = run([PY, "-m", "pytest", "--ignore=test_consistency.py"], cwd=t, env=env, log="pytest.txt")
     print("   ", res.stdout.strip().splitlines()[-1])
@@ -191,8 +191,6 @@ def security(_a):
         if code_ and name != "osv_scanner":
             stop.append(name)
     missing = [k for k, v in summary.items() if v.startswith("not available")]
-    if missing and os.environ.get("CI"):
-        stop.append("missing scanners " + ", ".join(missing))
     if summary["osv_scanner"].startswith("findings"):
         found = set(re.findall(r"osv\.dev/([\w-]+)", (QA / "osv_scanner.txt").read_text(encoding="utf-8")))
         summary["osv_scanner"] = "only accepted: " + ", ".join(sorted(found)) if found and found <= set(ACCEPTED) else "findings"
@@ -203,6 +201,9 @@ def security(_a):
     print("   ", summary)
     if stop:
         raise BuildError("security or code findings: " + ", ".join(stop))
+    if missing:
+        print("    not available:", ", ".join(missing), "- no packages can be made on this machine")
+    return {"complete": not missing}
 
 
 def images(_a):
@@ -310,7 +311,7 @@ def validate(_a):
 
 STEPS = {"prerequisites": prerequisites, "dependencies": dependencies, "workbooks": workbooks, "assistant": assistant, "verify": verify, "tests": tests, "security": security,
          "images": images, "docs": docs, "videos": videos, "packages": packages, "publish": publish, "validate": validate, "checksums": checksums}
-PRODUCING = ("workbooks", "assistant", "verify", "tests", "security", "images", "docs", "videos")
+PRODUCING = ("prerequisites", "dependencies", "workbooks", "assistant", "verify", "tests", "security", "images", "docs", "videos")
 
 
 def main():
@@ -336,8 +337,15 @@ def main():
         if name in ("packages", "publish"):
             stale = [s for s in PRODUCING if state.get(s, {}).get("sources") != mark]
             if stale:
-                raise BuildError(f"these steps were made from other sources, run them again: {', '.join(stale)}")
+                raise BuildError(f"these steps failed, are missing or were made from other sources, run them again: {', '.join(stale)}")
+            if not state["tests"].get("regression"):
+                raise BuildError("the regression suite was skipped; packages need the complete tests")
+            if not state["security"].get("complete"):
+                raise BuildError("not all security scanners were available; packages need all of them")
         print(f"[{names.index(name) + 1}/{len(names)}] {name}", flush=True)
+        for later in names[names.index(name):]:                   # a failure or a new result makes this step and everything after it invalid
+            state.pop(later, None)
+        state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         began = time.time()
         extra = STEPS[name](a) or {}
         if fingerprint() != mark:

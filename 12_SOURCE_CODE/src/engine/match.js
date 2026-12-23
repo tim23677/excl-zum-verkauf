@@ -277,7 +277,7 @@
     return loose.length === 1 ? loose[0] : null;
   }
 
-  const M = { invoiceOf, mustAsk, buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
+  const M = { invoiceOf, same, mustAsk, buildBook, propose, reserve, findInvoices, nameScore, insights, taxOf, cents, key, KIND };
   if (typeof module !== "undefined" && module.exports) module.exports = M;
   else root.OptiMatch = M;
 })(typeof self !== "undefined" ? self : this);

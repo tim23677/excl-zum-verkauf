@@ -24,6 +24,7 @@ def _names(book):
     keys = Counter((attr(a, "name").lower(), attr(a, "localSheetId")) for a in re.findall(r"<definedName ([^>]*)>", book))
     yield from (f"name defined twice: {k[0]}" for k, n in keys.items() if n > 1)
     sheets = [attr(a, "name") for a in re.findall(r"<sheet ([^>]*)/>", book)]
+    yield from (f"sheet name with a forbidden character: {s}" for s in sheets if re.search(r"[:\\/?*\[\]]|^'|'$", s))
     yield from (f"sheet name longer than 31 characters: {s}" for s in sheets if len(s) > 31)
     yield from (f"sheet name used twice: {s}" for s, n in Counter(s.lower() for s in sheets).items() if n > 1)
 
@@ -33,6 +34,23 @@ def _charts(name, xml):
         for v in re.findall(r"<c:v>([^<]*)</c:v>", cache):
             if not NUMBER.fullmatch(v) and v not in CELL_ERRORS:
                 yield f"{name}: text {v!r} stored as a number"
+
+
+def _headers(z, names, parts):
+    """The header of a table column must be the text of its cell."""
+    shared = re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S) if "xl/sharedStrings.xml" in names else []
+    for sheet in sorted(n for n in names if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)):
+        rels = f"xl/worksheets/_rels/{posixpath.basename(sheet)}.rels"
+        for target in re.findall(r'Target="[^"]*?(tables/table\d+\.xml)"', z.read(rels).decode()) if rels in names else []:
+            xml, texts = parts["xl/" + target], {}
+            c1, r1, _c2, _r2 = _box(attr(re.search(r"<table ([^>]*)>", xml)[1], "ref"))
+            row = re.search(rf'<row r="{r1}"[^>]*>(.*?)</row>', z.read(sheet).decode(), re.S)
+            for a, inner in re.findall(r"<c ([^>/]*)>(.*?)</c>", row[1] if row else "", re.S):
+                raw = shared[int(re.search(r"<v>(\d+)</v>", inner)[1])] if attr(a, "t") == "s" else inner
+                texts[_box(attr(a, "r"))[0]] = html.unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", raw)))
+            for i, c in enumerate(re.findall(r"<tableColumn ([^>]*?)/?>", xml)):
+                if (want := attr(c, "name").replace("_x000a_", "\n")) != texts.get(c1 + i):
+                    yield f"{target}: header {want!r} differs from its cell {texts.get(c1 + i)!r}"
 
 
 def _tables(parts):
@@ -48,7 +66,15 @@ def _tables(parts):
     yield from (f"table name used twice: {t}" for t, n in seen.items() if n > 1)
 
 
+def _name_clash(book, parts):
+    tables = {attr(re.search(r"<table ([^>]*)>", x)[1], "displayName").lower() for x in parts.values()}
+    yield from (f"name and table are both called {n}" for a in re.findall(r"<definedName ([^>]*)>", book) if (n := attr(a, "name").lower()) in tables)
+
+
 def _sheet(name, xml):
+    for a, v in re.findall(r"<c ([^>/]*)>(?:<f[^>]*>[^<]*</f>|<f[^>]*/>)?<v>([^<]*)</v></c>", xml):
+        if v and attr(a, "t") in (None, "n") and not NUMBER.fullmatch(v):          # an empty value is a result that is not known yet
+            yield f"{name}!{attr(a, 'r')}: text {v!r} stored as a number"
     for f in re.findall(r"<f[^>]*>([^<]*)</f>", xml):
         text = html.unescape(f)
         if len(text) > 8192:
@@ -101,7 +127,10 @@ def problems(path):
         def text(n):
             return z.read(n).decode("utf-8")
         out += _names(text("xl/workbook.xml"))
-        out += _tables({n: text(n) for n in names if re.fullmatch(r"xl/tables/table\d+\.xml", n)})
+        tables = {n: text(n) for n in names if re.fullmatch(r"xl/tables/table\d+\.xml", n)}
+        out += _tables(tables)
+        out += _name_clash(text("xl/workbook.xml"), tables)
+        out += _headers(z, names, tables)
         for n in sorted(names):
             if re.fullmatch(r"xl/charts/chart\d+\.xml", n):
                 out += _charts(n, text(n))

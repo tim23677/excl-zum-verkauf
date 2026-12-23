@@ -30,7 +30,7 @@ jobs:
         run: grep -qxF "VERSION = \"$WANTED\"" 12_SOURCE_CODE/src/generator/config.py
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc poppler-utils ffmpeg fonts-liberation fonts-crosextra-carlito
       - run: pip install --require-hashes -r 13_BUILD_SYSTEM/requirements.lock
-      - run: playwright install --with-deps chromium
+      - run: playwright install --with-deps chromium firefox webkit
       - name: Scanners with verified checksums
         run: |
           curl -sSLfo /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
@@ -44,6 +44,7 @@ jobs:
           ln -s "$HOME/semgrep/bin/semgrep" "$HOME/bin/semgrep"
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Complete build with all tests and checks
+        env: {BCP_BROWSERS: "chromium,firefox,webkit"}
         run: python 13_BUILD_SYSTEM/build.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: {name: "release-${{ inputs.version }}", path: "build/release/*.zip\n22_RELEASE_MANIFEST/RELEASE_MANIFEST.json", if-no-files-found: error, retention-days: 30}

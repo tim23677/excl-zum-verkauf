@@ -169,7 +169,7 @@ class Manual:
         excel = PR.SELLER["excel_test"]["value"] or self.t("NICHT GETESTET – Test durch den Anbieter steht aus", "NOT TESTED – test by the seller pending")
         rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not")],
                 ["LibreOffice Calc 24.2", self.t("Alle Formelergebnisse damit berechnet und geprüft", "All formula results calculated and verified with it")],
-                [self.t("Offline-Seite: Chromium", "Offline page: Chromium"), self.t("Automatisch getestet. Edge, Firefox und Safari: nicht getestet", "Tested automatically. Edge, Firefox and Safari: not tested")],
+                [self.t("Offline-Seite im Browser", "Offline page in the browser"), self.t("Automatisch getestet mit Chromium, Firefox und WebKit. Safari und Edge selbst: nicht getestet", "Tested automatically with Chromium, Firefox and WebKit. Safari and Edge themselves: not tested")],
                 ["Google Sheets, Apple Numbers", self.t("Nicht unterstützt", "Not supported")]]
         return [table(rows, [75 * mm, 95 * mm])]
 

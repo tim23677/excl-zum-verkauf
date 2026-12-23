@@ -178,3 +178,110 @@ test("transactions of a move between workbooks arrive field by field", async () 
   };
   try { await assert.rejects(G.migrate(S, from, target), (e) => e.code === "verify_failed"); } finally { Z.Workbook.prototype.save = real; }
 });
+
+/* ---- found by the independent audit of 6.1.0 */
+const own = "Datum;Betrag;Name;Verwendungszweck;Transaktions-ID", withAccount = own + ";Auftragskonto";
+const session = async (bytes) => { const s = new Session(S); await s.linkWorkbook("b.xlsx", bytes || BOOK); return s; };
+const takeAll = async (s) => { s.edit(s.rows.filter((r) => r.take === 2).map((r) => r.id_), { take: 1 }); return (await s.takeover()).bytes; };
+
+test("names that begin with a formula character are recognised again", async () => {
+  const file = csv([["12.04.2026", "-85,00", "+Vermieter Haus", "MIETE April", ""], ["12.04.2026", "-86,00", "@home GmbH", "-x", ""], ["12.04.2026", "-87,00", "Müller", "+49 221 55", ""], ["12.04.2026", "-88,00", "  =Fit  Studio", "a", ""], ["12.04.2026", "-89,00", "· -Fit", "a", ""]], own);
+  const s = await session(await (async () => { const a = await session(); a.addFile("a.csv", file); return takeAll(a); })());
+  s.addFile("a.csv", file);
+  assert.deepEqual(s.rows.map((r) => [r.status, r.codes[0], r.take]), s.rows.map(() => ["dup", "dup_repeat", 0]));
+});
+
+test("the same transaction id with and without an account is a question", async () => {
+  const a = csv([["01.06.2026", "-77,00", "Kunde Eins", "Beitrag", "TX1"]], own), b = csv([["01.06.2026", "-77,00", "Anderer Name", "Beitrag", "TX1", "DE1"]], withAccount), c = csv([["01.06.2026", "-77,00", "Kunde Eins", "Beitrag", "TX2", "DE1"]], withAccount);
+  for (const [first, second] of [[a, b], [b, a]]) {
+    const s = await session();
+    s.addFile("1.csv", first); s.addFile("2.csv", second);
+    assert.ok(s.rows[1].codes.includes("dup_possible") && s.rows[1].take === 2);
+    const again = await session(await (async () => { const x = await session(); x.addFile("1.csv", first); return takeAll(x); })());
+    again.addFile("2.csv", second);
+    assert.equal(again.rows[0].take, 2);
+  }
+  const s = await session();
+  s.addFile("1.csv", a); s.addFile("2.csv", c);
+  assert.equal(s.rows[1].take, 1, "another id is another transaction");
+});
+
+test("an invoice or expense is never settled twice without the decision of the user", async () => {
+  const pay = (d) => csv([[d, "1190,00", "Bergmann", "R1", ""]], own), bill = (d) => csv([[d, "-238,00", "Lieferant", "L-4711", ""]], own);
+  for (const [file, kind] of [[pay, "pay"], [bill, "paid"]]) for (const back of ["edit", "undo"]) {
+    const s = await session();
+    s.addFile("a.csv", file("10.04.2026")); s.edit([0], { take: 0 }); s.addFile("b.csv", file("12.04.2026"));
+    if (back === "edit") s.edit([0], { take: 1 }); else s.undo();
+    const p = s.planInfo();
+    assert.equal(p.sums[kind].n, 1, kind + " " + back); assert.equal(p.incomplete, 1);
+    const { protocol } = await s.takeover();
+    assert.equal(protocol.payments + protocol.settled, 1);
+  }
+  const s = await session();
+  s.addFile("a.csv", pay("10.04.2026")); s.addFile("a2.csv", pay("10.04.2026"));
+  s.edit([1], { take: 1 }); s.edit([1], { post: "pay", invoice: "R1" });
+  assert.equal(s.planInfo().sums.pay.n, 1, "the assignment by hand counts, the proposal gives way");
+  const t = await session();
+  t.addFile("a.csv", csv([["10.04.2026", "1190,00", "Bergmann", "R1", ""], ["12.04.2026", "1190,00", "Bergmann", "R1 zweite", ""]], own));
+  t.edit([0], { take: 0 }); t.setRules([]);
+  assert.deepEqual(t.rows.map((r) => r.post === "pay"), [false, true], "a row that is left out does not use up its invoice");
+});
+
+test("texts that look like an escape of the file format stay as they are", async () => {
+  const file = csv([["01.06.2026", "-5,00", "A_x0041_B", "_x000D_ _x005F_ x_x41_", ""]], own), s = await session();
+  s.addFile("a.csv", file);
+  const bytes = await takeAll(s), t = await session(bytes);
+  assert.deepEqual([t.book.known.at(-1).text, t.book.known.at(-1).purpose], ["A_x0041_B", "_x000D_ _x005F_ x_x41_"]);
+  const wb = await Z.Workbook.open(bytes, S), raw = new TextDecoder().decode(await wb.need(wb.sheets.get("Bankdaten")));
+  assert.ok(raw.includes("A_x005F_x0041_B"), "Excel would otherwise show AAB");
+});
+
+test("damaged workbooks end quickly, also with many unclosed elements", async () => {
+  const wb = await Z.Workbook.open(BOOK, S), part = wb.sheets.get("Bankdaten"), many = 300000;
+  for (const [name, text] of [["xl/sharedStrings.xml", "<sst>" + "<si>".repeat(many)], ["xl/sharedStrings.xml", "<sst><si>" + "<t>".repeat(many) + "</si></sst>"], ["xl/sharedStrings.xml", "<sst><si><rPh></rPh>" + "<rPh>".repeat(many) + "</si></sst>"],
+    [part, '<worksheet><sheetData><row r="1">' + "<c>".repeat(many) + "</row></sheetData></worksheet>"], [part, '<worksheet><sheetData><row r="1"><c r="A1">' + "<v>".repeat(many) + "</c></row></sheetData></worksheet>"]]) {
+    const files = [];
+    for (const [n, e] of wb.zip) if (n !== name) files.push([n, e]);
+    files.push([name, text]);
+    const start = Date.now();
+    await new Session(S).linkWorkbook("b.xlsx", await Z.writeZip(files)).catch((e) => assert.ok(e.code, String(e)));
+    assert.ok(Date.now() - start < 3000, name + text.slice(0, 30) + (Date.now() - start));
+  }
+});
+
+test("exports are safe with every list separator", () => {
+  const rows = E.run(csv([["01.03.2026", "Muster,=1+41", "a;=2+2", "-1,00"], ["01.03.2026", "ok", "x\t=3", "-1,00"]].map((r) => r.map((v) => (/;/.test(v) ? `"${v}"` : v)))), {}).rows;
+  for (const lang of ["de", "en"]) {
+    const text = new TextDecoder().decode(X.toCSV(rows, S, lang, lang === "de" ? "," : ".", "EUR"));
+    for (const sep of [",", ";", "\t"]) for (const line of text.split("\r\n")) for (const field of line.split(sep)) assert.ok(!/^"?\s*[=+@]/.test(field), JSON.stringify([lang, sep, field]));
+  }
+});
+
+test("tables with names of built-in properties are harmless", async () => {
+  const wb = await Z.Workbook.open(BOOK, S), files = [];
+  for (const [n, e] of wb.zip) files.push([n, /^xl\/tables\//.test(n) ? new TextDecoder().decode(await e.data()).replace(/displayName="tblCust"/, 'displayName="constructor"') : e]);
+  const other = await Z.Workbook.open(await Z.writeZip(files), S);
+  assert.ok(other.tables.has("constructor"));
+  assert.equal({}.polluted, undefined);
+});
+
+test("a formula typed into an input field is moved with its value and named in the protocol", async () => {
+  const G = require("../engine/migrate.js"), a = path.join(dir, "from.xlsx"), b = path.join(dir, "to.xlsx");
+  execFileSync("python3", ["-c", "import sys;sys.path.insert(0,sys.argv[1]);import build;[build.build(p,'ultimate','de','blank') for p in sys.argv[2:]]", path.join(__dirname, "..", "generator"), a, b]);
+  execFileSync("python3", ["-c", `
+import sys, zipfile, re
+p = sys.argv[1]
+z = zipfile.ZipFile(p); parts = {n: z.read(n) for n in z.namelist()}; z.close()
+wb = parts['xl/workbook.xml'].decode(); rels = parts['xl/_rels/workbook.xml.rels'].decode()
+rid = re.search(r'<sheet name="Break-even"[^>]*r:id="(\\w+)"', wb)[1]
+name = 'xl/' + next(re.search(r'Target="([^"]+)"', m)[1] for m in re.findall(r'<Relationship [^>]*>', rels) if f'Id="{rid}"' in m)
+s = parts[name].decode(); n = re.sub(r'<c r="B5"( s="\\d+")?(?:/>|>.*?</c>)', r'<c r="B5"\\1><f>4200+500</f><v>4700</v></c>', s, count=1)
+assert n != s
+parts[name] = n.encode()
+with zipfile.ZipFile(p, 'w', zipfile.ZIP_DEFLATED) as z:
+    for k, v in parts.items(): z.writestr(k, v)
+`, a]);
+  const { bytes, log } = await G.migrate(S, new Uint8Array(fs.readFileSync(a)), new Uint8Array(fs.readFileSync(b))), wb = await Z.Workbook.open(bytes, S, true);
+  assert.equal((await wb.cells("Break-even")).get("B5").v, 4700);
+  assert.deepEqual(log.missed, [["formula", "Break-even!B5", 1]]);
+});

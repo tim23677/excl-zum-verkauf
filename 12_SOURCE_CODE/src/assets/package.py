@@ -16,8 +16,9 @@ import zipfile
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-import product as PR  # noqa: E402 - needs the path above
 import excel_rules  # noqa: E402 - path set by product
+
+import product as PR  # noqa: E402 - needs the path above
 
 STAMP = PR.C.RELEASED.timetuple()[:6]
 SKIP_DIRS = {"__pycache__", "build", ".ruff_cache", ".pytest_cache", ".hypothesis"}
@@ -149,7 +150,7 @@ def seller_folder(root, m, tier, zip_path):
              "cover": {"de": "cover.png", "en": "cover_en.png"}, "images": images, "descriptions": {"de": "description_de.md", "en": "description_en.md"},
              "videos": [f"../../../04_PRODUCT_VIDEOS/{v}_{lang}.mp4" for v in VIDEOS[tier] for lang in ("de", "en")],
              "seo": {"title_de": seo[0], "title_en": seo[1], "keywords": [k.strip() for k in seo[2].split(",")]},
-             "compatibility": {"format": "xlsx, macro-free", "libreoffice": "calculated and verified", "microsoft_excel": PR.SELLER["excel_test"]["value"] or "not tested", "google_sheets": "not supported"},
+             "compatibility": {"format": "xlsx, macro-free", "libreoffice": "calculated and verified", "microsoft_excel": PR.excel_status("en"), "google_sheets": "not supported"},
              "features_de": PR.features(tier, "de"), "features_en": PR.features(tier, "en")}
     Path(base, "product.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     Path(base, "product_sheet.md").write_text("\n".join([
@@ -169,7 +170,7 @@ def check_seller_folder(base):
     missing = [p for p in paths if not Path(base, p).exists()]
     if missing:
         raise SystemExit(f"{base}: missing {missing[:5]}")
-    if facts["version"] != PR.VERSION or facts["sha256"] != sha(os.path.join(base, facts["file"])) or f"_{PR.MAJOR}.zip" not in facts["file"]:
+    if facts["version"] != PR.VERSION or facts["sha256"] != sha(os.path.join(base, facts["file"])) or facts["file"] != PR.ZIPS[Path(base).name]:
         raise SystemExit(f"{base}: version or checksum is wrong")
     if any(not i["alt"] for i in facts["images"]):
         raise SystemExit(f"{base}: image without alternative text")

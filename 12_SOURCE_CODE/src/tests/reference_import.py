@@ -643,6 +643,12 @@ def id_key(value: object) -> str:
     return "" if key in MISSING_IDS else key
 
 
+def unmarked(value: object) -> str:
+    """SPEC: the mark "\u00b7 " that protects a formula character is not part of the bank text."""
+    text = str(value or "")
+    return text[2:] if text[:2] == "\u00b7 " and text[2:3] in tuple("=+-@\t\r") else text
+
+
 class DuplicateMemory:
     """Section 10.  All lookups are dictionary lookups."""
 
@@ -671,8 +677,8 @@ class DuplicateMemory:
     def keys(entry: dict) -> dict:
         return {"account": str(entry.get("account") or "").upper(),
                 "date": entry.get("date"), "cents": entry.get("cents"),
-                "text": str(entry.get("text") or "").upper(),
-                "purpose": str(entry.get("purpose") or "").upper(),
+                "text": unmarked(entry.get("text")).upper(),
+                "purpose": unmarked(entry.get("purpose")).upper(),
                 "id": id_key(entry.get("id")), "ref": id_key(entry.get("ref")),
                 # SPEC: a missing-marker in e2e counts as no e2e.
                 "e2e": id_key(entry.get("e2e"))}
@@ -685,7 +691,11 @@ class DuplicateMemory:
         """Rule 5: the same payment as in another export is a question, never a decision."""
         for other, index in self.by_day.get((k["date"], k["cents"]), []):
             both_named = k["account"] and other["account"]
-            if (k["id"] and other["id"]) or (both_named and k["account"] != other["account"]):
+            if both_named and k["account"] != other["account"]:
+                continue
+            if k["id"] and other["id"]:
+                if k["id"] == other["id"]:
+                    return "dup_possible", {"known": index}
                 continue
             short, long = sorted((k["text"], other["text"]), key=len16)
             if short == long or (len16(short) >= 6 and long.startswith(short)):

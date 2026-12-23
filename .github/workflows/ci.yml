@@ -44,7 +44,7 @@ jobs:
       - name: Import engine, unit and differential tests
         working-directory: 12_SOURCE_CODE/src/tests
         run: |
-          node --test engine.test.js session.test.js integrity.test.js
+          node --test engine.test.js session.test.js integrity.test.js boundary.test.js
           python -m pytest test_reference_import.py test_engine_differential.py test_consistency.py
 
   product:

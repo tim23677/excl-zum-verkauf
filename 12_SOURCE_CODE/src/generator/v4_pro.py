@@ -183,7 +183,7 @@ def extend_schema(b):
         hay = f'{r("txt")}&" "&{r("pur")}'
         # AGGREGATE(15,6,position/condition,1) = first matching rule. Not SUMPRODUCT(MAX(...)): Excel then reads only one row of the
         # rule table inside SUBSTITUTE, LibreOffice all of them, so both programs would show different categories.
-        hit = (f'ISNUMBER(SEARCH(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({R("kw")},"~","~~"),"*","~*"),"?","~?"),{hay}))*({R("kw")}<>"")*'
+        hit = (f'ISNUMBER(SEARCH(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM({R("kw")}),"~","~~"),"*","~*"),"?","~?"),{hay}))*({R("kw")}<>"")*'
                f'((({R("scope")}={r("typ")})+({R("scope")}="{both}")+({R("scope")}=""))>0)')
         return f'=IF(OR({r("typ")}="",{r("txt")}&{r("pur")}=""),0,IFERROR({BIG}-_xlfn.AGGREGATE(15,6,(ROW({R("kw")})-ROW({hs(TT["tblRule"], "kw")}))/({hit}),1),0))'
 
@@ -372,7 +372,7 @@ def build_dun(b):
     ws.set_column(0, 0, 14)
     ws.set_column(1, 1, 34)
     ws.set_column(2, 2, 14)
-    ws.set_column(3, 3, 10)
+    ws.set_column(3, 3, 15)
     ws.set_column(4, 4, 14)
     ws.set_column(5, 5, 14)
     ws.set_column(6, 6, 8)
@@ -425,7 +425,7 @@ def build_dun(b):
         x = r + 1
         ws.write_number(r, 0, i + 1, ci)
         if i < 5:
-            ws.set_row(r, 84)                                  # the longest text needs six lines; programs do not adjust the height of formula cells
+            ws.set_row(r, 96)                                  # the longest text needs six lines; programs do not adjust the height of formula cells
         key = f'IFERROR(LARGE({inv.c("drk")},A{x}),"")'
         rowx = f'MATCH({key},{inv.c("drk")},0)'
         b.wf(ws, f"B{x}", f'=IF({key}="","",INDEX({inv.c("cust")},{rowx}))', cw)

@@ -126,6 +126,7 @@ A contradiction never changes the direction of a payment; the row stays in quara
 Compared are rows without error; known entries hold cleaned texts. `account` = account cell, else file account, else option, else "". Upper case throughout. ids "", "NOTPROVIDED", "NONREF", "NICHT ANGEGEBEN" count as missing.
 fingerprint = the six fields account, date, cents, upper(text), upper(purpose), e2e. All composed keys compare field by field (every field carries its length):
 text "A|B" with purpose "C" never equals text "A" with purpose "B|C".
+The mark "· " that this program puts in front of a formula character (= + - @ tab CR) is ignored in every comparison, because workbooks are read without it.
 1. id present: same account+id seen before (file or known): same date and cents -> `dup_id` (certain), else `id_conflict` (review, not a duplicate).
 2. else, row without id but with ref: an unused `known` entry has the same account+ref+date+cents -> `dup_ref` (certain). Never applied inside one file: banks may repeat a reference.
 3. else, row without id: an unused `known` entry has the same fingerprint: `dup_repeat` (certain: repeated import, counted). Rules 2 and 3 use up a known entry; each absorbs at most one row, first unused in list order.
@@ -133,7 +134,7 @@ text "A|B" with purpose "C" never equals text "A" with purpose "B|C".
 4. else, row without id: the same fingerprint was seen before in this file: `dup_possible` (review).
 5. else: the known list contains an entry with the same date and cents and a matching account and name: `dup_possible` (review), first in list.
    Account matches when equal or when one side names none. Name matches when upper(text) is equal or the shorter one (at least 6 UTF-16 units) is the beginning of the longer one.
-   A row with an id is compared only with entries without an id. This finds the same payment in another format of the bank (CSV and CAMT) and a further identical payment after rule 3 has used up its entries.
+   A row with an id is compared by name only with entries without an id. An entry with the same id and a matching account (one side names none) is a question whatever its name is; an entry with another id is another transaction. This finds the same payment in another format of the bank (CSV and CAMT) and a further identical payment after rule 3 has used up its entries.
 Certain duplicates: `dup` 2, status "dup", not transferred unless the user releases them. Possible: `dup` 1, status review. Others 0.
 Rows with different ids are never duplicates of each other, however similar. `dupOf` = {"line": n} or {"known": index in `known`} of the first matching earlier row
 (rule 3: the next unmatched known entry in list order; rules 1, 2, 4: the first seen; rule 5: first in list).

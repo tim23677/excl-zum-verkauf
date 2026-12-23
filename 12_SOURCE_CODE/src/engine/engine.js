@@ -150,6 +150,9 @@
   /* Banks write the same name in different lengths: equal, or the shorter one (6 letters or more) is the beginning of the longer one */
   const sameName = (a, b) => a === b || (Math.min(a.length, b.length) >= 6 && (a.startsWith(b) || b.startsWith(a)));
 
+  /* The mark "· " in front of a formula character belongs to this program, not to the bank: workbooks are read without it */
+  const bare = (t) => (t.charCodeAt(0) === 183 && t[1] === " " && INJ.test(t.slice(2)) ? t.slice(2) : t);
+
   /* 32-bit hash of a string; only pre-selects candidates, equality is always checked on the full values */
   function hashText(t) {
     let h = 0x811c9dc5;
@@ -191,17 +194,18 @@
       const acc = up(k.account), id = normId(k.id || ""), ref = normId(k.ref || "");
       if (id && !idSeen.has(keyOf(acc, id))) idSeen.set(keyOf(acc, id), { date: k.date, cents: k.cents, of: { known: i } });
       if (ref) put(knownRef, keyOf(acc, k.date, k.cents, ref), i);
-      put(knownFp, keyOf(acc, k.date, k.cents, up(k.text), up(k.purpose), normId(k.e2e || "")), i);
+      put(knownFp, keyOf(acc, k.date, k.cents, up(bare(k.text || "")), up(bare(k.purpose || "")), normId(k.e2e || "")), i);
       put(knownDay, keyOf(k.date, k.cents), i);
     });
     /* First known entry of the same day and amount with a matching name; an account that one side does not name fits every account.
-     * Two transactions that both carry an id are different transactions, so a row with an id only looks at entries without one. */
+     * Two transactions with different ids are different transactions. The same id next to a missing account is a question, whatever the name says. */
     const similarKnown = (r, ut, id) => {
       const acc = up(r.account);
       for (const i of knownDay.get(keyOf(r.date, r.cents)) || []) {
         const k = known[i], other = up(k.account);
-        if ((id && normId(k.id || "")) || (acc && other && acc !== other)) continue;
-        if (sameName(ut, up(k.text))) return i;
+        if (acc && other && acc !== other) continue;
+        const kid = id ? normId(k.id || "") : "";
+        if (kid ? kid === id : sameName(ut, up(bare(k.text || "")))) return i;
       }
       return -1;
     };
@@ -222,7 +226,7 @@
       for (let e = seen.first(h); e >= 0; e = seen.next(e)) {
         if (seen.hash(e) !== h) continue;
         const q = rows[seen.row(e)];
-        if (q.cents === r.cents && q.date === r.date && q.text.toUpperCase() === ut && q.purpose.toUpperCase() === u2 && up(q.account) === up(r.account) && normId(q.e2e) === e2e) return q.line;
+        if (q.cents === r.cents && q.date === r.date && up(bare(q.text)) === ut && up(bare(q.purpose)) === u2 && up(q.account) === up(r.account) && normId(q.e2e) === e2e) return q.line;
       }
       return -1;
     };
@@ -253,12 +257,12 @@
       totals.read++;
       if (errors.length) { totals.error++; return row; }
 
-      const cents = r.cents, ut = text.toUpperCase(), u2 = purpose.toUpperCase();
-      const hay = ut + " " + u2;
+      const cents = r.cents, ut = text.toUpperCase(), hay = ut + " " + purpose.toUpperCase();
+      const nt = up(bare(text)), np = up(bare(purpose));                  // for comparisons with other rows
       const id = r.id === "" ? "" : normId(r.id), codes = [];
       const idKey = id ? keyOf(up(r.account), id) : "";
       const e2e = r.e2e === "" ? "" : normId(r.e2e);
-      const fpHash = hashText(hay) ^ Math.imul(cents | 0, 0x9e3779b1) ^ hashText(r.date);
+      const fpHash = hashText(nt + " " + np) ^ Math.imul(cents | 0, 0x9e3779b1) ^ hashText(r.date);
       let certain = "", dup = 0, dupOf = null;
       if (id) {
         const first = idSeen.get(idKey);
@@ -271,16 +275,16 @@
           const ref = normId(r.ref), acc = up(r.account);
           let k = ref ? takeKnown(knownRef.get(keyOf(acc, r.date, cents, ref))) : -1;
           if (k >= 0) certain = "dup_ref";
-          else { k = takeKnown(knownFp.get(keyOf(acc, r.date, cents, ut, u2, e2e))); if (k >= 0) certain = "dup_repeat"; }
+          else { k = takeKnown(knownFp.get(keyOf(acc, r.date, cents, nt, np, e2e))); if (k >= 0) certain = "dup_repeat"; }
           if (k >= 0) dupOf = { known: k };
         }
         if (!certain) {
-          const first = sameFingerprint(fpHash, r, ut, u2, e2e);
+          const first = sameFingerprint(fpHash, r, nt, np, e2e);
           if (first >= 0) { dup = 1; dupOf = { line: first }; }
         }
       }
       /* same payment from another export of the bank: never decided here, always a question to the user */
-      if (known.length && !certain && !dupOf) { const k = similarKnown(r, ut, id); if (k >= 0) { dup = 1; dupOf = { known: k }; } }
+      if (known.length && !certain && !dupOf) { const k = similarKnown(r, nt, id); if (k >= 0) { dup = 1; dupOf = { known: k }; } }
       if (dup) codes.push("dup_possible");
       if (!certain && accepted >= maxRows) { row.codes = ["capacity"]; totals.error++; return row; }
       const size = Math.abs(cents);

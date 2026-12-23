@@ -187,6 +187,7 @@
       }
       if (before.length) { this.undoList.push(before); if (this.undoList.length > 200) this.undoList.shift(); this.redoList = []; }
       this.view = patch.keepView ? this.view : null;
+      this.checkUse();
       return this.summary();
     }
     setPost(r, p) {
@@ -205,7 +206,35 @@
       for (const old of set) { const r = this.rows[old.id], now = { id: old.id }; for (const f of EDITABLE) { now[f] = r[f]; r[f] = old[f]; } back.push(now); }
       to.push(back);
       this.view = null;
+      this.checkUse();
       return this.summary();
+    }
+    /* An invoice or expense that another transaction of this session has already settled: only an assignment by hand may use it again.
+     * Without this check a row that was left out and taken back later would settle it a second time. */
+    checkUse() {
+      const b = this.book, list = [];
+      for (const r of this.rows) {
+        if (r.codes.includes("used_twice")) { r.codes = r.codes.filter((c) => c !== "used_twice"); this.restate(r); }
+        if (b && r.take !== 0 && r.status !== "error" && (r.post === "pay" || r.post === "paid")) list.push(r);
+      }
+      if (!list.length) return;
+      b.start = b.start || M.buildBook(b.data).invoices;
+      const docs = new Map(), expenses = new Set();
+      const use = (r, byHand) => {
+        if (r.post === "paid") { if (expenses.has(r.exp)) return false; expenses.add(r.exp); return true; }
+        const open = new Map();
+        for (const p of r.parts) {
+          const i = b.start.get(M.same(p.inv));
+          if (!i) continue;
+          const now = open.has(i) ? open.get(i) : docs.has(i) ? docs.get(i) : i.open, next = now - (p.type === "ref" ? -p.amt : p.amt);
+          if (!byHand && docs.has(i) && (next < Math.min(0, i.gross) || next > Math.max(0, i.gross))) return false;
+          open.set(i, next);
+        }
+        for (const [i, v] of open) docs.set(i, v);
+        return true;
+      };
+      for (const r of list) if (r.manual & 2) use(r, true);
+      for (const r of list) if (!(r.manual & 2) && !use(r, false)) { r.codes = r.codes.concat("used_twice"); this.restate(r); }
     }
     undo() { return this.swap(this.undoList, this.redoList); }
     redo() { return this.swap(this.redoList, this.undoList); }
@@ -217,7 +246,7 @@
     }
     async readTable(wb, name) {
       if (!wb.tables.has(name)) return [];
-      const heads = wb.tables.get(name).columns.map((c) => c.name), map = {};
+      const heads = wb.tables.get(name).columns.map((c) => c.name), map = Object.create(null);
       for (const k of Object.keys(this.schema.tables[name].cols)) { const h = this.col(name, k, heads); if (h !== undefined) map[h] = k; }
       const out = [];
       for (const r of await wb.tableRows(name)) {
@@ -312,19 +341,22 @@
     matchAll(from) {
       const own = Object.keys(this.summary().accounts);
       const book = M.buildBook({ ...this.book.data, ownAccounts: own });
-      for (const r of this.rows) if ((r.id_ < from || r.manual & 2) && r.status !== "error" && r.status !== "dup") {
+      for (const r of this.rows) if (r.status !== "error" && (r.id_ < from || r.manual & 2 || r.status === "dup" || r.take === 0)) {
         if (r.take !== 0) M.reserve(r, book); else if (r.known) M.reserve({ parts: [], exp: 0, known: r.known, cents: r.cents }, book);      // left out, because the entry exists: that entry is explained
       }
-      const todo = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
+      const all = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)), idle = all.filter((r) => r.take === 0);
+      const todo = all.filter((r) => r.take !== 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
       const later = [], state = [];
       for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf >= 3) M.reserve(p, book); else { later.push(r); state.push(book.changes); } }
       /* a proposal has to be made again only if an invoice, expense or entry was used up in the meantime */
       for (let i = 0; i < later.length; i++) { const r = later[i]; let p = r; if (state[i] !== book.changes) { p = M.propose(r, book); Object.assign(r, pick(p)); } if (p.conf > 0 || p.known) M.reserve(p, book); if (r.take === 1 && M.mustAsk(p)) { r.take = 2; r.asked = true; } }      // plausible but not certain: the user decides
-      for (const r of todo) {
+      for (const r of idle) { const known = r.known; Object.assign(r, pick(M.propose(r, book))); if (known) r.known = known; }          // left out: gets a proposal, but uses nothing up
+      for (const r of all) {
         if (r.post === "open") continue;
         r.codes = r.codes.filter((c) => c !== "no_rule" || r.post === "inc" || r.post === "exp");
         this.restate(r);
       }
+      this.checkUse();
       this.view = null;
     }
 
@@ -336,7 +368,7 @@
         if (r.take === 2) { out.undecided++; continue; }
         let p = r.take === 0 ? "skip" : r.post;
         if ((p === "inc" || p === "exp") && (!r.cat || r.rate === null)) { out.incomplete.push(r.id_); p = "open"; }
-        if ((p === "pay" && !r.parts.length) || (p === "cash" && r.kind < 0) || (p === "paid" && !r.exp)) { out.incomplete.push(r.id_); p = "open"; }
+        if ((p === "pay" && !r.parts.length) || (p === "cash" && r.kind < 0) || (p === "paid" && !r.exp) || ((p === "pay" || p === "paid") && r.codes.includes("used_twice"))) { out.incomplete.push(r.id_); p = "open"; }
         out[p].push(r);
         const s = (out.sums[p] = out.sums[p] || { n: 0, sum: 0 });
         s.n++; s.sum += r.cents;
