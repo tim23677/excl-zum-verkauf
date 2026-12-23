@@ -171,7 +171,7 @@ def verify(_a):
 
 def tests(a):
     t, env = SRC / "tests", {"BCP_XLSX": str(XLSX), "BCP_ASSISTANT": str(ROOT / "assistant")}
-    res = run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js", "boundary.test.js", "robust.test.js", "details.test.js"], cwd=t, log="node_unit_tests.txt")
+    res = run(["node", "--test", "engine.test.js", "session.test.js", "integrity.test.js", "boundary.test.js", "robust.test.js", "details.test.js", "files.test.js"], cwd=t, log="node_unit_tests.txt")
     print("   ", " ".join(re.findall(r"# (pass \d+|fail \d+)", res.stdout)))
     res = run([PY, "-m", "pytest", "--ignore=test_consistency.py"], cwd=t, env=env, log="pytest.txt")
     print("   ", res.stdout.strip().splitlines()[-1])

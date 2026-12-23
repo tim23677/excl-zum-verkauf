@@ -69,7 +69,9 @@ class Cases:
                 t+=f"<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>{c(['20260102120000[+1:CET]','20260230','2026'])}{x}<FITID>{c(['A','B',''])}<NAME>{c(['Kunde A','A &amp; B','=x'])}<MEMO>m</STMTTRN>\n" if R.random()<.7 else f"<STMTTRN>\n<DTPOSTED>20260102\n{x}\n<FITID>Q\n{c(['','<CURRENCY><CURRATE>1.1<CURSYM>USD</CURRENCY>','<ORIGCURRENCY><CURRATE>1.1<CURSYM>USD</ORIGCURRENCY>'])}<NAME>N\n</STMTTRN>\n"
             return (t+"</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>").encode()
         def ofx2():
-            xml=R.random()<.4;end=lambda n,v,must=False:f"<{n}>{v}</{n}>" if xml or must or R.random()<.4 else f"<{n}>{v}"+c(["","\n"])
+            xml=R.random()<.4
+            def end(n,v,must=False):
+                return f"<{n}>{v}</{n}>" if xml or must or R.random()<.4 else f"<{n}>{v}"+c(["","\n"])
             def tx():
                 f=[end("TRNTYPE","DEBIT"),end("DTPOSTED",c(["20260102","20260102120000[+1:CET]","20260230",""])),end("TRNAMT",c(["-5.00","10,5","1,234.56","+7","x",""])),end("FITID",c(["A","B","C",""]))]
                 f+=R.sample([end("NAME",c(["Kunde A","A &amp; B","M & S",""])),"<PAYEE>"+end("NAME","Payee")+"</PAYEE>",end("MEMO",c(["m","&#228;","<![CDATA[a]]>" if xml else "a",""])),end("DTUSER","20260103"),"<BANKACCTTO>"+end("BANKID","9")+end("ACCTID","DE9")+"</BANKACCTTO>","<CURRENCY>"+end("CURRATE","1.1")+end("CURSYM","USD")+"</CURRENCY>"],R.randint(0,4))

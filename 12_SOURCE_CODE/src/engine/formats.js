@@ -52,7 +52,8 @@
         const node = { n: local(m[3]), q: m[3], a: null, c: [], t: "" };
         if (m[4]) {
           node.a = {};
-          for (const at of m[4].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) node.a[local(at[1])] = unescapeXml(at[2] !== undefined ? at[2] : at[3]);
+          const names = new Set();
+          for (const at of m[4].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (names.size === names.add(at[1]).size) throw new Error("xml"); else node.a[local(at[1])] = unescapeXml(at[2] !== undefined ? at[2] : at[3]);
         }
         cur.c.push(node);
         if (!m[5]) { if (stack.length > 60) throw new Error("xml"); stack.push(node); }
