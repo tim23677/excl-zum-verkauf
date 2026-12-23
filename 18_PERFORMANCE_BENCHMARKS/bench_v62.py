@@ -96,8 +96,16 @@ def report():
         text += table(title + ", Sekunden", WORST_SIZES, "seconds", 1, 2, kind="worst", case=case)
     text += ["## Üblicher Weg", "", *table("Einlesen, Prüfen und Abgleich mit verbundener Mappe, Sekunden", SIZES, "import_s", 1, 2), *table("Mappe schreiben und kontrollieren, Sekunden", SIZES, "takeover_s", 1, 2),
              *table("Höchster Arbeitsspeicher, MB", SIZES, "peak_rss_mb", 1, 0), *table("Rechenzeit der CPU, Sekunden", SIZES, "cpu_s", 1, 2), *table("Größe der geschriebenen Mappe, KB", SIZES, "file_bytes", 1024, 0)]
-    slower = [f"{number(n, 0)} Zeilen: {number((mid(after, n, 'import_s') / mid(before, n, 'import_s') - 1) * 100, 0)} %" for n in SIZES if mid(before, n, "import_s") and mid(after, n, "import_s") and mid(after, n, "import_s") > 1.05 * mid(before, n, "import_s")]
-    text += ["## Verschlechterungen", "", ("Das Einlesen ist langsamer bei: " + "; ".join(slower) + ". Ursache sind zusätzliche Prüfungen auf beschädigte Dateien, Steuerzeichen und gemischte Datumsformate.") if slower else "Beim Einlesen keine über 5 %.", ""]
+    names = {"import_s": "Einlesen", "takeover_s": "Schreiben", "peak_rss_mb": "Arbeitsspeicher", "file_bytes": "Dateigröße"}
+    worse = []
+    for key, name in names.items():
+        for n in SIZES:
+            a, b = mid(before, n, key), mid(after, n, key)
+            if a and b and b > 1.05 * a:
+                worse.append(f"- {name} bei {number(n, 0)} Zeilen: {number((b / a - 1) * 100, 0)} % mehr")
+    text += ["## Verschlechterungen über 5 %", "", *(worse or ["Keine."]), ""]
+    if worse:
+        text += ["Ob das Messschwankungen sind, ist nicht untersucht. Die benachbarten Größen zeigen diese Unterschiede nicht.", ""]
     (HERE / "PERFORMANCE_BEFORE_AFTER.md").write_text("\n".join(text), encoding="utf-8")
     final = {"before": before, "after": after, "environment": env, "method": "Node, median; not a browser or Excel measurement", "limit_s": LIMIT,
              "worst_cases": [{"case": c, "rows": n, "before_s": mid(before, n, "seconds", "worst", c), "after_s": mid(after, n, "seconds", "worst", c)} for c in WORST for n in WORST_SIZES],

@@ -1,70 +1,143 @@
-# Leistung vorher und nachher (6.0.0 gegen 6.1.0)
+# Leistung vorher und nachher (6.1.0 gegen 6.2.0)
 
-Gemessen mit `bench_v61.py`: gleicher Rechner, gleiche CSV-Dateien, gleiche Mappe, Läufe im Wechsel. Median aus drei Läufen, ab 500.000 Zeilen zwei, bei 1.000.000 einer. Messwerte: `results_v61.jsonl`.
-Gemessen mit Node, nicht im Browser und nicht in Excel. Umgebung: Intel(R) Xeon(R) Processor @ 2.30GHz, 2 Kerne, Node v22.24.0.
+Gemessen mit `bench_v62.py`: gleicher Rechner, gleiche Dateien, Läufe im Wechsel, Median (ungünstige Fälle ab 50.000 Zeilen ein Lauf, darunter drei; üblicher Weg drei, ab 500.000 zwei, bei 1.000.000 einer). Rohdaten: `results_v62.jsonl`.
+Gemessen mit Node, nicht im Browser und nicht in Excel. Umgebung: Intel(R) Xeon(R) Processor @ 2.30GHz, 2 Kerne, 8023 MB, Node v22.24.0.
+„nicht fertig“: ein Lauf brauchte mehr als 120 Sekunden oder brach ab; größere Dateien wurden für diese Version dann nicht mehr gemessen.
 
-## Einlesen, Prüfen und Abgleich mit verbundener Mappe (s)
+## Ungünstigste Fälle (viele gleiche Beträge am selben Tag)
 
-| Zeilen | 6.0.0 | 6.1.0 | Änderung |
+### Gleicher Tag und Betrag, andere Namen (gegen bekannte Umsätze), Sekunden
+
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
 |---:|---:|---:|---:|
-| 100 | 0,01 | 0,01 | -3 % |
-| 1.000 | 0,03 | 0,03 | +18 % |
-| 5.000 | 0,11 | 0,12 | +11 % |
-| 10.000 | 0,20 | 0,18 | -8 % |
-| 50.000 | 0,60 | 0,54 | -10 % |
-| 100.000 | 1,27 | 1,28 | +1 % |
-| 250.000 | 3,44 | 3,00 | -13 % |
-| 500.000 | 9,23 | 6,87 | -26 % |
-| 1.000.000 | 17,83 | 12,57 | -29 % |
+| 1.000 | 0,05 | 0,02 | -61 % |
+| 3.000 | 0,30 | 0,05 | -85 % |
+| 6.000 | 1,01 | 0,09 | -91 % |
+| 12.000 | 4,91 | 0,15 | -97 % |
+| 50.000 | 100,09 | 0,68 | -99 % |
+| 100.000 | nicht fertig | 1,13 | – |
+| 250.000 | nicht fertig | 2,83 | – |
+| 500.000 | nicht fertig | 5,19 | – |
+| 1.000.000 | nicht fertig | 10,66 | – |
 
-## Mappe schreiben und kontrollieren (s)
+### Gleicher Tag und Betrag, andere Transaktions-ID (gegen bekannte Umsätze), Sekunden
 
-| Zeilen | 6.0.0 | 6.1.0 | Änderung |
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
 |---:|---:|---:|---:|
-| 100 | 0,16 | 0,16 | -2 % |
-| 1.000 | 0,20 | 0,21 | +7 % |
-| 5.000 | 0,39 | 0,29 | -26 % |
-| 10.000 | 0,48 | 0,39 | -18 % |
-| 50.000 | 1,75 | 1,29 | -26 % |
-| 100.000 | 4,05 | 3,43 | -15 % |
-| 250.000 | 13,09 | 8,23 | -37 % |
-| 500.000 | 37,94 | 16,98 | -55 % |
-| 1.000.000 | 99,31 | 29,23 | -71 % |
+| 1.000 | 0,07 | 0,03 | -60 % |
+| 3.000 | 0,46 | 0,07 | -86 % |
+| 6.000 | 2,14 | 0,15 | -93 % |
+| 12.000 | 7,23 | 0,25 | -97 % |
+| 50.000 | nicht fertig | 0,66 | – |
+| 100.000 | nicht fertig | 1,21 | – |
+| 250.000 | nicht fertig | 3,17 | – |
+| 500.000 | nicht fertig | 6,68 | – |
+| 1.000.000 | nicht fertig | 13,65 | – |
 
-## Höchster Arbeitsspeicher des ganzen Wegs (MB)
+### Gleicher Text, andere End-to-End-Referenz (in einer Datei), Sekunden
 
-| Zeilen | 6.0.0 | 6.1.0 | Änderung |
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
 |---:|---:|---:|---:|
-| 100 | 84 | 99 | +18 % |
-| 1.000 | 110 | 105 | -5 % |
-| 5.000 | 134 | 118 | -12 % |
-| 10.000 | 164 | 128 | -22 % |
-| 50.000 | 419 | 201 | -52 % |
-| 100.000 | 709 | 287 | -60 % |
-| 250.000 | 1.416 | 569 | -60 % |
-| 500.000 | 2.710 | 848 | -69 % |
-| 1.000.000 | 5.393 | 1.666 | -69 % |
+| 1.000 | 0,06 | 0,01 | -75 % |
+| 3.000 | 0,40 | 0,03 | -92 % |
+| 6.000 | 2,22 | 0,08 | -96 % |
+| 12.000 | 7,59 | 0,09 | -99 % |
+| 50.000 | nicht fertig | 0,34 | – |
+| 100.000 | nicht fertig | 0,46 | – |
+| 250.000 | nicht fertig | 1,12 | – |
+| 500.000 | nicht fertig | 1,93 | – |
+| 1.000.000 | nicht fertig | 4,09 | – |
 
-## Größe der geschriebenen Mappe (KB)
+### Gleich hohe offene Rechnungen, Zuordnung über den Namen, Sekunden
 
-| Zeilen | 6.0.0 | 6.1.0 | Änderung |
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
 |---:|---:|---:|---:|
-| 100 | 211 | 211 | -0 % |
-| 1.000 | 268 | 264 | -1 % |
-| 5.000 | 519 | 502 | -3 % |
-| 10.000 | 833 | 800 | -4 % |
-| 50.000 | 3.348 | 3.214 | -4 % |
-| 100.000 | 6.487 | 6.227 | -4 % |
-| 250.000 | 15.899 | 15.297 | -4 % |
-| 500.000 | 31.593 | 30.416 | -4 % |
-| 1.000.000 | 62.967 | 60.649 | -4 % |
+| 1.000 | 0,30 | 0,12 | -60 % |
+| 3.000 | 2,52 | 0,30 | -88 % |
+| 6.000 | 9,80 | 0,53 | -95 % |
+| 12.000 | 45,79 | 0,52 | -99 % |
+| 50.000 | nicht fertig | 2,46 | – |
+| 100.000 | nicht fertig | 5,39 | – |
+| 250.000 | nicht fertig | 16,89 | – |
+| 500.000 | nicht fertig | 35,40 | – |
+| 1.000.000 | nicht fertig | 85,08 | – |
 
-## Ziele
+## Üblicher Weg
 
-| Ziel | Ergebnis bei 100.000 / 250.000 / 500.000 / 1.000.000 Zeilen |
-|---|---|
-| Große Daten mindestens 30 % schneller (ganzer Weg) | -11 % / -32 % / -49 % / -64 % |
-| Mindestens 40 % weniger Arbeitsspeicher | -60 % / -60 % / -69 % / -69 % |
-| Mindestens 25 % kleinere Mappen | -4 % / -4 % / -4 % / -4 %. **Nicht erreicht.** Der größte Teil der Datei sind die Umsätze selbst; Felder wegzulassen würde Nachweise kosten. |
+### Einlesen, Prüfen und Abgleich mit verbundener Mappe, Sekunden
 
-Öffnen, Berechnen und Speichern in LibreOffice sind bei 100.000 Zeilen gegenüber der alten Version nicht messbar schneller (Laden 5,0–5,6 s gegen 4,8–4,9 s, Speichern 23,9–26,3 s gegen 26,6–27,2 s). In Excel wurde keine Zeit gemessen.
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
+|---:|---:|---:|---:|
+| 100 | 0,01 | 0,01 | -21 % |
+| 1.000 | 0,03 | 0,03 | 0 % |
+| 5.000 | 0,13 | 0,12 | -4 % |
+| 10.000 | 0,21 | 0,20 | -5 % |
+| 50.000 | 0,75 | 0,61 | -19 % |
+| 100.000 | 1,30 | 1,41 | 9 % |
+| 250.000 | 3,50 | 3,41 | -3 % |
+| 500.000 | 6,84 | 6,40 | -6 % |
+| 1.000.000 | 14,36 | 12,77 | -11 % |
+
+### Mappe schreiben und kontrollieren, Sekunden
+
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
+|---:|---:|---:|---:|
+| 100 | 0,20 | 0,21 | 2 % |
+| 1.000 | 0,24 | 0,24 | -1 % |
+| 5.000 | 0,38 | 0,37 | -4 % |
+| 10.000 | 0,52 | 0,51 | -1 % |
+| 50.000 | 1,86 | 1,78 | -5 % |
+| 100.000 | 3,42 | 3,39 | -1 % |
+| 250.000 | 8,39 | 8,23 | -2 % |
+| 500.000 | 16,56 | 18,37 | 11 % |
+| 1.000.000 | 35,61 | 34,71 | -3 % |
+
+### Höchster Arbeitsspeicher, MB
+
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
+|---:|---:|---:|---:|
+| 100 | 96 | 102 | 6 % |
+| 1.000 | 105 | 105 | 0 % |
+| 5.000 | 118 | 118 | 0 % |
+| 10.000 | 128 | 125 | -2 % |
+| 50.000 | 197 | 202 | 3 % |
+| 100.000 | 286 | 284 | -1 % |
+| 250.000 | 558 | 556 | -0 % |
+| 500.000 | 956 | 916 | -4 % |
+| 1.000.000 | 1.490 | 1.482 | -1 % |
+
+### Rechenzeit der CPU, Sekunden
+
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
+|---:|---:|---:|---:|
+| 100 | 0,42 | 0,42 | 0 % |
+| 1.000 | 0,52 | 0,49 | -6 % |
+| 5.000 | 0,81 | 0,81 | 0 % |
+| 10.000 | 1,12 | 1,07 | -4 % |
+| 50.000 | 3,21 | 2,93 | -9 % |
+| 100.000 | 5,54 | 5,44 | -2 % |
+| 250.000 | 13,12 | 13,22 | 1 % |
+| 500.000 | 25,98 | 27,58 | 6 % |
+| 1.000.000 | 56,98 | 52,02 | -9 % |
+
+### Größe der geschriebenen Mappe, KB
+
+| Zeilen | 6.1.0 | 6.2.0 | Änderung |
+|---:|---:|---:|---:|
+| 100 | 210 | 210 | 0 % |
+| 1.000 | 263 | 263 | 0 % |
+| 5.000 | 501 | 501 | 0 % |
+| 10.000 | 800 | 800 | 0 % |
+| 50.000 | 3.213 | 3.213 | 0 % |
+| 100.000 | 6.227 | 6.227 | 0 % |
+| 250.000 | 15.296 | 15.296 | 0 % |
+| 500.000 | 30.415 | 30.415 | 0 % |
+| 1.000.000 | 60.648 | 60.648 | 0 % |
+
+## Verschlechterungen über 5 %
+
+- Einlesen bei 100.000 Zeilen: 9 % mehr
+- Schreiben bei 500.000 Zeilen: 11 % mehr
+- Arbeitsspeicher bei 100 Zeilen: 6 % mehr
+
+Ob das Messschwankungen sind, ist nicht untersucht. Die benachbarten Größen zeigen diese Unterschiede nicht.
