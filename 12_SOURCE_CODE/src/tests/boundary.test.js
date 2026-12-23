@@ -108,6 +108,8 @@ test("MT940 with slash codes: name, account, reference and purpose are separated
   assert.deepEqual(four("/TRTP/KOSTEN/NAME/Bank"), ["Bank", "", "/TRTP/KOSTEN/NAME/Bank", ""], "without a purpose nothing is dropped");
   assert.deepEqual(four("Rechnung /NAME/ 7/REMI/x"), ["", "", "Rechnung /NAME/ 7/REMI/x", ""], "free text stays free text");
   assert.deepEqual(four("/ABC/DEF"), ["", "", "/ABC/DEF", ""]);
+  assert.deepEqual(four("/NAME/ Kunde / /IBAN/ DE1 //REMI/USTD//  Teil 1 //"), ["Kunde", "DE1", "Teil 1", ""], "blanks and closing slashes are not content");
+  assert.deepEqual([four("/REMI/USTD/B")[2], four("/REMI/A USTD//B")[2]], ["B", "A USTD//B"], "the kind of purpose is only a kind at the beginning");
 });
 
 test("CAMT: structured references and document numbers belong to the purpose", () => {
@@ -118,4 +120,17 @@ test("CAMT: structured references and document numbers belong to the purpose", (
   assert.equal(purpose("<Ustrd>zu RF18 Teil</Ustrd>" + ref("RF18")), "zu RF18 Teil", "no reference twice");
   assert.equal(purpose("<Strd><RfrdDocInf><Nb>RE-7</Nb></RfrdDocInf><RfrdDocInf><Nb>RE-8</Nb></RfrdDocInf></Strd>" + ref("RF18")), "RE-7 RE-8 RF18");
   assert.equal(purpose("<Strd></Strd>"), "Gutschrift");
+  assert.equal(purpose("<Ustrd></Ustrd><Ustrd>A</Ustrd><Ustrd>B</Ustrd>" + ref("B")), "A B");
+  assert.equal(purpose("<Ustrd>A  B</Ustrd>" + ref("AB")), "A B AB");
+});
+
+test("MT940: every page is checked against its own balances, unreadable balances are not checked", () => {
+  const page = (open, amount, close) => `:20:S\r\n:25:DE1\r\n${open}\r\n:61:2611021102C${amount}NTRFNONREF\r\n${close}\r\n-\r\n`;
+  const ok = (s) => E.run(enc(s), { rules: [] }).balances.map((b) => [b.open, b.sum, b.close, b.ok]);
+  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":62M:C261102EUR3,00") + page(":60M:C261102EUR3,00", "4,00", ":62F:C261102EUR7,00")), [[100, 200, 300, true], [300, 400, 700, true]]);
+  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":62F:C261102EUR3,01")), [[100, 200, 301, false]]);
+  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2.00", ":62F:C261102EUR1,00")), [[100, 0, 100, false]], "an unreadable amount never counts as agreed");
+  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":62F:?")), []);
+  assert.deepEqual(ok(page(":60F:?", "2,00", ":62F:C261102EUR3,00")), []);
+  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":64:C261102EUR3,00")), [], "the available balance is not the closing balance");
 });

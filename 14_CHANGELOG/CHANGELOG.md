@@ -20,6 +20,10 @@
 - Beträge und Summen außerhalb des in Excel exakten Bereichs werden mit Grund abgelehnt statt gerundet.
 - Texte wie `_x0041_` hätte Excel als „A“ angezeigt.
 
+**Behoben, Bankformate**
+- CAMT: Strukturierte Zahlungsreferenzen (`RF18…`) und Rechnungsnummern aus den Belegangaben stehen jetzt im Verwendungszweck und helfen bei der Zuordnung.
+- MT940 mit Schrägstrich-Codes (`/NAME/…/IBAN/…/REMI/…`, üblich in den Niederlanden und Belgien): Name, IBAN, Referenz und Zweck werden getrennt. Hatte die Bank keine Referenz geliefert, erkennt der Assistent mit 6.0.0 übernommene Umsätze dieser Art nicht als Dubletten.
+
 **Behoben, Umzug**
 - Selbst eingetragene Formeln in Eingabefeldern gingen ohne Hinweis verloren. Jetzt wird ihr Wert übernommen und im Protokoll genannt.
 

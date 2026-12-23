@@ -161,7 +161,7 @@ purpose = Ustrd joined with a blank, then per Strd every RfrdDocInf/Nb and CdtrR
 DOCTYPE or ENTITY declarations are refused: {"error":"xml_forbidden"}; not well formed: {"error":"xml_invalid"}.
 MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma, `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN, SEPA tags EREF+ KREF+ MREF+ SVWZ+;
   or `:86:` beginning with a slash code (`/TRTP/…/IBAN/…/NAME/…/REMI/USTD//…/EREF/…`, `/CNTP/account/BIC/name/town//`): the lines are joined without a blank, each known code separates once (a repeated code is text), closing slashes are dropped,
-  text = NAME or the name in CNTP, purpose = REMI without USTD/STRD (none: the whole field), e2e = EREF, IBAN = IBAN or CNTP; `:62F:` closing balance.
+  text = NAME or the name in CNTP, purpose = REMI without USTD/STRD (none: the whole field), e2e = EREF, IBAN = IBAN or CNTP; `:62F:`/`:62M:` closing balance; every page of a statement is checked on its own.
 OFX: STMTTRN blocks: DTPOSTED, TRNAMT, FITID (id), NAME, MEMO, CURDEF, ACCTID. A CURRENCY block in a transaction means TRNAMT is in CURSYM (ORIGCURRENCY is information only).
 Balance check: when the file has opening and closing balances: `balances` [{account, open, close, sum, ok}] in minor units.
 QIF is not supported: it has no account currency, no transaction id and an ambiguous date format; a reliable import is not possible.

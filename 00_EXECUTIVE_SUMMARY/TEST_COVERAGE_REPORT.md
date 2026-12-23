@@ -4,7 +4,7 @@ Stand 23.12.2026, Version 6.1.0, vollständiger Build.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Node: Zuordnung, Sitzung, Datensicherheit, Grenzwerte | 76 bestanden, 0 fehlgeschlagen |
+| Node: Zuordnung, Sitzung, Datensicherheit, Grenzwerte | 79 bestanden, 0 fehlgeschlagen |
 | pytest: Mappen, Übernahme, Umzug, Importregeln, Browser in drei Engines | 636 bestanden, 0 fehlgeschlagen |
 | Regressionssuite gegen unabhängige Rechnung | 248 bestanden, 0 fehlgeschlagen |
 | Neuberechnung aller Mappen | 339.410 Zellen, 0 Abweichungen |
@@ -37,3 +37,18 @@ Vor den neuen Tests waren es 118 von 160 (74 %). Die Stichproben sind verschiede
 ## Nicht getestet
 
 Excel für Windows und Mac, Safari und Edge, Screenreader, echte Bankdateien, echte Nutzer.
+
+## Zusätzliche Werkzeuge aus `24_DEV_TOOLS`
+
+Ausgeführt am 23.12.2026 mit 6.1.0:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Dateiformat mit dem Open XML SDK von Microsoft | 46 Mappen, 0 Befunde |
+| Fremde Beispielauszüge und unabhängiger MT940-Leser | 33 bestanden |
+| Zufallstests mit fast-check | 6 Regeln, je 2.000 Fälle, bestanden |
+| Barrierefreiheit mit axe-core, zwei Sprachen, hell und dunkel | 16 bestanden, keine Ausnahme mehr |
+| Sicherheit der Workflows mit zizmor | 0 Befunde |
+| StrykerJS, nur die neuen Stellen in `formats.js` | 93 % der eingebauten Fehler gefunden |
+
+Der Formattest ersetzt Excel nicht: Er meldet auch bei der Ultimate-Demo von 6.0.0 keinen Befund, die Excel als beschädigt ablehnt. StrykerJS über die ganze Import-Engine wurde nicht ausgeführt; dafür läuft der Workflow „Dev tools“ sonntags. Abdeckung und eigener Mutationstest weiter oben wurden vor der Erweiterung der Bankformate gemessen.

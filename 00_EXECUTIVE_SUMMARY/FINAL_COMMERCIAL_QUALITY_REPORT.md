@@ -17,7 +17,7 @@
 | Einlesen und Übernahme, 250.000 Umsätze | 16,6 s | 11,3 s |
 | Einlesen und Übernahme, 1.000.000 Umsätze | 117 s | 42 s |
 | Arbeitsspeicher, 1.000.000 Umsätze | 5.393 MB | 1.666 MB |
-| Node-Tests / pytest | 43 / 570 | 76 / 636 |
+| Node-Tests / pytest | 43 / 570 | 79 / 636 |
 | Browser im Test | 1 | 3 |
 
 ¹ In Excel geöffnet wurden von 6.0.0 Lite leer und Demo, Basic leer, Professional leer, Ultimate leer und Demo (Deutsch). Die englischen Ultimate-Dateien enthielten denselben Fehler; der Rest wurde nicht einzeln geöffnet.

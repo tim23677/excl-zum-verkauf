@@ -1368,16 +1368,14 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
             account = content[0]
         elif tag in ("60F", "60M"):
             opening, currency = mt940_balance(content[0])
-            # SPEC: a later page (:60M:) continues the open statement.
-            if tag == "60F" or check.opening is None:
-                check = Statement(account, opening)
+            check = Statement(account, opening)  # SPEC: every page (:60M: to :62M:) is checked on its own
         elif tag == "61":
             current = mt940_movement(content, account, currency)
             movements.append(current)
             check.book(current.amount.cents)
         elif tag == "86" and current is not None:
             mt940_details(current, content)
-        elif tag == "62F":
+        elif tag in ("62F", "62M"):
             closing, _ = mt940_balance(content[0])
             if check.opening is not None and closing is not None:
                 balances.append(check.close(closing, settings))

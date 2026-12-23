@@ -58,7 +58,8 @@ class Cases:
             for _ in range(R.randint(0,5)):
                 L.append(":61:"+c(["260102","2612310102","260230","2601310201"])+c(["C","D","RC","RD","CR","DR"])+c(["100,","5,5","50,00","0,00","1.5"])+c(["NTRF","NMSC",""])+c(["NONREF","RE1",""])+c(["//REF1","","//REF2"]))
                 if R.random()<.8:L+= [":86:"+c(["166?00GUTSCHRIFT?20EREF+E1?21SVWZ+Rechnung 1?22 Teil?31DE99?32Kunde A?33 GmbH","Freitext Kunde","177?20Miete?32Vermieter","166?20SVWZ+A?60B?32=X","/TRTP/SEPA/IBAN/DE9/BIC/X/NAME/Kunde A/REMI/USTD//Re 1/2 /NAME/ x/EREF/E1","/EREF/E1//CNTP/NL1/B/K/L BV/Ede//REMI/STRD/ISO/RF18/","/CNTP/NL1/B/Lief//REMI/=x/","/TRTP/KOSTEN","/EREF//NAME/A/REMI/"])]+([c(["weiter?21x"," Zeile 2"])] if R.random()<.3 else [])
-            L+=[":62F:"+c(["C","D"])+"260131EUR"+c(["1000,00","1100,"]),"-"]
+            if R.random()<.2:L+=[":62M:C260115EUR1000,00","-",":20:X",":25:DE1",":28C:1/2",":60M:"+c(["C","D"])+"260115EUR1000,00",":61:2601160116C5,5NTRFNONREF"]
+            L+=[":62F:"+c(["C","D"])+"260131EUR"+c(["1000,00","1100,","1005,50"]),"-"]
             return "\r\n".join(L).encode()
         def ofx():
             t="OFXHEADER:100\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>"+c(["EUR","USD"])+"\n<BANKACCTFROM><ACCTID>1</BANKACCTFROM><BANKTRANLIST>"

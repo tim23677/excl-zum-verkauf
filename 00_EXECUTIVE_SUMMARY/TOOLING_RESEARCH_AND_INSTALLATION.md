@@ -23,14 +23,14 @@ Nutzen für dieses Projekt, Lizenz, Herausgeber, Pflege, Verbreitung, Abhängigk
 
 Selbst geschrieben statt eingebunden: `excel_rules.py` (Regeln, an denen Excel Dateien als beschädigt ablehnt), `excel_check.py` (Prüfmappen, die sich in Excel selbst auswerten), `mutation_engine.py` (Mutationstest).
 
+Dazu kommen die Entwicklungswerkzeuge aus `24_DEV_TOOLS` (Open XML SDK, mt940, fast-check, axe-core, zizmor, StrykerJS). Sie sind vom Release-Build getrennt und gelangen nicht in Kundenpakete.
+
 ## Geprüft und nicht installiert
 
 | Kandidat | Version, Lizenz | Grund |
 |---|---|---|
-| fast-check | 5.0.1, MIT | Zufallstests laufen bereits mit Hypothesis gegen eine unabhängige Referenz. |
 | c8 | 12.0.0, ISC | Node misst Testabdeckung selbst. |
 | ESLint, Biome | 10.17.0, MIT; 2.6.12 | Für 11 Dateien ohne Abhängigkeiten reichen Syntaxprüfung, Semgrep und Tests; ESLint brächte viele Pakete mit. |
-| StrykerJS | 10.2.0, Apache-2.0 | Unterstützt den Aufbau als eine HTML-Datei nur mit Umbau; eigener Mutationstest vorhanden. |
 | mutmut, vulture, radon | 3.10.0, 2.16, 6.0.1 | Kein Befund erwartet, der die bestehenden Prüfungen ergänzt. |
 | HyperFormula | 4.0, eigene Lizenz | Lizenzbedingungen, und kein Ersatz für echtes Excel. |
 | formulas (Python) | 1.3.4 | Rechnet nicht alle verwendeten Funktionen; echtes Excel steht zur Verfügung. |
