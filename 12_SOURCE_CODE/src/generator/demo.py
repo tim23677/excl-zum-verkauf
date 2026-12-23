@@ -11,11 +11,11 @@ def base(lang, mode):
     return {
         "company": ("Muster GmbH (Demo)" if mode == "demo" else "") if de else ("Sample Co. (Demo)" if mode == "demo" else ""),
         "currency": "EUR" if de else "USD",
-        "year": 2026,
+        "year": 2026 if mode == "demo" else None,              # empty: the fiscal year of the as-of date, so a workbook bought in 2027 starts with 2027
         "asof": D(2026, 9, 30) if mode == "demo" else None,
         "terms": 14,
         "open_cash": 15000.0 if mode == "demo" else 0.0,
-        "open_date": D(2025, 1, 1) if mode == "demo" else D(2026, 1, 1),
+        "open_date": D(2025, 1, 1) if mode == "demo" else None,
         "cat_inc": (["Produktverkauf", "Dienstleistungen", "Beratung", "Sonstige Einnahmen"] if de
                     else ["Product sales", "Services", "Consulting", "Other income"]),
         "cat_exp": (["Wareneinkauf", "Material", "Miete", "Personal", "Marketing", "Software", "Versicherungen", "Fahrzeug", "Büro", "Gebühren", "Sonstiges"] if de

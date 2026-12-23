@@ -25,7 +25,7 @@ def head(b, ws, title_de, title_en, sub_de, sub_en, nav):
     b.nav(ws, 2, nav)
     ws.set_column(0, 11, 14)
     info = b.f(font_size=9, font_color=C.GREY, italic=True)
-    b.wf(ws, "A4", f'="{b.L("Berichtsjahr", "Reporting year")} "&BC_Year&"  ·  {b.L("Stichtag", "As-of date")} "&{b.dtx("BC_AsOf")}&"  ·  {b.L("Währung", "Currency")} "&BC_Cur&" ({b.L("nur Anzeige, keine Umrechnung", "display only, no conversion")})"', info)
+    b.wf(ws, "A4", f'="{b.L("Berichtsjahr", "Reporting year")} "&BC_Year&"  ·  {b.L("Stichtag", "As-of date")} "&{b.dtx("BC_AsOf")}&"  ·  {b.L("Währung", "Currency")} "&BC_Cur&" ({b.L("nur Anzeige, keine Umrechnung", "display only, no conversion")})"&IF(BC_AsOf>BC_FYEnd,"  ·  ⚠ {b.L("Stichtag nach Ende des Berichtsjahres: Einstellungen prüfen", "as-of date after the end of the reporting year: check settings")}","")', info)
 
 
 def dq_box(b, ws, r, c1=6, c2=11):
@@ -86,7 +86,7 @@ def build(b):
     c_exp_ytd = (S("AUSGABEN – IST BIS STICHTAG", "EXPENSES – ACTUAL TO AS-OF"), f"={expenses(b, *YTD)}", "#,##0", S("netto · Jahresbeginn bis Stichtag", "net · year start to as-of date"), "exp_ytd", True)
     c_sur_ytd = (S("ÜBERSCHUSS – IST BIS STICHTAG", "SURPLUS – ACTUAL TO AS-OF"), f"={revenue(b, *YTD)}-{expenses(b, *YTD)}", "#,##0", S("Umsatz minus Ausgaben, netto", "revenue minus expenses, net"), "sur_ytd", True)
     c_cash = (S("KASSENBESTAND ZUM STICHTAG", "CASH POSITION AT AS-OF DATE"), cash, "#,##0", S("Anfangsbestand + Cashflow (kein Prognosewert)", "opening balance + cash flow (not a forecast)"), "cash", True)
-    c_mar = (S("MARGE – IST BIS STICHTAG", "MARGIN – ACTUAL TO AS-OF"),
+    c_mar = (S("UMSATZRENDITE – IST BIS STICHTAG", "RETURN ON REVENUE – ACTUAL TO AS-OF"),
              f'=IF(({revenue(b, *YTD)})=0,"{nd}",(({revenue(b, *YTD)})-({expenses(b, *YTD)}))/({revenue(b, *YTD)}))', "0.0%",
              S("Überschuss ÷ Umsatz (bei Umsatz 0: nicht definiert)", "surplus ÷ revenue (not defined when revenue is 0)"), "margin_ytd", False)
 
@@ -162,7 +162,7 @@ def build(b):
         link("ERSTER NEGATIVER MONAT", "FIRST NEGATIVE MONTH", "fc_firstneg", "General", "„keiner“ = im Prognosezeitraum nicht negativ", "“none” = not negative within the forecast", False),
         link("SICHERHEITSABSTAND BREAK-EVEN", "BREAK-EVEN SAFETY MARGIN", "be_safety", "0.0%", "Abstand der Planmenge zur Gewinnschwelle", "distance of planned volume to break-even", False),
         link("DSO (FORDERUNGSLAUFZEIT)", "DSO (DAYS SALES OUTSTANDING)", "kpi_dso", "0.0", "Tage · vereinfacht, siehe Handbuch", "days · simplified, see manual", False),
-        link("UMSATZRENDITE", "RETURN ON REVENUE", "kpi_ror", "0.0%", "Überschuss ÷ Umsatz im Zeitraum", "surplus ÷ revenue in period", False),
+        link("LIQUIDITÄTSREICHWEITE", "CASH RUNWAY", "h_runway", "0.0", "Monate, bis der Bestand beim Netto-Abfluss der letzten 3 Monate aufgebraucht ist", "months until cash is used up at the net outflow of the last 3 months", False),
         link("UMSATZWACHSTUM", "REVENUE GROWTH", "kpi_growth", "0.0%", "bis Stichtag gegen denselben Zeitraum im Vorjahr", "to as-of date vs same period last year", False),
         link("LAGERWERT (EINSTAND)", "STOCK VALUE (COST)", "kpi_vst", "#,##0", "Bestand × Einstandspreis", "stock × cost price", True),
         link("ZIEL 1 – ERREICHUNG", "GOAL 1 – ACHIEVEMENT", "goal0_pct", "0.0%", "Ist bis Stichtag ÷ Jahresziel (kein Hochrechnungswert)", "actual to as-of ÷ annual goal (not extrapolated)", False),

@@ -140,7 +140,8 @@ def shift_years(ds, k):
             for f in ("date", "due", "paid", "start", "end"):
                 if f in r and isinstance(r[f], dt.date):
                     r[f] = sh(r[f])
-    ds["year"] += k
+    if ds["year"] is not None:
+        ds["year"] += k
     ds["asof"] = sh(ds["asof"])
     ds["open_date"] = sh(ds["open_date"])
 

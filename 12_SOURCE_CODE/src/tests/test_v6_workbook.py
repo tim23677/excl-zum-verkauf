@@ -139,7 +139,7 @@ def entry(no, day, net, rate=0.19, **more):
 def test_cash_goes_on_after_the_end_of_the_fiscal_year(tmp_path):
     """As-of date 20 Jan 2027 while the workbook still shows 2026: 10,000 + 1,190 received - 238 paid = 10,952; 595 still open -> net liquidity 11,547."""
     ds = demo.make("de", "ultimate", "blank")
-    ds["open_cash"], ds["asof"] = 10000.0, D(2027, 1, 20)
+    ds["year"], ds["open_cash"], ds["asof"] = 2026, 10000.0, D(2027, 1, 20)
     ds["customers"] = [{"id": "K1", "name": "Kunde", "city": "", "terms": 14, "mail": ""}]
     inv = {"type": "Rechnung", "date": D(2026, 12, 1), "due": None, "cust": "Kunde", "desc": "", "rate": 0.19, "ref": "", "canc": ""}
     ds["invoices"] = [{**inv, "id": "R1", "net": 1000.0}, {**inv, "id": "R2", "net": 500.0}]
@@ -148,6 +148,41 @@ def test_cash_goes_on_after_the_end_of_the_fiscal_year(tmp_path):
     b, wb = calculate(tmp_path, "ultimate", "de", ds, "blank")
     assert value(b, wb, "cash") == value(b, wb, "liq_cash") == pytest.approx(10952)
     assert value(b, wb, "liq_net") == pytest.approx(11547)
+
+
+@pytest.mark.parametrize("fym,asof,year", [(1, D(2026, 12, 31), 2026), (1, D(2027, 1, 1), 2027), (7, D(2027, 6, 30), 2026), (7, D(2027, 7, 1), 2027), (4, D(2028, 2, 29), 2027), (12, D(2030, 11, 30), 2029)])
+def test_empty_reporting_year_follows_the_as_of_date(tmp_path, fym, asof, year):
+    """A new workbook needs no year. All entries count for cash when no opening date is entered: 1,190 of an earlier year stay in the balance."""
+    ds = demo.make("de", "ultimate", "blank")
+    ds["fym"], ds["asof"] = fym, asof
+    ds["ult"] = {f"scen_{k}{j}": v for k, values in (("r", (0.85, 1.0, 1.15)), ("e", (1.05, 1.0, 0.97))) for j, v in enumerate(values)}      # assumptions are empty in a new workbook
+    ds["income"] = [entry("E1", D(year - 1, fym, 1), 1000.0, cat=ds["cat_inc"][0], cust=""), entry("E2", D(year, fym, 1), 100.0, cat=ds["cat_inc"][0], cust="")]
+    b, wb = calculate(tmp_path, "ultimate", "de", ds, "blank")
+    assert value(b, wb, "brep_year") == year and value(b, wb, "set_year_note") == f"automatisch: {year}"
+    assert (value(b, wb, "rev_ytd"), value(b, wb, "yc_rev_py")) == (100, 1000)
+    assert value(b, wb, "cash") == pytest.approx(1309)
+    assert compare(b, wb, ds, "ultimate", "de") > 370
+
+
+def test_fixed_year_and_balance_without_date_are_pointed_out(tmp_path):
+    ds = demo.make("en", "basic", "blank")
+    ds["year"], ds["asof"], ds["open_cash"] = 2026, D(2027, 3, 1), 500.0
+    b, wb = calculate(tmp_path, "basic", "en", ds, "blank")
+    assert value(b, wb, "set_year_note") == "as-of date lies in fiscal year 2027"
+    assert value(b, wb, "set_open_note") == "Please enter the date of the balance"
+    assert "check settings" in wb["Dashboard"]["A4"].value
+
+
+def test_no_figure_is_shown_twice_on_a_dashboard(tmp_path):
+    for tier in ("lite", "basic", "pro", "ultimate"):
+        for lang in ("de", "en"):
+            b, wb = calculate(tmp_path, tier, lang, demo.make(lang, tier, "demo"))
+            ws = wb[b.sname("dash")]
+            cards = [v for (sheet, _), v in b.fmap.items() if sheet == ws.title]
+            names = [c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str) and c.value.isupper()]
+            assert len(names) == len(set(names)) and len(cards) > 5
+        shown = [k for k in b.out if b.out[k][0] == b.sname("dash")]
+        assert not ({"margin_ytd", "dash_kpi_ror"} <= set(shown)), "margin and return on revenue are the same figure"
 
 
 def test_opening_date_inside_the_year_and_projection_by_days(tmp_path):

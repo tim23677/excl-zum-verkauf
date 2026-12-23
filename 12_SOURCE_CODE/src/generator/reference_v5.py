@@ -19,7 +19,7 @@ def month_shift(d, n):
 
 def compute(ds, tier, today=None, v4=None):
     base = reference.compute(ds, tier, today=today)
-    y = ds["year"]
+    y = reference.report_year(ds, today)
     asof = ds.get("asof") or today or D.today()
     fy0, fy1 = reference.fiscal_year(y, ds.get("fym", 1))
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)

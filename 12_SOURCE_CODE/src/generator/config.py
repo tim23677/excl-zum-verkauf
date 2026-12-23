@@ -3,7 +3,7 @@ import datetime as dt
 import os
 from pathlib import Path
 
-VERSION = "6.1.0"
+VERSION = "6.2.0"
 RELEASED = dt.datetime(2026, 12, 23)   # fixed creation date inside all files, so that the same sources give the same bytes
 MAX_TAX_RATE = 0.30          # default of the editable upper limit for tax rates (highest standard VAT rate in the EU: 27 %)
 PRODUCT = "Business Control Pro"

@@ -12,6 +12,7 @@ import openpyxl  # noqa: E402 - needs the path above
 from lo_recalc import recalc  # noqa: E402 - needs the path above
 
 import build as B  # noqa: E402 - needs the path above
+import config as C  # noqa: E402 - needs the path above
 import demo  # noqa: E402 - needs the path above
 
 EPOCH = dt.datetime(1899, 12, 30)
@@ -39,6 +40,8 @@ def build_variant(tier, lang, mode, outdir, tmp, maker=None, name=None):
     name = name or f"bcp_{tier}_{lang}_{mode}.xlsx"
     p1 = os.path.join(tmp, f"p1_{tier}_{lang}_{mode}_{abs(hash(name))}.xlsx")
     ds = maker()
+    if ds["asof"] is None:            # empty workbooks show today's date: the stored results are those of the release day, so every build gives the same file
+        ds["asof"] = C.RELEASED.date()
     b = B.build(p1, tier, lang, mode, ds=ds)
     rc = recalc(p1, os.path.join(tmp, "rc"))
     wb = openpyxl.load_workbook(rc, data_only=True)
