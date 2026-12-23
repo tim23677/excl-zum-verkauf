@@ -42,7 +42,10 @@
       const known = this.knownRows(), used = this.rows.filter((r) => r.status === "ok" || r.status === "review");
       const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) - used.length, maxSum: Math.max(0, E.MAX_SUM - volumeOf(used) - (this.book ? volumeOf(this.book.known) : 0)), onProgress };
       const res = E.run(bytes, o);
-      if (res.error) return { error: res.error, header: res.error === "no_header" ? this.header(bytes, opts) : null };
+      if (res.error) {
+        const header = res.error === "no_header" ? this.header(bytes, opts) : null;
+        return header && !header.cells.some((c) => c.trim()) ? { error: "file_empty", header: null } : { error: res.error, header };
+      }
       const index = this.files.length, base = this.rows.length;
       const rows = res.rows;
       res.rows = null;
@@ -286,7 +289,7 @@
       const words = S.words[lang], num = (v) => (typeof v === "number" ? v : 0), iso = (v) => (typeof v === "number" && v > 0 ? Z.isoOf(v) : null);
       const [inv, pay, exp, cust, supp, rules, catInc, catExp, rates, methods, income, cash] = await Promise.all(
         ["tblInv", "tblPay", "tblExp", "tblCust", "tblSupp", "tblRule", "tblCatInc", "tblCatExp", "tblRate", "tblMethod", "tblInc", "tblCash"].map((t) => this.readTable(wb, t)));
-      const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
+      const typeOf = Object.assign(Object.create(null), { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" });
       const set = await wb.cells(S.sheets.set[lang]), cell = (a) => { const c = set.get(a); if (c && c.f && c.v === null) throw problem("not_calculated", S.sheets.set[lang] + "!" + a); return c ? c.v : null; };
       const data = {
         invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || iso(i.date) === null })),
@@ -328,8 +331,8 @@
         rates: rates.map((x) => x.rate).filter((x) => typeof x === "number"), method: methods.length ? String(methods[0].m || "") : "" };
       this.settings.baseCurrency = this.book.currency;
       this.settings.maxRate = this.book.maxRate;
-      const scope = { [words.income]: "in", [words.expense]: "out" };
-      const bookRules = rules.filter((r) => r.kw).map((r) => ({ kw: String(r.kw), scope: scope[r.scope] || "both", cat: String(r.cat || ""), rate: typeof r.rate === "number" ? r.rate : null }));
+      const scope = new Map([[words.income, "in"], [words.expense, "out"]]);
+      const bookRules = rules.filter((r) => r.kw).map((r) => ({ kw: String(r.kw), scope: scope.get(r.scope) || "both", cat: String(r.cat || ""), rate: typeof r.rate === "number" ? r.rate : null }));
       const opts = this.files.map((f) => ({ name: f.name, bytes: f.bytes, opts: f.opts }));
       if (bookRules.length) this.settings.rules = bookRules;
       this.reset();

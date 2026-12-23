@@ -55,9 +55,6 @@ def extend_schema(b):
     b.define_name_later.append(("lst_Proj", f"=tblProj[[{TT['tblProj'].h('name')}]]"))
 
     # ---------------- stock moves
-    def item_m(T):
-        return f'MATCH({T.r("item")},{TT["tblItem"].c("id")},0)'
-
     def move_chk(T):
         r = T.r
         blank = f'AND({r("id")}="",{r("date")}="",{r("qty")}="")'

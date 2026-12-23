@@ -85,7 +85,7 @@
   function toCSV(rows, schema, lang, decimal, cur) {
     const comma = isComma(decimal, lang), sep = comma ? ";" : ",", enc = new TextEncoder();
     /* a file opened with the wrong separator is cut inside the texts: no piece may begin with a formula character */
-    const q = (x) => (/[",;\t]/.test(x) ? '"' + x.replace(/([,;\t]\s*)(?=[=+\-@\uff1d\uff0b\uff0d\uff20])/g, "$1· ").replace(/"/g, '""') + '"' : x);
+    const q = (x) => (/[",;\t]/.test(x) ? '"' + x.replace(/([,;\t][\s"]*)(?=[=+\-@\uff1d\uff0b\uff0d\uff20])/g, "$1· ").replace(/"/g, '""') + '"' : x);
     const parts = [enc.encode("\ufeff" + schema.bank.map((c) => q(c[lang])).join(sep) + "\r\n")];
     let buf = "";
     for (const r of rows) {

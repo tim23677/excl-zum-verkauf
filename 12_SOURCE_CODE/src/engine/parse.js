@@ -13,7 +13,6 @@
   const TOKEN = /\s*(US\$|CA\$|C\$|AU\$|A\$|NZ\$|HK\$|S\$|R\$|[€£₺₹₽₩₪$¥+\-\u2212()]|SFR\.|FR\.|(?:EURO|ZŁ|KČ|FT|KR|[A-Z]{3}|[SH])(?!\p{L}))/uy;
   const NUM_START = /\d|[.,](?=\d)/;
 
-  const isIso = (code) => ISO.has(code);
 
   /* Currency named by a text such as "USD", "Euro" or "$": {cur} | {amb} | null when unknown */
   function currencyOf(text, symbolMap) {
@@ -171,7 +170,9 @@
   function cutTime(s) {
     s = s.trim();
     const m = s.search(/[ T]/);
-    return m < 0 ? s : /^\s*\d{1,2}[:.]\d{2}/.test(s.slice(m + 1)) ? s.slice(0, m) : "";
+    if (m < 0) return s;
+    const time = s.slice(m + 1);
+    return /^\s*\d{1,2}[:.]\d{2}/.test(time) || (m === 8 && /^\d{4}(\d{2})?(?!\d)/.test(time) && RE_YMD8.test(s.slice(0, 8))) ? s.slice(0, m) : "";
   }
 
   function mkDate(y, m, d) {
@@ -229,7 +230,7 @@
           /* a statement covers few years but many days: the part that hardly changes is the year */
           const same = (x) => x[1] - x[0] <= 2;
           if (same(first) && !same(last)) return dot.n ? ask("DMY", ["DMY", "YMD"], true) : sure("YMD");
-          if (same(first) || !same(last)) return ask("DMY", ["DMY", "YMD"], dot.n > 0);
+          if (same(first) || !same(last) || last[1] < 15) return ask("DMY", ["DMY", "YMD"], dot.n > 0);          // years before 2015: rather a day
         }
         const dmy = dot.dmy || bar.dmy, mdy = dot.mdy || bar.mdy;
         if ((dmy && mdy) || (mdy && dot.n && !dot.mdy)) return ask("DMY", ["DMY", "MDY"], true);
@@ -344,7 +345,7 @@
     return Number((2n * BigInt(cents) * 1000000n + bd) / (2n * bd));
   }
 
-  const P = { MAX_CENTS, CODES, isIso, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, parseIso, mkDate, dateOrderDetector,
+  const P = { MAX_CENTS, CODES, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, parseIso, mkDate, dateOrderDetector,
     splitAmount, toMinor, decimalDetector, convert, netOf };
   if (typeof module !== "undefined" && module.exports) module.exports = P;
   else root.OptiParse = P;

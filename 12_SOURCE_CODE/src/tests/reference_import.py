@@ -369,7 +369,9 @@ COMPACT_DATE = re.compile(r"([0-9]{4})([0-9]{2})([0-9]{2})")
 def cut_date(cell: str) -> str:
     """The date without a time; "" when something else than a time follows."""
     day, *rest = re.split("[ T]", trim(cell), maxsplit=1)
-    return day if not rest or re.match(f"[{re.escape(WS)}]*[0-9]{{1,2}}[:.][0-9]{{2}}", rest[0]) else ""
+    if not rest or re.match(f"[{re.escape(WS)}]*[0-9]{{1,2}}[:.][0-9]{{2}}", rest[0]):
+        return day
+    return day if COMPACT_DATE.fullmatch(day) and re.fullmatch(r"([0-9]{4}|[0-9]{6})([^0-9].*)?", rest[0], re.DOTALL) else ""
 
 
 def readings(m: re.Match) -> set[str]:
@@ -398,7 +400,7 @@ def detect_date_order(cells: list[str]) -> tuple[str, bool, bool, list[str]]:
         match steady(1), steady(4):
             case True, False:
                 return ("DMY", True, True, ["DMY", "YMD"]) if points else ("YMD", False, False, [])
-            case False, True:
+            case False, True if max(int(m[4]) for m, _ in bars) >= 15:
                 pass
             case _:
                 return "DMY", True, bool(points), ["DMY", "YMD"]
@@ -1185,6 +1187,12 @@ def camt_balance(statement: ET.Element, *codes: str) -> int | None:
     return None
 
 
+def camt_unreadable(statement: ET.Element) -> bool:
+    """One of the balances that the check needs has no usable amount or direction."""
+    return any(trim(node_text(b, "Tp/CdOrPrtry/Cd")) in ("OPBD", "PRCD", "CLBD") and None in (plain_amount(node_text(b, "Amt"), "."), camt_direction(b))
+               for b in nodes(statement, "Bal"))
+
+
 def camt_purpose(detail: ET.Element | None) -> str:
     """Ustrd texts, then every document number and creditor reference that is not yet a word of the purpose."""
     purpose = " ".join(trim(n.text or "") for n in nodes(detail, "RmtInf/Ustrd") if trim(n.text or ""))
@@ -1259,10 +1267,12 @@ def import_camt(text: str, options: dict, settings: Settings) -> dict:
     builder = RowBuilder(settings, options.get("known") or [])
     balances = []
     pending = 0
+    unreadable = False
     for statement in root.iter():
         if local_name(statement) not in ("Stmt", "Rpt"):
             continue
         account = node_text(statement, "Acct/Id/IBAN", "Acct/Id/Othr/Id")
+        unreadable |= camt_unreadable(statement)
         check = Statement(account, camt_balance(statement, "OPBD", "PRCD"))
         for entry in nodes(statement, "Ntry"):
             status = trim(node_text(entry, "Sts", "Sts/Cd", "Sts/Prtry"))
@@ -1278,7 +1288,7 @@ def import_camt(text: str, options: dict, settings: Settings) -> dict:
         closing = camt_balance(statement, "CLBD")
         if check.opening is not None and closing is not None:
             balances.append(check.close(closing, settings))
-    return make_result(builder, "camt", "camt", pending=pending, balances=balances)
+    return make_result(builder, "camt", "camt", pending=pending, balances=balances, warnings=["balance_unreadable"] * unreadable)
 
 
 # -------------------------------------------------------------------- MT940
@@ -1396,9 +1406,10 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
     """Add the :86: field to a movement."""
     joined = "".join(content)
     parts = re.split(r"\?([0-9]{2})", joined)
-    if len(parts) == 1 and mt940_slash_details(movement, content):
+    structured = len(parts) > 1 and re.fullmatch(r"[A-Za-z0-9]{0,4}", trim(parts[0])) is not None
+    if not structured and mt940_slash_details(movement, content):
         return
-    if len(parts) > 1:
+    if structured:
         subfields: dict[str, str] = defaultdict(str)
         for number, value in zip(parts[1::2], parts[2::2], strict=False):
             subfields[number] += value
@@ -1406,9 +1417,12 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
                           if "20" <= number <= "29" or "60" <= number <= "63")
         movement.text = subfields["32"] + subfields["33"]
         movement.iban = subfields["31"]
+    elif "SVWZ+" in joined:
+        purpose = joined
     else:
-        purpose = "\n".join(content)
-    tagged = re.split(r"(EREF|KREF|MREF|SVWZ)\+", purpose)
+        movement.purpose = "\n".join(content)
+        return
+    tagged = re.split(r"(EREF|KREF|MREF|CRED|DEBT|SVWZ|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+", purpose)
     values: dict[str, str] = {}
     for name, value in zip(tagged[1::2], tagged[2::2], strict=False):
         values.setdefault(name, value)
@@ -1422,7 +1436,7 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
     account = currency = ""
     current: Movement | None = None
     check = Statement()
-    page_open = False
+    page_open = unreadable = False
     for tag, content in mt940_fields(text):
         if tag == "20":
             account = currency = ""
@@ -1433,6 +1447,7 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
                 raise ImportFailure("file_incomplete")
             page_open = True
             opening, currency = mt940_balance(content[0])
+            unreadable |= opening is None
             check = Statement(account, opening)  # SPEC: every page (:60M: to :62M:) is checked on its own
         elif tag == "61":
             current = mt940_movement(content, account, currency)
@@ -1443,6 +1458,11 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
         elif tag in ("62F", "62M"):
             page_open = False
             closing, _ = mt940_balance(content[0])
+            rest = trim(content[0])
+            cut = any(re.fullmatch(form, rest) for form in ("", "[CD][0-9]{0,6}", "[CD][0-9]{6}[A-Z]{1,3}", "[CD][0-9]{6}[A-Z]{3}[0-9]+"))
+            if closing is None and cut and trim(text).endswith(trim(":" + content[0])):
+                raise ImportFailure("file_incomplete")
+            unreadable |= closing is None
             if check.opening is not None and closing is not None:
                 balances.append(check.close(closing, settings))
             check = Statement()
@@ -1450,7 +1470,7 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
             current = None  # :86: belongs to the :61: directly before it
     if page_open:
         raise ImportFailure("file_incomplete")
-    return import_movements(movements, "mt940", balances, options, settings)
+    return import_movements(movements, "mt940", balances, options, settings, warnings=["balance_unreadable"] * unreadable)
 
 
 # ---------------------------------------------------------------------- OFX
@@ -1501,9 +1521,9 @@ class SgmlReader:
     """Recursive descent: every call reads the elements up to an end tag that belongs to it or to an element around it."""
 
     def __init__(self, text: str):
-        pieces = re.split(r"<(/?)([A-Za-z][A-Za-z0-9_.:-]*)[" + re.escape(WS) + r"]*>", text)
+        pieces = re.split(r"<(/?)([A-Za-z][A-Za-z0-9_.:-]*)[" + re.escape(WS) + r"]*(/?)>", text)
         self.tokens = []
-        for closing, name, raw in zip(pieces[1::3], pieces[2::3], pieces[3::3], strict=True):
+        for closing, name, empty, raw in zip(pieces[1::4], pieces[2::4], pieces[3::4], pieces[4::4], strict=True):
             value = trim(raw)
             if value.startswith("<![CDATA[") and value.endswith("]]>"):
                 value = value[9:-3]
@@ -1511,9 +1531,11 @@ class SgmlReader:
                 raise ImportFailure("ofx_invalid")
             else:
                 value = unescape(value)
-            if closing and value:
+            if (closing or empty) and value or closing and empty:
                 raise ImportFailure("ofx_invalid")
             self.tokens.append((bool(closing), name.upper(), value))
+            if empty:
+                self.tokens.append((True, name.upper(), ""))
         self.position = 0
 
     def read(self) -> Element:
@@ -1550,14 +1572,19 @@ class SgmlReader:
         return found
 
 
+def without_comments(text: str) -> str:
+    return re.sub(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->", lambda m: "" if m[0].startswith("<!--") else m[0], text, flags=re.DOTALL)
+
+
 def ofx_tree(text: str) -> Element:
+    text = without_comments(text.rstrip(WS + "\x1a"))
     if not re.search(f"</OFX[{re.escape(WS)}]*>[{re.escape(WS)}]*$", text, re.IGNORECASE):
         raise ImportFailure("file_incomplete")
     if not trim(text).startswith("<?"):
-        start = re.search(f"<OFX[{re.escape(WS)}]*>", text, re.IGNORECASE)
+        start = re.search(f"<OFX([{re.escape(WS)}][^<>]*)?>", text, re.IGNORECASE)
         if start is None:
             raise ImportFailure("ofx_invalid")
-        return SgmlReader(text[start.start():]).read()
+        return SgmlReader("<OFX>" + text[start.end():]).read()
 
     def convert(node: ET.Element) -> Element:
         return Element(local_name(node).upper() if "}" in node.tag else node.tag.rpartition(":")[2].upper(), trim(node.text or ""), [convert(c) for c in node])
@@ -1588,8 +1615,11 @@ def import_ofx(text: str, options: dict, settings: Settings) -> dict:
             warnings.append("account_missing")
         pending += len(list(statement.anywhere("STMTTRNP")))
         check = Statement(account)
-        for entry in statement.all("STMTTRN") + statement.all("BANKTRANLIST", "STMTTRN"):
-            if any(len(entry.all(name)) > 1 for name in ("TRNAMT", "DTPOSTED", "FITID", "TRNTYPE")):
+        entries = statement.all("STMTTRN") + statement.all("BANKTRANLIST", "STMTTRN")
+        if len(entries) != len(list(statement.anywhere("STMTTRN"))):
+            raise ImportFailure("ofx_invalid")
+        for entry in entries:
+            if any(len(entry.all(name)) > 1 for name in ("TRNAMT", "DTPOSTED", "FITID", "TRNTYPE", "NAME", "MEMO")):
                 raise ImportFailure("ofx_invalid")
             raw_date, raw_amount = entry.value("DTPOSTED"), entry.value("TRNAMT")
             cents = ofx_amount(raw_amount)

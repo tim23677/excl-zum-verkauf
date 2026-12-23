@@ -168,3 +168,62 @@ def test_net_rounding_matches(js, items):
     for cents, ppm in items:
         data = f"Datum;Betrag;Name\n01.01.2026;{cents // 100},{cents % 100:02d};k".encode()
         same(js, data, {"rules": [{"kw": "k", "cat": "c", "rate": ppm / 1000000}]})
+
+
+MT = ":20:X\n:25:DE1\n:60F:C260101EUR100,00\n:61:2601020102C5,00NTRF\n:86:{text}\n:62F:{close}"
+OFX = "OFXHEADER:100\n\n{root}<BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR<BANKACCTFROM><ACCTID>1</BANKACCTFROM><BANKTRANLIST>{list}</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>{end}"
+ENTRY = "<STMTTRN><DTPOSTED>20260102<TRNAMT>5.00<FITID>{0}<NAME>{1}{2}</STMTTRN>"
+
+
+@pytest.mark.parametrize(("close", "expected"), [
+    ("C260131EUR105,00", "agrees"), ("C260131EUR104,00", "differs"), ("C260131EUR105.00", "warning"), ("X260131EUR105,00", "warning"), ("C260131EUR", "cut"), ("C260131EUR105", "cut"),
+    ("C2601", "cut"), ("", "cut"), ("C260131EUR105\n-", "warning"), ("C260131EUR105\n:64:C260131EUR105,00", "warning")])
+def test_mt940_closing_balance_is_never_skipped_silently(js, close, expected):
+    res = same(js, MT.format(text="Text", close=close).encode())
+    if expected == "cut":
+        assert res == {"error": "file_incomplete"}
+    else:
+        assert res["warnings"] == (["balance_unreadable"] if expected == "warning" else [])
+        assert [b["ok"] for b in res["balances"]] == {"agrees": [True], "differs": [False], "warning": []}[expected]
+
+
+def test_mt940_opening_balance_unreadable(js):
+    res = same(js, MT.format(text="Text", close="C260131EUR105,00").replace("EUR100,00", "EUR100.00").encode())
+    assert res["warnings"] == ["balance_unreadable"] and res["balances"] == [] and res["totals"]["read"] == 1
+
+
+@pytest.mark.parametrize(("text", "name", "purpose", "e2e"), [
+    ("166?00GUTSCHRIFT?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("N051?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("Lieferung ok?20 Stueck RE-77", "", "Lieferung ok?20 Stueck RE-77", ""),
+    ("Lieferung EREF+E1SVWZ+Rechnung 7ABWA+Otto", "", "Rechnung 7", "E1"), ("EREF+E1 ohne Zweck", "", "EREF+E1 ohne Zweck", "")])
+def test_mt940_text_fields(js, text, name, purpose, e2e):
+    row = same(js, MT.format(text=text, close="C260131EUR105,00").encode())["rows"][0]
+    assert (row["text"], row["purpose"], row["e2e"]) == (name, purpose, e2e)
+
+
+@pytest.mark.parametrize(("code", "amount", "side", "warned"), [("OPBD", "100,00", "CRDT", True), ("CLBD", "105.00", "X", True), ("PRCD", "", "CRDT", True), ("ITAV", "x", "CRDT", False), ("OPBD", "100.00", "CRDT", False)])
+def test_camt_balance_unreadable(js, code, amount, side, warned):
+    data = (f'<Document><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE1</IBAN></Id></Acct><Bal><Tp><CdOrPrtry><Cd>{code}</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">{amount}</Amt><CdtDbtInd>{side}</CdtDbtInd></Bal>'
+            '<Ntry><Amt Ccy="EUR">5.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-01-02</Dt></BookgDt></Ntry></Stmt></BkToCstmrStmt></Document>')
+    assert same(js, data.encode())["warnings"] == ["balance_unreadable"] * warned
+
+
+@pytest.mark.parametrize(("parts", "read"), [
+    ({}, 1), ({"root": '<OFX xmlns="http://ofx.net/types/2003/04">'}, 1), ({"end": "\r\n\x1a"}, 1), ({"end": "<!-- made by a bank -->\n"}, 1), ({"list": "<!-- <STMTTRN> -->" + ENTRY.format(1, "A", "")}, 1),
+    ({"list": ENTRY.format(1, "A", "<MEMO/>")}, 1), ({"list": ENTRY.format(1, "<![CDATA[A <!-- B -->]]>", "")}, 1), ({"list": ENTRY.format(1, "A<!-- open", "")}, None), ({"list": ENTRY.format(1, "A", "<MEMO/>text")}, None),
+    ({"list": ENTRY.format(1, "A < B", "")}, None), ({"list": "<WRAP>" + ENTRY.format(1, "A", "") + "</WRAP>" + ENTRY.format(2, "B", "")}, None), ({"list": ENTRY.format(1, "A", "<MEMO>one<NAME>B<MEMO>two")}, None), ({"root": "<OFXX>"}, None)])
+def test_ofx_variants(js, parts, read):
+    data = OFX.format(**{"root": "<OFX>", "list": ENTRY.format(1, "A", ""), "end": "\n", **parts}).encode()
+    res = same(js, data)
+    if read is None:
+        assert res.get("error") in ("ofx_invalid", "no_header")
+    else:
+        assert res["totals"]["read"] == res["totals"]["ok"] + res["totals"]["review"] == read
+
+
+@pytest.mark.parametrize(("dates", "first", "asked"), [
+    (["23-01-01", "24-01-01", "25-01-01", "26-01-01"], None, True), (["23-01-26", "28-01-26", "29-01-26"], "2026-01-23", False), (["20261231T120000", "20261231 1200"], "2026-12-31", False), (["20261231 12"], None, False)])
+def test_dates_with_short_years_and_compact_times(js, dates, first, asked):
+    res = same(js, ("Datum;Betrag;Name\n" + "".join(f"{d};1,00;A\n" for d in dates)).encode())
+    assert res["dateAmbiguous"] is asked
+    if not asked:
+        assert res["rows"][0]["date"] == first

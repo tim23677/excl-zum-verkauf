@@ -207,3 +207,42 @@ test("very long lists with common words give the same candidates and stay fast",
   for (let i = 0; i < 20000; i++) { const [b] = many.best("FIRMA NR" + i + " RECHNUNG"); assert.equal(b.i.id, i); many.remove(b.i); }
   assert.ok(kept > 0 && many.size === 0);
 });
+
+test("crafted files stay linear: slashes, many references, long texts, long numbers", () => {
+  const quick = (what, f, limit = 3000) => { const a = performance.now(); f(); const ms = performance.now() - a; assert.ok(ms < limit, `${what}: ${Math.round(ms)} ms`); };
+  quick("MT940 slashes", () => E.run(enc(":20:X\n:25:1\n:60F:C260101EUR0,00\n:61:2601020102C5,00NTRFX\n:86:/NAME/" + "/".repeat(300000) + "x\n:62F:C260102EUR5,00\n-"), {}));
+  const strd = Array.from({ length: 30000 }, (_, i) => `<Strd><CdtrRefInf><Ref>RF${i}</Ref></CdtrRefInf></Strd>`).join("");
+  quick("CAMT references", () => {
+    const r = E.run(enc(`<?xml version="1.0"?><Document><BkToCstmrStmt><Stmt><Ntry><Amt Ccy="EUR">5.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-01-02</Dt></BookgDt><NtryDtls><TxDtls><RmtInf><Ustrd>RF7 a</Ustrd>${strd}</RmtInf></TxDtls></NtryDtls></Ntry></Stmt></BkToCstmrStmt></Document>`), {});
+    assert.ok(r.rows[0].purpose.startsWith("RF7 a RF0 RF1 RF2 RF3 RF4 RF5 RF6 RF8"), "a reference that is already written is not repeated");
+  });
+  const book = new M.SameAmount((x) => x.cust);
+  for (let i = 0; i < 2000; i++) book.add({ id: i, cust: "N" + String(i).padEnd(5 + (i % 60), "x") });
+  quick("long texts, many lengths of names", () => { for (let i = 0; i < 300; i++) book.best(("LANGER TEXT " + i + " ").repeat(200)); });
+  assert.equal(book.best("ZAHLUNG N77" + "X".repeat(20))[0].i.id, 77);
+  quick("long invoice numbers", () => {
+    const b = M.buildBook({ invoices: Array.from({ length: 20 }, (_, i) => ({ id: "R" + i + "9".repeat(30000), type: "inv", date: "2026-01-01", cust: "K", net: 100, rate: 0, canc: false })), payments: [], expenses: [], recorded: [] });
+    assert.equal(b.invoices.size, 20);
+  }, 1000);
+  /* an empty element that is never closed, followed by very many transactions */
+  const many = "<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR<BANKACCTFROM><ACCTID>1</BANKACCTFROM><BANKTRANLIST><DTEND>" + "<STMTTRN><DTPOSTED>20260102<TRNAMT>1.00<FITID>A</STMTTRN>".repeat(130000) + "</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>";
+  assert.equal(E.run(enc(many), {}).totals.read, 130000);
+});
+
+test("party of a category rule: long lists give the same name as comparing one by one", () => {
+  const words = ["Nord", "Süd", "Bau", "Holz", "Metall", "Technik", "GmbH", "AG", "x"];
+  let seed = 7;
+  const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  const name = () => Array.from({ length: 1 + rnd(3) }, () => words[rnd(words.length)]).join(" ") + (rnd(3) ? " " + (100 + rnd(400)) : "");
+  const row = (text) => ({ cents: -1000, date: "2026-01-15", text, purpose: "", e2e: "", iban: "", cat: "Miete", rate: 0.19, ruleNo: 1, orig: null, codes: [] });
+  for (let k = 0; k < 20; k++) {
+    const list = [...new Set(Array.from({ length: 300 }, name))], long = M.buildBook({ invoices: [], payments: [], expenses: [], suppliers: list });
+    for (let i = 0; i < 100; i++) {
+      const text = name() + " " + name(), first = list.find((n) => M.nameScore(n, text.toUpperCase()) === 1);
+      assert.equal(M.propose(row(text), long).party, first || "", text);
+    }
+  }
+  const many = M.buildBook({ invoices: [], payments: [], expenses: [], suppliers: Array.from({ length: 20000 }, (_, i) => `Lieferant ${i}x GmbH`) }), a = performance.now();
+  for (let i = 0; i < 20000; i++) M.propose(row("Unbekannt AG"), many);
+  assert.ok(performance.now() - a < 5000, "20,000 suppliers and 20,000 transactions");
+});

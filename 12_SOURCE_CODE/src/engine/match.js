@@ -78,6 +78,7 @@
     /* the entries of map that occur in the text */
     static found(map, lengths, text) {
       const hit = new Set();
+      if (map.size < 80 * lengths.size) { for (const w of map.keys()) if (text.includes(w)) hit.add(w); return hit; }          // many different lengths: looking for each word is cheaper
       for (const n of lengths) for (let i = 0; i + n <= text.length; i++) { const w = text.slice(i, i + n); if (map.has(w)) hit.add(w); }
       return hit;
     }
@@ -143,6 +144,26 @@
       return first === Infinity ? null : ix.items[first];
     }
   }
+  /* First name of the list whose words all occur in the text. Each name of a long list is filed under its rarest word: without it the name cannot fit. */
+  const filed = new WeakMap();
+  function partyIn(list, hay) {
+    if (list.length <= LONG) { for (const n of list) if (nameScore(n, hay) === 1) return n; return null; }
+    let ix = filed.get(list);
+    if (!ix || ix.size !== list.length) {
+      const often = new Map(), words = new Map(), lengths = new Set();
+      for (const n of list) for (const w of nameWords(n)) often.set(w, (often.get(w) || 0) + 1);
+      list.forEach((n, k) => {
+        const rare = nameWords(n).reduce((a, w) => (a === "" || often.get(w) < often.get(a) ? w : a), "");
+        if (!rare) return;
+        const l = words.get(rare);
+        if (l) l.push(k); else { words.set(rare, [k]); lengths.add(rare.length); }
+      });
+      filed.set(list, ix = { size: list.length, words, lengths });
+    }
+    let first = list.length;
+    for (const w of SameAmount.found(ix.words, ix.lengths, hay)) for (const k of ix.words.get(w)) { if (k >= first) break; if (nameScore(list[k], hay) === 1) first = k; }
+    return first < list.length ? list[first] : null;
+  }
   const putAmount = (map, amount, x, nameOf) => { let l = map.get(amount); if (!l) map.set(amount, l = new SameAmount(nameOf)); l.add(x); };
   const custOf = (i) => i.cust, suppOf = (e) => e.supp || e.desc;
 
@@ -161,7 +182,7 @@
       const net = i.type === "cn" ? -i.net : i.net;
       invoices.set(k, { ...i, gross: i.canc ? 0 : net + taxOf(net, i.rate), paid: 0, open: 0 });
       const l = byKey.get(key(k)), entry = invoices.get(k);
-      if (l) l.push(entry); else { byKey.set(key(k), [entry]); for (let n = 1; n <= key(k).length; n++) starts.add(key(k).slice(0, n)); }
+      if (l) l.push(entry); else if (key(k).length <= 64) { byKey.set(key(k), [entry]); for (let n = 1; n <= key(k).length; n++) starts.add(key(k).slice(0, n)); }         // no invoice number is longer; a text in that column would cost quadratic time
     }
     /* entries made by hand, i.e. without a reference to an imported bank transaction */
     for (const r of data.recorded || []) { if (!r.cents || !r.date) continue; const l = recorded.get(r.cents), e = { id: r.id, day: dayNo(r.date), inv: same(r.inv) }; if (l) l.push(e); else recorded.set(r.cents, [e]); }
@@ -315,8 +336,8 @@
 
     /* ---- category rule */
     if (row.cat) {
-      const list = c > 0 ? book.customers : book.suppliers;
-      for (const n of list) if (nameScore(n, hay) === 1) { out.party = n; break; }
+      const party = partyIn(c > 0 ? book.customers : book.suppliers, hay);
+      if (party !== null) out.party = party;
       /* money back from a supplier lowers the expense; money back to a customer lowers the income */
       const k = book.categories, only = (a, b) => k && k[a].includes(row.cat) && !k[b].includes(row.cat);
       if (c > 0 && only("exp", "inc")) return done("exp", 1, ["rule", row.ruleNo], ["expense_refund"]);

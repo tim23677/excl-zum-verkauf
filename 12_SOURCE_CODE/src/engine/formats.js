@@ -86,10 +86,10 @@
 
   // Purpose as free text, then numbers of documents and the structured reference (RF…) unless they are already there
   function remittance(rmt) {
-    const words = kids(rmt, "Ustrd").map(text).filter(Boolean);
+    const words = kids(rmt, "Ustrd").map(text).filter(Boolean), known = new Set(words.join(" ").split(/\s+/));
     for (const st of kids(rmt, "Strd"))
       for (const v of [...kids(st, "RfrdDocInf").map((d) => text(kid(d, "Nb"))), text(path(st, "CdtrRefInf", "Ref"))])
-        if (v && !words.join(" ").split(/\s+/).includes(v)) words.push(v);
+        if (v && !known.has(v)) { words.push(v); for (const w of v.split(/\s+/)) known.add(w); }
     return words.join(" ");
   }
   // eslint-disable-next-line no-control-regex
@@ -99,7 +99,7 @@
     let doc;
     if (XML_CONTROL.test(s)) return { error: "xml_invalid" };                    // not permitted in XML: the file is damaged
     try { doc = parseXml(s); } catch { return { error: "xml_invalid" }; }
-    const records = [], balances = [];
+    const records = [], balances = [], warnings = new Set();
     let pending = 0;
     const msg = kid(doc, "BkToCstmrStmt") || kid(doc, "BkToCstmrAcctRpt");
     if (!msg) return { error: "xml_invalid" };
@@ -112,7 +112,8 @@
         const code = text(path(b, "Tp", "CdOrPrtry", "Cd"));
         const v = minor(text(kid(b, "Amt")));
         const side = text(kid(b, "CdtDbtInd"));
-        if (v === null || (side !== "CRDT" && side !== "DBIT")) continue;
+        if (code !== "OPBD" && code !== "PRCD" && code !== "CLBD") continue;
+        if (v === null || (side !== "CRDT" && side !== "DBIT")) { warnings.add("balance_unreadable"); continue; }
         const signed = side === "DBIT" ? -v : v;
         if (code === "OPBD" || (code === "PRCD" && open === null)) open = signed;
         else if (code === "CLBD") close = signed;
@@ -158,7 +159,7 @@
       }
       if (open !== null && close !== null) balances.push({ account, open, close, sum, ok: readable && open + sum === close });
     }
-    return { records, balances, pending, warnings: [] };
+    return { records, balances, pending, warnings: [...warnings] };
   }
 
   /* ---------------------------------------------------------------- MT940 */
@@ -170,10 +171,11 @@
     if (!cuts.length || cuts[0][1] !== 0) return null;
     return Object.fromEntries(cuts.map(([k, , from], i) => [k, s.slice(from, i + 1 < cuts.length ? cuts[i + 1][1] : s.length)]));
   }
-  const unslashed = (v) => (v || "").replace(/[\s/]+$/, "").trim();
+  const unslashed = (v) => { let n = (v || "").length; while (n > 0 && (v[n - 1] === "/" || v[n - 1].trim() === "")) n--; return (v || "").slice(0, n).trim(); };        // from the end: an expression would search again from every slash
   const SEPA = /(EREF|KREF|MREF|CRED|DEBT|SVWZ|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+/g;
+  const CUT = /^(?:[CD](?:\d{0,5}|\d{6}(?:[A-Z]{0,2}|[A-Z]{3}\d*)))?$/;                  // beginning of a balance that lacks its end
   function readMt940(s) {
-    const records = [], balances = [];
+    const records = [], balances = [], warnings = new Set();
     const fields = [];
     for (const ln of s.split(/\r\n|\n|\r/)) {
       const m = /^:(\d{2}[A-Z]?):(.*)$/.exec(ln);
@@ -197,6 +199,7 @@
         const b = bal(v);
         if (unfinished) return { error: "file_incomplete" };
         unfinished = true;
+        if (!b) warnings.add("balance_unreadable");
         cur = b ? b.cur : ""; open = b ? b.v : null; sum = 0; readable = true; last = null;
       } else if (f.tag === "61") {
         const m = /^(\d{6})(\d{4})?(RC|RD|C|D)([A-Z])?([\d.,]*)/.exec(v);
@@ -220,18 +223,18 @@
         const all = f.lines.join("");
         const sub = {};
         const parts = all.split(/\?(\d{2})/);                              // a "?" without two digits belongs to the text
-        if (parts.length > 1) {
+        const tagged = (use) => {
+          const tags = [...use.matchAll(SEPA)], get = {};
+          tags.forEach((t, i) => { if (get[t[1]] === undefined) get[t[1]] = use.slice(t.index + t[0].length, i + 1 < tags.length ? tags[i + 1].index : use.length).trim(); });
+          last.e2e = get.EREF || "";
+          last.purpose = get.SVWZ !== undefined ? get.SVWZ : use.slice(0, tags.length ? tags[0].index : use.length).trim();
+        };
+        if (parts.length > 1 && /^[A-Za-z0-9]{0,4}$/.test(parts[0].trim())) {          // only a transaction code may stand in front of the first field
           let use = "";
           for (let i = 1; i < parts.length; i += 2) if (/^(2\d|6[0-3])$/.test(parts[i])) use += parts[i + 1]; else sub[parts[i]] = (sub[parts[i]] || "") + parts[i + 1];
           last.text = ((sub[32] || "") + (sub[33] || "")).trim();
           last.iban = (sub[31] || "").trim();
-          const tags = [...use.matchAll(SEPA)];
-          if (tags.length) {
-            const get = {};
-            tags.forEach((t, i) => { if (get[t[1]] === undefined) get[t[1]] = use.slice(t.index + t[0].length, i + 1 < tags.length ? tags[i + 1].index : use.length).trim(); });
-            last.e2e = get.EREF || "";
-            last.purpose = get.SVWZ !== undefined ? get.SVWZ : use.slice(0, tags[0].index).trim();
-          } else last.purpose = use.trim();
+          tagged(use);
         } else {
           const get = slashCodes(all.trim());
           const other = get && get.CNTP ? get.CNTP.split("/") : [];           // account/BIC/name/town/
@@ -240,11 +243,13 @@
             last.text = unslashed(get.NAME) || unslashed(other.slice(2, Math.max(3, other.length - 2)).join("/"));
             last.iban = unslashed(get.IBAN) || (other[0] || "").trim();
             last.e2e = unslashed(get.EREF);
-          }
+          } else if (all.includes("SVWZ+")) tagged(all);
         }
         last = null;                                                     // one text for each transaction
       } else if (f.tag === "62F" || f.tag === "62M") {
         const b = bal(v);
+        if (!b && CUT.test(v.trim()) && s.trimEnd().endsWith(":" + v.trim())) return { error: "file_incomplete" };          // the file ends inside its last balance
+        if (!b) warnings.add("balance_unreadable");
         unfinished = false;
         if (b && open !== null) balances.push({ account, open, close: b.v, sum, ok: readable && open + sum === b.v });
         open = null;
@@ -252,33 +257,36 @@
       }
     }
     if (unfinished) return { error: "file_incomplete" };                       // the closing balance is mandatory: without it the end of the file is missing
-    return { records, balances, pending: 0, warnings: [] };
+    return { records, balances, pending: 0, warnings: [...warnings] };
   }
 
   /* ---------------------------------------------------------------- OFX (SGML 1.x and XML 2.x) */
   /* Elements that hold other elements. In SGML only the end tag of a value may be missing, never the end tag of one of these. */
   const GROUPS = new Set(("OFX SIGNONMSGSRSV1 SONRS STATUS FI BANKMSGSRSV1 CREDITCARDMSGSRSV1 STMTTRNRS CCSTMTTRNRS STMTRS CCSTMTRS BANKACCTFROM CCACCTFROM BANKTRANLIST STMTTRN " +
     "BANKTRANLISTP STMTTRNP PAYEE BANKACCTTO CCACCTTO CURRENCY ORIGCURRENCY LEDGERBAL AVAILBAL").split(" "));
-  const ONCE = ["TRNAMT", "DTPOSTED", "FITID", "TRNTYPE"];
+  const ONCE = ["TRNAMT", "DTPOSTED", "FITID", "TRNTYPE", "NAME", "MEMO"];
   /* SGML knows few entities and many banks write a bare "&" */
   const plainEntities = (v) => (v.indexOf("&") < 0 ? v : v.replace(/&(?:#x[0-9a-fA-F]{1,6}|#\d{1,7}|amp|lt|gt|quot|apos|nbsp);/g, (m) => { try { return m === "&nbsp;" ? " " : unescapeXml(m); } catch { return m; } }));
 
   /* OFX 1.x -> the same tree as parseXml; throws when the structure is damaged */
   function parseSgml(s) {
-    const top = { n: "", c: [], t: "" }, stack = [top], re = /<(\/?)([A-Za-z][\w.:-]*)\s*>/g;
+    const top = { n: "", c: [], t: "" }, stack = [top], re = /<(\/?)([A-Za-z][\w.:-]*)\s*(\/?)>/g;
     let m = re.exec(s), value = "";                                            // value: element with a text that may still be closed
     while (m) {
       const name = m[2].toUpperCase(), close = m[1] === "/", from = re.lastIndex, next = re.exec(s);
       let text = s.slice(from, next ? next.index : s.length).trim();
       if (text.startsWith("<![CDATA[") && text.endsWith("]]>")) text = text.slice(9, -3); else { if (text.indexOf("<") >= 0) throw new Error("ofx"); text = plainEntities(text); }
-      if (close) {
+      if (m[3]) {                                                              // <MEMO/>: an empty value
+        if (text || close || stack.length === 1) throw new Error("ofx");
+        stack[stack.length - 1].c.push({ n: name, c: [], t: "" }); value = "";
+      } else if (close) {
         if (text) throw new Error("ofx");
         if (value !== name) {
           for (;;) {
             const e = stack.pop();
             if (e.n === name) break;
             if (GROUPS.has(e.n) || !stack.length) throw new Error("ofx");
-            stack[stack.length - 1].c.push(...e.c);                          // an empty value without end tag: what follows is not inside it
+            for (const x of e.c) stack[stack.length - 1].c.push(x);          // an empty value without end tag: what follows is not inside it
             e.c = [];
           }
         }
@@ -291,7 +299,7 @@
       }
       m = next;
     }
-    if (stack.length !== 1) throw new Error("ofx");
+    if (stack.length !== 1 || !top.c.length) throw new Error("ofx");
     return top.c[0];
   }
   function upperTree(e) { e.n = e.n.toUpperCase(); e.t = e.t.trim(); e.c.forEach(upperTree); return e; }
@@ -299,13 +307,29 @@
 
   const ofxAmount = (raw) => minor(raw, true, true);
 
-  function readOfx(s) {
+  /* without comments; a comment sign inside a CDATA section is text */
+  function dropComments(s) {
+    let out = "", from = 0, pos = 0, note = s.indexOf("<!--"), data = s.indexOf("<![CDATA[");
+    while (note >= 0) {
+      const inData = data >= 0 && data < note, end = s.indexOf(inData ? "]]>" : "-->", (inData ? data : note) + (inData ? 9 : 4));
+      if (end < 0) { if (!inData) break; data = -1; continue; }
+      if (!inData) { out += s.slice(from, note); from = end + 3; }
+      pos = end + 3;
+      if (note < pos) note = s.indexOf("<!--", pos);
+      if (data >= 0 && data < pos) data = s.indexOf("<![CDATA[", pos);
+    }
+    return out + s.slice(from);
+  }
+  function readOfx(raw) {
+    let end = raw.length;
+    while (end > 0 && (raw[end - 1] === "\u001a" || raw[end - 1].trim() === "")) end--;          // Ctrl-Z: end of file in old programs
+    const s = dropComments(raw.slice(0, end));
     if (/<!(DOCTYPE|ENTITY)/i.test(s)) return { error: "xml_forbidden" };
     if (!/<\/OFX\s*>\s*$/i.test(s)) return { error: "file_incomplete" };
     let doc;
     const xml = /^\s*<\?/.test(s);
     if (xml && XML_CONTROL.test(s)) return { error: "ofx_invalid" };
-    try { doc = xml ? upperTree(parseXml(s)) : parseSgml(s.slice(s.search(/<OFX\s*>/i))); } catch { return { error: "ofx_invalid" }; }
+    try { doc = xml ? upperTree(parseXml(s)) : parseSgml(s.slice(s.search(/<OFX[\s>]/i)).replace(/^<OFX\s[^<>]*>/i, "<OFX>")); } catch { return { error: "ofx_invalid" }; }
     const records = [], balances = [], warnings = new Set(), statements = doc.n === "OFX" ? all(doc, ["STMTRS", "CCSTMTRS"], []) : [];
     if (!statements.length) return { error: "ofx_no_statement" };
     let pending = 0;
@@ -314,7 +338,9 @@
       if (!account) warnings.add("account_missing");
       pending += all(st, ["STMTTRNP"], []).length;
       let sum = 0;
-      for (const b of [...kids(st, "STMTTRN"), ...kids(st, "BANKTRANLIST").flatMap((l) => kids(l, "STMTTRN"))]) {
+      const booked = [...kids(st, "STMTTRN"), ...kids(st, "BANKTRANLIST").flatMap((l) => kids(l, "STMTTRN"))];
+      if (all(st, ["STMTTRN"], []).length !== booked.length) return { error: "ofx_invalid" };          // a transaction in an unknown place must not get lost
+      for (const b of booked) {
         if (ONCE.some((n) => kids(b, n).length > 1)) return { error: "ofx_invalid" };          // two transactions melted into one
         const val = (n) => text(kid(b, n)), raw = val("TRNAMT"), dt = val("DTPOSTED"), du = val("DTUSER"), amount = ofxAmount(raw), foreign = kid(b, "CURRENCY");
         if (amount !== null) sum += amount;

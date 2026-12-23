@@ -264,3 +264,23 @@ test("bank formats: rare but valid notations, and refusals", () => {
   for (const bad of [open + doc + "<!ENTITY x 'y'><BkToCstmrStmt/></Document>", open + "<!DOCTYPE a>" + doc + "<BkToCstmrStmt/></Document>"]) assert.equal(E.run(enc(bad), {}).error, "xml_forbidden");
   for (const bad of ["<BkToCstmrStmt></Document>", "&#0;</Document>", "&nope;</Document>", "<BkToCstmrStmt>", "</Document><Document/>", "<BkToCstmrStmt a=1/></Document>", "<BkToCstmrStmt a='1' a='2'/></Document>", "<Other/></Document>"]) assert.equal(E.run(enc(open + doc + bad), {}).error, "xml_invalid", bad);
 });
+
+test("findings of the security review stay fixed", async () => {
+  /* a quotation mark behind the separator must not open the way for a formula */
+  const row = { codes: [], status: "ok", date: "2026-01-02", cents: 100, text: 'Firma",""=HYPERLINK(1+1),""x', purpose: "a;\t =1+1", cat: "", account: "", e2e: "", rate: null, net: null, line: 1, id: "", ref: "", cur: "EUR", orig: null };
+  for (const [lang, dot] of [["de", ","], ["en", "."]]) for (const piece of dec(X.toCSV([row], S, lang, dot, "EUR")).split(/[,;\t\r\n]/)) assert.doesNotMatch(piece, /^[\s"]*[=+@]/);
+  /* a column that no sheet has */
+  const far = (cell) => sheetXml(`<sheetData><row r="2">${cell}</row></sheetData>`);
+  for (const cell of ['<c r="ZZZZZZ2"><v>1</v></c>', '<c r="ZZZZ2" t="str"><v>x</v></c>', '<c r="XFE2" t="str"><v>x</v></c>', '<c t="str"><v>x</v></c>']) await assert.rejects((await open(far(cell))).readList("A", 2, () => {}), code("zip_damaged", "A"));
+  /* names that every object has */
+  const t = S.tables.tblRule.cols, wb = await Z.Workbook.open(BOOK, S), rule = wb.tables.get("tblRule"), column = rule.columns.findIndex((c) => c.name === t.scope.de);
+  await wb.setCells(rule.sheet, new Map([[rule.ref.r1 + 1, new Map([[rule.ref.c1 + column, { v: "constructor" }]])]]));
+  const s = new Session(S);
+  assert.equal((await s.linkWorkbook("b.xlsx", await wb.save())).rules[0].scope, "both");
+});
+
+test("an empty file is called empty", () => {
+  const s = new Session(S);
+  for (const text of ["", "\n\n", ";;;\n", "\ufeff"]) assert.deepEqual(s.addFile("a.csv", enc(text)), { error: "file_empty", header: null }, JSON.stringify(text));
+  assert.equal(s.addFile("a.csv", enc("nur text")).error, "no_header");
+});

@@ -87,9 +87,6 @@ def build_schema(b):
     def dv_amt(bb, T):
         return bb.dv_dec(-1e9, 1e9)
 
-    def dv_amt_pos(bb, T):
-        return bb.dv_dec(0, 1e9)
-
     # ---------------- settings lists
     TT["tblCatInc"] = Table(b, "tblCatInc", "set", [Col("cat", "Einnahmekategorie", "Income category", "text", 30)], left=0, top=15)
     TT["tblCatExp"] = Table(b, "tblCatExp", "set", [Col("cat", "Ausgabekategorie", "Expense category", "text", 30)], left=2, top=15)

@@ -88,12 +88,6 @@ def compose(w, h, bg, inner):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="{bg}"/>{inner}</svg>'
 
 
-def centered_text(text, cx, y, size, color, bold=True, spacing=0.0, opacity=1.0):
-    d, w = text_path(text, 0, y, size, bold, spacing)
-    d, w = text_path(text, cx - w / 2, y, size, bold, spacing)
-    return f'<path d="{d}" fill="{color}" opacity="{opacity}"/>'
-
-
 def left_text(text, x, y, size, color, bold=True, spacing=0.0, opacity=1.0):
     d, _ = text_path(text, x, y, size, bold, spacing)
     return f'<path d="{d}" fill="{color}" opacity="{opacity}"/>'

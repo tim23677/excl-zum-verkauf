@@ -44,17 +44,6 @@ def reg_rows(b, T, prefix, keys, n):
             b.out[f"{prefix}_{k}{i}"] = (sheet, T.a1(k, i))
 
 
-def kpi_line(b, ws, row, label, formula, fmt, reg, lab_fmt=None, col=0):
-    ws.write(row, col, label, lab_fmt or b.F["lab"])
-    cell = f"{fw.xl_col_to_name(col + 1)}{row + 1}"
-    b.wf(ws, cell, formula, fmt, reg=reg)
-    return cell
-
-
-def add_nav_name(b, key, de, en):
-    b.v4_nav.append((key, de, en))
-
-
 # =============================================================== schema
 def extend_schema(b):
     TT, L = b.TT, b.L

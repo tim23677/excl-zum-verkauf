@@ -198,7 +198,8 @@
     const names = [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""], t = h("table", {}, h("thead", {}, h("tr", {}, names.map((x) => h("th", {}, x)))), h("tbody"));
     sum.files.forEach((f, i) => {
       const known = f.balances.filter((b) => b.ok !== null), single = f.balances.filter((b) => b.ok === null);
-      const bal = known.length ? (known.every((b) => b.ok) ? h("span", { class: "pill ok" }, T.fBalOk) : h("span", { class: "pill error" }, T.fBalBad)) : single.length ? h("small", {}, single.map((b) => fill(T.fBalOnly, { s: money(b.close) })).join(" · ")) : "–";
+      const unread = f.warnings.includes("balance_unreadable"), bad = known.some((b) => !b.ok);          // "agrees" only when every balance was checked
+      const bal = known.length && (bad || !unread) ? (bad ? h("span", { class: "pill error" }, T.fBalBad) : h("span", { class: "pill ok" }, T.fBalOk)) : single.length ? h("small", {}, single.map((b) => fill(T.fBalOnly, { s: money(b.close) })).join(" · ")) : "–";
       const extra = [f.format === "csv" ? fill(T.fFormatNote, { d: f.delimiter === "\t" ? "Tab" : f.delimiter, o: T.orders[f.dateOrder] || f.dateOrder, c: f.decimal }) : "", f.pending ? fill(T.fPending, { n: f.pending }) : "", f.currencyAssumed ? fill(T.fAssumed, { n: count(f.currencyAssumed), c: book ? book.currency : "EUR" }) : ""].filter(Boolean).join(" · ");
       const warn = f.warnings.map((w) => T.warn[w] || w).join(" · ");
       t.tBodies[0].append(h("tr", {}, h("td", {}, f.name), h("td", {}, f.format.toUpperCase(), h("small", {}, extra), warn && h("small", { class: "warn" }, "⚠ " + warn)), ...[f.totals.read, f.now.review, f.now.error, f.now.dup].map((n) => h("td", { class: "n" }, count(n))), h("td", {}, bal),
@@ -223,7 +224,7 @@
     const acc = h("input", { type: "text", value: o.account || "", maxLength: 60 }), inv = h("input", { type: "checkbox", checked: !!o.invert }), bare = h("input", { type: "checkbox", checked: o.headerRow === -1 }), pname = h("input", { type: "text", maxLength: 40 });
     prof.addEventListener("change", () => { const p = profiles[prof.value]; if (!p) return; for (const k of ["delimiter", "dateOrder", "decimal"]) pick[k].value = p[k] || ""; acc.value = p.account || ""; inv.checked = !!p.invert; if (p.mapping) draw(p.mapping); });
     d.append(h("h2", {}, fill(T.dlgHead, x.name)), x.isNew ? h("p", { class: "note" }, fill(T.noHeader, x.name)) : h("p", { class: "hint" }, T.rereadNote),
-      Object.keys(profiles).length ? h("label", { class: "inline" }, T.profile, prof) : null,
+      Object.keys(profiles).length ? h("label", { class: "inline" }, T.profile, prof) : "",
       h("div", { class: "grid" }, sel("delimiter", [["", T.auto], [";", ";"], [",", ","], ["\t", "Tab"], ["|", "|"]]), sel("dateOrder", [["", T.auto], ["DMY", "31.12.2026"], ["MDY", "12/31/2026"], ["YMD", "2026-12-31"]]), sel("decimal", [["", T.auto], [",", "1.234,56"], [".", "1,234.56"]]), h("label", {}, T.accountName, acc)),
       h("label", { class: "inline" }, bare, T.noHead), h("label", { class: "inline" }, inv, T.invert), h("h3", {}, T.columns), fields, h("div", { class: "grid" }, h("label", {}, T.profileName, pname)),
       h("div", { class: "row" }, h("button", { onclick: async () => {
@@ -424,7 +425,7 @@
     if (p.incomplete) box.append(h("p", { class: "note" }, fill(T.planIncomplete, { n: count(p.incomplete) }), " ", jump(() => { $("fStatus").value = "review"; })));
   }
   async function takeover() {
-    const p = await engine.send("plan", {});
+    const p = await engine.send("plan", {}), rest = [p.sums.open, p.sums.skip].reduce((a, s) => (s ? { n: a.n + s.n, sum: a.sum + s.sum } : a), { n: 0, sum: 0 });
     const wrong = sum.files.filter((f) => f.balances.some((b) => b.ok === false)).map((f) => f.name).join(", ");
     if (!window.confirm((wrong ? fill(T.takeBalance, { f: wrong }) + "\n\n" : "") + fill(T.takeConfirm, { n: count(p.rows), f: book.name }))) return;
     await run(async () => {
@@ -432,7 +433,7 @@
       save(r.bytes, name, XLSX);
       const box = $("done");
       box.textContent = "";
-      box.append(h("div", { class: "note good" }, h("b", {}, T.doneHead), h("p", {}, name), h("p", {}, fill(T.doneText, { n: count(q.rows), a: q.first, b: q.last, x: money(q.assigned), y: money(q.ledger) })), h("p", {}, T.doneNext),
+      box.append(h("div", { class: "note good" }, h("b", {}, T.doneHead), h("p", {}, name), h("p", {}, fill(T.doneText, { n: count(q.rows), a: q.first, b: q.last })), rest.n ? h("p", {}, fill(T.doneRest, { n: count(rest.n), s: money(rest.sum) })) : "", h("p", {}, fill(T.doneSum, { x: money(q.assigned), y: money(q.ledger) })), h("p", {}, T.doneNext),
         h("div", { class: "row" }, h("button", { onclick: async () => { await engine.change("reset", {}); engine.journal = []; sum = null; drawGuide(); show("work", false); $("files").textContent = ""; $("ask").textContent = ""; box.textContent = ""; await engine.change("unlink", {}); book = null; bookBytes = null; drawBook(); await linkBook(name, copy); window.scrollTo(0, 0); } }, T.again),
           h("button", { class: "quiet", onclick: () => save(old, oldName.replace(/\.xlsx$/i, "") + (lang === "de" ? "_Sicherung_" : "_backup_") + stamp() + ".xlsx", XLSX) }, T.backup))));
     });
@@ -479,7 +480,7 @@
   }
   function diagnosis() {
     /* structure only: no names, texts, amounts, account numbers or file names */
-    const o = { product: "Optivance Import Assistant " + VERSION, schema: SCHEMA.version, browser: navigator.userAgent, language: lang, worker: !engine.direct, workbook: book ? { language: book.lang, currency: book.currency, bankRows: book.bankRows } : null,
+    const o = { product: "Optivance Import Assistant " + VERSION, schema: SCHEMA.version, browser: navigator.userAgent, language: lang, worker: !engine.direct, workbook: book ? { language: book.lang, currency: OptiParse.CODES.includes(book.currency) ? book.currency : "other", bankRows: book.bankRows } : null,
       files: sum ? sum.files.map((f) => ({ format: f.format, encoding: f.encoding, warnings: f.warnings, dateAmbiguous: f.dateAmbiguous, dateMixed: f.dateMixed, balances: f.balances.map((b) => b.ok), sizeKB: Math.round(f.size / 1024), delimiter: f.delimiter, dateOrder: f.dateOrder, decimal: f.decimal, signConvention: f.signConvention, columns: Object.keys(f.mapping || {}), rows: f.totals.read, ok: f.totals.ok, review: f.totals.review, error: f.totals.error, dup: f.totals.dup, lineCheck: f.lineCheck })) : [], messages: sum ? sum.codes : {} };
     save(JSON.stringify(o, null, 1), "Optivance_Diagnose_" + stamp() + ".json", "application/json");
   }
