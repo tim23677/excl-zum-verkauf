@@ -1,6 +1,6 @@
 # Unabhängige Prüfung
 
-23.12.2026. Vier Prüfläufe durch getrennte KI-Agenten, die den Code nicht geschrieben hatten und jeden Befund durch eine ausgeführte Nachstellung belegen mussten. Drei deckten die Bereiche Finanzlogik und Import, Sicherheit und Freigabe sowie Bedienung, Barrierefreiheit, Dokumentation und Verkaufstexte ab. Der vierte griff die Korrekturen an. **Das ersetzt keine Prüfung durch Menschen, keine Wirtschaftsprüfung und keine Rechtsberatung.** Der Auftrag sah neun Gruppen vor; sie wurden auf diese vier Läufe zusammengelegt.
+23.12.2026. Fünf Prüfläufe durch getrennte KI-Agenten, die den Code nicht geschrieben hatten und jeden Befund durch eine ausgeführte Nachstellung belegen mussten. Drei deckten die Bereiche Finanzlogik und Import, Sicherheit und Freigabe sowie Bedienung, Barrierefreiheit, Dokumentation und Verkaufstexte ab. Zwei weitere griffen die Korrekturen an. **Das ersetzt keine Prüfung durch Menschen, keine Wirtschaftsprüfung und keine Rechtsberatung.** Der Auftrag sah neun Gruppen vor; sie wurden auf diese Läufe zusammengelegt.
 
 ## Erste Runde
 
@@ -28,8 +28,18 @@ Offen: „Marge“ und „Umsatzrendite“ zeigen im Ultimate-Dashboard denselbe
 | 4 | gering | Veröffentlichen war nach fehlgeschlagenem Packen möglich | behoben |
 | 5 | gering | Geleerte Vorgaben kehren beim Umzug zurück, ohne genannt zu werden | wird jetzt im Protokoll genannt |
 
+## Dritte Runde: Angriff auf die letzten Korrekturen
+
+| Nr. | Schwere | Befund | Stand |
+|---|---|---|---|
+| 1 | schwer | Eine bestätigte kleine Überzahlung erlaubte wieder eine zweite Begleichung derselben Rechnung | behoben: Jetzt zählt der Endsaldo je Beleg, Test |
+| 2 | mittel | Rückbuchung und neue Zahlung am selben Tag wurden je nach Reihenfolge nicht zugeordnet | behoben, Test |
+| 3 | gering | Bei zwei Dateien ohne Kopfzeile erschien nur eine Rückfrage | behoben, Test |
+
+Ohne Befund: Umzug aller Eingabefelder (Lite 9, Basic 9, Professional 109, Ultimate 243) in beiden Sprachen, sechs Wege in größere Editionen, andere Stichtage.
+
 ## Stand
 
-Kein bekannter kritischer oder schwerer Fund ist offen. **Die letzten fünf Korrekturen hat kein weiterer Agent geprüft**, nur die Tests. Nach der Erfahrung aus Runde zwei ist das ein Restrisiko.
+Kein bekannter kritischer oder schwerer Fund ist offen. Die drei Korrekturen der dritten Runde wurden mit den Prüfprogrammen der Prüfer und neuen Tests nachgestellt, aber von keinem weiteren Agenten untersucht. Da jede Runde etwas fand, sind weitere Fehler nicht ausgeschlossen.
 
 Nicht geprüft: Screenreader, echtes Telefon, Excel als Programm, echte Bankdateien, Videos.
