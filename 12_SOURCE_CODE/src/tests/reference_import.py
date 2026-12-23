@@ -400,7 +400,7 @@ def detect_date_order(cells: list[str]) -> tuple[str, bool, bool, list[str]]:
         match steady(1), steady(4):
             case True, False:
                 return ("DMY", True, True, ["DMY", "YMD"]) if points else ("YMD", False, False, [])
-            case False, True if max(int(m[4]) for m, _ in bars) >= 15:
+            case False, True if max(int(m[4]) for m, _ in bars) >= min(int(m[1]) for m, _ in bars):
                 pass
             case _:
                 return "DMY", True, bool(points), ["DMY", "YMD"]
@@ -1177,8 +1177,9 @@ def camt_direction(element: ET.Element) -> int | None:
 
 
 def camt_balance(statement: ET.Element, *codes: str) -> int | None:
+    """The first opening balance (OPBD before PRCD) or the last closing one."""
     for code in codes:
-        for balance in nodes(statement, "Bal"):
+        for balance in nodes(statement, "Bal")[::-1 if code == "CLBD" else 1]:
             if trim(node_text(balance, "Tp/CdOrPrtry/Cd")) == code:
                 size = plain_amount(node_text(balance, "Amt"), ".")
                 direction = camt_direction(balance)
@@ -1406,7 +1407,9 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
     """Add the :86: field to a movement."""
     joined = "".join(content)
     parts = re.split(r"\?([0-9]{2})", joined)
-    structured = len(parts) > 1 and re.fullmatch(r"[A-Za-z0-9]{0,4}", trim(parts[0])) is not None
+    known_front = re.fullmatch(r"[A-Za-z0-9]{0,4}", trim(parts[0])) is not None
+    structured = len(parts) > 3 or len(parts) == 3 and known_front
+    front = "" if known_front or not structured else trim(parts[0])
     if not structured and mt940_slash_details(movement, content):
         return
     if structured:
@@ -1422,12 +1425,17 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
     else:
         movement.purpose = "\n".join(content)
         return
-    tagged = re.split(r"(EREF|KREF|MREF|CRED|DEBT|SVWZ|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+", purpose)
+    head, svwz, last = purpose.partition("SVWZ+")
+    tagged = [purpose]
+    if re.search(r"(EREF|KREF|MREF|CRED|DEBT|SVWZ)\+", purpose):         # otherwise "IBAN+BIC" is part of a sentence
+        tagged = re.split(r"(EREF|KREF|MREF|CRED|DEBT|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+", head)
+        if svwz:
+            tagged += ["SVWZ", *re.split(r"(ABWA|ABWE)\+", last)]
     values: dict[str, str] = {}
     for name, value in zip(tagged[1::2], tagged[2::2], strict=False):
         values.setdefault(name, value)
     movement.e2e = values.get("EREF", "")
-    movement.purpose = values.get("SVWZ", tagged[0])
+    movement.purpose = " ".join(x for x in (front, trim(tagged[0]), trim(values.get("SVWZ", ""))) if x)
 
 
 def import_mt940(text: str, options: dict, settings: Settings) -> dict:
@@ -1436,21 +1444,24 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
     account = currency = ""
     current: Movement | None = None
     check = Statement()
-    page_open = unreadable = False
+    page_open = unreadable = begun = False
     for tag, content in mt940_fields(text):
         if tag == "20":
+            if page_open:
+                raise ImportFailure("file_incomplete")
+            begun = True
             account = currency = ""
         elif tag == "25":
             account = content[0]
         elif tag in ("60F", "60M"):
             if page_open:
                 raise ImportFailure("file_incomplete")
-            page_open = True
+            page_open, begun = True, False
             opening, currency = mt940_balance(content[0])
             unreadable |= opening is None
             check = Statement(account, opening)  # SPEC: every page (:60M: to :62M:) is checked on its own
         elif tag == "61":
-            current = mt940_movement(content, account, currency)
+            current, begun = mt940_movement(content, account, currency), False
             movements.append(current)
             check.book(current.amount.cents)
         elif tag == "86" and current is not None:
@@ -1468,7 +1479,7 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
             check = Statement()
         if tag != "61":
             current = None  # :86: belongs to the :61: directly before it
-    if page_open:
+    if page_open or begun:
         raise ImportFailure("file_incomplete")
     return import_movements(movements, "mt940", balances, options, settings, warnings=["balance_unreadable"] * unreadable)
 
@@ -1573,7 +1584,15 @@ class SgmlReader:
 
 
 def without_comments(text: str) -> str:
-    return re.sub(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->", lambda m: "" if m[0].startswith("<!--") else m[0], text, flags=re.DOTALL)
+    """Without comments. One that contains elements could hide transactions: the file is refused."""
+    def keep(m: re.Match) -> str:
+        if not m[0].startswith("<!--"):
+            return m[0]
+        if re.search("</?[A-Za-z]", m[0][4:-3]):
+            raise ImportFailure("ofx_invalid")
+        return ""
+
+    return re.sub(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->", keep, text, flags=re.DOTALL)
 
 
 def ofx_tree(text: str) -> Element:
@@ -1601,6 +1620,11 @@ def ofx_amount(raw: str) -> int | None:
     return -size if size is not None and m[1] == "-" else size
 
 
+def text_count(element: "Element") -> int:
+    """Number of STMTTRN anywhere, also inside of one another."""
+    return (element.name == "STMTTRN") + sum(map(text_count, element.children))
+
+
 def import_ofx(text: str, options: dict, settings: Settings) -> dict:
     if re.search(r"<!(DOCTYPE|ENTITY)", text, re.IGNORECASE):
         raise ImportFailure("xml_forbidden")
@@ -1616,8 +1640,6 @@ def import_ofx(text: str, options: dict, settings: Settings) -> dict:
         pending += len(list(statement.anywhere("STMTTRNP")))
         check = Statement(account)
         entries = statement.all("STMTTRN") + statement.all("BANKTRANLIST", "STMTTRN")
-        if len(entries) != len(list(statement.anywhere("STMTTRN"))):
-            raise ImportFailure("ofx_invalid")
         for entry in entries:
             if any(len(entry.all(name)) > 1 for name in ("TRNAMT", "DTPOSTED", "FITID", "TRNTYPE", "NAME", "MEMO")):
                 raise ImportFailure("ofx_invalid")
@@ -1637,6 +1659,8 @@ def import_ofx(text: str, options: dict, settings: Settings) -> dict:
                 warnings.append("balance_unreadable")
             else:
                 balances.append({"account": clean(account) or settings.account, "open": None, "close": closing, "sum": check.total, "ok": None})
+    if text_count(root) != len(movements):
+        raise ImportFailure("ofx_invalid")
     return import_movements(movements, "ofx", balances, options, settings, pending=pending, warnings=list(dict.fromkeys(warnings)))
 
 

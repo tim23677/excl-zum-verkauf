@@ -32,11 +32,11 @@ ULT = [
     ("bankanalysis", "Bankauswertung", "Bank Analysis", "Bankauswertung und Abgleich", "Bank analysis and reconciliation", "Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht", "Bank and entries agree – or you see where they do not"),
     ("health", "Unternehmensgesundheit", "Company Health", "Unternehmensgesundheit", "Company health", "Kennzahlen und Warnhinweise auf Basis Ihrer Daten", "Key figures and warnings based on your data"),
     ("receivables", "Forderungen", "Receivables", "Forderungen und Altersstruktur", "Receivables and aging",
-     "Offene Posten nach Tagen überfällig, je Kunde", "Open items by days overdue, per customer"),
+     "Offene Posten nach Tagen überfällig", "Open items by days overdue"),
     ("dunning", "Mahnübersicht", "Dunning Overview", "Mahnübersicht mit Textentwürfen", "Dunning overview with text drafts",
      "Entwürfe zum Kopieren – nichts wird automatisch versendet", "Drafts to copy – nothing is sent automatically"),
     ("budget", "Budget und Abweichungsanalyse", "Budget and Variance", "Budget und Abweichungen", "Budget and variances",
-     "Plan gegen Ist je Kategorie und Monat", "Plan versus actual per category and month"),
+     "Plan gegen Ist je Kategorie", "Plan versus actual per category"),
     ("report", "Managementbericht", "Management Report", "Managementbericht", "Management report",
      "Kennzahlen und Auswertung für Entscheidungen", "Key figures and analysis for decisions"),
     ("quote", "Dokumenttyp", "Document type", "Angebots- und Rechnungsvorlage", "Quote and invoice template",
@@ -52,7 +52,7 @@ ULT = [
     ("kpi", "Erweiterte Kennzahlen", "Extended KPIs", "Erweiterte Kennzahlen", "Extended KPIs",
      "Rentabilität, Kundenkonzentration, DSO und mehr", "Profitability, customer concentration, DSO and more"),
     ("loan", "Darlehens- und Tilgungsrechner", "Loan and Repayment", "Darlehens- und Tilgungsrechner", "Loan and repayment calculator",
-     "Tilgungsplan je Monat, ohne Sondertilgungen", "Monthly repayment schedule, without extra payments"),
+     "Rate, Zinsen und Restschuld, ohne Sondertilgungen", "Payment, interest and balance, without extra payments"),
     ("invest", "Investitionsrechnung", "Investment Appraisal", "Investitionsrechnung", "Investment appraisal",
      "Kapitalwert, interner Zins und Amortisation", "Net present value, internal rate of return and payback"),
     ("stress", "Liquiditäts-Stresstest", "Liquidity Stress Test", "Liquiditäts-Stresstest", "Liquidity stress test",
@@ -62,7 +62,7 @@ ULT = [
     ("quality", "Datenqualität", "Data Quality", "Datenqualität", "Data quality",
      "Formel- und Datenprüfungen vor dem Abschluss", "Formula and data checks before closing"),
     ("income", "Einnahmen", "Income", "Einnahmen erfassen", "Record income", "Erfassung in Tabellen mit Auswahllisten", "Entry in tables with dropdown lists"),
-    ("invoices", "Rechnungen", "Invoices", "Rechnungsverwaltung", "Invoice management", "Rechnungen und Gutschriften mit Status", "Invoices and credit notes with status"),
+    ("invoices", "Rechnungen", "Invoices", "Rechnungsverwaltung", "Invoice management", "Rechnungen und Gutschriften in einer Tabelle", "Invoices and credit notes in one table"),
     ("customers", "Kunden", "Customers", "Kunden", "Customers", "Stammdaten mit Umsatz und offenen Posten", "Master data with revenue and open items"),
 ]
 PRO = [
@@ -162,6 +162,11 @@ def clean_cut(im, limit, axis=0, lowest=0.62):
         return size
     free = [v <= 6 for v in ink(im, axis)]
     white = paper(im) if axis == 0 else []
+    if axis == 0 and lowest < 0.9 and not any(all(white[y - 4:y + 1]) for y in range(limit, int(limit * 0.94), -1)):
+        line = borders(im, 0)                                       # inside a table: below a complete row
+        rows = [y for y in range(limit, int(limit * 0.8), -1) if line[y] - max(line[y - 4], line[min(y + 4, size - 1)]) > 45]
+        if rows:
+            return rows[0] + 1
     for test, gap in ((white, 4), (free, 4), (free, 1)):
         for y in range(limit, int(limit * lowest), -1):
             if test and all(test[max(0, y - gap):y + 1]):
@@ -169,11 +174,17 @@ def clean_cut(im, limit, axis=0, lowest=0.62):
     return limit
 
 
+def borders(im, axis):
+    """Share of pixels in the colour of table borders per row (axis 0) or column (axis 1), 0 to 255."""
+    grey = im.convert("L").point(lambda v: 255 if 190 <= v <= 234 else 0)
+    return list(grey.resize((1, im.height) if axis == 0 else (im.width, 1), Image.BOX).get_flattened_data())
+
+
 def column_end(c, limit):
     """Last border between two table columns up to the limit, so that no column is cut; without a table a gap in the text."""
     low = c.crop((0, int(c.height * 0.6), c.width, c.height)).convert("L")
-    line = low.point(lambda v: 255 if 190 <= v <= 234 else 0).resize((c.width, 1), Image.BOX).get_flattened_data()
-    edges = [x for x in range(int(limit * 0.72), min(limit, c.width)) if line[x] > 150]
+    line = borders(low, 1)
+    edges = [x for x in range(int(limit * 0.72), min(limit, c.width - 4)) if line[x] - max(line[x - 4], line[x + 4]) > 45]
     return edges[-1] + 1 if edges else clean_cut(c, limit, axis=1)
 
 
@@ -189,10 +200,10 @@ def body_of(im, footer=0.06):
 
 
 # sheets with many columns: share of the width that is shown, so that the text can be read
-PART = {"customers": 0.83, "income": 0.66, "expenses": 0.66, "invoices": 0.5, "budget": 0.56, "budget_basic": 0.83, "stress": 0.604, "dunning": 0.8, "invest": 0.66, "fixed": 0.84, "goals": 0.7}
+PART = {"customers": 0.83, "income": 0.66, "expenses": 0.66, "invoices": 0.5, "budget": 0.56, "budget_basic": 0.83, "stress": 0.604, "invest": 0.66, "fixed": 0.84, "goals": 0.7}
 WHOLE = {"customers", "goals", "subs", "budget_basic", "fixed", "projects"}                 # few rows: all columns of the share stay, although the image does not fill the frame
-ROWS = {"bankanalysis": (0.24, 0.482), "stress": (0, 0.53)}                                       # the part of a long sheet that the title speaks of (share of its height)
-COLUMNS = {"projects": (0.5, ((0, 0.157), (0.4025, 0.757))), "subs": (0.49, ((0, 0.2787), (0.461, 0.5025), (0.733, 0.873)))}               # below this share of the height only these columns, as with hidden columns
+ROWS = {"bankanalysis": (0.24, 0.47), "stress": (0, 0.53)}                                       # the part of a long sheet that the title speaks of (share of its height)
+COLUMNS = {"projects": (0.5, ((0, 0.157), (0.4025, 0.757))), "subs": (0.49, ((0, 0.267), (0.442, 0.5025), (0.746, 0.881)))}               # below this share of the height only these columns, as with hidden columns
 
 
 def picked(im, key):
@@ -229,7 +240,7 @@ def crop_content(im, share=1.0, whole=False, footer=0.06):
     white = paper(c)
     last = next((y for y in range(end - 1, 0, -1) if not white[y]), 0)
     first = next((y for y in range(last, 0, -1) if white[y]), 0)
-    if end < c.height and first > end * 0.7 and last - first < 0.016 * c.width:       # a heading whose content is cut off does not stay behind
+    if end < c.height and first > end * 0.7 and last - first < 0.03 * c.width:       # a heading whose content is cut off does not stay behind
         end = first
     return c.crop((0, 0, c.width, end))
 
@@ -300,7 +311,7 @@ def two_columns(shot):
         end = next((k for k in range(y, shot.height) if white[k]), shot.height)
         line = (y + end) // 2
         green = [x for x in range(middle - middle // 12, middle + middle // 12) if shot.getpixel((x, line))[:2] < (60, 255) and shot.getpixel((x, line))[1] > 120]
-        if green and end - y > shot.width * 0.03:
+        if green and shot.width * 0.03 < end - y < shot.width * 0.15:              # a taller block is a chart, not a card
             rows.append((y, end))
             edge = green[0]
     if not rows:
@@ -529,8 +540,9 @@ def assistant_images(xlsx_dir, assistant_dir, out_dir, rows):
             page.wait_for_selector("#rows tbody tr")
             page.wait_for_timeout(500)
             shots = {}
-            box = page.locator("#work > .card").first
-            shots["assistant"] = Image.open(io.BytesIO(box.screenshot())).convert("RGB")
+            page.set_viewport_size({"width": 1240, "height": 900})
+            page.wait_for_timeout(300)
+            shots["assistant"] = Image.open(io.BytesIO(page.locator("#rows").screenshot())).convert("RGB")
             for _ in range(5):                                       # settle open decisions, as a user would
                 select = page.query_selector("#rows td:last-child select:has(option[value='2'])")
                 if not select:

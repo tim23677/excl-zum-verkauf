@@ -211,6 +211,7 @@ test("very long lists with common words give the same candidates and stay fast",
 test("crafted files stay linear: slashes, many references, long texts, long numbers", () => {
   const quick = (what, f, limit = 3000) => { const a = performance.now(); f(); const ms = performance.now() - a; assert.ok(ms < limit, `${what}: ${Math.round(ms)} ms`); };
   quick("MT940 slashes", () => E.run(enc(":20:X\n:25:1\n:60F:C260101EUR0,00\n:61:2601020102C5,00NTRFX\n:86:/NAME/" + "/".repeat(300000) + "x\n:62F:C260102EUR5,00\n-"), {}));
+  quick("MT940 empty balances and blanks", () => E.run(enc(":20:X\n:60F:C260101EUR0,00\n" + ":62F:\n".repeat(20000) + " ".repeat(2e6)), {}));
   const strd = Array.from({ length: 30000 }, (_, i) => `<Strd><CdtrRefInf><Ref>RF${i}</Ref></CdtrRefInf></Strd>`).join("");
   quick("CAMT references", () => {
     const r = E.run(enc(`<?xml version="1.0"?><Document><BkToCstmrStmt><Stmt><Ntry><Amt Ccy="EUR">5.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-01-02</Dt></BookgDt><NtryDtls><TxDtls><RmtInf><Ustrd>RF7 a</Ustrd>${strd}</RmtInf></TxDtls></NtryDtls></Ntry></Stmt></BkToCstmrStmt></Document>`), {});

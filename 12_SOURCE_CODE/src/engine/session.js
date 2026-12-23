@@ -3,6 +3,7 @@
 (function (root) {
   "use strict";
   const node = typeof module !== "undefined" && module.exports;
+  const P = node ? require("./parse.js") : root.OptiParse;
   const E = node ? require("./engine.js") : root.OptivanceEngine;
   const M = node ? require("./match.js") : root.OptiMatch;
   const Z = node ? require("./xlsx.js") : root.OptiXlsx;
@@ -44,7 +45,7 @@
       const res = E.run(bytes, o);
       if (res.error) {
         const header = res.error === "no_header" ? this.header(bytes, opts) : null;
-        return header && !header.cells.some((c) => c.trim()) ? { error: "file_empty", header: null } : { error: res.error, header };
+        return header && !/[^\s;,\t"\ufeff]/.test(P.decode(bytes).text) ? { error: "file_empty", header: null } : { error: res.error, header };
       }
       const index = this.files.length, base = this.rows.length;
       const rows = res.rows;

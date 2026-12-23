@@ -79,7 +79,7 @@ MARKET = [
     ("FinancialAha", "Business Financial Statements Bundle (Cash Flow Forecast, P&L, Balance Sheet; Excel and Google Sheets)", "$57 (bundle of 3 at $19 each)", "https://www.financialaha.com/spreadsheet-templates/business-financial-statements-bundle/"),
 ]
 FREE = [
-    ("WHK Controlling", "153 kostenlose Excel-Vorlagen und 11 Rechner (Buchhaltung, Controlling, Liquidität)", "kostenlos", "https://www.whk-controlling.de/vorlagen"),
+    ("WHK Controlling", "153 kostenlose Excel-Vorlagen und 11 Rechner (Buchhaltung, Controlling, Liquidität)", "kostenlos@23", "https://www.whk-controlling.de/vorlagen"),
     ("sevDesk", "Kostenlose EÜR-Vorlage in Excel", "kostenlos", "https://sevdesk.de/eur-vorlage/"),
     ("Dr. Web", "Kostenlose EÜR-Vorlage 2026 für Excel und Google Sheets", "kostenlos", "https://www.drweb.de/einnahmenueberschussrechnung/"),
     ("Qonto", "Liquiditätsplanung-Vorlage in Excel/Sheets", "kostenlos (Download nach Angabe der E-Mail)", "https://qonto.com/de/resources/template/liquidity-planning"),
@@ -92,7 +92,7 @@ def market(out):
     for i, (p, t, pr, u) in enumerate(MARKET, 1):
         rows.append([i, p, t, pr.removesuffix("@23"), u, "2026-12-23" if pr.endswith("@23") else RETRIEVED])
     for j, (p, t, pr, u) in enumerate(FREE, len(MARKET) + 1):
-        rows.append([j, p, t, pr, u, RETRIEVED])
+        rows.append([j, p, t, pr.removesuffix("@23"), u, "2026-12-23" if pr.endswith("@23") else RETRIEVED])
     d = os.path.join(out, "11_MARKET_RESEARCH")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "comparable_products.csv"), "w", newline="", encoding="utf-8-sig") as fh:
@@ -114,7 +114,7 @@ def market(out):
              "- Cashflow- und Forecast-Modelle auf Marktplätzen wie Etsy liegen zwischen ca. 20 und 112; am oberen Ende (ca. 93 bis 112) stehen 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.",
              "- Deutschsprachige Angebote in den Fundstellen konzentrieren sich auf EÜR/Kleinunternehmer (ca. 6 bis 29 €). Eine Kombination aus Rechnungen, Forderungen, Mahnentwürfen, Bankimport und Controlling-Rechnern in einer Datei wurde in den abgerufenen Ergebnissen nicht gefunden; das ist keine Aussage über den gesamten Markt, nur über diese Recherche.",
              "- Deutsche Fachportale für Rechnungswesen und Controlling verkaufen einzelne Excel-Werkzeuge deutlich teurer als Etsy: in den Fundstellen 25 bis 119 EUR, ein Beraterpaket für 579 EUR (Abruf 23.12.2026). Für Professional und Ultimate sind diese Portale der passendere Vergleich als Etsy.",
-             "- Kontoauszüge in Excel umzuwandeln gibt es kostenlos im Browser und als Kaufprogramm (z. B. 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.",
+             "- Programme, die Kontoauszüge in Excel umwandeln, gibt es schon (z. B. Camtwright für 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.",
              "- Kostenlose Vorlagen sind verbreitet (Beispiele in der Tabelle). Eine kostenlose Lite-Edition dient als Einstieg.", "",
              "## Preisvorschlag (Hypothese, vom Verkäufer zu entscheiden)", "",
              "| Edition | Preis | Einordnung |", "|---|---|---|",
@@ -203,7 +203,7 @@ SEO = {
 # ------------------------------------------------------------------ support
 CANNED = [
     ("Begrüßung / Greeting", "Hallo [Name], danke für Ihre Nachricht zu Business Control Pro. Welche Edition und welche Datei (Dateiname) nutzen Sie, und mit welchem Programm und welcher Version öffnen Sie sie?\n\nHello [name], thank you for your message about Business Control Pro. Which edition and file (file name) are you using, and which application and version do you open it with?"),
-    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft (Version laut Produktseite). Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web). For Excel on Windows and Mac: [status from seller_config.json]."),
+    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft (Version laut Produktseite). Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web; version see product page). For Excel on Windows and Mac: [status from seller_config.json]."),
     ("Keine Steuerberatung / No tax advice", "Business Control Pro ist ein Controlling-Werkzeug und gibt keine Steuer- oder Rechtsberatung. Bitte klären Sie steuerliche Fragen mit Ihrer Steuerberatung.\n\nBusiness Control Pro is a controlling tool and gives no tax or legal advice. Please clarify tax questions with your tax advisor."),
     ("Fehlerbericht anfordern / Request bug details", "Bitte senden Sie: Dateiname, Programm und Version, Betriebssystem, Blattname, Zelladresse, was Sie erwartet haben und was angezeigt wird. Bitte keine echten Kundendaten.\n\nPlease send: file name, application and version, operating system, sheet name, cell address, what you expected and what is shown. Please no real customer data."),
     ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Bei solchen Mengen nur mit LibreOffice gemessen.\n\nWe recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Such volumes were measured with LibreOffice only."),
@@ -266,7 +266,7 @@ def legal(out):
       "Optional licence for several users within **one** company.\n\n- Eligible: [maximum X employees of one company – define]\n- Use: internal use; no passing on to customers or third parties; no use as a service for third parties [review]\n- Price: [seller to define]\n- Support/updates: [define]\n- Legal review is mandatory before publication (open item).\n")
     w(os.path.join(d, "disclaimer_and_privacy_notes_draft.md"), f"# Haftungsausschluss und Datenschutzhinweise (Entwurf)\n\n{LEGAL_BANNER}\n"
       "## Hinweis zur Nutzung\nKein Ersatz für Buchhaltung, Steuer- oder Rechtsberatung. Ergebnisse beruhen auf Nutzereingaben. Gebühren, Zinsen, Steuersätze und Kurse sind vom Nutzer zu prüfen.\n\n"
-      "## Datenschutz (Produkt)\nDie Arbeitsmappen enthalten keine Makros, Netzwerkverbindungen oder Tracker und übertragen keine Daten. Der Import-Assistent und die Seite für Umzug und Sicherung arbeiten nur im Browser des Nutzers: Sie öffnen keine Verbindung und speichern keine Bankdaten. Gespeichert werden im Browser Einstellungen wie Sprache, Dateiformate und die Liste der letzten Übernahmen (Datum, Dateiname mit gekürzten Ziffern, Anzahl). Der Diagnosebericht wird nur auf Klick als Datei erzeugt und enthält keine Namen, Beträge oder Kontonummern. Datenschutzerklärung für Shop, Zahlungsabwicklung und Support-Kontakt: [vom Verkäufer bzw. der Plattform bereitzustellen].\n\n"
+      "## Datenschutz (Produkt)\nDie Arbeitsmappen enthalten keine Makros, Netzwerkverbindungen oder Tracker und übertragen keine Daten. Der Import-Assistent und die Seite für Umzug und Sicherung arbeiten nur im Browser des Nutzers: Sie öffnen keine Verbindung und speichern keine Bankdaten. Nur wenn der Nutzer das Kästchen zum Merken setzt, speichert der Browser auf seinem Gerät Dateiformate, Kategorieregeln (deren Stichwörter Namen enthalten können) und eine Liste eingelesener Dateien (Datum, Dateiname mit gekürzten Ziffern, Anzahl). Eine Schaltfläche löscht alles wieder. Der Diagnosebericht wird nur auf Klick als Datei erzeugt und enthält keine Namen, Beträge oder Kontonummern. Datenschutzerklärung für Shop, Zahlungsabwicklung und Support-Kontakt: [vom Verkäufer bzw. der Plattform bereitzustellen].\n\n"
       "## Widerruf bei digitalen Inhalten\nSiehe `consumer_information_and_withdrawal.md`. [Geprüften Text einsetzen]\n")
     w(os.path.join(d, "seller_required_data.md"), "# Vom Verkäufer einzutragende Angaben\n\n"
       "- Vollständiger Anbietername, Rechtsform, ladungsfähige Anschrift, Kontakt (E-Mail), ggf. Handelsregister, USt-IdNr./Steuernummer\n- Support-E-Mail und Antwortzeiten\n- Marken-/Namensrecherche für „Optivance Digital“ und „Business Control Pro“ (keine Prüfung durchgeführt)\n"
@@ -363,10 +363,12 @@ def pins(imgdir, out):
                 continue
             im = Image.open(src).convert("RGB").crop((68, 172, 1532, 840))
             navy = ImageChops.difference(im, Image.new("RGB", im.size, NAVY)).getbbox()          # without the blue area around a flat picture
-            im = im.crop((0, navy[1] + 6, im.width, navy[3] - 6)) if navy[3] - navy[1] < im.height - 8 else im
+            im = im.crop((8, navy[1] + 14, im.width - 8, navy[3] - 14)) if navy[3] - navy[1] < im.height - 8 else im
             pin = Image.new("RGB", (1000, 1500), NAVY)
             dr = ImageDraw.Draw(pin)
             fh, fs = ImageFont.truetype(FB, 62), ImageFont.truetype(FR, 34)
+            while max(dr.textlength(x, font=fh) for x in head[lg].split()) > 880:
+                fh = ImageFont.truetype(FB, fh.size - 2)
             words, lines, cur = head[lg].split(), [], ""
             for wd in words:
                 t = (cur + " " + wd).strip()
@@ -492,7 +494,7 @@ def excel_tests(xlsx_dir, out):
     w(os.path.join(d, "README_EXCEL_TESTS.md"), """
 # Excel-Testpaket für den Verkäufer
 
-Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft, siehe `MICROSOFT_EXCEL_TEST_REPORT.md`. **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
+Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft (Version und Ergebnis: `MICROSOFT_EXCEL_TEST_REPORT.md`). **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
 
 - Microsoft Excel 365 (Windows) – Status: NICHT GETESTET
 - Microsoft Excel 365 (macOS) – Status: NICHT GETESTET

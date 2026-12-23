@@ -46,6 +46,8 @@ def demo_basic(ds, lang, seed=7):
                 d = D(y, m, rnd.randint(1, month_days(y, m)))
                 ds["income"].append({"id": f"E{iid:04d}", "date": d, "cat": rnd.choice(ci), "desc": ("Verkauf" if de else "Sale") + f" {iid}",
                                      "net": round(rnd.uniform(300, 4200), 2), "rate": top if rnd.random() > .2 else rates[1], "ref": ""})
+                if ds["income"][-1]["cat"] != ci[0]:                       # the reduced rate only for product sales
+                    ds["income"][-1]["rate"] = top
             for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100), strict=False):
                 eid += 1
                 d = D(y, m, rnd.randint(1, min(28, month_days(y, m))))

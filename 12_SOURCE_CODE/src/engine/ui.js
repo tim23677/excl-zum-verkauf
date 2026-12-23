@@ -113,7 +113,7 @@
     for (const e of document.querySelectorAll("[data-p]")) e.placeholder = T[e.dataset.p];
     for (const e of document.querySelectorAll("[data-a]")) e.setAttribute("aria-label", T[e.dataset.a]);
     $("q").setAttribute("aria-label", T.search);
-    if (document.documentElement.dataset.mode === "tools") { document.querySelector(".brand strong").textContent = T.toolTitle; document.querySelector(".brand span").textContent = T.toolSub; }
+    if (document.documentElement.dataset.mode === "tools") { document.querySelector(".brand h1").textContent = T.toolTitle; document.querySelector(".brand span").textContent = T.toolSub; }
     options($("fStatus"), [["", T.status + ": " + T.all], ...["ok", "review", "error", "dup"].map((k) => [k, X.labels[lang].status[k]])], true);
     options($("fTake"), [["", T.decisionHead + ": " + T.all], ["1", T.takeF[1]], ["2", T.takeF[2]], ["0", T.takeF[0]]], true);
     options($("fPost"), [["", T.posting + ": " + T.all], ...["pay", "inc", "exp", "paid", "cash", "open"].map((k) => [k, T.post[k]])], true);
@@ -195,7 +195,7 @@
     const box = $("files");
     box.textContent = "";
     if (!sum.files.length) return;
-    const names = [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""], t = h("table", {}, h("thead", {}, h("tr", {}, names.map((x) => h("th", {}, x)))), h("tbody"));
+    const names = [T.fFile, T.fFormat, T.fRows, T.kReview, T.kError, T.kDup, T.fBalance, ""], t = h("table", {}, h("thead", {}, h("tr", {}, names.map((x) => (x ? h("th", {}, x) : h("td", {}))))), h("tbody"));
     sum.files.forEach((f, i) => {
       const known = f.balances.filter((b) => b.ok !== null), single = f.balances.filter((b) => b.ok === null);
       const unread = f.warnings.includes("balance_unreadable"), bad = known.some((b) => !b.ok);          // "agrees" only when every balance was checked
@@ -419,7 +419,7 @@
     if (!book) { box.append(h("p", { class: "note info" }, T.planNone)); return; }
     const t = h("table", {}, h("thead", {}, h("tr", {}, T.planHead.map((x, i) => h("th", { class: i ? "n" : "" }, x)))), h("tbody"));
     for (const k of ["pay", "inc", "exp", "paid", "cash", "open", "skip"]) { const x = p.sums[k]; if (x) t.tBodies[0].append(h("tr", {}, h("td", {}, T.planTarget[k]), h("td", { class: "n" }, count(x.n)), h("td", { class: "n" + (x.sum < 0 ? " neg" : "") }, money(x.sum)))); }
-    box.append(h("div", { class: "scroll" }, t), h("p", { class: "hint" }, T.planOnce));
+    box.append(h("div", { class: "scroll", tabIndex: 0 }, t), h("p", { class: "hint" }, T.planOnce));
     const jump = (set) => h("button", { class: "quiet", onclick: () => goTo(set) }, T.planShow);
     if (p.undecided) box.append(h("p", { class: "note" }, fill(T.planUndecided, { n: count(p.undecided) }), " ", jump(() => { $("fTake").value = "2"; })));
     if (p.incomplete) box.append(h("p", { class: "note" }, fill(T.planIncomplete, { n: count(p.incomplete) }), " ", jump(() => { $("fStatus").value = "review"; })));
@@ -496,7 +496,7 @@
       const num = (n) => (n === null ? "–" : new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(n));
       for (const x of g.tables) t.tBodies[0].append(h("tr", { class: x.read === x.written ? "ok" : "review" }, h("td", {}, x.sheet), h("td", { class: "n" }, count(x.read)), h("td", { class: "n" }, count(x.written)), h("td", { class: "n" }, num(x.sum))));
       if (g.bank) t.tBodies[0].append(h("tr", { class: "ok" }, h("td", {}, SCHEMA.sheets.bdata[lang]), h("td", { class: "n" }, count(g.bank.rows)), h("td", { class: "n" }, count(g.bank.rows)), h("td", { class: "n" }, num(g.bank.sum))));
-      box.append(h("p", { class: "note good" }, fill(T.mDone, { a: g.from, b: g.to })), h("div", { class: "scroll" }, t), h("p", {}, fill(T.mFields, { n: count(g.fields) })));
+      box.append(h("p", { class: "note good" }, fill(T.mDone, { a: g.from, b: g.to })), h("div", { class: "scroll", tabIndex: 0 }, t), h("p", {}, fill(T.mFields, { n: count(g.fields) })));
       if (g.paidByDate) box.append(h("p", { class: "note info" }, fill(T.mPaid, { n: count(g.paidByDate) })));
       if (g.missed.length) box.append(h("div", { class: "note" }, h("b", {}, T.mMissed), h("ul", {}, g.missed.map(([k, name, n]) => h("li", {}, `${name}: ${T.mKind[k]}${n > 1 ? " (" + fill(T.mRows, { n: count(n) }) + ")" : ""}`)))));
       else box.append(h("p", { class: "note good" }, T.mNothing));
@@ -520,7 +520,7 @@
         if (x && x.lost) box.append(h("p", { class: "note" }, fill(T.cLost, k, count(x.lost))));
       }
       if (B) box.append(h("p", { class: "note " + (diff ? "" : "good") }, diff ? fill(T.cDiff, { n: diff }) : T.cSame));
-      box.append(h("div", { class: "scroll" }, t));
+      box.append(h("div", { class: "scroll", tabIndex: 0 }, t));
     });
   }
 

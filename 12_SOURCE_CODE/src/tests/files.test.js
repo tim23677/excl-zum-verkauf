@@ -282,5 +282,5 @@ test("findings of the security review stay fixed", async () => {
 test("an empty file is called empty", () => {
   const s = new Session(S);
   for (const text of ["", "\n\n", ";;;\n", "\ufeff"]) assert.deepEqual(s.addFile("a.csv", enc(text)), { error: "file_empty", header: null }, JSON.stringify(text));
-  assert.equal(s.addFile("a.csv", enc("nur text")).error, "no_header");
+  for (const text of ["nur text", "\nKontoauszug\nBuchung 5\n"]) assert.equal(s.addFile("a.csv", enc(text)).error, "no_header");
 });

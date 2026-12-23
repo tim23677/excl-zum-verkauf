@@ -10,7 +10,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><strong data-t="title"></strong><span data-t="sub"></span></div>
+  <div class="brand"><h1 data-t="title"></h1><span data-t="sub"></span></div>
   <nav role="tablist" id="tabs">
     <button role="tab" id="tab-import" aria-controls="p-import" aria-selected="true" data-t="tab1"></button>
     <button role="tab" id="tab-move" aria-controls="p-move" aria-selected="false" data-t="tab2"></button>
@@ -67,7 +67,7 @@
       <p class="hint" data-t="rulesHint"></p>
       <textarea id="rules" spellcheck="false" data-a="rulesHead"></textarea>
       <p id="rulesErr" class="err"></p>
-      <div class="row"><button id="applyRules" data-t="applyRules"></button><button id="saveProfile" class="quiet" data-t="saveProfile"></button><button id="loadProfile" class="quiet" data-t="loadProfile"></button><input type="file" id="fileProfile" class="sr" accept=".json"></div>
+      <div class="row"><button id="applyRules" data-t="applyRules"></button><button id="saveProfile" class="quiet" data-t="saveProfile"></button><button id="loadProfile" class="quiet" data-t="loadProfile"></button><input type="file" id="fileProfile" class="sr" accept=".json" data-a="loadProfile" tabindex="-1"></div>
     </details>
 
     <details class="card" id="hintsCard"><summary data-t="hintsHead"></summary><p class="hint" data-t="hintsHint"></p><ul id="hints"></ul></details>

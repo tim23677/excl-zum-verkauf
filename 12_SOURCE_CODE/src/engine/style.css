@@ -4,7 +4,7 @@ body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:var
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 24px}
-.brand strong{display:block;font-size:18px}.brand span{font-size:13px;color:#C9D8EA}
+.brand h1{display:block;font-size:18px;margin:0}.brand span{font-size:13px;color:#C9D8EA}
 .top nav{display:flex;gap:4px;margin:0 auto 0 12px;flex-wrap:wrap}
 .top nav button{background:transparent;color:#DCE6F2;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;font-weight:600}
 .top nav button[aria-selected=true]{color:#fff;border-bottom-color:#2FCB94}
@@ -45,6 +45,7 @@ button.kpi{font-weight:400}button.kpi:hover{background:#F5F8FB}
 .bulk input[type=text]{width:190px}
 .scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
+thead td{background:var(--navy)}
 th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:8px;white-space:nowrap;z-index:1}
 th button{background:none;border:0;color:#fff;padding:0;font-weight:600}
 td{border-top:1px solid var(--line);padding:7px 8px;vertical-align:top}
@@ -58,6 +59,7 @@ td.cat{white-space:nowrap}td.cat input{width:160px}td.cat input.num{width:58px}t
 .pill.ok{background:var(--ok);color:#0B5139}.pill.review{background:var(--warn);color:#7A3E06}.pill.error{background:var(--bad);color:#7F1D1D}.pill.dup{background:#E2E8F0;color:#334155}
 .pager{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:10px;font-size:13.5px}
 .note{border-radius:8px;padding:12px 14px;margin:10px 0;background:var(--warn)}.note.bad{background:var(--bad)}.note.good{background:var(--ok)}.note.info{background:var(--info)}
+.note small{overflow-wrap:anywhere}
 .note select,.note input{margin:0 6px}
 .err{color:#A11313;font-size:13.5px;margin:6px 0}
 details summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:16px}

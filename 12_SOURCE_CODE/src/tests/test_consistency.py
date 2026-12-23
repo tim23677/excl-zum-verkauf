@@ -261,3 +261,15 @@ def test_local_links_in_markdown_exist():
                 if not (p.parent / target).exists():
                     wrong.append((rel, target))
     assert not wrong, wrong
+
+
+def test_start_sheet_names_the_version_that_was_checked_in_excel(tmp_path):
+    result = json.loads((REPO / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json").read_text(encoding="utf-8"))
+    import openpyxl
+    for lang, engine in (("de", "Excel-Engine von Microsoft 365"), ("en", "Excel engine of Microsoft 365")):
+        path = tmp_path / f"{lang}.xlsx"
+        B.build(str(path), "lite", lang, "blank")
+        text = " ".join(str(c.value) for row in openpyxl.load_workbook(path)["Start"].iter_rows() for c in row if c.value)
+        assert engine in text
+        assert (f"ersion {result['version']})" in text) is (result["version"] != PR.VERSION)
+        assert "ohne Rechnung" not in text and "without an invoice" not in text

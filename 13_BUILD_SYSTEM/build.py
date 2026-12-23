@@ -11,6 +11,7 @@ Work happens in ./build (not in git). A failing step stops the build. Every step
 invalidates all later ones. Packaging refuses to run when an earlier step failed, was skipped or was made from other sources.
 """
 import argparse
+import csv
 import hashlib
 import importlib.metadata as md
 import json
@@ -73,13 +74,14 @@ def git(*args):
     return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True).stdout.rstrip()  # nosec
 
 
-def files_in_git(*folders):
-    """Tracked and new files without what git ignores. NUL separated: names with quotes, tabs or line breaks stay as they are."""
-    return [f for f in git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *folders).split("\0") if f]
+def files_in_git(*folders, new=True):
+    """Tracked and (new) added files without what git ignores. NUL separated: names with quotes, tabs or line breaks stay as they are."""
+    return [f for f in git("ls-files", "-z", "--cached", *(["--others", "--exclude-standard"] if new else []), "--", *folders).split("\0") if f]
 
 
 # Everything that decides about the product or about how it is checked. Reports are not listed: a test compares them with the master package.
-RELEVANT = ("12_SOURCE_CODE", "13_BUILD_SYSTEM", "24_DEV_TOOLS", "18_PERFORMANCE_BENCHMARKS", ".github", ".claude", ".gitignore", "pyproject.toml", "20_ARCHITECTURE_DOCUMENTATION/IMPORT_ENGINE_SPEC.md")
+RELEVANT = ("12_SOURCE_CODE", "13_BUILD_SYSTEM", "24_DEV_TOOLS", "18_PERFORMANCE_BENCHMARKS", ".github", ".claude", ".gitignore", "pyproject.toml", "20_ARCHITECTURE_DOCUMENTATION/IMPORT_ENGINE_SPEC.md",
+            "17_EXCEL_COMPATIBILITY_TESTS/excel_engine_results.json")
 RESULTS = re.compile(r"(^|/)(__pycache__|node_modules|\.venv|bin|obj|reports|\.stryker-tmp|\.pytest_cache|\.hypothesis|\.ruff_cache|\.mypy_cache)/")
 
 
@@ -132,6 +134,7 @@ def fresh(*folders):
 
 # ---------------------------------------------------------------- steps
 def prerequisites(_a):
+    fresh("qa")                                                           # no results of older builds
     if sys.version_info < (3, 13):  # noqa: UP036 - older versions get a readable message instead of a syntax error
         raise BuildError("Python 3.13 or newer is required")
     missing = [t for t in ("node", "soffice", "pdftoppm", "pdftotext", "ffmpeg", "git") if not shutil.which(t)]
@@ -267,8 +270,16 @@ def packages(_a):
     """The master ZIP also carries the reports of the repository. ZIPs are unpacked and compared with their checksums inside package.py."""
     fresh("release", "commercial")
     shutil.copytree(ROOT / "master", ROOT / "commercial", dirs_exist_ok=True)
-    for f in files_in_git(*REPORTS):                                      # only files that belong to the repository; generated ones stay as built
+    check = PR.excel_result()
+    if check["version"] == PR.VERSION and check.get("generator") != PR.generator_hash():
+        raise BuildError("the workbooks changed after the check with the Excel engine: repeat it (tests/excel_check.py) and enter the result in excel_engine_results.json")
+    protocol = REPO / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_test_protocol.csv"
+    if protocol.exists() and any(row[5].strip() or row[6].strip() for row in list(csv.reader(protocol.read_text(encoding="utf-8-sig").splitlines(), delimiter=";"))[1:] if len(row) > 6):
+        shutil.copyfile(protocol, ROOT / "commercial" / protocol.relative_to(REPO))          # filled in by hand: never replaced by an empty form
+    for f in files_in_git(*REPORTS, new=False):                           # only committed or added files; generated ones stay as built
         target = ROOT / "commercial" / f
+        if (REPO / f).is_symlink():
+            raise BuildError(f"links are not allowed in the reports: {f}")
         if (REPO / f).is_file() and not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / f, target)
@@ -380,6 +391,8 @@ def main():
                 raise BuildError("the regression suite was skipped; packages need the complete tests")
             if not state["security"].get("complete"):
                 raise BuildError("not all security scanners were available; packages need all of them")
+        if name in ("packages", "publish") and state.get("results") != digest("qa"):
+            raise BuildError("the test results in build/qa were changed after the last step, run the tests again")
         for made, folders in OUTPUT.items():                      # what was tested is what gets packed
             if names.index(made) < names.index(name) and state.get(made, {}).get("sources") == mark and state[made].get("output") != digest(*folders):
                 raise BuildError(f"the result of the step {made} was changed afterwards in build/, run it again")
@@ -395,6 +408,8 @@ def main():
         state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         QA.mkdir(exist_ok=True)
         (QA / "build_summary.json").write_text(json.dumps({"version": PR.VERSION, "sources": mark, "steps": {k: "ok" for k in names if state.get(k, {}).get("sources") == mark}}, indent=1) + "\n", encoding="utf-8")
+        state["results"] = digest("qa")
+        state_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
         print(f"    ok, {state[name]['seconds']} s", flush=True)
     print("BUILD OK")
 

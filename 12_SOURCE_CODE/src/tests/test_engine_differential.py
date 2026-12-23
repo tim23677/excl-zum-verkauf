@@ -177,7 +177,7 @@ ENTRY = "<STMTTRN><DTPOSTED>20260102<TRNAMT>5.00<FITID>{0}<NAME>{1}{2}</STMTTRN>
 
 @pytest.mark.parametrize(("close", "expected"), [
     ("C260131EUR105,00", "agrees"), ("C260131EUR104,00", "differs"), ("C260131EUR105.00", "warning"), ("X260131EUR105,00", "warning"), ("C260131EUR", "cut"), ("C260131EUR105", "cut"),
-    ("C2601", "cut"), ("", "cut"), ("C260131EUR105\n-", "warning"), ("C260131EUR105\n:64:C260131EUR105,00", "warning")])
+    ("C2601", "cut"), (" C2601", "cut"), ("C260131EUR105,00\n:20:Y\n:25:DE1", "cut"), ("C260131EUR105,00\n:20:Y\n:60F:C260131EUR105,00\n:61:2601020102C5,00NTRF\n:20:Z\n:62F:C260131EUR1,00", "cut"), ("", "cut"), ("C260131EUR105\n-", "warning"), ("C260131EUR105\n:64:C260131EUR105,00", "warning")])
 def test_mt940_closing_balance_is_never_skipped_silently(js, close, expected):
     res = same(js, MT.format(text="Text", close=close).encode())
     if expected == "cut":
@@ -194,7 +194,9 @@ def test_mt940_opening_balance_unreadable(js):
 
 @pytest.mark.parametrize(("text", "name", "purpose", "e2e"), [
     ("166?00GUTSCHRIFT?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("N051?20Rechnung 7?32Muster", "Muster", "Rechnung 7", ""), ("Lieferung ok?20 Stueck RE-77", "", "Lieferung ok?20 Stueck RE-77", ""),
-    ("Lieferung EREF+E1SVWZ+Rechnung 7ABWA+Otto", "", "Rechnung 7", "E1"), ("EREF+E1 ohne Zweck", "", "EREF+E1 ohne Zweck", "")])
+    ("Lieferung EREF+E1SVWZ+Rechnung 7ABWA+Otto", "", "Lieferung Rechnung 7", "E1"), ("EREF+E1 ohne Zweck", "", "EREF+E1 ohne Zweck", ""),
+    ("MUSTER GMBH EREF+E1 SVWZ+Rechnung 5", "", "MUSTER GMBH Rechnung 5", "E1"), ("SEPA GUTSCHRIFT?20Rechnung 7?31DE99?32Muster", "Muster", "SEPA GUTSCHRIFT Rechnung 7", ""), ("166?20Neue IBAN+BIC 4711?32Muster", "Muster", "Neue IBAN+BIC 4711", ""),
+    ("166?20EREF+E2SVWZ+Neue IBAN+BIC 4711ABWA+Otto?32Muster", "Muster", "Neue IBAN+BIC 4711", "E2")])
 def test_mt940_text_fields(js, text, name, purpose, e2e):
     row = same(js, MT.format(text=text, close="C260131EUR105,00").encode())["rows"][0]
     assert (row["text"], row["purpose"], row["e2e"]) == (name, purpose, e2e)
@@ -208,7 +210,9 @@ def test_camt_balance_unreadable(js, code, amount, side, warned):
 
 
 @pytest.mark.parametrize(("parts", "read"), [
-    ({}, 1), ({"root": '<OFX xmlns="http://ofx.net/types/2003/04">'}, 1), ({"end": "\r\n\x1a"}, 1), ({"end": "<!-- made by a bank -->\n"}, 1), ({"list": "<!-- <STMTTRN> -->" + ENTRY.format(1, "A", "")}, 1),
+    ({}, 1), ({"root": '<OFX xmlns="http://ofx.net/types/2003/04">'}, 1), ({"end": "\r\n\x1a"}, 1), ({"end": "<!-- made by a bank -->\n"}, 1), ({"list": "<!-- <STMTTRN> -->" + ENTRY.format(1, "A", "")}, None), ({"list": "<!-- note -->" + ENTRY.format(1, "A", "")}, 1),
+    ({"list": ENTRY.format(1, "a <!-- b", "") + ENTRY.format(2, "x", "") + ENTRY.format(3, "c --> d", "")}, None), ({"list": ENTRY.format(1, "A", "<PAYEE><NAME>P" + ENTRY.format(2, "B", "") + "</PAYEE>")}, None),
+    ({"end": "", "root": "<OFX><INVSTMTMSGSRSV1><INVSTMTRS><INVBANKTRAN>" + ENTRY.format(9, "I", "") + "</INVBANKTRAN></INVSTMTRS></INVSTMTMSGSRSV1>"}, None),
     ({"list": ENTRY.format(1, "A", "<MEMO/>")}, 1), ({"list": ENTRY.format(1, "<![CDATA[A <!-- B -->]]>", "")}, 1), ({"list": ENTRY.format(1, "A<!-- open", "")}, None), ({"list": ENTRY.format(1, "A", "<MEMO/>text")}, None),
     ({"list": ENTRY.format(1, "A < B", "")}, None), ({"list": "<WRAP>" + ENTRY.format(1, "A", "") + "</WRAP>" + ENTRY.format(2, "B", "")}, None), ({"list": ENTRY.format(1, "A", "<MEMO>one<NAME>B<MEMO>two")}, None), ({"root": "<OFXX>"}, None)])
 def test_ofx_variants(js, parts, read):
@@ -221,9 +225,23 @@ def test_ofx_variants(js, parts, read):
 
 
 @pytest.mark.parametrize(("dates", "first", "asked"), [
-    (["23-01-01", "24-01-01", "25-01-01", "26-01-01"], None, True), (["23-01-26", "28-01-26", "29-01-26"], "2026-01-23", False), (["20261231T120000", "20261231 1200"], "2026-12-31", False), (["20261231 12"], None, False)])
+    (["23-01-01", "24-01-01", "25-01-01", "26-01-01"], None, True), (["23-01-26", "28-01-26", "29-01-26"], "2026-01-23", False), (["23-01-15", "24-05-15", "26-12-15"], None, True), (["27-12-26", "31-12-26"], None, True), (["20261231T120000", "20261231 1200"], "2026-12-31", False), (["20261231 12"], None, False)])
 def test_dates_with_short_years_and_compact_times(js, dates, first, asked):
     res = same(js, ("Datum;Betrag;Name\n" + "".join(f"{d};1,00;A\n" for d in dates)).encode())
     assert res["dateAmbiguous"] is asked
     if not asked:
         assert res["rows"][0]["date"] == first
+
+
+def test_camt_several_balances_and_foreign_attributes(js):
+    def bal(code, amount):
+        return f'<Bal><Tp><CdOrPrtry><Cd>{code}</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">{amount}</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal>'
+    data = ('<Document xmlns:x="u"><BkToCstmrStmt><Stmt>' + bal("PRCD", "9.00") + bal("OPBD", "1.00") + bal("OPBD", "2.00") + bal("CLBD", "6.00") + bal("CLBD", "9.00") + bal("PRCD", "7.00")
+            + '<Ntry><Amt Ccy="EUR" x:Ccy="USD">5.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-01-02</Dt></BookgDt></Ntry></Stmt></BkToCstmrStmt></Document>')
+    res = same(js, data.encode())
+    assert (res["balances"][0]["open"], res["balances"][0]["close"]) == (100, 900) and res["rows"][0]["cur"] == "EUR"
+
+
+@pytest.mark.parametrize("ref_", ["&#xD800;", "&#1;", "&#xFFFF;"])
+def test_characters_that_xml_does_not_allow(js, ref_):
+    assert same(js, f"<Document><BkToCstmrStmt><a>{ref_}</a></BkToCstmrStmt></Document>".encode()) == {"error": "xml_invalid"}

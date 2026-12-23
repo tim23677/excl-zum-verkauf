@@ -13,7 +13,7 @@
       if (!e) throw new Error("entity");
       if (e[0] === "#") {
         const code = e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1);
-        if (code > 0x10ffff || code === 0) throw new Error("entity");
+        if (code > 0x10ffff || (code < 32 && code !== 9 && code !== 10 && code !== 13) || (code >= 0xd800 && code <= 0xdfff) || code === 0xfffe || code === 0xffff) throw new Error("entity");
         return String.fromCodePoint(code);
       }
       if (!Object.prototype.hasOwnProperty.call(ENTITY, e)) throw new Error("entity");
@@ -53,7 +53,7 @@
         if (m[4]) {
           node.a = {};
           const names = new Set();
-          for (const at of m[4].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (names.size === names.add(at[1]).size) throw new Error("xml"); else node.a[local(at[1])] = unescapeXml(at[2] !== undefined ? at[2] : at[3]);
+          for (const at of m[4].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (names.size === names.add(at[1]).size) throw new Error("xml"); else { const v = unescapeXml(at[2] !== undefined ? at[2] : at[3]); if (at[1].indexOf(":") < 0) node.a[at[1]] = v; }          // attributes of other namespaces are not ours
         }
         cur.c.push(node);
         if (!m[5]) { if (stack.length > 60) throw new Error("xml"); stack.push(node); }
@@ -107,7 +107,7 @@
       if (st.n !== "Stmt" && st.n !== "Rpt") continue;
       const idn = path(st, "Acct", "Id");
       const account = text(kid(idn, "IBAN")) || text(path(idn, "Othr", "Id"));
-      let open = null, close = null, sum = 0, readable = true;
+      let open = null, opened = "", close = null, sum = 0, readable = true;
       for (const b of kids(st, "Bal")) {
         const code = text(path(b, "Tp", "CdOrPrtry", "Cd"));
         const v = minor(text(kid(b, "Amt")));
@@ -115,8 +115,8 @@
         if (code !== "OPBD" && code !== "PRCD" && code !== "CLBD") continue;
         if (v === null || (side !== "CRDT" && side !== "DBIT")) { warnings.add("balance_unreadable"); continue; }
         const signed = side === "DBIT" ? -v : v;
-        if (code === "OPBD" || (code === "PRCD" && open === null)) open = signed;
-        else if (code === "CLBD") close = signed;
+        if (code !== "CLBD") { if (!opened || (code === "OPBD" && opened === "PRCD")) { open = signed; opened = code; } }          // several balances: the first opening and the last closing one
+        else close = signed;
       }
       for (const e of kids(st, "Ntry")) {
         const sts = kid(e, "Sts");
@@ -177,13 +177,14 @@
   function readMt940(s) {
     const records = [], balances = [], warnings = new Set();
     const fields = [];
+    let ended = false;                                                       // the last thing in the file is the end mark of a message
     for (const ln of s.split(/\r\n|\n|\r/)) {
       const m = /^:(\d{2}[A-Z]?):(.*)$/.exec(ln);
-      if (m) fields.push({ tag: m[1], lines: [m[2]] });
-      else if (/^-(?:\}.*|\s*)$/.test(ln) || /^\{\d:/.test(ln)) continue;
+      if (m) { fields.push({ tag: m[1], lines: [m[2]] }); ended = false; }
+      else if (/^-(?:\}.*|\s*)$/.test(ln) || /^\{\d:/.test(ln)) ended = true;
       else if (fields.length) fields[fields.length - 1].lines.push(ln);
     }
-    let account = "", cur = "", open = null, sum = 0, readable = true, last = null, unfinished = false;
+    let account = "", cur = "", open = null, sum = 0, readable = true, last = null, unfinished = false, begun = false;
     const bal = (v) => {
       const m = /^([CD])(\d{6})([A-Z]{3})(\d+,\d{0,2})$/.exec(v.trim());
       if (!m) return null;
@@ -193,18 +194,21 @@
     const d6 = (v) => P.mkDate(2000 + +v.slice(0, 2), +v.slice(2, 4), +v.slice(4, 6));
     for (const f of fields) {
       const v = f.lines[0];
-      if (f.tag === "20") { account = cur = ""; open = null; last = null; }          // a new message names its own account and currency
+      if (f.tag === "20") {
+        if (unfinished) return { error: "file_incomplete" };
+        begun = true; account = cur = ""; open = null; last = null;          // a new message names its own account and currency
+      }
       else if (f.tag === "25") { account = v.trim(); }
       else if (f.tag === "60F" || f.tag === "60M") {
         const b = bal(v);
         if (unfinished) return { error: "file_incomplete" };
-        unfinished = true;
+        unfinished = true; begun = false;
         if (!b) warnings.add("balance_unreadable");
         cur = b ? b.cur : ""; open = b ? b.v : null; sum = 0; readable = true; last = null;
       } else if (f.tag === "61") {
         const m = /^(\d{6})(\d{4})?(RC|RD|C|D)([A-Z])?([\d.,]*)/.exec(v);
         last = { date: null, rawDate: v.slice(0, 6), valueDate: "", amount: null, rawAmount: v, cur, text: "", purpose: "", id: "", e2e: "", ref: "", account, iban: "", reversal: false, batch: 0 };
-        records.push(last);
+        records.push(last); begun = false;
         if (m) {
           const val = d6(m[1]);
           last.valueDate = val || "";
@@ -223,13 +227,15 @@
         const all = f.lines.join("");
         const sub = {};
         const parts = all.split(/\?(\d{2})/);                              // a "?" without two digits belongs to the text
+        const code = /^[A-Za-z0-9]{0,4}$/.test(parts[0].trim()), front = parts.length > 1 && !code ? parts[0].trim() : "";
         const tagged = (use) => {
-          const tags = [...use.matchAll(SEPA)], get = {};
+          const tags = [], get = {};
+          if (/(EREF|KREF|MREF|CRED|DEBT|SVWZ)\+/.test(use)) for (const t of use.matchAll(SEPA)) if (!tags.some((x) => x[1] === "SVWZ") || t[1] === "ABWA" || t[1] === "ABWE") tags.push(t);          // "IBAN+BIC" in a sentence is text
           tags.forEach((t, i) => { if (get[t[1]] === undefined) get[t[1]] = use.slice(t.index + t[0].length, i + 1 < tags.length ? tags[i + 1].index : use.length).trim(); });
           last.e2e = get.EREF || "";
-          last.purpose = get.SVWZ !== undefined ? get.SVWZ : use.slice(0, tags.length ? tags[0].index : use.length).trim();
+          last.purpose = [front, use.slice(0, tags.length ? tags[0].index : use.length).trim(), get.SVWZ].filter(Boolean).join(" ");
         };
-        if (parts.length > 1 && /^[A-Za-z0-9]{0,4}$/.test(parts[0].trim())) {          // only a transaction code may stand in front of the first field
+        if (parts.length > 3 || (parts.length > 1 && code)) {                 // one single "?20" behind a text is part of it
           let use = "";
           for (let i = 1; i < parts.length; i += 2) if (/^(2\d|6[0-3])$/.test(parts[i])) use += parts[i + 1]; else sub[parts[i]] = (sub[parts[i]] || "") + parts[i + 1];
           last.text = ((sub[32] || "") + (sub[33] || "")).trim();
@@ -248,7 +254,7 @@
         last = null;                                                     // one text for each transaction
       } else if (f.tag === "62F" || f.tag === "62M") {
         const b = bal(v);
-        if (!b && CUT.test(v.trim()) && s.trimEnd().endsWith(":" + v.trim())) return { error: "file_incomplete" };          // the file ends inside its last balance
+        if (!b && !ended && f === fields[fields.length - 1] && CUT.test(f.lines.join("").trim())) return { error: "file_incomplete" };          // the file ends inside its last balance
         if (!b) warnings.add("balance_unreadable");
         unfinished = false;
         if (b && open !== null) balances.push({ account, open, close: b.v, sum, ok: readable && open + sum === b.v });
@@ -256,7 +262,7 @@
         last = null;
       }
     }
-    if (unfinished) return { error: "file_incomplete" };                       // the closing balance is mandatory: without it the end of the file is missing
+    if (unfinished || begun) return { error: "file_incomplete" };              // the closing balance is mandatory: without it the end of the file is missing
     return { records, balances, pending: 0, warnings: [...warnings] };
   }
 
@@ -314,7 +320,10 @@
     while (note >= 0) {
       const inData = data >= 0 && data < note, end = s.indexOf(inData ? "]]>" : "-->", (inData ? data : note) + (inData ? 9 : 4));
       if (end < 0) { if (!inData) break; data = -1; continue; }
-      if (!inData) { out += s.slice(from, note); from = end + 3; }
+      if (!inData) {
+        if (/<\/?[A-Za-z]/.test(s.slice(note + 4, end))) return null;          // a comment that swallows elements could hide transactions
+        out += s.slice(from, note); from = end + 3;
+      }
       pos = end + 3;
       if (note < pos) note = s.indexOf(NOTE, pos);
       if (data >= 0 && data < pos) data = s.indexOf("<![CDATA[", pos);
@@ -325,6 +334,7 @@
     let end = raw.length;
     while (end > 0 && (raw[end - 1] === "\u001a" || raw[end - 1].trim() === "")) end--;          // Ctrl-Z: end of file in old programs
     const s = dropComments(raw.slice(0, end));
+    if (s === null) return { error: "ofx_invalid" };
     if (/<!(DOCTYPE|ENTITY)/i.test(s)) return { error: "xml_forbidden" };
     if (!/<\/OFX\s*>\s*$/i.test(s)) return { error: "file_incomplete" };
     let doc;
@@ -333,15 +343,14 @@
     try { doc = xml ? upperTree(parseXml(s)) : parseSgml(s.slice(s.search(/<OFX[\s>]/i)).replace(/^<OFX\s[^<>]*>/i, "<OFX>")); } catch { return { error: "ofx_invalid" }; }
     const records = [], balances = [], warnings = new Set(), statements = doc.n === "OFX" ? all(doc, ["STMTRS", "CCSTMTRS"], []) : [];
     if (!statements.length) return { error: "ofx_no_statement" };
-    let pending = 0;
+    let pending = 0, booked = 0;
     for (const st of statements) {
       const cur = text(kid(st, "CURDEF")).toUpperCase(), account = text(kid(kid(st, "BANKACCTFROM") || kid(st, "CCACCTFROM"), "ACCTID"));
       if (!account) warnings.add("account_missing");
       pending += all(st, ["STMTTRNP"], []).length;
       let sum = 0;
-      const booked = [...kids(st, "STMTTRN"), ...kids(st, "BANKTRANLIST").flatMap((l) => kids(l, "STMTTRN"))];
-      if (all(st, ["STMTTRN"], []).length !== booked.length) return { error: "ofx_invalid" };          // a transaction in an unknown place must not get lost
-      for (const b of booked) {
+      for (const b of [...kids(st, "STMTTRN"), ...kids(st, "BANKTRANLIST").flatMap((l) => kids(l, "STMTTRN"))]) {
+        booked++;
         if (ONCE.some((n) => kids(b, n).length > 1)) return { error: "ofx_invalid" };          // two transactions melted into one
         const val = (n) => text(kid(b, n)), raw = val("TRNAMT"), dt = val("DTPOSTED"), du = val("DTUSER"), amount = ofxAmount(raw), foreign = kid(b, "CURRENCY");
         if (amount !== null) sum += amount;
@@ -352,6 +361,8 @@
       const ledger = kid(st, "LEDGERBAL"), close = ledger ? ofxAmount(text(kid(ledger, "BALAMT"))) : null;
       if (close !== null) balances.push({ account, open: null, close, sum, ok: null }); else if (ledger) warnings.add("balance_unreadable");
     }
+    const count = (e) => e.c.reduce((n, c) => n + (c.n === "STMTTRN" ? 1 : 0) + count(c), 0);
+    if (count(doc) !== booked) return { error: "ofx_invalid" };                // a transaction in an unknown place must not get lost
     return { records, balances, pending, warnings: [...warnings] };
   }
 

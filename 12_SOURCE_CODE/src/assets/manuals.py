@@ -116,6 +116,10 @@ def cover(story, title, sub, extra):
     story += [Spacer(1, 70 * mm), Paragraph(title, ST["t"]), Spacer(1, 6 * mm), Paragraph(sub, ST["s"]), Spacer(1, 40 * mm), Paragraph(extra, ST["s"]), PageBreak()]
 
 
+def yellow(cell):
+    return cell.fill.fill_type == "solid" and str(cell.fill.fgColor.rgb).endswith("FEF3C7")
+
+
 def input_fields(xlsx, ed, lg):
     """Read the blank workbook (the demo contents are no input fields): per sheet the table input/formula columns and the labelled yellow input cells."""
     import openpyxl
@@ -135,12 +139,15 @@ def input_fields(xlsx, ed, lg):
                 in_table.update((r, c) for r in range(r0, r1 + 1))
         for row in ws.iter_rows():
             for cell in row:
-                if (cell.row, cell.column) in in_table or cell.column == 1:
+                if (cell.row, cell.column) in in_table or not yellow(cell):
                     continue
-                if cell.fill.fill_type == "solid" and str(cell.fill.fgColor.rgb).endswith("FEF3C7"):
-                    label = ws.cell(cell.row, cell.column - 1).value
-                    if isinstance(label, str) and not label.startswith("=") and label not in single:
-                        single.append(label)
+                left = (ws.cell(cell.row, c) for c in range(cell.column - 1, 0, -1))
+                above = (ws.cell(r, cell.column) for r in range(cell.row - 1, 0, -1))
+                label = next((c.value for c in left if c.value is not None and not yellow(c)), None)
+                if not isinstance(label, str):                       # a column of input cells: its heading
+                    label = next((c.value for c in above if not yellow(c)), None)
+                if isinstance(label, str) and not label.startswith("=") and label not in single:
+                    single.append(label)
         if entry or single:
             out.append((ws.title, list(dict.fromkeys(entry)), single, list(dict.fromkeys(calc))))
     return out
@@ -283,10 +290,10 @@ def manual(edition, lang, sheets, logo, out, xlsx, images):
 
 
 QUICK = {
-    "de": ("Schnellstart", "In fünf Minuten startklar", "Dateien im Paket", [["Datei", "Bedeutung"], ["…_blank.xlsx", "leer, für Ihre Zahlen"], ["…_demo.xlsx", "erfundene Beispieldaten zum Ausprobieren"], ["…_industry_….xlsx", "Branchen-Beispiel (ab Basic)"],
+    "de": ("Schnellstart", "Die ersten Schritte", "Dateien im Paket", [["Datei", "Bedeutung"], ["…_blank.xlsx", "leer, für Ihre Zahlen"], ["…_demo.xlsx", "erfundene Beispieldaten zum Ausprobieren"], ["…_industry_….xlsx", "Branchen-Beispiel (ab Basic)"],
            [PR.ASSISTANT["de"], "Bankimport, Umzug und Sicherungsprüfung (Professional, Ultimate)"], ["Optivance_Umzug_und_Sicherung.html", "Umzug und Sicherungsprüfung (Lite, Basic)"], ["_de_ / _en_", "Deutsch / Englisch"]],
            "Kein Internet und keine Makros nötig. Bitte zuerst die Demo-Datei öffnen. Was in Excel geprüft ist, steht in README_LIESMICH.md."),
-    "en": ("Quick start", "Ready in five minutes", "Files in the package", [["File", "Meaning"], ["…_blank.xlsx", "empty, for your figures"], ["…_demo.xlsx", "invented sample data to try things out"], ["…_industry_….xlsx", "industry sample (from Basic)"],
+    "en": ("Quick start", "First steps", "Files in the package", [["File", "Meaning"], ["…_blank.xlsx", "empty, for your figures"], ["…_demo.xlsx", "invented sample data to try things out"], ["…_industry_….xlsx", "industry sample (from Basic)"],
            [PR.ASSISTANT["en"], "bank import, move and backup check (Professional, Ultimate)"], ["Optivance_Move_and_Backup.html", "move and backup check (Lite, Basic)"], ["_de_ / _en_", "German / English"]],
            "No internet and no macros needed. Please open the demo file first. README_LIESMICH.md states what was checked in Excel."),
 }
