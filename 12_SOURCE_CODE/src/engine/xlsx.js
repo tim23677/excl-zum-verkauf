@@ -39,13 +39,13 @@
     return out;
   }
 
-  async function inflate(data, expected) {
+  /* Unpacks a ZIP part piece by piece; more bytes than the archive states end the work at once */
+  async function inflateTo(data, expected, onChunk) {
     const ds = new DecompressionStream("deflate-raw");
     const writer = ds.writable.getWriter();
     writer.write(data).catch(() => {});
     writer.close().catch(() => {});
     const reader = ds.readable.getReader();
-    const chunks = [];
     let n = 0;
     try {
       for (;;) {
@@ -53,10 +53,16 @@
         if (done) break;
         n += value.length;
         if (n > expected) { await reader.cancel(); throw new FileProblem("zip_bomb"); }
-        chunks.push(value);
+        try { onChunk(value); } catch (e) { reader.cancel().catch(() => {}); throw e instanceof FileProblem ? e : Object.assign(new FileProblem("unexpected", String(e.message || e)), { cause: e }); }
       }
     } catch (e) { throw e instanceof FileProblem ? e : new FileProblem("zip_damaged"); }
-    return join(chunks);
+    return n;
+  }
+  async function inflate(data, expected) {
+    const out = new Uint8Array(expected);
+    let p = 0;
+    const n = await inflateTo(data, expected, (c) => { out.set(c, p); p += c.length; });
+    return n === expected ? out : out.subarray(0, n);
   }
 
   function safeName(n) {
@@ -98,6 +104,13 @@
           if (raw.length !== size || crc32(raw) !== crc) throw new FileProblem("zip_damaged", name);
           cache = raw;
           return raw;
+        },
+        /* the content in pieces, without keeping it; the checksum is known only at the end */
+        async each(onChunk) {
+          if (cache || method === 0) { onChunk(await this.data()); return; }
+          let sum = 0;
+          const n = await inflateTo(packed, size, (c) => { sum = crc32(c, sum); onChunk(c); });
+          if (n !== size || sum !== crc) throw new FileProblem("zip_damaged", name);
         } });
       }
       if (p !== end && d.getUint32(p, true) === 0x02014b50) throw new FileProblem("zip_damaged");       // more entries than stated
@@ -105,7 +118,7 @@
     return map;
   }
 
-  /* files: iterable of [name, content]; content = string | Uint8Array | iterable of strings/arrays | entry of openZip (copied unchanged) */
+  /* files: iterable of [name, content]; content = string | Uint8Array | iterable of strings/arrays | function returning such an iterable | entry of openZip (copied unchanged) */
   async function writeZip(files) {
     const parts = [], central = [];
     let off = 0, count = 0;
@@ -114,7 +127,7 @@
       const nb = enc.encode(name);
       let crc = 0, size = 0, method = 8, packed;
       if (content && content.packed) { ({ crc, size, method } = content); packed = [content.packed]; } else {
-        const list = typeof content === "string" || content instanceof Uint8Array ? [content] : content;
+        const list = typeof content === "function" ? content() : typeof content === "string" || content instanceof Uint8Array ? [content] : content;
         const cs = new CompressionStream("deflate-raw");
         const reading = (async () => { const out = [], r = cs.readable.getReader(); for (;;) { const { done, value } = await r.read(); if (done) return out; out.push(value); } })();
         const w = cs.writable.getWriter();
@@ -151,6 +164,7 @@
     if (!NEEDS_ESC.test(s)) return s;
     return s.replace(BAD_CHARS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  const EDGE_SPACE = /^\s|\s$|\s\s|[\t\r\n]/;        // only then white space needs protection
   const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
   function unesc(s) {
     if (s.indexOf("&") < 0) return s;
@@ -170,6 +184,8 @@
   const serial = (iso) => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000;
   const isoOf = (n) => new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000).toISOString().slice(0, 10);
 
+  /* 1 column, 2 "s" for a shared text, 3 number or index, 4 text */
+  const PLAIN_CELL = /^<c r="([A-Z]+)\d+"(?: s="\d+")?(?:(?: t="(s)")?><v>(-?\d+(?:\.\d+)?)<\/v>| t="inlineStr"><is><t(?: xml:space="preserve")?>([^<]*)<\/t><\/is>)<\/c>$/;
   const RE_CELL = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
 
   /* cell XML -> {ref, s, v, f}; v is number | string | boolean | null */
@@ -187,20 +203,28 @@
     return out;
   }
 
-  /* Rows of a sheet in chunks, so that very large sheets never become one string. onRow(rowNumber, rowTag, inner) */
-  function eachRow(bytes, onRow) {
-    const td = new TextDecoder("utf-8"), STEP = 8 * 1024 * 1024;
+  /* Rows of a sheet in pieces, so that very large sheets never become one string. onRow(rowNumber, rowTag, inner) */
+  function rowReader(onRow) {
+    const td = new TextDecoder("utf-8"), STEP = 1 << 20;
     let rest = "";
-    for (let p = 0; p < bytes.length; p += STEP) {
-      const last = p + STEP >= bytes.length;
-      rest += td.decode(bytes.subarray(p, p + STEP), { stream: !last });
+    const work = (last) => {
       const cut = last ? rest.length : rest.lastIndexOf("<row");
-      if (cut <= 0) continue;
+      if (cut <= 0) return;
       const re = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g, part = rest.slice(0, cut);
       let m;
-      while ((m = re.exec(part))) if (onRow(+attr(m[1], "r"), m[1], m[2] || "") === false) return;
+      while ((m = re.exec(part))) onRow(+attr(m[1], "r"), m[1], m[2] || "");
       rest = rest.slice(cut);
-    }
+    };
+    let waiting = 0;
+    return {
+      push(bytes) { rest += td.decode(bytes, { stream: true }); waiting += bytes.length; if (waiting >= STEP) { waiting = 0; work(false); } },
+      end() { rest += td.decode(); work(true); },
+    };
+  }
+  function eachRow(bytes, onRow) {
+    const r = rowReader(onRow), STEP = 8 * 1024 * 1024;
+    for (let p = 0; p < bytes.length; p += STEP) r.push(bytes.subarray(p, p + STEP));
+    r.end();
   }
 
   const dirOf = (p) => p.slice(0, p.lastIndexOf("/") + 1);
@@ -444,20 +468,41 @@
       const path = this.sheets.get(sheet);
       if (!path) return { headers: [], last: headerRow };
       let headers = [], last = headerRow;
-      eachRow(await this.need(path), (r, tag, inner) => {
+      const reader = rowReader((r, tag, inner) => {
         if (r < headerRow) return;
         const vals = [];
-        for (const m of inner.matchAll(RE_CELL)) { const c = readCell(m[1], m[2], this.shared); if (c.v !== null && c.v !== "") vals[parseRef(c.ref).c1 - 1] = c.v; }
+        RE_CELL.lastIndex = 0;
+        for (let m; (m = RE_CELL.exec(inner));) {
+          const quick = PLAIN_CELL.exec(m[0]);                    // the form this program writes; every other form goes through the full reader
+          if (quick && quick[3] !== undefined) { vals[colNo(quick[1]) - 1] = quick[2] === undefined ? +quick[3] : this.shared[+quick[3]]; continue; }
+          if (quick) { const t = unesc(quick[4]); if (t !== "") vals[colNo(quick[1]) - 1] = t; continue; }
+          const c = readCell(m[1], m[2], this.shared);
+          if (c.v !== null && c.v !== "") vals[parseRef(c.ref).c1 - 1] = c.v;
+        }
         if (r === headerRow) { headers = Array.from(vals, (v) => (v === undefined ? "" : String(v))); if (onHeaders) onHeaders(headers); return; }
         if (vals.length) { last = r; onRecord(vals, r); }
       });
+      const entry = this.zip.get(path);
+      if (!entry) throw new FileProblem("zip_damaged", path);
+      await entry.each((chunk) => reader.push(chunk));
+      reader.end();
       return { headers, last };
     }
 
-    /* Append value rows (arrays) below the last used row of a plain sheet without holding the sheet as one string */
-    async appendList(sheet, headerRow, lastUsed, rows) {
+    /* Number of a text in the shared text table; new texts are added. For texts that repeat in many rows: smaller files, faster to open. */
+    shareText(text) {
+      if (!this.shareIndex) { this.shareIndex = new Map(); this.shared.forEach((t, i) => { if (!this.shareIndex.has(t)) this.shareIndex.set(t, i); }); this.newShared = []; }
+      const t = storedText(text);
+      let i = this.shareIndex.get(t);
+      if (i === undefined) { i = this.shared.length; this.shared.push(t); this.shareIndex.set(t, i); this.newShared.push(t); }
+      return i;
+    }
+
+    /* Append value rows below the last used row of a plain sheet. rows: function that returns an iterable of `count` arrays; it is called
+     * when the file is written, so neither the rows nor the sheet are ever held completely in memory. A value {share: n} is a shared text. */
+    async appendList(sheet, headerRow, lastUsed, rows, count) {
       const path = this.sheets.get(sheet), bytes = await this.need(path);
-      if (lastUsed + rows.length > 1048576) throw new FileProblem("sheet_full", sheet);
+      if (lastUsed + count > 1048576) throw new FileProblem("sheet_full", sheet);
       const mark = enc.encode("</sheetData>");
       let p = bytes.length - mark.length;
       outer: for (; p >= 0; p--) { for (let i = 0; i < mark.length; i++) if (bytes[p + i] !== mark[i]) continue outer; break; }
@@ -475,23 +520,27 @@
       }
       const styles = [];
       for (const m of headText.slice(0, a).matchAll(/<col\b([^>]*?)\/?>/g)) for (let c = +attr(m[1], "min"); c <= Math.min(+attr(m[1], "max"), 64); c++) styles[c - 1] = attr(m[1], "style");
-      const total = lastUsed + rows.length;
+      const total = lastUsed + count;
       let head = growDimension(headText.slice(0, a), total);
       const headBytes = enc.encode(headText.slice(0, a)).length;
       let tail = dec(bytes.subarray(stop));
       let filterRef = "";
       tail = tail.replace(/(<autoFilter\b[^>]*?ref=")([^"]*)(")/, (m, x, ref, z) => { const r = parseRef(ref); filterRef = makeRef({ ...r, r2: Math.max(r.r2, total) }); return x + filterRef + z; });
-      const list = [enc.encode(head), bytes.subarray(headBytes, p)];
-      let buf = "";
-      rows.forEach((vals, i) => {
-        const r = lastUsed + 1 + i;
-        let x = `<row r="${r}">`;
-        for (let j = 0; j < vals.length; j++) if (vals[j] !== null && vals[j] !== undefined && vals[j] !== "") x += cellXml(colName(j + 1) + r, { v: vals[j] }, styles[j] || null);
-        buf += x + "</row>";
-        if (buf.length > 1 << 20) { list.push(enc.encode(buf)); buf = ""; }
+      const letters = Array.from({ length: 64 }, (_, j) => colName(j + 1));
+      this.edits.set(path, function* () {
+        yield head;
+        yield bytes.subarray(headBytes, p);
+        let buf = "", r = lastUsed;
+        for (const vals of rows()) {
+          r++;
+          buf += `<row r="${r}">`;
+          for (let j = 0; j < vals.length; j++) if (vals[j] !== null && vals[j] !== undefined && vals[j] !== "") buf += cellXml(letters[j] + r, { v: vals[j] }, styles[j] || null);
+          buf += "</row>";
+          if (buf.length > 1 << 18) { yield buf; buf = ""; }
+        }
+        if (r !== total) throw new FileProblem("control_total", sheet);
+        yield buf + tail;
       });
-      list.push(enc.encode(buf + tail));
-      this.edits.set(path, list);
       if (filterRef) this.main = this.main.replace(/(<definedName\b[^>]*name="_xlnm\._FilterDatabase"[^>]*>)([^<]*)(<)/g, (m, x, body, z) => {
         const bang = body.lastIndexOf("!"), name = unesc(body.slice(0, bang)).replace(/^'|'$/g, "").replace(/''/g, "'");
         const r = parseRef(filterRef);
@@ -501,10 +550,16 @@
 
     /* New file. Stored results of formulas are removed, so no program can show outdated figures: every value is calculated when the file is opened. */
     async save() {
+      if (this.newShared && this.newShared.length) {
+        const name = "xl/sharedStrings.xml", old = await this.text(name), at = old.lastIndexOf("</sst>");
+        if (at < 0) throw new FileProblem("not_a_workbook", name);
+        const head = old.slice(0, at).replace(/(<sst\b[^>]*?)\s(?:count|uniqueCount)="\d+"/, "$1").replace(/(<sst\b[^>]*?)\s(?:count|uniqueCount)="\d+"/, "$1");      // both counts are optional
+        this.edits.set(name, head + this.newShared.map((t) => `<si><t xml:space="preserve">${esc(t)}</t></si>`).join("") + "</sst>");
+      }
       const inputs = await this.unlockedStyles();
       for (const path of this.sheets.values()) {
         const now = this.edits.get(path);
-        if (Array.isArray(now) || (now === undefined && (await this.need(path)).length > 50e6)) continue;      // bank data: values only
+        if (typeof now === "function" || (now === undefined && (await this.need(path)).length > 50e6)) continue;      // bank data: values only
         const xml = await this.text(path), next = dropResults(xml, inputs);
         if (next !== xml) this.edits.set(path, next);
       }
@@ -540,7 +595,18 @@
     return !/(?:^|[^A-Za-z0-9_.$])\$?[A-Z]{1,3}\d+(?![A-Za-z0-9_(.])/.test(s);
   }
 
-  /* val: {f} formula or {v}; v = null | number | string | boolean | {date: "YYYY-MM-DD"} */
+  /* A text as it can be stored in a cell: without characters that XML forbids and within the length limit */
+  const storedText = (s) => { const t = s.length > 32000 ? s.slice(0, 32000) : s; return NEEDS_ESC.test(t) ? t.replace(BAD_CHARS, "") : t; };
+
+  /* A value as it must be found when the file is read again */
+  function storedValue(v) {
+    if (v === null || v === undefined || v === "") return undefined;
+    if (typeof v === "object") return v.date === undefined ? v.text : serial(v.date);
+    const t = typeof v === "string" ? storedText(v) : v;
+    return t === "" ? undefined : t;
+  }
+
+  /* val: {f} formula or {v}; v = null | number | string | boolean | {date: "YYYY-MM-DD"} | {share: number of a shared text, text} */
   function cellXml(ref, val, s) {
     const st = s !== null && s !== undefined ? ` s="${s}"` : "";
     if (val.f !== undefined) return `<c r="${ref}"${st}><f>${val.f}</f></c>`;
@@ -548,11 +614,11 @@
     if (v === null || v === undefined || v === "") return `<c r="${ref}"${st}/>`;
     if (typeof v === "number") { if (!Number.isFinite(v)) throw new FileProblem("bad_number", ref); return `<c r="${ref}"${st}><v>${v}</v></c>`; }
     if (typeof v === "boolean") return `<c r="${ref}"${st} t="b"><v>${v ? 1 : 0}</v></c>`;
-    if (typeof v === "object") return `<c r="${ref}"${st}><v>${serial(v.date)}</v></c>`;
-    return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${esc(v.length > 32000 ? v.slice(0, 32000) : v)}</t></is></c>`;
+    if (typeof v === "object") return v.date === undefined ? `<c r="${ref}"${st} t="s"><v>${v.share}</v></c>` : `<c r="${ref}"${st}><v>${serial(v.date)}</v></c>`;
+    return `<c r="${ref}"${st} t="inlineStr"><is><t${EDGE_SPACE.test(v) ? ' xml:space="preserve"' : ""}>${esc(v.length > 32000 ? v.slice(0, 32000) : v)}</t></is></c>`;
   }
 
-  const Z = { join, FileProblem, Workbook, openZip, writeZip, crc32, esc, unesc, colName, colNo, parseRef, serial, isoOf, cellXml, isRowIndependent, LIMIT };
+  const Z = { storedValue, join, FileProblem, Workbook, openZip, writeZip, crc32, esc, unesc, colName, colNo, parseRef, serial, isoOf, cellXml, isRowIndependent, LIMIT };
   if (typeof module !== "undefined" && module.exports) module.exports = Z;
   else root.OptiXlsx = Z;
 })(typeof self !== "undefined" ? self : this);

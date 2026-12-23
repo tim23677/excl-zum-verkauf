@@ -31,6 +31,7 @@
   const NO_ID = new Set(["", "NOTPROVIDED", "NONREF", "NICHT ANGEGEBEN"]);
   const INJ = /^[=+\-@\t\r]/;
   const MAX_ROWS = 1048571;
+  const MAX_SUM = 999999999999999;                          // largest turnover (in + out): 15 digits, exact in JavaScript and in Excel
   const MONEY_FIELDS = ["amount", "debit", "credit"];
   const NO_CELL = { body: "", sign: 0, mark: 0, cur: "", amb: "", bad: false, conflict: false };
 
@@ -135,8 +136,19 @@
     if (d.code || d.cur === base) return { cents, orig: null, code: d.code, converted: false };
     if (!hasRate(d.cur, o)) return { cents, orig: null, code: "currency", converted: false };
     if (cents === null) return { cents, orig: null, code: "", converted: false };
-    return { cents: P.convert(cents, o.rates[d.cur]), orig: cents, code: "", converted: true };
+    const v = P.convert(cents, o.rates[d.cur]);
+    return v === null ? { cents, orig: null, code: "amount_too_large", converted: false } : { cents: v, orig: cents, code: "", converted: true };
   }
+
+  /* One key out of several fields. Every field carries its length, so "A|B" + "C" and "A" + "B|C" can never give the same key. */
+  function keyOf(...parts) {
+    let k = "";
+    for (const p of parts) { const s = String(p); k += s.length + ":" + s; }
+    return k;
+  }
+
+  /* Banks write the same name in different lengths: equal, or the shorter one (6 letters or more) is the beginning of the longer one */
+  const sameName = (a, b) => a === b || (Math.min(a.length, b.length) >= 6 && (a.startsWith(b) || b.startsWith(a)));
 
   /* 32-bit hash of a string; only pre-selects candidates, equality is always checked on the full values */
   function hashText(t) {
@@ -170,18 +182,29 @@
   /* Finishing steps shared by all file formats: duplicates, reversals, rules, status, totals */
   function finisher(o, dateAmbiguous) {
     const rules = prepareRules(o);
-    const maxRows = o.maxRows === undefined ? MAX_ROWS : o.maxRows;
+    const maxRows = o.maxRows === undefined ? MAX_ROWS : o.maxRows, maxSum = o.maxSum === undefined ? MAX_SUM : o.maxSum;
     const known = o.known || [];
     const up = (v) => (v || "").toUpperCase();
-    const idSeen = new Map(), knownRef = new Map(), knownFp = new Map(), knownWeak = new Map(), used = new Uint8Array(known.length);
+    const idSeen = new Map(), knownRef = new Map(), knownFp = new Map(), knownDay = new Map(), used = new Uint8Array(known.length);
     const put = (m, key, i) => { const l = m.get(key); if (l) l.push(i); else m.set(key, [i]); };
     known.forEach((k, i) => {
-      const acc = up(k.account), id = normId(k.id || ""), ref = normId(k.ref || ""), day = acc + "|" + k.date + "|" + k.cents + "|";
-      if (id && !idSeen.has(acc + "|" + id)) idSeen.set(acc + "|" + id, { date: k.date, cents: k.cents, of: { known: i } });
-      if (ref) put(knownRef, day + ref, i);
-      put(knownFp, day + up(k.text) + "|" + up(k.purpose) + "|" + normId(k.e2e || ""), i);
-      if (!knownWeak.has(day + up(k.text))) knownWeak.set(day + up(k.text), i);
+      const acc = up(k.account), id = normId(k.id || ""), ref = normId(k.ref || "");
+      if (id && !idSeen.has(keyOf(acc, id))) idSeen.set(keyOf(acc, id), { date: k.date, cents: k.cents, of: { known: i } });
+      if (ref) put(knownRef, keyOf(acc, k.date, k.cents, ref), i);
+      put(knownFp, keyOf(acc, k.date, k.cents, up(k.text), up(k.purpose), normId(k.e2e || "")), i);
+      put(knownDay, keyOf(k.date, k.cents), i);
     });
+    /* First known entry of the same day and amount with a matching name; an account that one side does not name fits every account.
+     * Two transactions that both carry an id are different transactions, so a row with an id only looks at entries without one. */
+    const similarKnown = (r, ut, id) => {
+      const acc = up(r.account);
+      for (const i of knownDay.get(keyOf(r.date, r.cents)) || []) {
+        const k = known[i], other = up(k.account);
+        if ((id && normId(k.id || "")) || (acc && other && acc !== other)) continue;
+        if (sameName(ut, up(k.text))) return i;
+      }
+      return -1;
+    };
     /* first unused known entry of a list; heads are remembered, so the total work stays linear */
     const heads = new Map();
     const takeKnown = (list) => {
@@ -210,13 +233,13 @@
       for (; indexed < i; indexed++) {
         const q = rows[indexed];
         if (q.status === "error" || q.dup === 2 || q.codes.includes("reversal")) continue;
-        put(open, q.text.toUpperCase() + "|" + q.cents, indexed);
+        put(open, keyOf(q.text.toUpperCase(), q.cents), indexed);
       }
-      const st = open.get(ut + "|" + -cents);
+      const st = open.get(keyOf(ut, -cents));
       return st && st.length ? rows[st.pop()] : null;
     };
     const totals = { read: 0, ok: 0, review: 0, error: 0, dup: 0, possible: 0, income: 0, expense: 0, net: 0, dupSum: 0 };
-    let accepted = 0, assumed = 0;
+    let accepted = 0, assumed = 0, volume = 0, dupVolume = 0;
 
     /* r: raw fields; errors: codes found so far (array is kept); converted, bankReversal: flags */
     function add(r, errors, converted, bankReversal) {
@@ -233,7 +256,7 @@
       const cents = r.cents, ut = text.toUpperCase(), u2 = purpose.toUpperCase();
       const hay = ut + " " + u2;
       const id = r.id === "" ? "" : normId(r.id), codes = [];
-      const idKey = id ? up(r.account) + "|" + id : "";
+      const idKey = id ? keyOf(up(r.account), id) : "";
       const e2e = r.e2e === "" ? "" : normId(r.e2e);
       const fpHash = hashText(hay) ^ Math.imul(cents | 0, 0x9e3779b1) ^ hashText(r.date);
       let certain = "", dup = 0, dupOf = null;
@@ -244,25 +267,25 @@
           if (first.date === r.date && first.cents === cents) certain = "dup_id"; else codes.push("id_conflict");
         }
       } else {
-        let day = "";
         if (known.length) {
-          const ref = normId(r.ref);
-          day = up(r.account) + "|" + r.date + "|" + cents + "|";
-          let k = ref ? takeKnown(knownRef.get(day + ref)) : -1;
+          const ref = normId(r.ref), acc = up(r.account);
+          let k = ref ? takeKnown(knownRef.get(keyOf(acc, r.date, cents, ref))) : -1;
           if (k >= 0) certain = "dup_ref";
-          else { k = takeKnown(knownFp.get(day + ut + "|" + u2 + "|" + e2e)); if (k >= 0) certain = "dup_repeat"; }
+          else { k = takeKnown(knownFp.get(keyOf(acc, r.date, cents, ut, u2, e2e))); if (k >= 0) certain = "dup_repeat"; }
           if (k >= 0) dupOf = { known: k };
         }
         if (!certain) {
           const first = sameFingerprint(fpHash, r, ut, u2, e2e);
-          if (first >= 0) { dup = 1; dupOf = { line: first }; } else if (known.length) {
-            const w = knownWeak.get(day + ut);
-            if (w !== undefined) { dup = 1; dupOf = { known: w }; }
-          }
-          if (dup) codes.push("dup_possible");
+          if (first >= 0) { dup = 1; dupOf = { line: first }; }
         }
       }
+      /* same payment from another export of the bank: never decided here, always a question to the user */
+      if (known.length && !certain && !dupOf) { const k = similarKnown(r, ut, id); if (k >= 0) { dup = 1; dupOf = { known: k }; } }
+      if (dup) codes.push("dup_possible");
       if (!certain && accepted >= maxRows) { row.codes = ["capacity"]; totals.error++; return row; }
+      const size = Math.abs(cents);
+      if ((certain ? dupVolume : volume) + size > maxSum) { row.codes = ["sum_too_large"]; totals.error++; return row; }      // the totals would no longer be exact
+      if (certain) dupVolume += size; else volume += size;
       row.dupOf = dupOf;
 
       const reversal = bankReversal || REVERSAL.test(hay);
@@ -491,7 +514,7 @@
       lines: 0, lineCheck: true, currencyAssumed: f.currencyAssumed, pending: res.pending, balances: res.balances, rows: f.rows, totals: f.totals, mapping: {} };
   }
 
-  const E = { run, prepareRules, applyRule, netOf: P.netOf, mapHeader, normHeader, clean, decode: P.decode, parseCSV: P.parseCSV, detectDelimiter: P.detectDelimiter, detectFormat: F.detectFormat, MAX_ROWS, FIELDS };
+  const E = { run, prepareRules, applyRule, netOf: P.netOf, mapHeader, normHeader, clean, decode: P.decode, parseCSV: P.parseCSV, detectDelimiter: P.detectDelimiter, detectFormat: F.detectFormat, MAX_ROWS, MAX_SUM, keyOf, FIELDS };
   if (node) module.exports = E;
   else root.OptivanceEngine = E;
 })(typeof self !== "undefined" ? self : this);

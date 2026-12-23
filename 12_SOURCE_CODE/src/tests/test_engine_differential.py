@@ -81,6 +81,11 @@ def test_random_files_of_all_formats_match(js, seed):
             earlier = ref.run(data, {"rules": []})
             options["known"] = [{k: r[k] for k in ("account", "date", "cents", "text", "purpose", "id", "e2e", "ref")}
                                 for r in earlier.get("rows", []) if r["status"] != "error"]
+            for k in options["known"]:    # sometimes the earlier import came from another format: other or no ids, account, shorter names
+                if cases.R.random() < 0.3:
+                    k[cases.R.choice(["id", "ref", "account"])] = cases.R.choice(["", "", "T1", "DE1"])
+                if cases.R.random() < 0.2:
+                    k["text"] = cases.R.choice([k["text"][:7], k["text"] + " GmbH", k["text"].upper(), "A|B"])
         invariants(same(js, data, options))
 
 
@@ -89,7 +94,8 @@ def test_importing_the_same_file_twice_adds_nothing(js, seed):
     cases = Cases(1000 + seed)
     for _ in range(300):
         _, data, options = cases.next()
-        options.pop("maxRows", None)
+        options.pop("maxRows", None)      # rows refused by a limit the first time may fit the second time
+        options.pop("maxSum", None)
         first = js.run(data, options)
         if "error" in first:
             continue

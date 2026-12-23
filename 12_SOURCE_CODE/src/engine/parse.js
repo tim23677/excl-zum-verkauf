@@ -246,6 +246,9 @@
     return r;
   }
 
+  /* Largest single amount: 1e12 units. Two decimals then need 15 digits, which is what an Excel cell can hold exactly. */
+  const MAX_CENTS = 1e14;
+
   /* unsigned number text -> integer minor units, null when it is no valid number */
   function toMinor(body, dec) {
     const m = AMOUNT_RE[dec].exec(body);
@@ -253,7 +256,7 @@
     const int = m[1] ? (m[1].length > 3 ? m[1].replace(/[.,]/g, "") : m[1]) : "0";
     const f = m[2] || m[3] || "";
     const v = +int * 100 + (f.length === 1 ? +f * 10 : +f);
-    return v > 1e14 ? null : v;
+    return v > MAX_CENTS ? null : v;
   }
 
   function decimalDetector() {
@@ -275,7 +278,7 @@
     };
   }
 
-  /* minor units * rate (decimal string), rounded half up, exact; null when the rate is unusable */
+  /* minor units * rate (decimal string), rounded half away from zero, exact; null when the rate is unusable or the result too large */
   function convert(cents, rate) {
     const m = /^(\d{1,9})(?:\.(\d{1,8}))?$/.exec(String(rate));
     if (!m) return null;
@@ -283,7 +286,7 @@
     if (num === 0n) return null;
     const d = 100000000n, abs = BigInt(Math.abs(cents)) * num;
     const v = Number((2n * abs + d) / (2n * d));
-    return cents < 0 ? -v : v;
+    return v > MAX_CENTS ? null : cents < 0 ? -v : v;
   }
 
   /* cents / (1 + rate) rounded half up, exact (rate with 6 decimals), cents >= 0 */
@@ -294,7 +297,7 @@
     return Number((2n * BigInt(cents) * 1000000n + bd) / (2n * bd));
   }
 
-  const P = { CODES, isIso, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, mkDate, dateOrderDetector,
+  const P = { MAX_CENTS, CODES, isIso, AMBIGUOUS, currencyOf, decode, parseCSV, isBlank, firstRecords, detectDelimiter, parseDate, mkDate, dateOrderDetector,
     splitAmount, toMinor, decimalDetector, convert, netOf };
   if (typeof module !== "undefined" && module.exports) module.exports = P;
   else root.OptiParse = P;

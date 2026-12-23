@@ -44,7 +44,7 @@
     return "A|" + c.ref;
   }
 
-  async function moveTables(S, from, to, log) {
+  async function moveTables(S, from, to, log, proof) {
     const numbers = (list, skip) => { let n = 0; for (const o of list) for (const [k, v] of Object.entries(o)) if (typeof v === "number" && !(skip && skip.has(k))) n += v; return Math.round(n * 1e6) / 1e6; };
     for (const [name, t] of from.tables) {
       const rows = await filledRows(from, name), target = to.tables.get(name);
@@ -70,13 +70,14 @@
         records = records.filter((o) => !have.has(String(o[head]).toUpperCase()));
       }
       const at = await to.appendRows(name, records);
+      if (at.count) proof.tables.push([name, at.first, records]);
       const back = at.count ? (await filledRows(to, name)).filter((r) => r.row >= at.first).map((r) => r.values) : [];
       if (back.length !== records.length || Math.abs(numbers(records) - numbers(back)) > 1e-3) throw problem("control_total", t.sheet);
       log.tables.push({ sheet: t.sheet, read: rows.length, written: LISTS.has(name) ? rows.length : records.length, sum: numbers(back, dateNames(S, name)) });
     }
   }
 
-  async function moveFields(S, lang, from, to, log) {
+  async function moveFields(S, lang, from, to, log, proof) {
     const oldStyles = await from.unlockedStyles(), newStyles = await to.unlockedStyles();
     const areas = (wb, sheet) => [...wb.tables.values()].filter((t) => t.sheet === sheet).map((t) => t.ref);
     for (const [key, names] of Object.entries(S.sheets)) {
@@ -94,11 +95,11 @@
         changes.get(t.row).set(t.col, { v: c.v });
         log.fields++;
       }
-      if (changes.size) await to.setCells(sheet, changes);
+      if (changes.size) { await to.setCells(sheet, changes); proof.fields.push([sheet, changes]); }
     }
   }
 
-  async function moveBank(S, lang, from, to, log) {
+  async function moveBank(S, lang, from, to, log, proof) {
     const sheet = S.sheets.bdata[lang], src = [];
     if (!from.sheets.has(sheet)) return;
     const source = await from.readList(sheet, S.bankHeaderRow, (v) => src.push(v));
@@ -117,8 +118,34 @@
       return o;
     });
     if (before !== after) throw problem("control_total", sheet);
-    await to.appendList(sheet, S.bankHeaderRow, S.bankHeaderRow, rows);
+    await to.appendList(sheet, S.bankHeaderRow, S.bankHeaderRow, () => rows, rows.length);
+    proof.bank = rows;
     log.bank = { rows: rows.length, sum: after / 100 };
+  }
+
+  /* Reads the finished file again and compares every transferred value */
+  async function verify(S, lang, bytes, proof) {
+    const wb = await Z.Workbook.open(bytes, S, true), bad = (where) => problem("verify_failed", where);
+    const differs = (want, got) => { const w = Z.storedValue(want); return w !== got && !(w === undefined && (got === null || got === "")); };
+    for (const [name, first, records] of proof.tables) {
+      const rows = new Map((await wb.tableRows(name)).map((r) => [r.row, r])), sheet = wb.tables.get(name).sheet;
+      records.forEach((o, i) => { const r = rows.get(first + i); for (const [h, v] of Object.entries(o)) if (!r || differs(v, r.values[h])) throw bad(sheet + "!" + h + ", " + (first + i)); });
+    }
+    for (const [sheet, changes] of proof.fields) {
+      const cells = await wb.cells(sheet);
+      for (const [row, list] of changes) for (const [col, x] of list) { const ref = Z.colName(col) + row, c = cells.get(ref); if (!c || differs(x.v, c.v)) throw bad(sheet + "!" + ref); }
+    }
+    let n = 0;
+    if (proof.bank) {
+      const sheet = S.sheets.bdata[lang];
+      await wb.readList(sheet, S.bankHeaderRow, (v, r) => {
+        const want = proof.bank[r - S.bankHeaderRow - 1];
+        if (!want) throw bad(sheet + ", " + r);
+        for (let i = 0; i < Math.max(v.length, want.length); i++) if (differs(want[i], v[i])) throw bad(sheet + "!" + Z.colName(i + 1) + r);
+        n++;
+      });
+      if (n !== proof.bank.filter((r) => r.some((v) => Z.storedValue(v) !== undefined)).length) throw bad(sheet);
+    }
   }
 
   async function migrate(S, oldBytes, newBytes) {
@@ -130,10 +157,13 @@
     if (parseInt(vTo, 10) < S.version) throw problem("target_old", vTo);
     const log = { from: editionOf(from) + " " + vFrom, to: editionOf(to) + " " + vTo, tables: [], fields: 0, missed: [], bank: null, paidByDate: 0 };
     for (const [name, t] of to.tables) if (!LISTS.has(name) && (await filledRows(to, name)).length) throw problem("target_not_empty", t.sheet);
-    await moveTables(S, from, to, log);
-    await moveFields(S, lang, from, to, log);
-    await moveBank(S, lang, from, to, log);
-    return { bytes: await to.save(), log };
+    const proof = { tables: [], fields: [], bank: null };
+    await moveTables(S, from, to, log, proof);
+    await moveFields(S, lang, from, to, log, proof);
+    await moveBank(S, lang, from, to, log, proof);
+    const bytes = await to.save();
+    await verify(S, lang, bytes, proof);
+    return { bytes, log };
   }
 
   async function sha256(bytes) {

@@ -8,8 +8,8 @@
     de: {
       status: { ok: "OK", review: "Prüfen", error: "Fehler", dup: "Dublette" }, sheet: "Bankdaten", log: "Protokoll", sum: "Kontrolle", decision: ["ausgelassen", "übernommen", "offen"], decisionHead: "Entscheidung", fileHead: "Datei",
       codes: { csv_quote: "Anführungszeichen nicht geschlossen", csv_multiline: "Zeilenumbruch in Anführungszeichen enthält eine weitere Buchung", csv_columns: "Spaltenzahl passt nicht zur Kopfzeile",
-        date_invalid: "Datum ungültig", amount_invalid: "Betrag ungültig", sign_invalid: "Soll/Haben-Kennzeichen fehlt oder ungültig", sign_conflict: "Vorzeichen widerspricht Soll/Haben", amount_zero: "Betrag ist 0",
-        currency_conflict: "widersprüchliche Währungsangaben", currency_unknown: "Währung unbekannt", currency_ambiguous: "Währungssymbol mehrdeutig – bitte festlegen", currency: "Fremdwährung ohne Wechselkurs", capacity: "Blatt Bankdaten ist voll",
+        date_invalid: "Datum ungültig", amount_invalid: "Betrag ungültig oder über 1 Billion", sign_invalid: "Soll/Haben-Kennzeichen fehlt oder ungültig", sign_conflict: "Vorzeichen widerspricht Soll/Haben", amount_zero: "Betrag ist 0", amount_too_large: "umgerechneter Betrag über 1 Billion",
+        currency_conflict: "widersprüchliche Währungsangaben", currency_unknown: "Währung unbekannt", currency_ambiguous: "Währungssymbol mehrdeutig – bitte festlegen", currency: "Fremdwährung ohne Wechselkurs", capacity: "Blatt Bankdaten ist voll", sum_too_large: "Gesamtsumme über 15 Stellen, in Excel nicht mehr centgenau",
         dup_id: "Dublette: gleiche Transaktions-ID", dup_ref: "Dublette: gleiche Bankreferenz, Datum und Betrag", dup_repeat: "Dublette: Umsatz wurde schon importiert", id_conflict: "gleiche Transaktions-ID, aber anderer Betrag oder anderes Datum",
         dup_possible: "mögliche Dublette", converted: "umgerechnet", reversal: "Storno/Rückbuchung", no_rule: "keine Regel", rate_invalid: "Steuersatz der Regel ungültig", formula_char: "Formelzeichen entschärft", date_ambiguous: "Datumsformat mehrdeutig" },
       control: ["Datei", "gelesen", "OK", "Prüfen", "Fehler", "Dubletten", "Eingänge", "Ausgänge", "Zeilen geprüft", "Übernommen", "Ausgelassen"],
@@ -17,8 +17,8 @@
     en: {
       status: { ok: "OK", review: "Review", error: "Error", dup: "Duplicate" }, sheet: "Bank Data", log: "Log", sum: "Control", decision: ["left out", "taken over", "open"], decisionHead: "Decision", fileHead: "File",
       codes: { csv_quote: "quotation mark not closed", csv_multiline: "line break inside quotes contains another transaction", csv_columns: "number of columns does not match the header",
-        date_invalid: "invalid date", amount_invalid: "invalid amount", sign_invalid: "debit/credit marker missing or invalid", sign_conflict: "sign contradicts debit/credit marker", amount_zero: "amount is 0",
-        currency_conflict: "contradicting currencies", currency_unknown: "unknown currency", currency_ambiguous: "ambiguous currency symbol – please decide", currency: "foreign currency without exchange rate", capacity: "Bank Data sheet is full",
+        date_invalid: "invalid date", amount_invalid: "invalid amount or above 1 trillion", sign_invalid: "debit/credit marker missing or invalid", sign_conflict: "sign contradicts debit/credit marker", amount_zero: "amount is 0", amount_too_large: "converted amount above 1 trillion",
+        currency_conflict: "contradicting currencies", currency_unknown: "unknown currency", currency_ambiguous: "ambiguous currency symbol – please decide", currency: "foreign currency without exchange rate", capacity: "Bank Data sheet is full", sum_too_large: "total above 15 digits, no longer exact to the cent in Excel",
         dup_id: "duplicate: same transaction ID", dup_ref: "duplicate: same bank reference, date and amount", dup_repeat: "duplicate: transaction was imported before", id_conflict: "same transaction ID but different amount or date",
         dup_possible: "possible duplicate", converted: "converted", reversal: "reversal/chargeback", no_rule: "no rule", rate_invalid: "tax rate of the rule is invalid", formula_char: "formula character neutralised", date_ambiguous: "ambiguous date format" },
       control: ["File", "read", "OK", "Review", "Error", "Duplicates", "Money in", "Money out", "Lines checked", "Taken over", "Left out"],
@@ -27,7 +27,9 @@
 
   /* A leading formula character would be executed by spreadsheet programs when pasted */
   const RISKY = /^\s*[=+\-@\uff1d\uff0b\uff0d\uff20]/;
+  const HARMLESS = /^[^\s=+\-@\uff1d\uff0b\uff0d\uff20][^\t\r\n]*$/;
   function safeText(s) {
+    if (typeof s === "string" && (s === "" || HARMLESS.test(s))) return s;                  // nearly every text
     const v = String(s === null || s === undefined ? "" : s).replace(/[\t\r\n]+/g, " ");
     return RISKY.test(v) ? "· " + v.trim() : v;
   }
@@ -38,7 +40,7 @@
   }
 
   function note(row, t) {
-    let s = row.codes.map((c) => t.codes[c] || c).join("; ");
+    let s = row.codes.length === 0 ? "" : row.codes.length === 1 ? t.codes[row.codes[0]] || row.codes[0] : row.codes.map((c) => t.codes[c] || c).join("; ");
     if (row.orig !== null && row.orig !== undefined) s += ` (${row.cur} ${(row.orig / 100).toFixed(2)})`;
     if (row.pairLine) s += " (→ " + row.pairLine + ")";
     for (const k of ["rawDate", "rawAmount", "raw"]) if (row[k] !== undefined) s += " [" + row[k] + "]";

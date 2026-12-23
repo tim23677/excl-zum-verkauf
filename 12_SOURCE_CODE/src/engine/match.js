@@ -66,15 +66,17 @@
       const l = expByAmount.get(e.gross), x = { ...e, keys: [e.ref, e.id].map(key).filter((k) => k.length >= 4) };
       if (l) l.push(x); else expByAmount.set(e.gross, [x]);
     }
-    return { invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, customers: data.customers || [], suppliers: data.suppliers || [],
+    return { changes: 0, invoices, byKey, starts, recorded, categories: data.categories || null, byAmount, expByAmount, customers: data.customers || [], suppliers: data.suppliers || [],
       ownAccounts: new Set((data.ownAccounts || []).map(key).filter(Boolean)), discount: data.discount === undefined ? 0.03 : data.discount };
   }
 
   /* Invoice numbers written in the text. "RE-2026-0012", "RE 2026 0012" and "RE20260012" are the same number. */
   const standsIn = (raw, id) => { for (let p = raw.indexOf(id); p >= 0; p = raw.indexOf(id, p + 1)) if (!/[A-Z0-9ÄÖÜß]/.test((raw[p - 1] || " ") + (raw[p + id.length] || " "))) return true; return false; };
   function findInvoices(text, book) {
-    const parts = up(text).split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), found = [], seen = new Set(), raw = up(text);
+    const found = [], raw = up(text);
     found.unclear = [];
+    if (book.starts.size === 0 || !/\d/.test(raw)) return found;
+    const parts = raw.split(/[^A-Z0-9ÄÖÜß]+/).filter(Boolean), seen = new Set();
     for (let i = 0; i < parts.length; i++) {
       let joined = "", hits = null, end = i;
       const nested = [];                                        // RE-7 and RE-7-1 both begin here
@@ -217,6 +219,7 @@
 
   /* After a proposal the open amount of the invoice shrinks, so a second payment of the same file is not matched to a settled invoice */
   function reserve(p, book) {
+    if (p.known || p.parts.length || p.exp) book.changes++;
     if (p.known) { const l = book.recorded.get(p.cents) || [], n = l.findIndex((e) => e.id === p.known.id && e.day === p.known.day); if (n >= 0) l.splice(n, 1); }
     for (const x of p.parts) {
       const i = book.invoices.get(same(x.inv));

@@ -30,6 +30,7 @@ DELIMITERS = [";", "\t", ",", "|"]  # order decides ties
 MAX_RECORD_LINES = 50
 SCAN_RECORDS = 30
 DEFAULT_MAX_ROWS = 1048571
+DEFAULT_MAX_SUM = 10**15 - 1  # SPEC: 15 digits, exact in Excel
 DEFAULT_MAX_RATE = 0.30
 RAW_LIMIT = 500
 MAX_CENTS = 10**12 * 100  # SPEC: the limit of 1e12 units is inclusive
@@ -632,6 +633,11 @@ class Movement:
     reversal: bool = False
 
 
+def len16(text: str) -> int:
+    """Length in UTF-16 units, as JavaScript counts."""
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
 def id_key(value: object) -> str:
     key = trim(str(value or "")).upper()
     return "" if key in MISSING_IDS else key
@@ -646,8 +652,7 @@ class DuplicateMemory:
         self.used = [False] * len(known)
         self.by_ref: dict[tuple, list[int]] = defaultdict(list)
         self.by_print: dict[tuple, list[int]] = defaultdict(list)
-        # account, date, cents, text -> first index for up to two fingerprints
-        self.similar: dict[tuple, dict[tuple, int]] = defaultdict(dict)
+        self.by_day: dict[tuple, list[tuple[dict, int]]] = defaultdict(list)
         for index, entry in enumerate(known):
             keys = self.keys(entry)
             origin = {"known": index}
@@ -657,9 +662,7 @@ class DuplicateMemory:
             if keys["ref"]:
                 self.by_ref[self.ref_key(keys)].append(index)
             self.by_print[self.fingerprint(keys)].append(index)
-            prints = self.similar[self.similar_key(keys)]
-            if len(prints) < 2:
-                prints.setdefault(self.fingerprint(keys), index)
+            self.by_day[keys["date"], keys["cents"]].append((keys, index))
         for queues in (self.by_ref, self.by_print):
             for queue in queues.values():
                 queue.reverse()  # the first entry is popped first
@@ -678,9 +681,16 @@ class DuplicateMemory:
     def fingerprint(k: dict) -> tuple:
         return (k["account"], k["date"], k["cents"], k["text"], k["purpose"], k["e2e"])
 
-    @staticmethod
-    def similar_key(k: dict) -> tuple:
-        return (k["account"], k["date"], k["cents"], k["text"])
+    def similar(self, k: dict) -> tuple[str, dict | None]:
+        """Rule 5: the same payment as in another export is a question, never a decision."""
+        for other, index in self.by_day.get((k["date"], k["cents"]), []):
+            both_named = k["account"] and other["account"]
+            if (k["id"] and other["id"]) or (both_named and k["account"] != other["account"]):
+                continue
+            short, long = sorted((k["text"], other["text"]), key=len16)
+            if short == long or (len16(short) >= 6 and long.startswith(short)):
+                return "dup_possible", {"known": index}
+        return "", None
 
     @staticmethod
     def ref_key(k: dict) -> tuple:
@@ -700,7 +710,7 @@ class DuplicateMemory:
         if k["id"]:
             first = self.ids.get((k["account"], k["id"]))
             if first is None:
-                return "", None
+                return self.similar(k)
             same = first[:2] == (k["date"], k["cents"])
             # SPEC: a conflict also names its counterpart in dupOf.
             return ("dup_id" if same else "id_conflict"), first[2]
@@ -711,10 +721,7 @@ class DuplicateMemory:
             return "dup_repeat", hit
         if fingerprint in self.seen:
             return "dup_possible", self.seen[fingerprint]
-        for other, index in self.similar.get(self.similar_key(k), {}).items():
-            if other != fingerprint:
-                return "dup_possible", {"known": index}
-        return "", None
+        return self.similar(k)
 
     def remember(self, row: dict) -> None:
         k = self.keys(row)
@@ -738,6 +745,7 @@ class Settings:
     rules: list[dict]
     max_rate: float
     max_rows: int
+    max_sum: int
     account: str
 
     @classmethod
@@ -759,9 +767,12 @@ class Settings:
         max_rows = options.get("maxRows")
         if type(max_rows) is not int or max_rows < 0:
             max_rows = DEFAULT_MAX_ROWS
+        max_sum = options.get("maxSum")
+        if type(max_sum) is not int or max_sum < 0:
+            max_sum = DEFAULT_MAX_SUM
         return cls(trim(str(options.get("baseCurrency") or "")).upper() or "EUR",
                    symbol_map, rates, options.get("rules") or [], max_rate,
-                   max_rows, clean(str(options.get("account") or "")))
+                   max_rows, max_sum, clean(str(options.get("account") or "")))
 
 
 def protect(raw: str) -> tuple[str, int]:
@@ -794,6 +805,7 @@ class RowBuilder:
         self.memory = DuplicateMemory(known)
         self.unpaired: dict[tuple[int, str], list[dict]] = defaultdict(list)
         self.accepted = 0
+        self.volume = {True: 0, False: 0}  # turnover of duplicates / of all other rows
         self.assumed = 0
         self.rows: list[dict] = []
 
@@ -826,6 +838,10 @@ class RowBuilder:
         if not certain and self.accepted >= self.settings.max_rows:
             row["codes"] = ["capacity"]
             return
+        if self.volume[certain] + abs(row["cents"]) > self.settings.max_sum:
+            row["codes"] = ["sum_too_large"]
+            return
+        self.volume[certain] += abs(row["cents"])
         row["dupOf"] = origin
         row["dup"] = 2 if certain else 1 if dup_code == "dup_possible" else 0
 
@@ -869,9 +885,12 @@ class RowBuilder:
             if rate is None:
                 problem = "currency"
             elif row["cents"] is not None:
-                row["orig"] = row["cents"]
-                size = round_half_up(abs(row["orig"]) * rate)
-                row["cents"] = -size if row["orig"] < 0 else size
+                size = round_half_up(abs(row["cents"]) * rate)
+                if size > MAX_CENTS:
+                    problem = "amount_too_large"
+                else:
+                    row["orig"] = row["cents"]
+                    row["cents"] = -size if row["orig"] < 0 else size
         if row["cents"] == 0:
             errors.append("amount_zero")
         if problem:

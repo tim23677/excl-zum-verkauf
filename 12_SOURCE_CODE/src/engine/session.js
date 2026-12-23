@@ -11,10 +11,13 @@
   const EDITABLE = ["take", "cat", "rate", "net", "codes", "status", "post", "parts", "kind", "exp", "doc", "party", "conf", "reasons", "manual", "asked", "known"];
   const problem = (code, detail) => new Z.FileProblem(code, detail);
 
+  const volumeOf = (rows) => { let n = 0; for (const r of rows) n += Math.abs(r.cents); return n; };
+  const NONE = Object.freeze([]);                 // one shared empty list instead of several per row
+
   function newRow(r, id, file) {
     /* 1 = take over, 0 = leave out, 2 = the user has to decide */
     const ask = r.codes.includes("dup_possible") || r.codes.includes("id_conflict") || r.codes.includes("date_ambiguous");
-    return Object.assign(r, { id_: id, file, take: r.status === "error" || r.status === "dup" ? 0 : ask ? 2 : 1, post: "open", parts: [], kind: -1, exp: 0, doc: "", party: "", conf: 0, reasons: [], manual: 0, asked: false, known: null });
+    return Object.assign(r, { id_: id, file, take: r.status === "error" || r.status === "dup" ? 0 : ask ? 2 : 1, post: "open", parts: NONE, kind: -1, exp: 0, doc: "", party: "", conf: 0, reasons: NONE, manual: 0, asked: false, known: null });
   }
 
   class Session {
@@ -33,8 +36,8 @@
       return known;
     }
     addFile(name, bytes, opts, onProgress) {
-      const known = this.knownRows();
-      const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) - this.rows.filter((r) => r.status === "ok" || r.status === "review").length, onProgress };
+      const known = this.knownRows(), used = this.rows.filter((r) => r.status === "ok" || r.status === "review");
+      const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) - used.length, maxSum: Math.max(0, E.MAX_SUM - volumeOf(used) - (this.book ? volumeOf(this.book.known) : 0)), onProgress };
       const res = E.run(bytes, o);
       if (res.error) return { error: res.error, header: res.error === "no_header" ? this.header(bytes, opts) : null };
       const index = this.files.length, base = this.rows.length;
@@ -226,8 +229,11 @@
       return out;
     }
 
-    async linkWorkbook(name, bytes) {
-      const S = this.schema, wb = await Z.Workbook.open(bytes, S, this.readback);
+    /* audit: only for the check after writing: {bank(values, row), tables(workbook)}; formulas may then still be without a result */
+    async linkWorkbook(name, bytes, audit) {
+      const S = this.schema, wb = await Z.Workbook.open(bytes, S, !!audit);
+      if (audit) await audit.tables(wb);
+      const cents = (v) => { const c = M.cents(v); if (Math.abs(c) > E.MAX_SUM) throw problem("amount_range", String(v)); return c; };          // beyond this limit Excel itself has lost the cents
       const lang = wb.sheets.has(S.sheets.set.de) ? "de" : wb.sheets.has(S.sheets.set.en) ? "en" : null;
       if (!lang) throw problem("not_our_workbook");
       if (!wb.tables.has("tblInv")) throw problem("edition_without_bank");
@@ -238,38 +244,40 @@
       const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
       const set = await wb.cells(S.sheets.set[lang]), cell = (a) => { const c = set.get(a); if (c && c.f && c.v === null) throw problem("not_calculated", S.sheets.set[lang] + "!" + a); return c ? c.v : null; };
       const data = {
-        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: M.cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
-        payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? M.cents(p.amt) : 0, bank: String(p.bank || "") })),
-        expenses: exp.map((e) => { const net = M.cents(e.net); return { row: e.row, id: String(e.id === undefined ? "" : e.id), supp: String(e.supp || ""), desc: String(e.desc || ""), ref: String(e.ref === undefined ? "" : e.ref), bank: String(e.bank || ""), paid: typeof e.paid === "number", gross: typeof e.gin === "number" ? M.cents(e.gin) : net + M.taxOf(net, num(e.rate)) }; }),
+        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
+        payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? cents(p.amt) : 0, bank: String(p.bank || "") })),
+        expenses: exp.map((e) => { const net = cents(e.net); return { row: e.row, id: String(e.id === undefined ? "" : e.id), supp: String(e.supp || ""), desc: String(e.desc || ""), ref: String(e.ref === undefined ? "" : e.ref), bank: String(e.bank || ""), paid: typeof e.paid === "number", gross: typeof e.gin === "number" ? cents(e.gin) : net + M.taxOf(net, num(e.rate)) }; }),
         customers: cust.map((x) => String(x.name || "")).filter(Boolean), suppliers: supp.map((x) => String(x.name || "")).filter(Boolean),
       };
       data.categories = { inc: catInc.map((x) => String(x.cat || "")), exp: catExp.map((x) => String(x.cat || "")) };
-      const grossOf = (e) => (typeof e.gin === "number" ? M.cents(e.gin) : M.cents(e.net) + M.taxOf(M.cents(e.net), num(e.rate))), own = (r) => !/^IMP-/.test(String(r.bank || ""));
+      const grossOf = (e) => (typeof e.gin === "number" ? cents(e.gin) : cents(e.net) + M.taxOf(cents(e.net), num(e.rate))), own = (r) => !/^IMP-/.test(String(r.bank || ""));
       data.recorded = [
-        ...pay.filter((p) => own(p) && typeOf[p.type] !== "disc").map((p) => ({ id: String(p.id || p.inv || ""), inv: String(p.inv === undefined ? "" : p.inv), date: iso(p.date), cents: typeOf[p.type] === "ref" ? -M.cents(p.amt) : M.cents(p.amt) })),
+        ...pay.filter((p) => own(p) && typeOf[p.type] !== "disc").map((p) => ({ id: String(p.id || p.inv || ""), inv: String(p.inv === undefined ? "" : p.inv), date: iso(p.date), cents: typeOf[p.type] === "ref" ? -cents(p.amt) : cents(p.amt) })),
         ...income.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: grossOf(e) })),
         ...exp.filter((e) => own(e) && typeof e.paid === "number").map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.paid), cents: -grossOf(e) })),
-        ...cash.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: M.cents(e.amt) })),
+        ...cash.filter(own).map((e) => ({ id: String(e.id || e.desc || ""), date: iso(e.date), cents: cents(e.amt) })),
       ];
       /* bank rows that are already in the workbook */
       const cols = S.bank, known = [], sheet = S.sheets.bdata[lang];
       let ix = null, maxRef = 0;
       const seeRef = (v) => { const m = /^IMP-(\d+)/.exec(String(v || "")); if (m) maxRef = Math.max(maxRef, +m[1]); };
       for (const list of [pay, exp, income, cash]) for (const r of list) { seeRef(r.bank); seeRef(r.id); }
-      let positions = null;
+      let positions = null, bankFilled = 0;
       const list = await wb.readList(sheet, S.bankHeaderRow, (v, r) => {
         if (!ix) return;
+        bankFilled++;
+        if (audit) { audit.bank(v, r); return; }
         const get = (k) => (ix[k] === undefined || v[ix[k]] === undefined ? "" : v[ix[k]]);
         const d = get("date"), a = get("amt");
         seeRef(get("ref"));
-        if (typeof d === "number" && typeof a === "number") known.push({ account: X.plainText(get("account")), date: Z.isoOf(d), cents: M.cents(a), text: X.plainText(get("text")), purpose: X.plainText(get("purpose")), id: X.plainText(get("txid")), e2e: X.plainText(get("e2e")), ref: X.plainText(get("bankref")), line_: r });
+        if (typeof d === "number" && typeof a === "number") known.push({ account: X.plainText(get("account")), date: Z.isoOf(d), cents: cents(a), text: X.plainText(get("text")), purpose: X.plainText(get("purpose")), id: X.plainText(get("txid")), e2e: X.plainText(get("e2e")), ref: X.plainText(get("bankref")), line_: r });
       }, (headers) => {
         positions = {};
         cols.forEach((c) => { const n = headers.findIndex((h) => h === c.de || h === c.en); if (n >= 0) positions[c.key] = n; });
         ix = positions;
       });
       if (!positions || cols.some((c) => positions[c.key] === undefined)) throw problem("bank_columns");
-      this.book = { name, bytes, lang, words, data, known, bankRows: Math.max(0, list.last - S.bankHeaderRow), lastBankRow: list.last, positions, width: list.headers.length, nextRef: maxRef + 1,
+      this.book = { name, bytes, lang, words, data, known, bankFilled, bankRows: Math.max(0, list.last - S.bankHeaderRow), lastBankRow: list.last, positions, width: list.headers.length, nextRef: maxRef + 1,
         currency: String(cell("B6") || "EUR").toUpperCase(), company: String(cell("B5") || ""), maxRate: typeof cell("E6") === "number" ? cell("E6") : 0.3,
         catInc: catInc.map((x) => String(x.cat || "")).filter(Boolean), catExp: catExp.map((x) => String(x.cat || "")).filter(Boolean),
         rates: rates.map((x) => x.rate).filter((x) => typeof x === "number"), method: methods.length ? String(methods[0].m || "") : "" };
@@ -308,9 +316,10 @@
         if (r.take !== 0) M.reserve(r, book); else if (r.known) M.reserve({ parts: [], exp: 0, known: r.known, cents: r.cents }, book);      // left out, because the entry exists: that entry is explained
       }
       const todo = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
-      const later = [];
-      for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); if (p.conf >= 3) { Object.assign(r, pick(p)); M.reserve(p, book); } else later.push(r); }
-      for (const r of later) { const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf > 0 || p.known) M.reserve(p, book); if (r.take === 1 && M.mustAsk(p)) { r.take = 2; r.asked = true; } }      // plausible but not certain: the user decides
+      const later = [], state = [];
+      for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf >= 3) M.reserve(p, book); else { later.push(r); state.push(book.changes); } }
+      /* a proposal has to be made again only if an invoice, expense or entry was used up in the meantime */
+      for (let i = 0; i < later.length; i++) { const r = later[i]; let p = r; if (state[i] !== book.changes) { p = M.propose(r, book); Object.assign(r, pick(p)); } if (p.conf > 0 || p.known) M.reserve(p, book); if (r.take === 1 && M.mustAsk(p)) { r.take = 2; r.asked = true; } }      // plausible but not certain: the user decides
       for (const r of todo) {
         if (r.post === "open") continue;
         r.codes = r.codes.filter((c) => c !== "no_rule" || r.post === "inc" || r.post === "exp");
@@ -346,22 +355,28 @@
       if (!b) throw problem("no_workbook");
       const plan = this.plan();
       if (plan.undecided) throw problem("undecided", String(plan.undecided));
-      const all = ["pay", "inc", "exp", "paid", "cash", "open", "skip"].flatMap((k) => plan[k].map((r) => ({ r, k }))).sort((x, y) => (x.r.date < y.r.date ? -1 : x.r.date > y.r.date ? 1 : x.r.id_ - y.r.id_));
+      const KINDS = ["pay", "inc", "exp", "paid", "cash", "open", "skip"], kindOf = new Uint8Array(this.rows.length);
+      const all = [];
+      KINDS.forEach((k, n) => { for (const r of plan[k]) { kindOf[r.id_] = n; all.push(r); } plan[k] = null; });
+      all.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.id_ - y.id_));
       if (!all.length) throw problem("nothing_to_do");
       if (b.bankRows + all.length > E.MAX_ROWS) throw problem("sheet_full", String(b.bankRows + all.length));
+      let volume = volumeOf(b.known), bankTotal = 0;
+      for (const r of all) { volume += Math.abs(r.cents); if (volume > E.MAX_SUM) throw problem("sum_too_large"); bankTotal += r.cents; }
       if (onProgress) onProgress("write", 0, 1);
       const wb = await Z.Workbook.open(b.bytes, S);
       const rawId = new Map(b.data.invoices.map((i) => [i.id, i.raw]));          // a number stays a number, otherwise Excel would not find the invoice
-      const rec = { tblPay: [], tblInc: [], tblExp: [], tblCash: [] }, updates = [], bank = [], W = b.words;
+      const rec = { tblPay: [], tblInc: [], tblExp: [], tblCash: [] }, updates = [], W = b.words;
       const heads = {};
       for (const t of Object.keys(rec)) heads[t] = wb.tables.get(t).columns.map((c) => c.name);
       const put = (t, o) => { const x = {}; for (const [k, v] of Object.entries(o)) { const h = this.col(t, k, heads[t]); if (h === undefined) throw problem("column_missing", t + "/" + k); x[h] = v; } rec[t].push(x); };
-      const money = (c) => c / 100, day = (d) => ({ date: d });
-      const names = { pay: W.a_pay, inc: W.a_inc, exp: W.a_exp, paid: W.a_exp, cash: W.a_cash, open: W.a_open, skip: W.a_skip };
-      let next = b.nextRef, ledger = 0, assigned = 0;
-      for (const { r, k } of all) {
-        const ref = "IMP-" + String(next++).padStart(6, "0"), desc = X.safeText((r.text + (r.purpose ? " – " + r.purpose : "")).slice(0, 200));
-        let doc = r.doc;
+      const money = (c) => c / 100, day = (d) => ({ date: d }), refOf = (n) => "IMP-" + String(b.nextRef + n).padStart(6, "0");
+      const customers = new Set(b.data.customers), suppliers = new Set(b.data.suppliers), expenses = new Map(b.data.expenses.map((e) => [e.row, e]));
+      let ledger = 0, assigned = 0;
+      all.forEach((r, n) => {
+        const k = KINDS[kindOf[r.id_]];
+        if (k === "open" || k === "skip") return;
+        const ref = refOf(n), desc = X.safeText((r.text + (r.purpose ? " – " + r.purpose : "")).slice(0, 200));
         if (k === "pay") {
           let effect = 0;
           r.parts.forEach((p, i) => {
@@ -373,40 +388,68 @@
         } else if (k === "inc" || k === "exp") {
           const gross = Math.abs(r.cents), sign = k === "inc" ? (r.cents > 0 ? 1 : -1) : r.cents < 0 ? 1 : -1;
           const o = { id: ref, date: day(r.date), cat: r.cat, desc, net: money(sign * r.net), rate: r.rate, gin: money(sign * gross), ref: "", bank: ref };
-          if (k === "inc") { if (b.data.customers.includes(r.party)) o.cust = r.party; put("tblInc", o); ledger += sign * gross; } else { if (b.data.suppliers.includes(r.party)) o.supp = r.party; put("tblExp", { ...o, due: day(r.date), paid: day(r.date) }); ledger -= sign * gross; }
-          doc = ref;
+          if (k === "inc") { if (customers.has(r.party)) o.cust = r.party; put("tblInc", o); ledger += sign * gross; } else { if (suppliers.has(r.party)) o.supp = r.party; put("tblExp", { ...o, due: day(r.date), paid: day(r.date) }); ledger -= sign * gross; }
         } else if (k === "paid") {
-          const e = b.data.expenses.find((x) => x.row === r.exp);
+          const e = expenses.get(r.exp);
           if (!e || e.gross !== -r.cents) throw problem("control_total", ref);
           updates.push({ row: r.exp, values: { [this.col("tblExp", "paid", heads.tblExp)]: day(r.date), [this.col("tblExp", "bank", heads.tblExp)]: ref } });
           ledger -= e.gross;
-        } else if (k === "cash") {
+        } else {
           put("tblCash", { id: ref, date: day(r.date), kind: W.kinds[r.kind], desc, amt: money(r.cents), account: X.safeText(r.account), bank: ref });
-          ledger += r.cents; doc = ref;
+          ledger += r.cents;
         }
-        if (k !== "open" && k !== "skip") assigned += r.cents;
-        const t = X.labels[b.lang], v = { date: day(r.date), amt: money(r.cents), text: X.safeText(r.text), purpose: X.safeText(r.purpose), cat: r.cat, rate: r.rate, net: r.net === null ? null : money(r.net), status: t.status[r.status], note: X.safeText(X.note(r, t)), line: r.line,
-          txid: X.safeText(r.id), account: X.safeText(r.account), cur: b.currency, assign: names[k], doc, ref, e2e: X.safeText(r.e2e), bankref: X.safeText(r.ref) };
-        const line = [];
-        for (const c of S.bank) line[b.positions[c.key]] = v[c.key];
-        bank.push(line);
-      }
+        assigned += r.cents;
+      });
       if (ledger !== assigned) throw problem("control_total", ledger + "/" + assigned);
-      for (const t of Object.keys(rec)) await wb.appendRows(t, rec[t]);
+
+      /* one line of the bank sheet; made again whenever it is needed instead of keeping all of them */
+      const names = [W.a_pay, W.a_inc, W.a_exp, W.a_exp, W.a_cash, W.a_open, W.a_skip], t = X.labels[b.lang], place = S.bank.map((c) => [c.key, b.positions[c.key]]);
+      const many = wb.zip.has("xl/sharedStrings.xml"), seen = new Map();
+      const shared = (v) => { if (!many || v === "" || v === null || v === undefined) return v; let x = seen.get(v); if (!x) seen.set(v, (x = { share: wb.shareText(v), text: v })); return x; };
+      const lineFor = (r, n) => {
+        const k = kindOf[r.id_], ref = refOf(n);
+        const v = { date: day(r.date), amt: money(r.cents), text: X.safeText(r.text), purpose: X.safeText(r.purpose), cat: shared(r.cat), rate: r.rate, net: r.net === null ? null : money(r.net), status: shared(t.status[r.status]), note: X.safeText(X.note(r, t)), line: r.line,
+          txid: X.safeText(r.id), account: shared(X.safeText(r.account)), cur: shared(b.currency), assign: shared(names[k]), doc: k === 1 || k === 2 || k === 4 ? ref : r.doc, ref, e2e: X.safeText(r.e2e), bankref: X.safeText(r.ref) };
+        const line = [];
+        for (const [key, at] of place) line[at] = v[key];
+        return line;
+      };
+      for (const r of all) { shared(r.cat); shared(t.status[r.status]); shared(X.safeText(r.account)); }        // all shared texts must be known before the file is written
+      shared(b.currency); names.forEach(shared);
+      for (const x of Object.keys(rec)) await wb.appendRows(x, rec[x]);
       await wb.updateRows("tblExp", updates);
-      await wb.appendList(S.sheets.bdata[b.lang], S.bankHeaderRow, b.lastBankRow, bank);
+      await wb.appendList(S.sheets.bdata[b.lang], S.bankHeaderRow, b.lastBankRow, function* () { for (let n = 0; n < all.length; n++) { if (onProgress && n % 20000 === 0) onProgress("write", n, all.length); yield lineFor(all[n], n); } }, all.length);
       const bytes = await wb.save();
-      /* read the new file back: what was written must be there */
-      const check = new Session(S);
-      check.readback = true;
-      const info = await check.linkWorkbook(b.name, bytes);
-      if (info.book.bankRows !== b.bankRows + bank.length) throw problem("control_total", "bank rows");
-      let sum = 0;
-      for (const k of check.book.known.slice(b.known.length)) sum += k.cents;
-      if (sum !== all.reduce((n, x) => n + x.r.cents, 0)) throw problem("control_total", "bank sum");
-      const protocol = { rows: bank.length, first: "IMP-" + String(b.nextRef).padStart(6, "0"), last: "IMP-" + String(next - 1).padStart(6, "0"), assigned, ledger, sums: plan.sums, incomplete: plan.incomplete.length,
-        payments: rec.tblPay.length, income: rec.tblInc.length, expenses: rec.tblExp.length, settled: updates.length, cash: rec.tblCash.length, bankTotal: sum, files: this.files.map((f) => f.name) };
+      await this.verify(bytes, rec, updates, all.length, (n) => lineFor(all[n], n), onProgress);
+      const protocol = { rows: all.length, checked: all.length, first: refOf(0), last: refOf(all.length - 1), assigned, ledger, sums: plan.sums, incomplete: plan.incomplete.length,
+        payments: rec.tblPay.length, income: rec.tblInc.length, expenses: rec.tblExp.length, settled: updates.length, cash: rec.tblCash.length, bankTotal, files: this.files.map((f) => f.name) };
       return { bytes, protocol };
+    }
+
+    /* Reads the finished file again with the normal reader and compares every written field, not only totals. Any difference stops the takeover. */
+    async verify(bytes, rec, updates, count, lineAt, onProgress) {
+      const b = this.book, S = this.schema, bad = (where) => problem("verify_failed", where);
+      const differs = (want, got) => { const w = Z.storedValue(want); return w !== got && !(w === undefined && (got === null || got === "")); };
+      let old = 0, n = 0;
+      const again = new Session(S);
+      await again.linkWorkbook(b.name, bytes, {
+        bank: (v, r) => {
+          if (r <= b.lastBankRow) { old++; return; }
+          if (n >= count || r !== b.lastBankRow + 1 + n) throw bad(S.sheets.bdata[b.lang] + ", " + r);
+          if (onProgress && n % 20000 === 0) onProgress("verify", n, count);
+          const line = lineAt(n++);
+          for (const c of S.bank) if (differs(line[b.positions[c.key]], v[b.positions[c.key]])) throw bad(S.sheets.bdata[b.lang] + "!" + Z.colName(b.positions[c.key] + 1) + r);
+        },
+        tables: async (wb) => {
+          for (const name of Object.keys(rec)) {
+            const all = await wb.tableRows(name), rows = all.filter((x) => !x.empty).slice(-rec[name].length || Infinity), sheet = wb.tables.get(name).sheet;
+            if (rows.length !== rec[name].length) throw bad(sheet);
+            rec[name].forEach((o, i) => { for (const [h, v] of Object.entries(o)) if (differs(v, rows[i].values[h])) throw bad(sheet + "!" + h + ", " + rows[i].row); });
+            if (name === "tblExp") for (const u of updates) { const row = all.find((x) => x.row === u.row); for (const [h, v] of Object.entries(u.values)) if (!row || differs(v, row.values[h])) throw bad(sheet + "!" + h + ", " + u.row); }
+          }
+        },
+      });
+      if (n !== count || old !== b.bankFilled) throw bad(S.sheets.bdata[b.lang]);
     }
 
     /* ---------------------------------------------------------------- exports without a linked workbook */
@@ -420,7 +463,7 @@
       return { bytes: await X.toXLSX(rows, log, this.summary(), this.schema, lang, cur), rows: rows.length };
     }
   }
-  const pick = (p) => ({ post: p.post, parts: p.parts, kind: p.kind, exp: p.exp, doc: p.doc, party: p.party, conf: p.conf, reasons: p.reasons, known: p.known || null });
+  const pick = (p) => ({ post: p.post, parts: p.parts.length ? p.parts : NONE, kind: p.kind, exp: p.exp, doc: p.doc, party: p.party, conf: p.conf, reasons: p.reasons, known: p.known || null });
 
   const S = { Session };
   if (node) module.exports = S;

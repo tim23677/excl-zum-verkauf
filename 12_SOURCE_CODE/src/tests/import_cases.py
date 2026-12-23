@@ -15,10 +15,10 @@ class Cases:
         c = R.choice
         def date(): return c([f"{R.randint(0,32):02d}.{R.randint(0,13):02d}.2026",f"{R.randint(1,28):02d}.01.2026","01.01.2026","2026-02-03","01/02/2026","13/02/26","","x","20260301","2026-03-01T10:00:00","1.2.26","29.02.2025"])
         def amt():
-            b=c(["100","100,00","1.234,56","1,234.56","5","0","0,00",",5","7.5","1 234,50","10,00 5","1'234.50","1.234","abc","","1000000000000","1000000000001","12,345","50,00","50,00","50,00"])
+            b=c(["100","100,00","1.234,56","1,234.56","5","0","0,00",",5","7.5","1 234,50","10,00 5","1'234.50","1.234","abc","","1000000000000","1000000000001","999999999999,99","12,345","50,00","50,00","50,00"])
             pre=c([""]*8+["-","+","(","€","$ ","-€","USD ","− ","EUR","Fr. ","S","kr "]);suf=c([""]*8+["-"," €"," EUR"," USD","USD",")"," S","H"," S EUR","EUR H"," $"," kr"," zł","EURO"," XYZ"," usd","EUR USD"," ¥ JPY"])
             return pre+b+suf
-        def txt(): return c(["Kunde A","Miete","Storno","=1+1"," =2","+49","Kunde A","Kunde A","","Straße  x","a\"b","\"A;B\"","\"Z\n2\"","\"Z\n01.02.2026;5;x\"","\"offen","Rücklastschrift","\"\"","· x","\tT"])
+        def txt(): return c(["Kunde A","Miete","Storno","=1+1"," =2","+49","Kunde A","Kunde A","","Straße  x","a\"b","\"A;B\"","\"Z\n2\"","\"Z\n01.02.2026;5;x\"","\"offen","Rücklastschrift","\"\"","· x","\tT","A|B","A","B|C","C","Kundenname lang GmbH","Kundenname","KUNDENNAME LANG"])
         def idv(): return c(["","","T1","T2","t1","NOTPROVIDED","NONREF"])
         HEAD=[("Datum","date"),("Betrag","amt"),("Betrag in USD","amt"),("Betrag (EUR)","amt"),("Soll","amt"),("Haben","amt"),("Soll/Haben","sh"),("Name","txt"),("Verwendungszweck","txt"),("Währung","cur"),("Transaktions-ID","id"),("End-to-End-Referenz","id"),("Bankreferenz","id"),("Auftragskonto","acc"),("Wertstellung","date"),("IBAN","acc"),("Zahlungspflichtiger","txt"),("","sh")]
         gen={"date":date,"amt":amt,"txt":txt,"id":idv,"sh":lambda:c(["S","H","s","H","C","D","","x"]),"cur":lambda:c(["","EUR","EUR","usd","$","kr","Euro","XX","€","CHF"]),"acc":lambda:c(["","DE1","de1","DE2"])}
@@ -43,9 +43,10 @@ class Cases:
         def opts():
             o={"rules":RULES}
             if R.random()<.3:o["symbolMap"]={"$":c(["USD","CAD"]),"kr":"SEK"}
-            if R.random()<.3:o["rates"]={"USD":c(["0.92","0","1.5","x","0.00000001"]),"CHF":"1.05"}
+            if R.random()<.3:o["rates"]={"USD":c(["0.92","0","1.5","x","0.00000001","999999999"]),"CHF":"1.05"}
             if R.random()<.15:o["invert"]=True
             if R.random()<.15:o["maxRows"]=R.randint(0,5)
+            if R.random()<.15:o["maxSum"]=c([0,10000,250000,99999999999999])
             if R.random()<.1:o["baseCurrency"]="USD"
             if R.random()<.1:o["dateOrder"]=c(["DMY","MDY","YMD"])
             if R.random()<.1:o["decimal"]=c([",","."])

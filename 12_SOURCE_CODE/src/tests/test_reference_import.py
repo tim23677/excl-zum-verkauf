@@ -466,16 +466,16 @@ def test_reference_counts_only_against_known():
 def test_repeated_import_is_counted():
     options = {"known": [known(), known(cents=5), known(id="X")]}
     got = rows("02.01.2024;-10,00;Shop;Kauf\n" * 4, options)
-    assert [r["dupOf"] for r in got] == [{"known": 0}, {"known": 2}, None, {"line": 4}]
+    assert [r["dupOf"] for r in got] == [{"known": 0}, {"known": 2}, {"known": 0}, {"line": 4}]
     assert [r["codes"][0] for r in got] == [
-        "dup_repeat", "dup_repeat", "no_rule", "dup_possible"]
+        "dup_repeat", "dup_repeat", "dup_possible", "dup_possible"]
 
 
 def test_reference_and_repeat_share_the_used_entry():
     options = {"known": [known(ref="R1")]}
     got = rows("02.01.2024;-10,00;Shop;Kauf;;R1\n02.01.2024;-10,00;Shop;Kauf;;\n",
                options, ID_HEAD)
-    assert [r["dup"] for r in got] == [2, 0]
+    assert [r["dup"] for r in got] == [2, 1]  # the entry is used up, so the second row is a question
 
 
 def test_known_with_other_purpose_is_possible():
@@ -487,8 +487,30 @@ def test_known_with_other_purpose_is_possible():
 def test_duplicates_need_the_same_account():
     options = {"known": [known(account="DE1")]}
     line = "02.01.2024;-10,00;Shop;Kauf\n"
-    assert rows(line, options)[0]["dup"] == 0
+    assert rows(line, {**options, "account": "DE2"})[0]["dup"] == 0
+    assert rows(line, options)[0]["dup"] == 1  # the file names no account: a question
     assert rows(line, {**options, "account": "de1"})[0]["dup"] == 2
+
+
+@pytest.mark.parametrize(("name", "dup"), [
+    ("Bergmann Technik GmbH", 1), ("BERGMANN", 1), ("Berg", 0), ("Bergmann Technik AG", 0)])
+def test_shortened_names_of_another_export(name, dup):
+    options = {"known": [known(text="Bergmann Technik GmbH", purpose="other")]}
+    line = f"02.01.2024;-10,00;{name};x;NEW;\n"
+    assert rows(line, options, ID_HEAD)[0]["dup"] == dup
+    both = {"known": [known(text="Bergmann Technik GmbH", id="OLD")]}
+    assert rows(line, both, ID_HEAD)[0]["dup"] == 0  # two ids are two transactions
+
+
+def test_turnover_limit_refuses_rows():
+    text = "02.01.2024;-10,00;a;x\n02.01.2024;5,00;b;x\n02.01.2024;1,00;c;x\n"
+    got = rows(text, {"maxSum": 1100})
+    assert [r["codes"][0] for r in got] == ["no_rule", "sum_too_large", "no_rule"]
+
+
+def test_converted_amount_beyond_the_limit():
+    got = rows("02.01.2024;900000000000,00 USD;a;x\n", {"rates": {"USD": "2"}})[0]
+    assert (got["codes"], got["orig"]) == (["amount_too_large"], None)
 
 
 def test_error_rows_take_no_part_in_duplicates():

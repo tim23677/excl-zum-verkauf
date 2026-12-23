@@ -14,6 +14,7 @@ Principle: nothing is guessed silently. Whatever cannot be read with certainty b
 - `mapping` {field: column index}, `headerRow` 0-based index of the header record, -1 = none
 - `account`: account label used when the file names none
 - `maxRows` default 1048571 (rows of the sheet "Bankdaten")
+- `maxSum` default 999999999999999 (minor units): largest turnover, money in plus money out
 - `known`: list of earlier transactions {account, date, cents, text, purpose, id, e2e, ref} for duplicate detection across imports
 
 ## 2 Decoding
@@ -97,7 +98,7 @@ Currency of a row: from currency column (ISO code, EURO or symbol as above; unkn
 - column and cell name different currencies: `currency_conflict`. Header currency applies only when neither names one; if one of them names another one: `currency_conflict`.
 - ambiguous symbol without decision: resolved by an unambiguous column/cell/header currency if that is one of the candidates ($: USD CAD AUD NZD HKD SGD MXN, ¥: JPY CNY, kr: SEK NOK DKK ISK); else `currency_ambiguous`
 - none named: base currency is assumed; the result says so in `currencyAssumed` (number of rows)
-- foreign currency with a rate: converted, half-up, code `converted` (review), `orig` = original minor units, `cur` = currency. Without a rate: `currency` (error). An unusable rate counts as no rate. If the conversion yields 0: `amount_zero`.
+- foreign currency with a rate: converted, half-up, code `converted` (review), `orig` = original minor units, `cur` = currency. Without a rate: `currency` (error). An unusable rate counts as no rate. If the conversion yields 0: `amount_zero`; above 1e12 units: `amount_too_large`, cents stays the amount as written.
 JPY, KRW, VND, CLP, ISK amounts are handled with 2 decimals like all others.
 
 ## 8 Sign conventions (`signConvention`)
@@ -112,23 +113,27 @@ A contradiction never changes the direction of a payment; the row stays in quara
 ## 9 Rows
 - `text`, `purpose`: trimmed, control characters (U+0000–0008, 000E–001F, FFFE, FFFF) removed, cut after 32,000 characters (Excel limit 32,767), white space runs collapsed. For cents > 0 a non-empty payer replaces text.
 - Formula protection: value of text or purpose, untrimmed or cleaned, starting with = + - @ TAB CR: `inj` 1 and prefix "· ".
-- Errors, in this order: csv_quote (faults `quote`), csv_multiline, csv_columns, date_invalid, amount_invalid | sign_invalid | sign_conflict (at most one), amount_zero, currency_conflict, currency_unknown, currency_ambiguous, currency, capacity.
+- Errors, in this order: csv_quote (faults `quote`), csv_multiline, csv_columns, date_invalid, amount_invalid | sign_invalid | sign_conflict (at most one), amount_zero, currency_conflict, currency_unknown, currency_ambiguous, currency, amount_too_large, capacity, sum_too_large.
   A row with a structure fault (csv_*) carries only that code; date and cents null; `raw` = its raw physical line (at most 500 characters).
   Currency codes: only the first that applies. When the cell itself names two different currencies the amount is null and only `currency_conflict` is set.
   For a currency error cents stays the amount as written (sign included), never converted.
 - capacity: the row would be accepted, but `maxRows` accepted rows (status not error, not dup) were reached before.
+- sum_too_large: the sum of |cents| of all accepted rows (duplicates are counted separately) would exceed `maxSum`. 15 digits are exact in JavaScript and in an Excel cell; a row is refused rather than a total rounded.
 - value date: parsed with the same order; invalid -> "" (no error).
 - Rows with invalid date / amount carry `rawDate` / `rawAmount` (amount cell; with sign column "amount | sign"; debit/credit "debit | credit").
 
 ## 10 Duplicates
 Compared are rows without error; known entries hold cleaned texts. `account` = account cell, else file account, else option, else "". Upper case throughout. ids "", "NOTPROVIDED", "NONREF", "NICHT ANGEGEBEN" count as missing.
-fingerprint = account | date | cents | upper(text) | upper(purpose) | e2e
+fingerprint = the six fields account, date, cents, upper(text), upper(purpose), e2e. All composed keys compare field by field (every field carries its length):
+text "A|B" with purpose "C" never equals text "A" with purpose "B|C".
 1. id present: same account+id seen before (file or known): same date and cents -> `dup_id` (certain), else `id_conflict` (review, not a duplicate).
 2. else, row without id but with ref: an unused `known` entry has the same account+ref+date+cents -> `dup_ref` (certain). Never applied inside one file: banks may repeat a reference.
 3. else, row without id: an unused `known` entry has the same fingerprint: `dup_repeat` (certain: repeated import, counted). Rules 2 and 3 use up a known entry; each absorbs at most one row, first unused in list order.
-   The known entry may have an id. Rows with an id are never matched by content.
+   The known entry may have an id. Rows with an id are never dropped because of their content; rule 5 only asks.
 4. else, row without id: the same fingerprint was seen before in this file: `dup_possible` (review).
-5. else, row without id: the known list contains account+date+cents with the same upper(text) but another fingerprint: `dup_possible` (review).
+5. else: the known list contains an entry with the same date and cents and a matching account and name: `dup_possible` (review), first in list.
+   Account matches when equal or when one side names none. Name matches when upper(text) is equal or the shorter one (at least 6 UTF-16 units) is the beginning of the longer one.
+   A row with an id is compared only with entries without an id. This finds the same payment in another format of the bank (CSV and CAMT) and a further identical payment after rule 3 has used up its entries.
 Certain duplicates: `dup` 2, status "dup", not transferred unless the user releases them. Possible: `dup` 1, status review. Others 0.
 Rows with different ids are never duplicates of each other, however similar. `dupOf` = {"line": n} or {"known": index in `known`} of the first matching earlier row
 (rule 3: the next unmatched known entry in list order; rules 1, 2, 4: the first seen; rule 5: first in list).
