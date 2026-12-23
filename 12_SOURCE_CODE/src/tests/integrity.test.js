@@ -321,3 +321,24 @@ test("corrections of the forecast stay in their month when both files show other
   const { bytes } = await G.migrate(S, await labelled(a, 2, true), await labelled(b, 0, false)), cells = await (await Z.Workbook.open(bytes, S, true)).cells("Prognose");
   assert.deepEqual([...Array(12)].map((_, i) => cells.get("D" + (i + 11)).v), [...Array(12)].map((_, i) => 1011 + i));
 });
+
+/* ---- found by the third round of the audit */
+test("the final balance of an invoice decides, not the order of the transactions", async () => {
+  const pay = (cents, type, more) => ({ cents, type, ...more }), check = async (list) => {
+    const s = await session();
+    s.addFile("a.csv", csv(list.map((x) => [x.date || "10.04.2026", String(x.cents / 100).replace(".", ","), "Kunde " + x.cents, "z", ""]), own));
+    s.rows.forEach((r, i) => Object.assign(r, { take: 1, post: "pay", conf: 1, manual: list[i].hand ? 2 : 0, codes: [], parts: [{ inv: "R1", amt: Math.abs(r.cents), type: r.cents > 0 ? "pay" : "ref" }], reasons: list[i].over ? [["overpaid", list[i].over]] : [["amount_equal"]] }));
+    s.checkUse();
+    return s.rows.map((r) => (r.codes.includes("used_twice") ? 0 : 1)).join("");
+  };
+  const G = 119000;                                                                                   // R1 is open with 1,190.00
+  assert.equal(await check([pay(G), pay(G + 500, "", { over: 500, date: "12.04.2026" })]), "10", "a confirmed surplus of 5.00 does not allow a second payment");
+  assert.equal(await check([pay(G + 500, "", { over: 500 })]), "1");
+  assert.equal(await check([pay(G - 30000), pay(40000, "", { over: 10000 })]), "11");
+  assert.equal(await check([pay(G), pay(G), pay(-G)]), "111", "payment, new payment and chargeback on one day in any order");
+  assert.equal(await check([pay(-G), pay(G), pay(G)]), "111");
+  assert.equal(await check([pay(G, "", { date: "01.04.2026" }), pay(-G, "", { date: "05.04.2026" }), pay(G, "", { hand: true, date: "09.04.2026" })]), "111", "an assignment by hand does not push out the original payment");
+  assert.equal(await check([pay(G), pay(G, "", { hand: true })]), "01", "the proposal gives way to the assignment by hand");
+  assert.equal(await check([pay(G, "", { hand: true }), pay(G, "", { hand: true })]), "11", "what was assigned by hand stays");
+  assert.equal(await check([pay(G), pay(-10000), pay(-20000), pay(G)]), "1110");
+});

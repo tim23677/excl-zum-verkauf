@@ -172,19 +172,20 @@
   /* ---------------------------------------------------------------- bank files */
   const baseOpts = () => ({ symbolMap, rates });
   async function addFiles(list) {
-    const failed = [];                                                      // shown together at the end, otherwise the next file would hide the message
+    const failed = [], unclear = [];                                                      // shown together at the end, otherwise the next file would hide the message
     for (const f of list) {
       await run(async () => {
         const bytes = await readFile(f), args = { name: f.name, bytes, opts: baseOpts() };
         if (!engine.journal.some((s) => s[0] === "setRules") && !book) { const r = readRules(); if (r) { rules = r; await engine.change("setRules", { rules }); } }
         const r = await engine.send("addFile", args);
-        if (r.error === "no_header") { formatDialog({ name: f.name, bytes, header: r.header, isNew: true }); return; }
+        if (r.error === "no_header") { unclear.push({ name: f.name, bytes, header: r.header, isNew: true }); return; }
         if (r.error) throw { code: r.error };
         engine.journal.push(["addFile", args]);
         note(f.name, r.summary.files[r.file].totals.read);
         refresh(r.summary);
       }, (text) => failed.push(f.name + ": " + text));
     }
+    for (const x of unclear) { formatDialog(x); await new Promise((ok) => $("format").addEventListener("close", ok, { once: true })); }          // one question after the other
     if (failed.length) toast(failed.join(" "), true);
   }
   function note(name, rows) { history.unshift({ d: new Date().toISOString().slice(0, 10), f: name.replace(/\d{5,}/g, "…").slice(0, 80), n: rows }); history = history.slice(0, 50); remember(); drawHistory(); }

@@ -419,3 +419,17 @@ def test_file_list_fits_on_a_phone(make, files):
     for b in p.page.query_selector_all("#files button"):
         box = b.bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= 390, b.inner_text()
+
+
+def test_two_files_without_header_are_asked_one_after_the_other(make, files, tmp_path):
+    for n in "ab":
+        (tmp_path / f"{n}.csv").write_text(f"Wann;Wieviel;Wer\n01.03.2026;-5,00;Kiosk {n}\n", encoding="utf-8")
+    p = make(files["de"])
+    p.page.set_input_files("#fileBank", [str(tmp_path / "a.csv"), str(tmp_path / "b.csv")])
+    for n in "ab":
+        p.until(lambda n=n: p.page.is_visible("#format[open]") and f"{n}.csv" in p.page.inner_text("#format h2"))
+        maps = p.page.query_selector_all("#format .grid:nth-of-type(2) select")
+        for at, col in ((0, "0"), (2, "1"), (6, "2")):
+            maps[at].select_option(col)
+        p.page.click("#format .row button")
+    p.until(lambda: "Kiosk a" in p.page.inner_text("#rows") and "Kiosk b" in p.page.inner_text("#rows"))

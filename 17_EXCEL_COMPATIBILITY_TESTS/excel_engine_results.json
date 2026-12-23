@@ -1,0 +1,178 @@
+{
+ "date": "2026-12-23",
+ "engine": "Excel calculation service of Microsoft 365, read through OneDrive",
+ "version": "6.1.0",
+ "files": [
+  {
+   "case": "lite_de_blank",
+   "sha256": "690fd7798dfaf4fec172c9abcf8606397d50bc8be101111edcafef073ac7bed4",
+   "formula_cells": 363,
+   "cells_differ": 0,
+   "key_figures": 91,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "lite_de_demo",
+   "sha256": "6933b8e17f7930f3c5415599a35a7b6e1a56729507e681d51f565e36c021a89d",
+   "formula_cells": 609,
+   "cells_differ": 0,
+   "key_figures": 91,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "lite_en_blank",
+   "sha256": "9ad4df00cfb882e0fa4c71fc8e8bd0538c8acf4a99f1e8e96c1d858114ef8c09",
+   "formula_cells": 363,
+   "cells_differ": 0,
+   "key_figures": 91,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "lite_en_demo",
+   "sha256": "9e48e739de1df6fda1ccb1e2d9b9307453ec98c8be9131f9029ee082c102c53e",
+   "formula_cells": 609,
+   "cells_differ": 0,
+   "key_figures": 91,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "basic_de_blank",
+   "sha256": "52eb727bc9d46e7b0832ec1339cc5583f8ebcb53a3be92b5a844f13f0f48117d",
+   "formula_cells": 619,
+   "cells_differ": 0,
+   "key_figures": 106,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "basic_de_demo",
+   "sha256": "336d280dd38a4a5c1f32a32be1989d4c1f9827081555bd59558e99aad7a5df56",
+   "formula_cells": 1682,
+   "cells_differ": 0,
+   "key_figures": 262,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "basic_en_blank",
+   "sha256": "8ba16867bd30bc3a65651c9fe4f723512f3eff40b8c24b08b5b9355703c50ad9",
+   "formula_cells": 619,
+   "cells_differ": 0,
+   "key_figures": 106,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "basic_en_demo",
+   "sha256": "e258fdf247decab3eb7d6cbb90b1c145710a550acd1950b9a4c43520e7cf48ed",
+   "formula_cells": 1682,
+   "cells_differ": 0,
+   "key_figures": 262,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "pro_de_blank",
+   "sha256": "1351ccd017638a18095f317005627b56335cb87a5f6600ec5799128889b3e78c",
+   "formula_cells": 1819,
+   "cells_differ": 0,
+   "key_figures": 176,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "pro_de_demo",
+   "sha256": "be980ebeb01fb706e67e38c9aa1cbaf76707c4c2b35263aa853ac50fe91cab06",
+   "formula_cells": 4829,
+   "cells_differ": 0,
+   "key_figures": 501,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "pro_en_blank",
+   "sha256": "867ccc59ae592d7ad4db413e0dbfd76f492cdb73e1827900085d126667e5d469",
+   "formula_cells": 1819,
+   "cells_differ": 0,
+   "key_figures": 176,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "pro_en_demo",
+   "sha256": "e59b7cedb1845f64f92fac0da54430a388538be464b3f883971a9851ec3fcb39",
+   "formula_cells": 4829,
+   "cells_differ": 0,
+   "key_figures": 501,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "ultimate_de_blank",
+   "sha256": "14e84d75c5e9a3be8e8935e43467d380274e090973e97d346a349ded38ae004a",
+   "formula_cells": 3063,
+   "cells_differ": 0,
+   "key_figures": 236,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "ultimate_de_demo",
+   "sha256": "e01aba4aada2249badf4ff9e9d58947707daf5c202d8127afd9101a76fee0cc8",
+   "formula_cells": 6592,
+   "cells_differ": 0,
+   "key_figures": 725,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "ultimate_en_blank",
+   "sha256": "54c6188d6482f5745c5afe255be036f3b767b76b1e6606b94669044495b70cf0",
+   "formula_cells": 3063,
+   "cells_differ": 0,
+   "key_figures": 236,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "ultimate_en_demo",
+   "sha256": "1be3373f46f8ba90fd7f9c1e6adc030bebc233f2cdd91f329bf4a4b02b973600",
+   "formula_cells": 6592,
+   "cells_differ": 0,
+   "key_figures": 725,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "V09_rules_odd_pro_en",
+   "sha256": "79ad4ef73cf234d2a742f275f8d057d1135439b7fcaa5af226f580d9e7beb1e2",
+   "formula_cells": 4829,
+   "cells_differ": 0,
+   "key_figures": 477,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "V10_bank_325_rows_ultimate_de",
+   "sha256": "9491a2fc1454414363323ff92cc52b123adc3d0ed682ad439989d2920aacc29e",
+   "formula_cells": 15640,
+   "cells_differ": 0,
+   "key_figures": 3113,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  },
+  {
+   "case": "V33_negative_cash_ultimate_en",
+   "sha256": "02ecc6e8a64222e51544a5b8c02ea331140af234ec8d76fb30473b661ee8254d",
+   "formula_cells": 6592,
+   "cells_differ": 0,
+   "key_figures": 725,
+   "key_figures_differ": 0,
+   "verdict": "PASS"
+  }
+ ]
+}

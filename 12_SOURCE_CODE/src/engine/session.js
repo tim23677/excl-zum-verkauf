@@ -14,6 +14,9 @@
   const volumeOf = (rows) => { let n = 0; for (const r of rows) n += Math.abs(r.cents); return n; };
   const NONE = Object.freeze([]);                 // one shared empty list instead of several per row
 
+  /* amount above the open balance that the user was asked about */
+  const surplus = (r, i) => { const x = r.reasons.find((y) => y[0] === "overpaid"); return x ? x[1] : r.reasons.some((y) => y[0] === "amount_differs") ? Math.max(0, r.parts[0].amt - Math.abs(i.open)) : 0; };
+
   function newRow(r, id, file) {
     /* 1 = take over, 0 = leave out, 2 = the user has to decide */
     const ask = r.codes.includes("dup_possible") || r.codes.includes("id_conflict") || r.codes.includes("date_ambiguous");
@@ -218,25 +221,36 @@
         if (b && r.take !== 0 && r.status !== "error" && (r.post === "pay" || r.post === "paid")) list.push(r);
       }
       if (!list.length) return;
-      list.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.id_ - y.id_));                   // files often begin with the newest entry
-      const agreed = (r) => (r.manual & 2) !== 0 || r.reasons.some((x) => x[0] === "overpaid");              // an overpayment was asked and confirmed
+      list.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.id_ - y.id_));
       b.start = b.start || M.buildBook(b.data).invoices;
-      const docs = new Map(), expenses = new Set();
-      const use = (r, byHand) => {
-        if (r.post === "paid") { if (expenses.has(r.exp)) return false; expenses.add(r.exp); return true; }
-        const open = new Map();
-        for (const p of r.parts) {
+      const refuse = (r) => { r.codes = r.codes.concat("used_twice"); this.restate(r); }, docs = new Map(), expenses = new Set();
+      for (const r of list) {
+        if (r.post === "paid") { if (expenses.has(r.exp)) refuse(r); else expenses.add(r.exp); continue; }
+        r.parts.forEach((p, n) => {
           const i = b.start.get(M.same(p.inv));
-          if (!i) continue;
-          const now = open.has(i) ? open.get(i) : docs.has(i) ? docs.get(i) : i.open, next = now - (p.type === "ref" ? -p.amt : p.amt);
-          if (!byHand && docs.has(i) && (next < Math.min(0, i.gross) || next > Math.max(0, i.gross))) return false;
-          open.set(i, next);
-        }
-        for (const [i, v] of open) docs.set(i, v);
-        return true;
-      };
-      for (const r of list) if (r.manual & 2) use(r, true);
-      for (const r of list) if (!(r.manual & 2) && !use(r, agreed(r))) { r.codes = r.codes.concat("used_twice"); this.restate(r); }
+          if (!i) return;
+          const d = docs.get(i) || { sign: i.gross < 0 ? -1 : 1, rest: i.open, over: 0, rows: [] };
+          docs.set(i, d);
+          d.rest -= p.type === "ref" ? -p.amt : p.amt;
+          if (d.rows[d.rows.length - 1] !== r) d.rows.push(r);
+          /* a surplus that the user has confirmed is allowed once, with exactly this amount */
+          if (n === r.parts.length - 1) d.over += surplus(r, i);
+        });
+      }
+      /* The balance after all transactions counts, not their order: files begin with the oldest or the newest entry */
+      for (const [i, d] of docs) while (d.sign * d.rest < Math.min(0, d.sign * i.open) - d.over) {
+        const settles = (r) => r.parts.some((p) => b.start.get(M.same(p.inv)) === i && (p.type === "ref" ? -1 : 1) === d.sign);
+        const r = d.rows.length > 1 ? d.rows.findLast((x) => !(x.manual & 2) && settles(x)) : undefined;
+        if (!r) break;
+        refuse(r);
+        r.parts.forEach((p, n) => {
+          const j = b.start.get(M.same(p.inv)), o = docs.get(j);
+          if (!o) return;
+          o.rest += p.type === "ref" ? -p.amt : p.amt;
+          o.rows = o.rows.filter((x) => x !== r);
+          if (n === r.parts.length - 1) o.over -= surplus(r, j);
+        });
+      }
     }
     undo() { return this.swap(this.undoList, this.redoList); }
     redo() { return this.swap(this.redoList, this.undoList); }
@@ -347,7 +361,7 @@
         if (r.take !== 0) M.reserve(r, book); else if (r.known) M.reserve({ parts: [], exp: 0, known: r.known, cents: r.cents }, book);      // left out, because the entry exists: that entry is explained
       }
       const all = this.rows.filter((r) => r.id_ >= from && r.status !== "error" && r.status !== "dup" && !(r.manual & 2)), idle = all.filter((r) => r.take === 0);
-      const todo = all.filter((r) => r.take !== 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id_ - b.id_));
+      const todo = all.filter((r) => r.take !== 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.cents < 0) === (b.cents < 0) ? a.id_ - b.id_ : a.cents < 0 ? -1 : 1));
       const later = [], state = [];
       for (const r of todo) { if (r.asked) { r.asked = false; r.take = 1; } const p = M.propose(r, book); Object.assign(r, pick(p)); if (p.conf >= 3) M.reserve(p, book); else { later.push(r); state.push(book.changes); } }
       /* a proposal has to be made again only if an invoice, expense or entry was used up in the meantime */
