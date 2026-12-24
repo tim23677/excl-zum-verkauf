@@ -2,8 +2,8 @@
  "product": "Business Control Pro",
  "version": "6.2.0",
  "status": "release candidate: name, legal_form, address, email, shop_url, refund_policy, update_policy, law, excel_test missing",
- "source_commit": "f95e17c2fe91c68874b7e63169d46355ae8a31e6",
- "source_commit_time": "2026-12-24T00:57:36+00:00",
+ "source_commit": "7bc6bcc47ddc6bbed99da0dcfb46605c290ac1a8",
+ "source_commit_time": "2026-12-24T01:37:56+00:00",
  "source_changed_after_commit": [],
  "source_fingerprint": "ea71f1caae78b8696d4af68a6904076fa3bb8b1861d70dc2c646df741af53a69",
  "regression_suite": "passed",
@@ -75,16 +75,16 @@
   },
   {
    "file": "OPTIVANCE_BUSINESS_CONTROL_PRO_ULTIMATE_COMMERCIAL_MASTER.zip",
-   "bytes": 132355374,
-   "sha256": "88afee975a7a31d968fea8f588154a030412f24580f7eb18dc56c9ab3e39bd02",
+   "bytes": 132419135,
+   "sha256": "8870d4e17ac736cf42646b057db9153dce50bf6d1d3efa5de02aa13215830439",
    "parts": [
     {
      "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_ULTIMATE_COMMERCIAL_MASTER.zip.part01",
-     "sha256": "b6c2d48d53f6b78f4d68ddd77657c5a27d44a5b86c9cbec6a23c2439b4a69246"
+     "sha256": "f789710a4ed8a2ddb3a90f85da6279e144d5893ccdcbc09bc0af978a279e750b"
     },
     {
      "path": "22_RELEASE_MANIFEST/OPTIVANCE_BUSINESS_CONTROL_PRO_ULTIMATE_COMMERCIAL_MASTER.zip.part02",
-     "sha256": "c910d7caafff4c26c069bd0e3a51a9012f9ca0a222084ed811554f8f88276d17"
+     "sha256": "05c6283c12e3ef7f5f39b0975de4622da929dc228cb1e268d1e2fcf8a1ebb3ce"
     }
    ]
   },
