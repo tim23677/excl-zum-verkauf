@@ -1,176 +1,200 @@
 1
-00:00:00,000 --> 00:00:04,545
+00:00:00,000 --> 00:00:04,000
 Business Control Pro: controlling in Excel, macro-free and local.
 
 2
-00:00:04,545 --> 00:00:09,091
+00:00:04,000 --> 00:00:08,000
 Smart Tools. Better Business.
 
 3
-00:00:09,091 --> 00:00:13,636
+00:00:08,000 --> 00:00:12,000
 The dashboard: KPIs and charts from your data.
 
 4
-00:00:13,636 --> 00:00:18,182
+00:00:12,000 --> 00:00:16,000
 All values are formulas and calculate automatically.
 
 5
-00:00:18,182 --> 00:00:22,727
-Check statements offline: invoices, discounts, duplicates.
+00:00:16,000 --> 00:00:20,000
+Charts show trend and comparison.
 
 6
-00:00:22,727 --> 00:00:27,273
-Every proposal states its reason.
+00:00:20,000 --> 00:00:24,000
+They follow the same figures as the cards.
 
 7
-00:00:27,273 --> 00:00:31,818
-Bank and entries reconciled.
+00:00:24,000 --> 00:00:28,000
+Check statements offline: invoices, discounts, duplicates.
 
 8
-00:00:31,818 --> 00:00:36,364
-The goal is a difference of 0.00.
+00:00:28,000 --> 00:00:32,000
+Every proposal states its reason.
 
 9
-00:00:36,364 --> 00:00:40,909
-First the preview, then the takeover.
+00:00:32,000 --> 00:00:36,000
+Bank and entries reconciled.
 
 10
-00:00:40,909 --> 00:00:45,455
-Your original file stays unchanged.
+00:00:36,000 --> 00:00:40,000
+The goal is a difference of 0.00.
 
 11
-00:00:45,455 --> 00:00:50,000
-Company health on one page
+00:00:40,000 --> 00:00:44,000
+First the preview, then the takeover.
 
 12
-00:00:50,000 --> 00:00:54,545
-You set the warning thresholds
+00:00:44,000 --> 00:00:48,000
+Your original file stays unchanged.
 
 13
-00:00:54,545 --> 00:00:59,091
-Receivables with aging and per customer.
+00:00:48,000 --> 00:00:52,000
+Company health on one page
 
 14
-00:00:59,091 --> 00:01:03,636
-As-of date from the settings.
+00:00:52,000 --> 00:00:56,000
+You set the warning thresholds
 
 15
-00:01:03,636 --> 00:01:08,182
-Dunning overview with text drafts.
+00:00:56,000 --> 00:01:00,000
+Receivables with aging.
 
 16
-00:01:08,182 --> 00:01:12,727
-Nothing is sent automatically.
+00:01:00,000 --> 00:01:04,000
+As-of date from the settings.
 
 17
-00:01:12,727 --> 00:01:17,273
-Plan budgets per category.
+00:01:04,000 --> 00:01:08,000
+Dunning overview with text drafts.
 
 18
-00:01:17,273 --> 00:01:21,818
-Actuals come from your expenses.
+00:01:08,000 --> 00:01:12,000
+Nothing is sent automatically.
 
 19
-00:01:21,818 --> 00:01:26,364
-Print-ready management report.
+00:01:12,000 --> 00:01:16,000
+Plan budgets per category.
 
 20
-00:01:26,364 --> 00:01:30,909
-From your data, no manual work.
+00:01:16,000 --> 00:01:20,000
+Actuals come from your expenses.
 
 21
-00:01:30,909 --> 00:01:35,455
-Quote and invoice template to fill in.
+00:01:20,000 --> 00:01:24,000
+Print-ready management report.
 
 22
-00:01:35,455 --> 00:01:40,000
-You enter the mandatory details yourself.
+00:01:24,000 --> 00:01:28,000
+From your data, no manual work.
 
 23
-00:01:40,000 --> 00:01:44,545
-Project controlling: budget, actual and margin.
+00:01:28,000 --> 00:01:32,000
+Quote and invoice template to fill in.
 
 24
-00:01:44,545 --> 00:01:49,091
-Assigned through the Project column.
+00:01:32,000 --> 00:01:36,000
+You enter the mandatory details yourself.
 
 25
-00:01:49,091 --> 00:01:53,636
-Break-even from your assumptions.
+00:01:36,000 --> 00:01:40,000
+Project controlling: actual, result and margin.
 
 26
-00:01:53,636 --> 00:01:58,182
-Without a positive contribution margin there is none.
+00:01:40,000 --> 00:01:44,000
+Assigned through the Project column.
 
 27
-00:01:58,182 --> 00:02:02,727
-Compare scenarios: worst, base, best case.
+00:01:44,000 --> 00:01:48,000
+Break-even from your assumptions.
 
 28
-00:02:02,727 --> 00:02:07,273
-Assumptions, not a forecast.
+00:01:48,000 --> 00:01:52,000
+Without a positive contribution margin there is none.
 
 29
-00:02:07,273 --> 00:02:11,818
-12-month liquidity outlook.
+00:01:52,000 --> 00:01:56,000
+Compare scenarios: worst, base, best case.
 
 30
-00:02:11,818 --> 00:02:16,364
-Extends the average with your factors.
+00:01:56,000 --> 00:02:00,000
+Assumptions, not a forecast.
 
 31
-00:02:16,364 --> 00:02:20,909
-KPIs with their period stated.
+00:02:00,000 --> 00:02:04,000
+12-month liquidity outlook.
 
 32
-00:02:20,909 --> 00:02:25,455
-“Not defined” appears when the denominator is 0.
+00:02:04,000 --> 00:02:08,000
+Extends the average with your factors.
 
 33
-00:02:25,455 --> 00:02:30,000
-Loan calculator with a constant payment.
+00:02:08,000 --> 00:02:12,000
+KPIs with their period stated.
 
 34
-00:02:30,000 --> 00:02:34,545
-Planning aid, not a bank quote.
+00:02:12,000 --> 00:02:16,000
+“Not defined” appears when the denominator is 0.
 
 35
-00:02:34,545 --> 00:02:39,091
-Investment appraisal: NPV, IRR, payback.
+00:02:16,000 --> 00:02:20,000
+Loan calculator with a constant payment.
 
 36
-00:02:39,091 --> 00:02:43,636
-The cash flows are your assumptions.
+00:02:20,000 --> 00:02:24,000
+Planning aid, not a bank quote.
 
 37
-00:02:43,636 --> 00:02:48,182
-Liquidity stress test over 12 months.
+00:02:24,000 --> 00:02:28,000
+Investment appraisal: NPV, IRR, payback.
 
 38
-00:02:48,182 --> 00:02:52,727
-Revenue drop, late payments, higher fixed costs.
+00:02:28,000 --> 00:02:32,000
+The cash flows are your assumptions.
 
 39
-00:02:52,727 --> 00:02:57,273
-Subscription manager as a reminder.
+00:02:32,000 --> 00:02:36,000
+Liquidity stress test over 12 months.
 
 40
-00:02:57,273 --> 00:03:01,818
-Nothing is cancelled or posted.
+00:02:36,000 --> 00:02:40,000
+Revenue drop, late payments, higher fixed costs.
 
 41
-00:03:01,818 --> 00:03:06,364
-Data quality: permanent checks.
+00:02:40,000 --> 00:02:44,000
+Subscription manager as a reminder.
 
 42
-00:03:06,364 --> 00:03:10,909
-All data in this video is fictional.
+00:02:44,000 --> 00:02:48,000
+Nothing is cancelled or posted.
 
 43
-00:03:10,909 --> 00:03:15,455
-Record income, categories via drop-down.
+00:02:48,000 --> 00:02:52,000
+Data quality: permanent checks.
 
 44
-00:03:15,455 --> 00:03:20,000
+00:02:52,000 --> 00:02:56,000
+All data in this video is fictional.
+
+45
+00:02:56,000 --> 00:03:00,000
+Record income, categories via drop-down.
+
+46
+00:03:00,000 --> 00:03:04,000
 Grey columns calculate automatically.
+
+47
+00:03:04,000 --> 00:03:08,000
+Invoices and credit notes in one table.
+
+48
+00:03:08,000 --> 00:03:12,000
+The status follows from the payments.
+
+49
+00:03:12,000 --> 00:03:16,000
+Customers with revenue and open items.
+
+50
+00:03:16,000 --> 00:03:20,000
+The name is offered as a choice in invoices.
 

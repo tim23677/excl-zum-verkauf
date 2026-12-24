@@ -6,74 +6,79 @@ Alle Videos sind ohne Ton. Diese Texte entsprechen den Untertiteln und eignen si
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Einnahmen erfassen, Kategorien per Auswahlliste.
-4. Ausgaben erfassen, mit Steuersatz und Referenz.
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Einnahmen erfassen, Kategorien per Auswahlliste.
+5. Ausgaben erfassen, mit Steuersatz und Referenz.
 
 ## basic_trailer_de (18.0 s)
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Einnahmen erfassen, Kategorien per Auswahlliste.
-4. Jahresvergleich: Berichtsjahr gegen Vorjahr.
-5. Budget je Kategorie planen.
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Einnahmen erfassen, Kategorien per Auswahlliste.
+5. Jahresvergleich: Berichtsjahr gegen Vorjahr.
 
 ## professional_trailer_de (20.0 s)
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
-4. Bank und Buchungen im Abgleich.
-5. Erst die Vorschau, dann die Übernahme.
-6. Unternehmensgesundheit auf einer Seite
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+5. Bank und Buchungen im Abgleich.
+6. Erst die Vorschau, dann die Übernahme.
 
 ## ultimate_trailer_de (20.0 s)
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
-4. Bank und Buchungen im Abgleich.
-5. Erst die Vorschau, dann die Übernahme.
-6. Unternehmensgesundheit auf einer Seite
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+5. Bank und Buchungen im Abgleich.
+6. Erst die Vorschau, dann die Übernahme.
 
 ## professional_overview_de (45.0 s)
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
-4. Bank und Buchungen im Abgleich.
-5. Erst die Vorschau, dann die Übernahme.
-6. Unternehmensgesundheit auf einer Seite
-7. Forderungen mit Altersstruktur und je Kunde.
-8. Mahnübersicht mit Textentwürfen.
-9. Budget je Kategorie planen.
-10. Liquiditätsübersicht zum Stichtag.
-11. Angebots- und Rechnungsvorlage zum Ausfüllen.
-12. Monatsabschluss-Bericht mit Checkliste.
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+5. Bank und Buchungen im Abgleich.
+6. Erst die Vorschau, dann die Übernahme.
+7. Unternehmensgesundheit auf einer Seite
+8. Forderungen mit Altersstruktur.
+9. Mahnübersicht mit Textentwürfen.
+10. Budget je Kategorie planen.
+11. Liquiditätsübersicht zum Stichtag.
+12. Angebots- und Rechnungsvorlage zum Ausfüllen.
+13. Monatsabschluss-Bericht mit Checkliste.
 
 ## ultimate_overview_de (90.0 s)
 
 1. Business Control Pro: Controlling in Excel, makrofrei und lokal.
 2. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
-3. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
-4. Bank und Buchungen im Abgleich.
-5. Erst die Vorschau, dann die Übernahme.
-6. Unternehmensgesundheit auf einer Seite
-7. Forderungen mit Altersstruktur und je Kunde.
-8. Mahnübersicht mit Textentwürfen.
-9. Budget je Kategorie planen.
-10. Druckfertiger Managementbericht.
-11. Angebots- und Rechnungsvorlage zum Ausfüllen.
-12. Projektcontrolling: Budget, Ist und Marge.
-13. Break-even aus Ihren Annahmen.
-14. Szenarien vergleichen: Worst, Basis, Best Case.
-15. 12-Monats-Liquiditätsprognose.
-16. Kennzahlen mit Zeitraumangabe.
-17. Darlehensrechner mit konstanter Rate.
-18. Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
-19. Liquiditäts-Stresstest über 12 Monate.
-20. Abo-Verwaltung als Erinnerung.
-21. Datenqualität: dauerhafte Prüfungen.
-22. Einnahmen erfassen, Kategorien per Auswahlliste.
+3. Diagramme zeigen Verlauf und Vergleich.
+4. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+5. Bank und Buchungen im Abgleich.
+6. Erst die Vorschau, dann die Übernahme.
+7. Unternehmensgesundheit auf einer Seite
+8. Forderungen mit Altersstruktur.
+9. Mahnübersicht mit Textentwürfen.
+10. Budget je Kategorie planen.
+11. Druckfertiger Managementbericht.
+12. Angebots- und Rechnungsvorlage zum Ausfüllen.
+13. Projektcontrolling: Ist, Ergebnis und Marge.
+14. Break-even aus Ihren Annahmen.
+15. Szenarien vergleichen: Worst, Basis, Best Case.
+16. 12-Monats-Liquiditätsprognose.
+17. Kennzahlen mit Zeitraumangabe.
+18. Darlehensrechner mit konstanter Rate.
+19. Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+20. Liquiditäts-Stresstest über 12 Monate.
+21. Abo-Verwaltung als Erinnerung.
+22. Datenqualität: dauerhafte Prüfungen.
+23. Einnahmen erfassen, Kategorien per Auswahlliste.
+24. Rechnungen und Gutschriften in einer Tabelle.
+25. Kunden mit Umsatz und offenen Posten.
 
 ## ultimate_tutorial_de (200.0 s)
 
@@ -81,51 +86,57 @@ Alle Videos sind ohne Ton. Diese Texte entsprechen den Untertiteln und eignen si
 2. Smart Tools. Better Business.
 3. Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 4. Alle Werte sind Formeln und rechnen automatisch.
-5. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
-6. Jeder Vorschlag nennt seinen Grund.
-7. Bank und Buchungen im Abgleich.
-8. Ziel ist die Differenz 0,00.
-9. Erst die Vorschau, dann die Übernahme.
-10. Ihre Originaldatei bleibt unverändert.
-11. Unternehmensgesundheit auf einer Seite
-12. Warnschwellen passen Sie selbst an
-13. Forderungen mit Altersstruktur und je Kunde.
-14. Stichtag aus den Einstellungen.
-15. Mahnübersicht mit Textentwürfen.
-16. Es wird nichts automatisch versendet.
-17. Budget je Kategorie planen.
-18. Ist-Werte kommen aus Ihren Ausgaben.
-19. Druckfertiger Managementbericht.
-20. Aus Ihren Daten, ohne Handarbeit.
-21. Angebots- und Rechnungsvorlage zum Ausfüllen.
-22. Pflichtangaben tragen Sie selbst ein.
-23. Projektcontrolling: Budget, Ist und Marge.
-24. Zuordnung über die Spalte Projekt.
-25. Break-even aus Ihren Annahmen.
-26. Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
-27. Szenarien vergleichen: Worst, Basis, Best Case.
-28. Annahmen, keine Prognose.
-29. 12-Monats-Liquiditätsprognose.
-30. Fortschreibung des Durchschnitts mit Ihren Faktoren.
-31. Kennzahlen mit Zeitraumangabe.
-32. Bei Nenner 0 steht „nicht definiert“.
-33. Darlehensrechner mit konstanter Rate.
-34. Planungshilfe, kein Bankangebot.
-35. Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
-36. Die Zahlungsströme sind Ihre Annahmen.
-37. Liquiditäts-Stresstest über 12 Monate.
-38. Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
-39. Abo-Verwaltung als Erinnerung.
-40. Es wird nichts gekündigt oder gebucht.
-41. Datenqualität: dauerhafte Prüfungen.
-42. Alle Daten im Video sind fiktiv.
-43. Einnahmen erfassen, Kategorien per Auswahlliste.
-44. Graue Spalten rechnen automatisch.
+5. Diagramme zeigen Verlauf und Vergleich.
+6. Sie folgen denselben Zahlen wie die Karten.
+7. Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+8. Jeder Vorschlag nennt seinen Grund.
+9. Bank und Buchungen im Abgleich.
+10. Ziel ist die Differenz 0,00.
+11. Erst die Vorschau, dann die Übernahme.
+12. Ihre Originaldatei bleibt unverändert.
+13. Unternehmensgesundheit auf einer Seite
+14. Warnschwellen passen Sie selbst an
+15. Forderungen mit Altersstruktur.
+16. Stichtag aus den Einstellungen.
+17. Mahnübersicht mit Textentwürfen.
+18. Es wird nichts automatisch versendet.
+19. Budget je Kategorie planen.
+20. Ist-Werte kommen aus Ihren Ausgaben.
+21. Druckfertiger Managementbericht.
+22. Aus Ihren Daten, ohne Handarbeit.
+23. Angebots- und Rechnungsvorlage zum Ausfüllen.
+24. Pflichtangaben tragen Sie selbst ein.
+25. Projektcontrolling: Ist, Ergebnis und Marge.
+26. Zuordnung über die Spalte Projekt.
+27. Break-even aus Ihren Annahmen.
+28. Ohne positiven Deckungsbeitrag gibt es keinen Break-even.
+29. Szenarien vergleichen: Worst, Basis, Best Case.
+30. Annahmen, keine Prognose.
+31. 12-Monats-Liquiditätsprognose.
+32. Fortschreibung des Durchschnitts mit Ihren Faktoren.
+33. Kennzahlen mit Zeitraumangabe.
+34. Bei Nenner 0 steht „nicht definiert“.
+35. Darlehensrechner mit konstanter Rate.
+36. Planungshilfe, kein Bankangebot.
+37. Investitionsrechnung: Kapitalwert, interner Zinsfuß, Amortisation.
+38. Die Zahlungsströme sind Ihre Annahmen.
+39. Liquiditäts-Stresstest über 12 Monate.
+40. Umsatzrückgang, späte Zahlungen, höhere Fixkosten.
+41. Abo-Verwaltung als Erinnerung.
+42. Es wird nichts gekündigt oder gebucht.
+43. Datenqualität: dauerhafte Prüfungen.
+44. Alle Daten im Video sind fiktiv.
+45. Einnahmen erfassen, Kategorien per Auswahlliste.
+46. Graue Spalten rechnen automatisch.
+47. Rechnungen und Gutschriften in einer Tabelle.
+48. Der Status folgt aus den Zahlungen.
+49. Kunden mit Umsatz und offenen Posten.
+50. Der Name steht in Rechnungen zur Auswahl.
 
-## setup_tutorial_de (40.5 s)
+## setup_tutorial_de (41.6 s)
 
 1. Die Startseite zeigt die nächsten Schritte und was erledigt ist.
-2. Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.
+2. Schritt 1: Firma und Anfangsbestand in die gelben Felder. Das Jahr darf leer bleiben.
 3. Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.
 4. Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.
 5. Graue Spalten rechnen selbst. Bitte nicht überschreiben.
@@ -156,74 +167,79 @@ Alle Videos sind ohne Ton. Diese Texte entsprechen den Untertiteln und eignen si
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Record income, categories via drop-down.
-4. Record expenses with tax rate and reference.
+3. Charts show trend and comparison.
+4. Record income, categories via drop-down.
+5. Record expenses with tax rate and reference.
 
 ## basic_trailer_en (18.0 s)
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Record income, categories via drop-down.
-4. Year comparison: reporting year against prior year.
-5. Plan budgets per category.
+3. Charts show trend and comparison.
+4. Record income, categories via drop-down.
+5. Year comparison: reporting year against prior year.
 
 ## professional_trailer_en (20.0 s)
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Check statements offline: invoices, discounts, duplicates.
-4. Bank and entries reconciled.
-5. First the preview, then the takeover.
-6. Company health on one page
+3. Charts show trend and comparison.
+4. Check statements offline: invoices, discounts, duplicates.
+5. Bank and entries reconciled.
+6. First the preview, then the takeover.
 
 ## ultimate_trailer_en (20.0 s)
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Check statements offline: invoices, discounts, duplicates.
-4. Bank and entries reconciled.
-5. First the preview, then the takeover.
-6. Company health on one page
+3. Charts show trend and comparison.
+4. Check statements offline: invoices, discounts, duplicates.
+5. Bank and entries reconciled.
+6. First the preview, then the takeover.
 
 ## professional_overview_en (45.0 s)
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Check statements offline: invoices, discounts, duplicates.
-4. Bank and entries reconciled.
-5. First the preview, then the takeover.
-6. Company health on one page
-7. Receivables with aging and per customer.
-8. Dunning overview with text drafts.
-9. Plan budgets per category.
-10. Liquidity overview at the as-of date.
-11. Quote and invoice template to fill in.
-12. Month-end report with checklist.
+3. Charts show trend and comparison.
+4. Check statements offline: invoices, discounts, duplicates.
+5. Bank and entries reconciled.
+6. First the preview, then the takeover.
+7. Company health on one page
+8. Receivables with aging.
+9. Dunning overview with text drafts.
+10. Plan budgets per category.
+11. Liquidity overview at the as-of date.
+12. Quote and invoice template to fill in.
+13. Month-end report with checklist.
 
 ## ultimate_overview_en (90.0 s)
 
 1. Business Control Pro: controlling in Excel, macro-free and local.
 2. The dashboard: KPIs and charts from your data.
-3. Check statements offline: invoices, discounts, duplicates.
-4. Bank and entries reconciled.
-5. First the preview, then the takeover.
-6. Company health on one page
-7. Receivables with aging and per customer.
-8. Dunning overview with text drafts.
-9. Plan budgets per category.
-10. Print-ready management report.
-11. Quote and invoice template to fill in.
-12. Project controlling: budget, actual and margin.
-13. Break-even from your assumptions.
-14. Compare scenarios: worst, base, best case.
-15. 12-month liquidity outlook.
-16. KPIs with their period stated.
-17. Loan calculator with a constant payment.
-18. Investment appraisal: NPV, IRR, payback.
-19. Liquidity stress test over 12 months.
-20. Subscription manager as a reminder.
-21. Data quality: permanent checks.
-22. Record income, categories via drop-down.
+3. Charts show trend and comparison.
+4. Check statements offline: invoices, discounts, duplicates.
+5. Bank and entries reconciled.
+6. First the preview, then the takeover.
+7. Company health on one page
+8. Receivables with aging.
+9. Dunning overview with text drafts.
+10. Plan budgets per category.
+11. Print-ready management report.
+12. Quote and invoice template to fill in.
+13. Project controlling: actual, result and margin.
+14. Break-even from your assumptions.
+15. Compare scenarios: worst, base, best case.
+16. 12-month liquidity outlook.
+17. KPIs with their period stated.
+18. Loan calculator with a constant payment.
+19. Investment appraisal: NPV, IRR, payback.
+20. Liquidity stress test over 12 months.
+21. Subscription manager as a reminder.
+22. Data quality: permanent checks.
+23. Record income, categories via drop-down.
+24. Invoices and credit notes in one table.
+25. Customers with revenue and open items.
 
 ## ultimate_tutorial_en (200.0 s)
 
@@ -231,51 +247,57 @@ Alle Videos sind ohne Ton. Diese Texte entsprechen den Untertiteln und eignen si
 2. Smart Tools. Better Business.
 3. The dashboard: KPIs and charts from your data.
 4. All values are formulas and calculate automatically.
-5. Check statements offline: invoices, discounts, duplicates.
-6. Every proposal states its reason.
-7. Bank and entries reconciled.
-8. The goal is a difference of 0.00.
-9. First the preview, then the takeover.
-10. Your original file stays unchanged.
-11. Company health on one page
-12. You set the warning thresholds
-13. Receivables with aging and per customer.
-14. As-of date from the settings.
-15. Dunning overview with text drafts.
-16. Nothing is sent automatically.
-17. Plan budgets per category.
-18. Actuals come from your expenses.
-19. Print-ready management report.
-20. From your data, no manual work.
-21. Quote and invoice template to fill in.
-22. You enter the mandatory details yourself.
-23. Project controlling: budget, actual and margin.
-24. Assigned through the Project column.
-25. Break-even from your assumptions.
-26. Without a positive contribution margin there is none.
-27. Compare scenarios: worst, base, best case.
-28. Assumptions, not a forecast.
-29. 12-month liquidity outlook.
-30. Extends the average with your factors.
-31. KPIs with their period stated.
-32. “Not defined” appears when the denominator is 0.
-33. Loan calculator with a constant payment.
-34. Planning aid, not a bank quote.
-35. Investment appraisal: NPV, IRR, payback.
-36. The cash flows are your assumptions.
-37. Liquidity stress test over 12 months.
-38. Revenue drop, late payments, higher fixed costs.
-39. Subscription manager as a reminder.
-40. Nothing is cancelled or posted.
-41. Data quality: permanent checks.
-42. All data in this video is fictional.
-43. Record income, categories via drop-down.
-44. Grey columns calculate automatically.
+5. Charts show trend and comparison.
+6. They follow the same figures as the cards.
+7. Check statements offline: invoices, discounts, duplicates.
+8. Every proposal states its reason.
+9. Bank and entries reconciled.
+10. The goal is a difference of 0.00.
+11. First the preview, then the takeover.
+12. Your original file stays unchanged.
+13. Company health on one page
+14. You set the warning thresholds
+15. Receivables with aging.
+16. As-of date from the settings.
+17. Dunning overview with text drafts.
+18. Nothing is sent automatically.
+19. Plan budgets per category.
+20. Actuals come from your expenses.
+21. Print-ready management report.
+22. From your data, no manual work.
+23. Quote and invoice template to fill in.
+24. You enter the mandatory details yourself.
+25. Project controlling: actual, result and margin.
+26. Assigned through the Project column.
+27. Break-even from your assumptions.
+28. Without a positive contribution margin there is none.
+29. Compare scenarios: worst, base, best case.
+30. Assumptions, not a forecast.
+31. 12-month liquidity outlook.
+32. Extends the average with your factors.
+33. KPIs with their period stated.
+34. “Not defined” appears when the denominator is 0.
+35. Loan calculator with a constant payment.
+36. Planning aid, not a bank quote.
+37. Investment appraisal: NPV, IRR, payback.
+38. The cash flows are your assumptions.
+39. Liquidity stress test over 12 months.
+40. Revenue drop, late payments, higher fixed costs.
+41. Subscription manager as a reminder.
+42. Nothing is cancelled or posted.
+43. Data quality: permanent checks.
+44. All data in this video is fictional.
+45. Record income, categories via drop-down.
+46. Grey columns calculate automatically.
+47. Invoices and credit notes in one table.
+48. The status follows from the payments.
+49. Customers with revenue and open items.
+50. The name is offered as a choice in invoices.
 
-## setup_tutorial_en (40.5 s)
+## setup_tutorial_en (41.6 s)
 
 1. The start page shows the next steps and what is already done.
-2. Step 1: company, reporting year and opening balance in the yellow cells.
+2. Step 1: company and opening balance in the yellow cells. The year may stay empty.
 3. Fiscal year does not start in January? Enter the first month.
 4. Step 2: record entries directly below the last row.
 5. Grey columns calculate themselves. Please do not overwrite them.

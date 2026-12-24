@@ -1,6 +1,6 @@
 # Business Control Pro Ultimate
 
-**Professional business controlling with a local bank import and without a mandatory monthly software subscription.**
+**Professional Excel-based business controlling system with a local bank import, without a subscription.**
 
 Everything in Professional plus projects, stock, pricing, outlook, scenarios and calculators for larger decisions.
 
@@ -16,7 +16,7 @@ Everything in Professional plus projects, stock, pricing, outlook, scenarios and
 
 Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. Opening and calculation checked with the Excel engine of Microsoft 365 (web). Excel for Windows and Mac: not tested yet. Google Sheets and Apple Numbers are not supported.
 
-The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit.
+The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit. The bank import was tested with invented files, not with real statements of every bank; compare your first import with your bank statement.
 
 ## Good to know
 

@@ -1,5 +1,5 @@
 {
- "version": "6.1.0",
+ "version": "6.2.0",
  "fps": 25,
  "size": [
   1280,
@@ -14,6 +14,7 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Einnahmen erfassen, Kategorien per Auswahlliste.",
     "Ausgaben erfassen, mit Steuersatz und Referenz."
    ]
@@ -24,9 +25,9 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Einnahmen erfassen, Kategorien per Auswahlliste.",
-    "Jahresvergleich: Berichtsjahr gegen Vorjahr.",
-    "Budget je Kategorie planen."
+    "Jahresvergleich: Berichtsjahr gegen Vorjahr."
    ]
   },
   {
@@ -35,10 +36,10 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
     "Bank und Buchungen im Abgleich.",
-    "Erst die Vorschau, dann die Übernahme.",
-    "Unternehmensgesundheit auf einer Seite"
+    "Erst die Vorschau, dann die Übernahme."
    ]
   },
   {
@@ -47,10 +48,10 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
     "Bank und Buchungen im Abgleich.",
-    "Erst die Vorschau, dann die Übernahme.",
-    "Unternehmensgesundheit auf einer Seite"
+    "Erst die Vorschau, dann die Übernahme."
    ]
   },
   {
@@ -59,11 +60,12 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
     "Bank und Buchungen im Abgleich.",
     "Erst die Vorschau, dann die Übernahme.",
     "Unternehmensgesundheit auf einer Seite",
-    "Forderungen mit Altersstruktur und je Kunde.",
+    "Forderungen mit Altersstruktur.",
     "Mahnübersicht mit Textentwürfen.",
     "Budget je Kategorie planen.",
     "Liquiditätsübersicht zum Stichtag.",
@@ -77,16 +79,17 @@
    "script": [
     "Business Control Pro: Controlling in Excel, makrofrei und lokal.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
+    "Diagramme zeigen Verlauf und Vergleich.",
     "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
     "Bank und Buchungen im Abgleich.",
     "Erst die Vorschau, dann die Übernahme.",
     "Unternehmensgesundheit auf einer Seite",
-    "Forderungen mit Altersstruktur und je Kunde.",
+    "Forderungen mit Altersstruktur.",
     "Mahnübersicht mit Textentwürfen.",
     "Budget je Kategorie planen.",
     "Druckfertiger Managementbericht.",
     "Angebots- und Rechnungsvorlage zum Ausfüllen.",
-    "Projektcontrolling: Budget, Ist und Marge.",
+    "Projektcontrolling: Ist, Ergebnis und Marge.",
     "Break-even aus Ihren Annahmen.",
     "Szenarien vergleichen: Worst, Basis, Best Case.",
     "12-Monats-Liquiditätsprognose.",
@@ -96,7 +99,9 @@
     "Liquiditäts-Stresstest über 12 Monate.",
     "Abo-Verwaltung als Erinnerung.",
     "Datenqualität: dauerhafte Prüfungen.",
-    "Einnahmen erfassen, Kategorien per Auswahlliste."
+    "Einnahmen erfassen, Kategorien per Auswahlliste.",
+    "Rechnungen und Gutschriften in einer Tabelle.",
+    "Kunden mit Umsatz und offenen Posten."
    ]
   },
   {
@@ -107,6 +112,8 @@
     "Smart Tools. Better Business.",
     "Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.",
     "Alle Werte sind Formeln und rechnen automatisch.",
+    "Diagramme zeigen Verlauf und Vergleich.",
+    "Sie folgen denselben Zahlen wie die Karten.",
     "Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.",
     "Jeder Vorschlag nennt seinen Grund.",
     "Bank und Buchungen im Abgleich.",
@@ -115,7 +122,7 @@
     "Ihre Originaldatei bleibt unverändert.",
     "Unternehmensgesundheit auf einer Seite",
     "Warnschwellen passen Sie selbst an",
-    "Forderungen mit Altersstruktur und je Kunde.",
+    "Forderungen mit Altersstruktur.",
     "Stichtag aus den Einstellungen.",
     "Mahnübersicht mit Textentwürfen.",
     "Es wird nichts automatisch versendet.",
@@ -125,7 +132,7 @@
     "Aus Ihren Daten, ohne Handarbeit.",
     "Angebots- und Rechnungsvorlage zum Ausfüllen.",
     "Pflichtangaben tragen Sie selbst ein.",
-    "Projektcontrolling: Budget, Ist und Marge.",
+    "Projektcontrolling: Ist, Ergebnis und Marge.",
     "Zuordnung über die Spalte Projekt.",
     "Break-even aus Ihren Annahmen.",
     "Ohne positiven Deckungsbeitrag gibt es keinen Break-even.",
@@ -146,15 +153,19 @@
     "Datenqualität: dauerhafte Prüfungen.",
     "Alle Daten im Video sind fiktiv.",
     "Einnahmen erfassen, Kategorien per Auswahlliste.",
-    "Graue Spalten rechnen automatisch."
+    "Graue Spalten rechnen automatisch.",
+    "Rechnungen und Gutschriften in einer Tabelle.",
+    "Der Status folgt aus den Zahlungen.",
+    "Kunden mit Umsatz und offenen Posten.",
+    "Der Name steht in Rechnungen zur Auswahl."
    ]
   },
   {
    "name": "setup_tutorial_de",
-   "seconds": 40.5,
+   "seconds": 41.6,
    "script": [
     "Die Startseite zeigt die nächsten Schritte und was erledigt ist.",
-    "Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.",
+    "Schritt 1: Firma und Anfangsbestand in die gelben Felder. Das Jahr darf leer bleiben.",
     "Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.",
     "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.",
     "Graue Spalten rechnen selbst. Bitte nicht überschreiben.",
@@ -194,6 +205,7 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Record income, categories via drop-down.",
     "Record expenses with tax rate and reference."
    ]
@@ -204,9 +216,9 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Record income, categories via drop-down.",
-    "Year comparison: reporting year against prior year.",
-    "Plan budgets per category."
+    "Year comparison: reporting year against prior year."
    ]
   },
   {
@@ -215,10 +227,10 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Check statements offline: invoices, discounts, duplicates.",
     "Bank and entries reconciled.",
-    "First the preview, then the takeover.",
-    "Company health on one page"
+    "First the preview, then the takeover."
    ]
   },
   {
@@ -227,10 +239,10 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Check statements offline: invoices, discounts, duplicates.",
     "Bank and entries reconciled.",
-    "First the preview, then the takeover.",
-    "Company health on one page"
+    "First the preview, then the takeover."
    ]
   },
   {
@@ -239,11 +251,12 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Check statements offline: invoices, discounts, duplicates.",
     "Bank and entries reconciled.",
     "First the preview, then the takeover.",
     "Company health on one page",
-    "Receivables with aging and per customer.",
+    "Receivables with aging.",
     "Dunning overview with text drafts.",
     "Plan budgets per category.",
     "Liquidity overview at the as-of date.",
@@ -257,16 +270,17 @@
    "script": [
     "Business Control Pro: controlling in Excel, macro-free and local.",
     "The dashboard: KPIs and charts from your data.",
+    "Charts show trend and comparison.",
     "Check statements offline: invoices, discounts, duplicates.",
     "Bank and entries reconciled.",
     "First the preview, then the takeover.",
     "Company health on one page",
-    "Receivables with aging and per customer.",
+    "Receivables with aging.",
     "Dunning overview with text drafts.",
     "Plan budgets per category.",
     "Print-ready management report.",
     "Quote and invoice template to fill in.",
-    "Project controlling: budget, actual and margin.",
+    "Project controlling: actual, result and margin.",
     "Break-even from your assumptions.",
     "Compare scenarios: worst, base, best case.",
     "12-month liquidity outlook.",
@@ -276,7 +290,9 @@
     "Liquidity stress test over 12 months.",
     "Subscription manager as a reminder.",
     "Data quality: permanent checks.",
-    "Record income, categories via drop-down."
+    "Record income, categories via drop-down.",
+    "Invoices and credit notes in one table.",
+    "Customers with revenue and open items."
    ]
   },
   {
@@ -287,6 +303,8 @@
     "Smart Tools. Better Business.",
     "The dashboard: KPIs and charts from your data.",
     "All values are formulas and calculate automatically.",
+    "Charts show trend and comparison.",
+    "They follow the same figures as the cards.",
     "Check statements offline: invoices, discounts, duplicates.",
     "Every proposal states its reason.",
     "Bank and entries reconciled.",
@@ -295,7 +313,7 @@
     "Your original file stays unchanged.",
     "Company health on one page",
     "You set the warning thresholds",
-    "Receivables with aging and per customer.",
+    "Receivables with aging.",
     "As-of date from the settings.",
     "Dunning overview with text drafts.",
     "Nothing is sent automatically.",
@@ -305,7 +323,7 @@
     "From your data, no manual work.",
     "Quote and invoice template to fill in.",
     "You enter the mandatory details yourself.",
-    "Project controlling: budget, actual and margin.",
+    "Project controlling: actual, result and margin.",
     "Assigned through the Project column.",
     "Break-even from your assumptions.",
     "Without a positive contribution margin there is none.",
@@ -326,15 +344,19 @@
     "Data quality: permanent checks.",
     "All data in this video is fictional.",
     "Record income, categories via drop-down.",
-    "Grey columns calculate automatically."
+    "Grey columns calculate automatically.",
+    "Invoices and credit notes in one table.",
+    "The status follows from the payments.",
+    "Customers with revenue and open items.",
+    "The name is offered as a choice in invoices."
    ]
   },
   {
    "name": "setup_tutorial_en",
-   "seconds": 40.5,
+   "seconds": 41.6,
    "script": [
     "The start page shows the next steps and what is already done.",
-    "Step 1: company, reporting year and opening balance in the yellow cells.",
+    "Step 1: company and opening balance in the yellow cells. The year may stay empty.",
     "Fiscal year does not start in January? Enter the first month.",
     "Step 2: record entries directly below the last row.",
     "Grey columns calculate themselves. Please do not overwrite them.",

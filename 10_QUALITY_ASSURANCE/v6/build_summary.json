@@ -1,6 +1,6 @@
 {
- "version": "6.1.0",
- "sources": "c43221024114d57a93a86f17d546504b0e4402c63cc307847ddb6d2eb7ef60d0",
+ "version": "6.2.0",
+ "sources": "ea71f1caae78b8696d4af68a6904076fa3bb8b1861d70dc2c646df741af53a69",
  "steps": {
   "prerequisites": "ok",
   "dependencies": "ok",

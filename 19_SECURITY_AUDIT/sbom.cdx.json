@@ -6,7 +6,7 @@
   "component": {
    "type": "application",
    "name": "optivance-business-control-pro",
-   "version": "6.1.0"
+   "version": "6.2.0"
   },
   "properties": [
    {
@@ -19,8 +19,8 @@
   {
    "type": "library",
    "name": "xlsxwriter",
-   "version": "3.2.9",
-   "purl": "pkg:pypi/xlsxwriter@3.2.9",
+   "version": "3.3.7",
+   "purl": "pkg:pypi/xlsxwriter@3.3.7",
    "licenses": [
     {
      "license": {
@@ -47,8 +47,8 @@
   {
    "type": "library",
    "name": "reportlab",
-   "version": "5.0.1",
-   "purl": "pkg:pypi/reportlab@5.0.1",
+   "version": "5.2.0",
+   "purl": "pkg:pypi/reportlab@5.2.0",
    "licenses": [
     {
      "license": {
@@ -89,8 +89,8 @@
   {
    "type": "library",
    "name": "fonttools",
-   "version": "4.67.0",
-   "purl": "pkg:pypi/fonttools@4.67.0",
+   "version": "4.69.1",
+   "purl": "pkg:pypi/fonttools@4.69.1",
    "licenses": [
     {
      "license": {
@@ -103,8 +103,8 @@
   {
    "type": "library",
    "name": "pytest",
-   "version": "9.1.1",
-   "purl": "pkg:pypi/pytest@9.1.1",
+   "version": "9.2.0",
+   "purl": "pkg:pypi/pytest@9.2.0",
    "licenses": [
     {
      "license": {
@@ -131,8 +131,8 @@
   {
    "type": "library",
    "name": "playwright",
-   "version": "1.63.0",
-   "purl": "pkg:pypi/playwright@1.63.0",
+   "version": "1.66.1",
+   "purl": "pkg:pypi/playwright@1.66.1",
    "licenses": [
     {
      "license": {
@@ -187,8 +187,8 @@
   {
    "type": "library",
    "name": "mypy",
-   "version": "2.3.1",
-   "purl": "pkg:pypi/mypy@2.3.1",
+   "version": "2.5.0",
+   "purl": "pkg:pypi/mypy@2.5.0",
    "licenses": [
     {
      "license": {
@@ -218,7 +218,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "3f90e8028172b5942183d7661ce2caf6bd9c4e23bf6719ae0c66d06323752ee0"
+     "content": "60af2d07df619e5e0d810150c9daf693a62ade33ae5905c3d12351457594478a"
     }
    ]
   },
@@ -228,7 +228,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "24a05aca3e753905a991897ea05723595adffd5283fa0f73d9dd43c906d3b29a"
+     "content": "0cca736e6666a51818ddac506242cc978d5d2d522645d8e216ce9c0c17c9b332"
     }
    ]
   },
@@ -238,7 +238,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "363a173a3958b2b7c1bd4b88091c60d025ed4bee9e305c95a1f29c0b83353f95"
+     "content": "f554de1684806f7d9bbb02b651e1ff0e764bea46a59026bc3bceaafcd4f38933"
     }
    ]
   },
@@ -248,7 +248,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "8f9a4a5cff3389979152d139b316aae8e7ab704a275ea593989ce870ed2e4729"
+     "content": "508bc4c1ff9c2ab5f8cc482a8352390235c40c4031c96c4dc4f772b7f839f828"
     }
    ]
   },
@@ -258,7 +258,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "2d37f20ae332d1b9c8fa079912a6a31fb3e52e442eeeb55e288c8dcb17becdac"
+     "content": "f9e56ea97971e4545680adef589557b3e67a37351b727466895e61f577170d2f"
     }
    ]
   },
@@ -278,7 +278,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "d405180e7cb89bd47161568d68a69a0bb96a6bd7c8feca88cf188eff8267e96a"
+     "content": "bb3c256c381a42d6b3c8e587e46e99f14129e3991943260dd0879d47f7941b47"
     }
    ]
   },
@@ -288,7 +288,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "2f2b52c108885a1fe412ca02cd758d68053733f4bfe7d58937b370e511e24ac7"
+     "content": "c48d7c737b4506157eaa8c9269b41544ce86683a11e1a032519189797857db53"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "700f20132c05b8e71aa186944ec132973aefc31af19367dfdf9f3e6b70f8e124"
+     "content": "9c3a01b7fa2b888c364730e2b92e94d25abb241a0f8ce9a9897f37d53b3b867b"
     }
    ]
   },
@@ -318,7 +318,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "ee8ce7efbaad5755a6a44e031b47e6f6fa1dcb97300a81b0710654697f0aee47"
+     "content": "0939bf4e9bdd3a823bce0f7748dff5d8dbfc21321c81169281670ea998b36577"
     }
    ]
   }

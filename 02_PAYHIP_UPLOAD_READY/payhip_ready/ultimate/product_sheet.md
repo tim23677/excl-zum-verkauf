@@ -1,12 +1,12 @@
-# Business Control Pro Ultimate 6.1.0
+# Business Control Pro Ultimate 6.2.0
 
-- **Produktname:** Business Control Pro Ultimate – Controlling mit Projekten, Lager und Prognose – Excel
-- **Product name:** Business Control Pro Ultimate – Controlling with projects, stock and outlook – Excel
+- **Produktname:** Business Control Pro Ultimate – Unternehmenscontrolling mit Projekten, Lager und Prognose
+- **Product name:** Business Control Pro Ultimate – Business controlling with projects, stock and outlook
 - **Preisvorschlag:** 79,99 EUR
-- **Kundendatei:** `OPTIVANCE_ULTIMATE_FINAL.zip`, 5.8 MB
-- **SHA-256:** `3c947d4e7cda5eea477ca2dcaff32a3cd466ad60e77be5104c28a528e2582cb2`
+- **Kundendatei:** `OPTIVANCE_ULTIMATE_FINAL.zip`, 6.0 MB
+- **SHA-256:** `8aa1ff1c50313936398c83c5773e9e0044f807534b5e5d7de6ad1504a3649a41`
 - **Titelbild:** `cover.png` (Englisch: `cover_en.png`)
-- **Bilder:** 54 in `images/`, Alt-Texte in `alt_texts.csv`
+- **Bilder:** 56 in `images/`, Alt-Texte in `alt_texts.csv`
 - **Beschreibung:** `description_de.md`, `description_en.md`
 - **Videos (Ordner `04_PRODUCT_VIDEOS`):** `ultimate_trailer`, `ultimate_overview`, `ultimate_tutorial`, `bank_import_tutorial`
 - **Suchbegriffe:** Controlling Excel Vorlage, Liquiditätsplanung Excel, cash flow forecast Excel

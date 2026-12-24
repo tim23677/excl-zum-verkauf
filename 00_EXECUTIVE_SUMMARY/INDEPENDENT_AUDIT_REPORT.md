@@ -30,7 +30,7 @@ Geprüft wurden unter anderem über 600.000 Zufallsdateien JavaScript gegen Pyth
 
 ## Bleibt offen
 
-- Rechnungsabgleich mit 20.000 gleich hohen Rechnungen und zwölf häufigen Namenswörtern in allen Kombinationen oder mit ebenso vielen Teilzahlungen dauert etwa 20 Sekunden. Konstruierter Fall, schneller als 6.1.0.
+- Rechnungsabgleich mit 20.000 gleich hohen Rechnungen und zwölf häufigen Namenswörtern in allen Kombinationen oder mit ebenso vielen Teilzahlungen dauert etwa 20 Sekunden. Konstruierter Fall, nicht langsamer als 6.1.0.
 - Im Diagramm „Ausgaben nach Kategorie“ zeigt LibreOffice nur jede zweite Beschriftung. In Excel nicht geprüft.
 - PDF-Dateien haben Sprache und Lesezeichen, aber keine Struktur für Bildschirmleser.
 

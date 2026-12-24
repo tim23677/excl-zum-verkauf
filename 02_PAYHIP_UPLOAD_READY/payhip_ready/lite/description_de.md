@@ -1,6 +1,6 @@
 # Business Control Pro Lite
 
-**Unternehmenszahlen in Excel im Griff, ohne verpflichtendes monatliches Software-Abonnement.**
+**Ihre Unternehmenszahlen in Excel im Griff, ohne Abonnement.**
 
 Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimit.
 
@@ -14,7 +14,7 @@ Einnahmen, Ausgaben und Überschuss auf einen Blick. Kostenlos und ohne Zeitlimi
 - Auswertung nach Monat, Jahr und Kategorie
 - Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten
 - Schnellstart (PDF, Deutsch und Englisch)
-- Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen
+- Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen
 
 ## Technik
 
@@ -24,6 +24,6 @@ Die Seite für Umzug und Sicherungsprüfung läuft in einem aktuellen Browser am
 
 ## Gut zu wissen
 
-Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
+Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
 
 Support: [Support-E-Mail: vom Anbieter einzutragen]

@@ -3,30 +3,30 @@
 The start page shows the next steps and what is already done.
 
 2
-00:00:05,000 --> 00:00:10,462
-Step 1: company, reporting year and opening balance in the yellow cells.
+00:00:05,000 --> 00:00:11,538
+Step 1: company and opening balance in the yellow cells. The year may stay empty.
 
 3
-00:00:10,462 --> 00:00:15,538
+00:00:11,538 --> 00:00:16,615
 Fiscal year does not start in January? Enter the first month.
 
 4
-00:00:15,538 --> 00:00:20,538
+00:00:16,615 --> 00:00:21,615
 Step 2: record entries directly below the last row.
 
 5
-00:00:20,538 --> 00:00:25,538
+00:00:21,615 --> 00:00:26,615
 Grey columns calculate themselves. Please do not overwrite them.
 
 6
-00:00:25,538 --> 00:00:30,538
+00:00:26,615 --> 00:00:31,615
 Step 3: open Data Quality and work through the hints.
 
 7
-00:00:30,538 --> 00:00:35,538
+00:00:31,615 --> 00:00:36,615
 Done: the dashboard shows result, cash and open items.
 
 8
-00:00:35,538 --> 00:00:40,538
+00:00:36,615 --> 00:00:41,615
 Finally, save a backup copy with the date in its name.
 

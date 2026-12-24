@@ -1,48 +1,52 @@
 1
-00:00:00,000 --> 00:00:03,750
+00:00:00,000 --> 00:00:03,462
 Business Control Pro: controlling in Excel, macro-free and local.
 
 2
-00:00:03,750 --> 00:00:07,500
+00:00:03,462 --> 00:00:06,923
 The dashboard: KPIs and charts from your data.
 
 3
-00:00:07,500 --> 00:00:11,250
-Check statements offline: invoices, discounts, duplicates.
+00:00:06,923 --> 00:00:10,385
+Charts show trend and comparison.
 
 4
-00:00:11,250 --> 00:00:15,000
-Bank and entries reconciled.
+00:00:10,385 --> 00:00:13,846
+Check statements offline: invoices, discounts, duplicates.
 
 5
-00:00:15,000 --> 00:00:18,750
-First the preview, then the takeover.
+00:00:13,846 --> 00:00:17,308
+Bank and entries reconciled.
 
 6
-00:00:18,750 --> 00:00:22,500
-Company health on one page
+00:00:17,308 --> 00:00:20,769
+First the preview, then the takeover.
 
 7
-00:00:22,500 --> 00:00:26,250
-Receivables with aging and per customer.
+00:00:20,769 --> 00:00:24,231
+Company health on one page
 
 8
-00:00:26,250 --> 00:00:30,000
-Dunning overview with text drafts.
+00:00:24,231 --> 00:00:27,692
+Receivables with aging.
 
 9
-00:00:30,000 --> 00:00:33,750
-Plan budgets per category.
+00:00:27,692 --> 00:00:31,154
+Dunning overview with text drafts.
 
 10
-00:00:33,750 --> 00:00:37,500
-Liquidity overview at the as-of date.
+00:00:31,154 --> 00:00:34,615
+Plan budgets per category.
 
 11
-00:00:37,500 --> 00:00:41,250
-Quote and invoice template to fill in.
+00:00:34,615 --> 00:00:38,077
+Liquidity overview at the as-of date.
 
 12
-00:00:41,250 --> 00:00:45,000
+00:00:38,077 --> 00:00:41,538
+Quote and invoice template to fill in.
+
+13
+00:00:41,538 --> 00:00:45,000
 Month-end report with checklist.
 

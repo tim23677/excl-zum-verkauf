@@ -40,7 +40,7 @@ Erzeugt aus `12_SOURCE_CODE/src/features.json`.
 | Schnellstart (PDF, Deutsch und Englisch) | ✓ | ✓ | ✓ | ✓ |
 | Handbuch (PDF, Deutsch und Englisch) | – | ✓ | ✓ | ✓ |
 | Fünf Branchen-Demos je Sprache | – | ✓ | ✓ | ✓ |
-| Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen | ✓ | ✓ | ✓ | ✓ |
+| Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen | ✓ | ✓ | ✓ | ✓ |
 | Preisvorschlag | kostenlos | 14,99 EUR | 39,99 EUR | 79,99 EUR |
 
 # Edition comparison
@@ -83,5 +83,5 @@ Erzeugt aus `12_SOURCE_CODE/src/features.json`.
 | Quick start (PDF, German and English) | ✓ | ✓ | ✓ | ✓ |
 | Manual (PDF, German and English) | – | ✓ | ✓ | ✓ |
 | Five industry demos per language | – | ✓ | ✓ | ✓ |
-| Data move from V5 and smaller editions, backup check | ✓ | ✓ | ✓ | ✓ |
+| Data move from version 5 or 6 or from a smaller edition, backup check | ✓ | ✓ | ✓ | ✓ |
 | Proposed price | free | EUR 14.99 | EUR 39.99 | EUR 79.99 |

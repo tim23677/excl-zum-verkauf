@@ -1,48 +1,52 @@
 1
-00:00:00,000 --> 00:00:03,750
+00:00:00,000 --> 00:00:03,462
 Business Control Pro: Controlling in Excel, makrofrei und lokal.
 
 2
-00:00:03,750 --> 00:00:07,500
+00:00:03,462 --> 00:00:06,923
 Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
-00:00:07,500 --> 00:00:11,250
-Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
+00:00:06,923 --> 00:00:10,385
+Diagramme zeigen Verlauf und Vergleich.
 
 4
-00:00:11,250 --> 00:00:15,000
-Bank und Buchungen im Abgleich.
+00:00:10,385 --> 00:00:13,846
+Kontoauszug offline prüfen: Rechnungen, Skonto, Dubletten.
 
 5
-00:00:15,000 --> 00:00:18,750
-Erst die Vorschau, dann die Übernahme.
+00:00:13,846 --> 00:00:17,308
+Bank und Buchungen im Abgleich.
 
 6
-00:00:18,750 --> 00:00:22,500
-Unternehmensgesundheit auf einer Seite
+00:00:17,308 --> 00:00:20,769
+Erst die Vorschau, dann die Übernahme.
 
 7
-00:00:22,500 --> 00:00:26,250
-Forderungen mit Altersstruktur und je Kunde.
+00:00:20,769 --> 00:00:24,231
+Unternehmensgesundheit auf einer Seite
 
 8
-00:00:26,250 --> 00:00:30,000
-Mahnübersicht mit Textentwürfen.
+00:00:24,231 --> 00:00:27,692
+Forderungen mit Altersstruktur.
 
 9
-00:00:30,000 --> 00:00:33,750
-Budget je Kategorie planen.
+00:00:27,692 --> 00:00:31,154
+Mahnübersicht mit Textentwürfen.
 
 10
-00:00:33,750 --> 00:00:37,500
-Liquiditätsübersicht zum Stichtag.
+00:00:31,154 --> 00:00:34,615
+Budget je Kategorie planen.
 
 11
-00:00:37,500 --> 00:00:41,250
-Angebots- und Rechnungsvorlage zum Ausfüllen.
+00:00:34,615 --> 00:00:38,077
+Liquiditätsübersicht zum Stichtag.
 
 12
-00:00:41,250 --> 00:00:45,000
+00:00:38,077 --> 00:00:41,538
+Angebots- und Rechnungsvorlage zum Ausfüllen.
+
+13
+00:00:41,538 --> 00:00:45,000
 Monatsabschluss-Bericht mit Checkliste.
 

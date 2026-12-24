@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Professional",
- "version": "6.1.0",
+ "version": "6.2.0",
  "price_proposal_eur": 39.99,
  "file": "OPTIVANCE_PROFESSIONAL_FINAL.zip",
- "sha256": "08513e54785acfa59c8ea013813d193e82b47f3f2cd9044fc890bf2f3af438fc",
- "bytes": 4385337,
+ "sha256": "d9fdc07fec16496456bcf566c8a7e9a76332a6b10d74c92d45a4810ec45d2a70",
+ "bytes": 4582476,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -13,12 +13,17 @@
   {
    "file": "images/pro_de_00_hero.png",
    "lang": "de",
-   "alt": "Business Control Pro Professional von Optivance Digital: Excel-Vorlage mit Dashboard."
+   "alt": "Business Control Pro Professional von Optivance Digital: Controlling-System in Excel, mit Dashboard."
   },
   {
    "file": "images/pro_de_01_dashboard.png",
    "lang": "de",
    "alt": "Business Control Pro Professional: Dashboard – Einnahmen, Ausgaben, Forderungen und Liquidität. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/pro_de_01_dashcharts.png",
+   "lang": "de",
+   "alt": "Business Control Pro Professional: Diagramme im Dashboard – Verlauf und Vergleich aus denselben Zahlen. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/pro_de_02_assistant.png",
@@ -88,12 +93,17 @@
   {
    "file": "images/pro_en_00_hero.png",
    "lang": "en",
-   "alt": "Business Control Pro Professional by Optivance Digital: Excel template with dashboard."
+   "alt": "Business Control Pro Professional by Optivance Digital: controlling system in Excel, with dashboard."
   },
   {
    "file": "images/pro_en_01_dashboard.png",
    "lang": "en",
    "alt": "Business Control Pro Professional: Dashboard – Income, expenses, receivables and liquidity. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/pro_en_01_dashcharts.png",
+   "lang": "en",
+   "alt": "Business Control Pro Professional: Dashboard charts – Trend and comparison from the same figures. Screenshot with fictional demo data."
   },
   {
    "file": "images/pro_en_02_assistant.png",
@@ -176,9 +186,10 @@
   "../../../04_PRODUCT_VIDEOS/upgrade_tutorial_en.mp4"
  ],
  "seo": {
-  "title_de": "Rechnungen, offene Posten, Bankabgleich – Excel",
-  "title_en": "Invoices, receivables, bank reconciliation – Excel",
+  "title_de": "Unternehmenscontrolling in Excel mit lokalem Bankimport",
+  "title_en": "Business controlling in Excel with local bank import",
   "keywords": [
+   "Unternehmenscontrolling Excel",
    "offene Posten Excel",
    "Kontoauszug CAMT Excel",
    "bank reconciliation Excel"
@@ -218,7 +229,7 @@
   "Schnellstart (PDF, Deutsch und Englisch)",
   "Handbuch (PDF, Deutsch und Englisch)",
   "Fünf Branchen-Demos je Sprache",
-  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+  "Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen"
  ],
  "features_en": [
   "Income and expenses with categories and tax rates",
@@ -248,6 +259,6 @@
   "Quick start (PDF, German and English)",
   "Manual (PDF, German and English)",
   "Five industry demos per language",
-  "Data move from V5 and smaller editions, backup check"
+  "Data move from version 5 or 6 or from a smaller edition, backup check"
  ]
 }

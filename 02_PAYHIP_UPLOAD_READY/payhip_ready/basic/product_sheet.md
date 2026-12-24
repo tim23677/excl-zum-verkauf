@@ -1,12 +1,12 @@
-# Business Control Pro Basic 6.1.0
+# Business Control Pro Basic 6.2.0
 
 - **Produktname:** Business Control Pro Basic – Budget, Fixkosten, Jahresvergleich – Excel-Vorlage
 - **Product name:** Business Control Pro Basic – Budget, fixed costs, year comparison – Excel template
 - **Preisvorschlag:** 14,99 EUR
-- **Kundendatei:** `OPTIVANCE_BASIC_FINAL.zip`, 2.2 MB
-- **SHA-256:** `b081e6d48d404488cfbf85ea09ec372f41c7e146216baa69146838758f96e2ae`
+- **Kundendatei:** `OPTIVANCE_BASIC_FINAL.zip`, 2.3 MB
+- **SHA-256:** `b07128febd3b9f4640682ebed4c04afde6ba0b429a165a18a31649e437382817`
 - **Titelbild:** `cover.png` (Englisch: `cover_en.png`)
-- **Bilder:** 20 in `images/`, Alt-Texte in `alt_texts.csv`
+- **Bilder:** 22 in `images/`, Alt-Texte in `alt_texts.csv`
 - **Beschreibung:** `description_de.md`, `description_en.md`
 - **Videos (Ordner `04_PRODUCT_VIDEOS`):** `basic_trailer`, `setup_tutorial`, `upgrade_tutorial`
 - **Suchbegriffe:** Budgetplanung Excel, Fixkosten Excel, small business budget Excel

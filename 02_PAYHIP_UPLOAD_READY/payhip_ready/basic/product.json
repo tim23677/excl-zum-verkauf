@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Basic",
- "version": "6.1.0",
+ "version": "6.2.0",
  "price_proposal_eur": 14.99,
  "file": "OPTIVANCE_BASIC_FINAL.zip",
- "sha256": "b081e6d48d404488cfbf85ea09ec372f41c7e146216baa69146838758f96e2ae",
- "bytes": 2154668,
+ "sha256": "b07128febd3b9f4640682ebed4c04afde6ba0b429a165a18a31649e437382817",
+ "bytes": 2339123,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -13,12 +13,17 @@
   {
    "file": "images/basic_de_00_hero.png",
    "lang": "de",
-   "alt": "Business Control Pro Basic von Optivance Digital: Excel-Vorlage mit Dashboard."
+   "alt": "Business Control Pro Basic von Optivance Digital: Controlling-System in Excel, mit Dashboard."
   },
   {
    "file": "images/basic_de_01_dashboard.png",
    "lang": "de",
    "alt": "Business Control Pro Basic: Dashboard – Einnahmen, Ausgaben und Überschuss. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/basic_de_01_dashcharts.png",
+   "lang": "de",
+   "alt": "Business Control Pro Basic: Diagramme im Dashboard – Verlauf und Vergleich aus denselben Zahlen. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/basic_de_02_income.png",
@@ -63,12 +68,17 @@
   {
    "file": "images/basic_en_00_hero.png",
    "lang": "en",
-   "alt": "Business Control Pro Basic by Optivance Digital: Excel template with dashboard."
+   "alt": "Business Control Pro Basic by Optivance Digital: controlling system in Excel, with dashboard."
   },
   {
    "file": "images/basic_en_01_dashboard.png",
    "lang": "en",
    "alt": "Business Control Pro Basic: Dashboard – Income, expenses and surplus. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/basic_en_01_dashcharts.png",
+   "lang": "en",
+   "alt": "Business Control Pro Basic: Dashboard charts – Trend and comparison from the same figures. Screenshot with fictional demo data."
   },
   {
    "file": "images/basic_en_02_income.png",
@@ -151,7 +161,7 @@
   "Schnellstart (PDF, Deutsch und Englisch)",
   "Handbuch (PDF, Deutsch und Englisch)",
   "Fünf Branchen-Demos je Sprache",
-  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+  "Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen"
  ],
  "features_en": [
   "Income and expenses with categories and tax rates",
@@ -166,6 +176,6 @@
   "Quick start (PDF, German and English)",
   "Manual (PDF, German and English)",
   "Five industry demos per language",
-  "Data move from V5 and smaller editions, backup check"
+  "Data move from version 5 or 6 or from a smaller edition, backup check"
  ]
 }

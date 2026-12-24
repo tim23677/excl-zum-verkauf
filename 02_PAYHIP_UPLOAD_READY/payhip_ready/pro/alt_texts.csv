@@ -1,6 +1,7 @@
 ﻿Datei;Sprache;Alt-Text
-images/pro_de_00_hero.png;de;Business Control Pro Professional von Optivance Digital: Excel-Vorlage mit Dashboard.
+images/pro_de_00_hero.png;de;Business Control Pro Professional von Optivance Digital: Controlling-System in Excel, mit Dashboard.
 images/pro_de_01_dashboard.png;de;Business Control Pro Professional: Dashboard – Einnahmen, Ausgaben, Forderungen und Liquidität. Screenshot mit fiktiven Demodaten.
+images/pro_de_01_dashcharts.png;de;Business Control Pro Professional: Diagramme im Dashboard – Verlauf und Vergleich aus denselben Zahlen. Screenshot mit fiktiven Demodaten.
 images/pro_de_02_assistant.png;de;Business Control Pro Professional: Import-Assistent: prüfen und zuordnen. Screenshot mit erfundenen Daten.
 images/pro_de_02_bankanalysis.png;de;Business Control Pro Professional: Bankauswertung und Abgleich – Bank und Buchungen stimmen überein – oder Sie sehen, wo nicht. Screenshot mit fiktiven Demodaten.
 images/pro_de_02_takeover.png;de;Business Control Pro Professional: Übernahme mit Vorschau und Kontrolle. Screenshot mit erfundenen Daten.
@@ -14,8 +15,9 @@ images/pro_de_09_closing.png;de;Business Control Pro Professional: Monatsabschlu
 images/pro_de_90_laptop.png;de;Business Control Pro Professional: Darstellung am Laptop.
 images/pro_de_91_contents.png;de;Business Control Pro Professional: Lieferumfang.
 images/pro_de_92_comparison.png;de;Business Control Pro Professional: Editionsvergleich.
-images/pro_en_00_hero.png;en;Business Control Pro Professional by Optivance Digital: Excel template with dashboard.
+images/pro_en_00_hero.png;en;Business Control Pro Professional by Optivance Digital: controlling system in Excel, with dashboard.
 images/pro_en_01_dashboard.png;en;Business Control Pro Professional: Dashboard – Income, expenses, receivables and liquidity. Screenshot with fictional demo data.
+images/pro_en_01_dashcharts.png;en;Business Control Pro Professional: Dashboard charts – Trend and comparison from the same figures. Screenshot with fictional demo data.
 images/pro_en_02_assistant.png;en;Business Control Pro Professional: Import Assistant: review and assign. Screenshot with invented data.
 images/pro_en_02_bankanalysis.png;en;Business Control Pro Professional: Bank analysis and reconciliation – Bank and entries agree – or you see where they do not. Screenshot with fictional demo data.
 images/pro_en_02_takeover.png;en;Business Control Pro Professional: Takeover with preview and control. Screenshot with invented data.
