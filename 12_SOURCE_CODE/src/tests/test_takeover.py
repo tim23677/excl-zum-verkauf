@@ -118,6 +118,10 @@ def kpis(ws):
     return out
 
 
+# cards that got a new name in 6.2; the value has to stay the same
+RENAMED = {"MARGE – IST BIS STICHTAG": "UMSATZRENDITE – IST BIS STICHTAG", "MARGIN – ACTUAL TO AS-OF": "RETURN ON REVENUE – ACTUAL TO AS-OF"}
+
+
 @pytest.mark.parametrize("lang", ["de", "en"])
 @pytest.mark.parametrize("old,new", [("lite", "lite"), ("lite", "basic"), ("basic", "basic"), ("basic", "pro"), ("pro", "pro"), ("pro", "ultimate"), ("ultimate", "ultimate")])
 def test_moved_data_gives_the_same_dashboard(tmp_path, old, new, lang):
@@ -129,7 +133,9 @@ def test_moved_data_gives_the_same_dashboard(tmp_path, old, new, lang):
     lost = [m for m in log["missed"] if not (old == "basic" and new == "pro" and m[1].startswith("Budget"))]
     assert not lost, lost
     before, after = kpis(openpyxl.load_workbook(source, data_only=True)["Dashboard"]), kpis(calculated(tmp_path, out)["Dashboard"])
+    before = {RENAMED.get(k, k): v for k, v in before.items()}
     shared = [k for k in before if k in after]
+    assert any(k in RENAMED.values() for k in shared)
     assert len(shared) >= 5
     wrong = {k: (before[k], after[k]) for k in shared if (abs(before[k] - after[k]) > 0.006 if isinstance(before[k], (int, float)) and isinstance(after[k], (int, float)) else before[k] != after[k])}
     assert not wrong, wrong

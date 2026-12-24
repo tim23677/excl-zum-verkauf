@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import extras_gen as EX  # noqa: E402 - needs the path above
@@ -68,18 +68,18 @@ MARKET = [
     ("Selar", "Invoice & Payment Manager — Excel Template", "$15.11", "https://selar.com/5nahs77927"),
     ("Digistore24", "Einnahmenüberschussrechnung (EÜR) 2027 für Kleinunternehmer (MS Excel)", "14,50 € inkl. MwSt.", "https://www.digistore24.com/product/766490"),
     ("Digistore24", "Einnahmenüberschussrechnung (EÜR) 2027 mit MS Excel (Unternehmer und Kleinunternehmer)", "29 €", "https://www.digistore24.com/product/766494"),
-    ("Excel-Vorlagen-Markt", "RS Liquiditätsplanung L (Excel-Tool)", "25,00 EUR (Abruf 23.12.2026)", "https://www.excel-vorlagen-markt.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
-    ("Controller-Stellen", "Rollierende Liquiditätsplanung auf Wochenbasis (Fimovi)", "59,50 EUR inkl. MwSt. (Abruf 23.12.2026)", "https://www.controller-stellen.de/Marktplatz/Excel-Tools/Rollierende-Liquiditaetsplanung-auf-Wochenbasis.html"),
-    ("becomepro", "Excel Liquiditätsplanung – Tabellenvorlage für Cashflow", "80,00 EUR (Abruf 23.12.2026)", "https://becomepro.de/excel-liquiditaetsplanung-tabellenvorlage-fuer-cashflow/"),
-    ("Rechnungswesen-Portal", "Finanzmanagement Paket mit 15 Excel Vorlagen", "99,00 EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
-    ("Rechnungswesen-Portal", "RS-Plan – Unternehmensplanung", "119,- EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
-    ("Rechnungswesen-Portal", "Excel-Paket: Controlling (Ditz)", "579,00 EUR (Abruf 23.12.2026)", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
-    ("Gumroad", "Small Business Finance Spreadsheet Bundle (5 Excel + Google Sheets workbooks)", "$14.99 (Abruf 23.12.2026)", "https://marjanarbab.gumroad.com/l/smallbusinessfinancebundle"),
-    ("itch.io", "Camtwright: CAMT.053 & MT940 to Excel (Windows-Programm)", "$19.99 (Abruf 23.12.2026)", "https://karelialabs.itch.io/camtwright"),
+    ("Excel-Vorlagen-Markt", "RS Liquiditätsplanung L (Excel-Tool)", "25,00 EUR@23", "https://www.excel-vorlagen-markt.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Controller-Stellen", "Rollierende Liquiditätsplanung auf Wochenbasis (Fimovi)", "59,50 EUR inkl. MwSt.@23", "https://www.controller-stellen.de/Marktplatz/Excel-Tools/Rollierende-Liquiditaetsplanung-auf-Wochenbasis.html"),
+    ("becomepro", "Excel Liquiditätsplanung – Tabellenvorlage für Cashflow", "80,00 EUR@23", "https://becomepro.de/excel-liquiditaetsplanung-tabellenvorlage-fuer-cashflow/"),
+    ("Rechnungswesen-Portal", "Finanzmanagement Paket mit 15 Excel Vorlagen", "99,00 EUR@23", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Rechnungswesen-Portal", "RS-Plan – Unternehmensplanung", "119,- EUR@23", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Rechnungswesen-Portal", "Excel-Paket: Controlling (Ditz)", "579,00 EUR@23", "https://www.rechnungswesen-portal.de/Marktplatz/Excel-Tools/Liquiditaetsplanung/"),
+    ("Gumroad", "Small Business Finance Spreadsheet Bundle (5 Excel + Google Sheets workbooks)", "$14.99@23", "https://marjanarbab.gumroad.com/l/smallbusinessfinancebundle"),
+    ("itch.io", "Camtwright: CAMT.053 & MT940 to Excel (Windows-Programm)", "$19.99@23", "https://karelialabs.itch.io/camtwright"),
     ("FinancialAha", "Business Financial Statements Bundle (Cash Flow Forecast, P&L, Balance Sheet; Excel and Google Sheets)", "$57 (bundle of 3 at $19 each)", "https://www.financialaha.com/spreadsheet-templates/business-financial-statements-bundle/"),
 ]
 FREE = [
-    ("WHK Controlling", "153 kostenlose Excel-Vorlagen und 11 Rechner (Buchhaltung, Controlling, Liquidität)", "kostenlos", "https://www.whk-controlling.de/vorlagen"),
+    ("WHK Controlling", "153 kostenlose Excel-Vorlagen und 11 Rechner (Buchhaltung, Controlling, Liquidität)", "kostenlos@23", "https://www.whk-controlling.de/vorlagen"),
     ("sevDesk", "Kostenlose EÜR-Vorlage in Excel", "kostenlos", "https://sevdesk.de/eur-vorlage/"),
     ("Dr. Web", "Kostenlose EÜR-Vorlage 2026 für Excel und Google Sheets", "kostenlos", "https://www.drweb.de/einnahmenueberschussrechnung/"),
     ("Qonto", "Liquiditätsplanung-Vorlage in Excel/Sheets", "kostenlos (Download nach Angabe der E-Mail)", "https://qonto.com/de/resources/template/liquidity-planning"),
@@ -90,37 +90,50 @@ FREE = [
 def market(out):
     rows = [["Nr", "Plattform", "Produkt (Titel laut Fundstelle)", "Preis laut Fundstelle", "URL der Trefferseite", "Abruf"]]
     for i, (p, t, pr, u) in enumerate(MARKET, 1):
-        rows.append([i, p, t, pr, u, RETRIEVED])
+        rows.append([i, p, t, pr.removesuffix("@23"), u, "2026-12-23" if pr.endswith("@23") else RETRIEVED])
     for j, (p, t, pr, u) in enumerate(FREE, len(MARKET) + 1):
-        rows.append([j, p, t, pr, u, RETRIEVED])
+        rows.append([j, p, t, pr.removesuffix("@23"), u, "2026-12-23" if pr.endswith("@23") else RETRIEVED])
     d = os.path.join(out, "11_MARKET_RESEARCH")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "comparable_products.csv"), "w", newline="", encoding="utf-8-sig") as fh:
         csv.writer(fh, delimiter=";").writerows(rows)
     n = len(MARKET) + len(FREE)
     lines = ["# Marktrecherche und Preisstrategie", "",
-             f"Stand der Recherche: {RETRIEVED}. Quelle: öffentliche Suchergebnisse (Web-Suche); die Preise stammen aus den Textauszügen der Fundstellen. "
+             f"Stand der Recherche: {RETRIEVED}, ergänzt am 2026-12-23; der Abruf steht je Zeile in der Tabelle. Quelle: öffentliche Suchergebnisse (Web-Suche); die Preise stammen aus den Textauszügen der Fundstellen. "
              "Sie wurden **nicht** auf den Seiten selbst nachgeprüft, enthalten teils befristete Aktionspreise, gelten für unterschiedliche Währungen und Länder-Shops und ändern sich. "
              "Eine Trefferseite zeigt teils auch ähnliche Artikel; dann steht dieselbe URL in mehreren Zeilen und führt nicht direkt zum genannten Artikel. "
              "Es werden keine Verkaufszahlen, Bewertungen oder Suchvolumina behauptet; solche Daten liegen nicht vor.", "",
              f"Erfasst: {len(MARKET)} kostenpflichtige Vergleichsprodukte und {len(FREE)} kostenlose Angebote (zusammen {n}). Tabelle: `comparable_products.csv` (Trennzeichen Semikolon).", "",
+             "## Laufende Alternativen", "",
+             "Lexware Office kostet laut Preisseite regulär 7,90 / 12,90 / 21,90 / 32,90 EUR netto im Monat (Tarife S, M, L, XL; https://lexware.de/preise, Seite geöffnet am 23.12.2026). Das sind 94,80 bis 394,80 EUR netto im Jahr. "
+             "Sevdesk nennt ein Vergleichsportal mit 0 bis 30,90 EUR netto im Monat bei Jahreszahlung (https://www.fastlancer.org/fastlancer-blog/lexware-vs-sevdesk/, Suchauszug vom 23.12.2026, Stand Juli 2026). "
+             "Diese Programme leisten mehr: laufende Bankverbindung, Rechnungen, Voranmeldung. Business Control Pro ersetzt sie nicht. Es ist ein einmaliger Kauf für Auswertung, Planung und Bankabgleich ohne Cloud; so und nicht anders darf der Vergleich dargestellt werden.", "",
+             "Ein deutscher Anbieter stellt 153 Excel-Vorlagen kostenlos bereit (https://www.whk-controlling.de/vorlagen, Suchauszug vom 23.12.2026), darunter eine Liste offener Posten und eine Buchhaltungsvorlage, die laut Seite keine Bankanbindung und kein Mahnwesen enthält. Einzelne Vorlagen sind also kein Verkaufsargument, der Zusammenhang der Blätter und der geprüfte Import sind es.", "",
              "## Beobachtungen (nur aus den erfassten Fundstellen)", "",
              "- Einfache Einnahmen-/Ausgaben- und Rechnungs-Tracker liegen bei den erfassten Angeboten überwiegend zwischen ca. 3 und 25 (Währungseinheiten laut Fundstelle).",
-             "- Cashflow-/Forecast-Modelle mit Dashboard liegen bei den erfassten Angeboten zwischen ca. 20 und 112; die teuersten erfassten Angebote (ca. 93 bis 112) sind 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.",
+             "- Cashflow- und Forecast-Modelle auf Marktplätzen wie Etsy liegen zwischen ca. 20 und 112; am oberen Ende (ca. 93 bis 112) stehen 13-Wochen-Liquiditätsmodelle bzw. ein Forecast-Modell.",
              "- Deutschsprachige Angebote in den Fundstellen konzentrieren sich auf EÜR/Kleinunternehmer (ca. 6 bis 29 €). Eine Kombination aus Rechnungen, Forderungen, Mahnentwürfen, Bankimport und Controlling-Rechnern in einer Datei wurde in den abgerufenen Ergebnissen nicht gefunden; das ist keine Aussage über den gesamten Markt, nur über diese Recherche.",
              "- Deutsche Fachportale für Rechnungswesen und Controlling verkaufen einzelne Excel-Werkzeuge deutlich teurer als Etsy: in den Fundstellen 25 bis 119 EUR, ein Beraterpaket für 579 EUR (Abruf 23.12.2026). Für Professional und Ultimate sind diese Portale der passendere Vergleich als Etsy.",
-             "- Kontoauszüge in Excel umzuwandeln gibt es kostenlos im Browser und als Kaufprogramm (z. B. 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.",
+             "- Programme, die Kontoauszüge in Excel umwandeln, gibt es schon (z. B. Camtwright für 19,99 USD). Das Umwandeln allein ist also kein Verkaufsargument; der Unterschied hier ist die Zuordnung zu Rechnungen, Ausgaben und die anschließende Auswertung in derselben Mappe.",
              "- Kostenlose Vorlagen sind verbreitet (Beispiele in der Tabelle). Eine kostenlose Lite-Edition dient als Einstieg.", "",
              "## Preisvorschlag (Hypothese, vom Verkäufer zu entscheiden)", "",
              "| Edition | Preis | Einordnung |", "|---|---|---|",
              "| Lite | kostenlos | Einstieg, Vertrauen; entspricht dem Angebot kostenloser Vorlagen |",
              "| Basic | 14,99 EUR | im Bereich einfacher Tracker/Budgetvorlagen der Recherche |",
-             "| Professional | 39,99 EUR | über einfachen Trackern, im Bereich der erfassten Cashflow-/Bankimport-Vorlagen (ca. 37 bis 94) |",
-             "| Ultimate | 79,99 EUR | unter den teuersten erfassten Liquiditätsmodellen (ca. 93 bis 112), mit breiterem Funktionsumfang laut eigener Funktionsliste |", "",
+             "| Professional | 39,99 EUR | über einfachen Trackern, im Bereich der erfassten Cashflow- und Bankimport-Vorlagen (ca. 37 bis 94) |",
+             "| Ultimate | 79,99 EUR | unter den oberen Liquiditätsmodellen der Marktplätze (ca. 93 bis 112) und im Bereich der Fachportale (25 bis 119), mit breiterem Funktionsumfang laut eigener Funktionsliste |", "",
              "Das sind Annahmen, keine belegte Zahlungsbereitschaft. Empfehlung: zum Start bei diesen Preisen bleiben, Verkäufe, Rückfragen und Rückgaben selbst messen und erst danach anpassen. "
-             "Keine erfundenen Rabatte, keine künstliche Verknappung, keine Streichpreise ohne tatsächlichen früheren Preis. Business-Team-Lizenz: Preis ist vom Verkäufer festzulegen (offen).", "",
+             "Keine erfundenen Rabatte, keine künstliche Verknappung, keine Streichpreise ohne tatsächlichen früheren Preis.", "",
+             "**Warum die Preise unverändert bleiben:** Es gibt noch keinen einzigen Verkauf, an dem sich eine Änderung messen ließe. Die Fachportale sprechen eher für Spielraum nach oben (25 bis 119 EUR je Einzelwerkzeug), der fehlende Test in Excel für Windows und Mac und fehlende Bewertungen dagegen. "
+             "Nächster sinnvoller Schritt nach etwa 30 Verkäufen von Professional: 49,99 EUR testen und Verkäufe je 100 Seitenaufrufe vergleichen.", "",
+             "### Team- und Business-Lizenz (Vorschlag für später)", "",
+             "| Lizenz | Umfang | Vorschlag | Rechenweg |", "|---|---|---|---|",
+             "| Professional Team | bis 5 Personen in einem Unternehmen | 99,99 EUR | 2,5-facher Einzelpreis |",
+             "| Ultimate Team | bis 5 Personen in einem Unternehmen | 199,99 EUR | 2,5-facher Einzelpreis; zwischen den Einzelwerkzeugen (bis 119 EUR) und dem Beraterpaket (579 EUR) der Fachportale |",
+             "| Beratung | Nutzung für Mandanten | individuell | eigener Vertrag nötig |", "",
+             "Der Faktor 2,5 ist eine Annahme: Er liegt unter fünf Einzelkäufen, damit die Teamlizenz attraktiv ist. Eine Mappe kann nur eine Person zur gleichen Zeit bearbeiten; das muss im Angebot stehen. Verkauf erst mit geprüften Lizenzbedingungen (`09_LEGAL_DRAFTS/business_team_license_draft.md`).", "",
              "## Grenzen dieser Recherche", "",
-             "- Wenige Suchanfragen, nur Suchauszüge; die Produktseiten wurden nicht einzeln geöffnet.",
+             "- Überwiegend Suchauszüge. Geöffnet wurde nur die Preisseite von Lexware Office; die Produktseiten der Tabelle nicht.", "- Payhip-Produktseiten, Creative Market und Etsy wurden nicht einzeln nachgeprüft; zu Creative Market liegen keine verwertbaren Treffer vor.",
              "- Keine Aussage über Funktionsumfang der Wettbewerber über die Titel/Auszüge hinaus.",
              "- Vor Veröffentlichung Preise stichprobenartig neu prüfen."]
     w(os.path.join(d, "market_research_and_pricing.md"), "\n".join(lines))
@@ -130,11 +143,11 @@ def market(out):
 # ------------------------------------------------------------------ descriptions
 # The central promise. Lite and Basic have no bank import, so they must not claim one.
 CLAIM = {
-    True: ("Professionelles Unternehmenscontrolling mit lokalem Bankimport und ohne verpflichtendes monatliches Software-Abonnement.", "Professional business controlling with a local bank import and without a mandatory monthly software subscription."),
-    False: ("Unternehmenszahlen in Excel im Griff, ohne verpflichtendes monatliches Software-Abonnement.", "Your business figures under control in Excel, without a mandatory monthly software subscription."),
+    True: ("Professionelles Unternehmenscontrolling-System auf Excel-Basis mit lokalem Bankimport, ohne Abonnement.", "Professional Excel-based business controlling system with a local bank import, without a subscription."),
+    False: ("Ihre Unternehmenszahlen in Excel im Griff, ohne Abonnement.", "Your business figures under control in Excel, without a subscription."),
 }
 BROWSER = {
-    True: ("Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit.", "The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit."),
+    True: ("Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit. Der Bankimport wurde mit erfundenen Dateien getestet, nicht mit echten Auszügen jeder Bank; prüfen Sie den ersten Import gegen Ihren Kontoauszug.", "The Import Assistant runs in a current desktop browser, without internet. Tested automatically with Chromium, Firefox and WebKit. The bank import was tested with invented files, not with real statements of every bank; compare your first import with your bank statement."),
     False: ("Die Seite für Umzug und Sicherungsprüfung läuft in einem aktuellen Browser am Computer, ohne Internet.", "The page for moving data and checking backups runs in a current desktop browser, without internet."),
 }
 INTRO = {
@@ -147,12 +160,13 @@ INTRO = {
 }
 
 
-def common(lang):
+def common(lang, tier):
+    ahead = tier == "ultimate"
     if lang == "de":
-        return ("Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. "
+        return ("Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. " + ("Prognosen und Szenarien schreiben Ihre Annahmen fort. " if ahead else "") +
                 "Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.",
                 f"Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. {PR.excel_status('de')}. Google Sheets und Apple Numbers werden nicht unterstützt.")
-    return ("A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. "
+    return ("A planning and controlling tool, not accounting software and not tax, legal or investment advice. " + ("Outlook and scenarios extend your assumptions. " if ahead else "") +
             "Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.",
             f"Files in .xlsx format without macros or external links. All results were calculated and verified with LibreOffice. {PR.excel_status('en')}. Google Sheets and Apple Numbers are not supported.")
 
@@ -163,7 +177,7 @@ def description(tier, lang):
     points = PR.features(tier, lang, only_new=bool(below))
     if below:
         points.insert(0, (f"Alles aus {PR.NAMES[below]}" if de else f"Everything in {PR.NAMES[below]}"))
-    scope, tech = common(lang)
+    scope, tech = common(lang, tier)
     return "\n".join([f"# {PR.PRODUCT} {PR.NAMES[tier]}", "", "**" + CLAIM[tier in ("pro", "ultimate")][ix] + "**", "", INTRO[tier][ix], "", "## " + ("Das bekommen Sie" if de else "What you get"), "",
                       *(f"- {p}" for p in points), "", "## " + ("Technik" if de else "Technical"), "", tech, "", BROWSER[tier in ("pro", "ultimate")][ix], "", "## " + ("Gut zu wissen" if de else "Good to know"), "", scope, "", "Support: " + PR.seller("email", lang)])
 
@@ -182,14 +196,14 @@ def descriptions(out):
 SEO = {
     "lite": ("Einnahmen und Ausgaben in Excel – kostenlose Vorlage", "Income and expenses in Excel – free template", "Excel Vorlage Einnahmen Ausgaben, income expense tracker Excel"),
     "basic": ("Budget, Fixkosten, Jahresvergleich – Excel-Vorlage", "Budget, fixed costs, year comparison – Excel template", "Budgetplanung Excel, Fixkosten Excel, small business budget Excel"),
-    "pro": ("Rechnungen, offene Posten, Bankabgleich – Excel", "Invoices, receivables, bank reconciliation – Excel", "offene Posten Excel, Kontoauszug CAMT Excel, bank reconciliation Excel"),
-    "ultimate": ("Controlling mit Projekten, Lager und Prognose – Excel", "Controlling with projects, stock and outlook – Excel", "Controlling Excel Vorlage, Liquiditätsplanung Excel, cash flow forecast Excel"),
+    "pro": ("Unternehmenscontrolling in Excel mit lokalem Bankimport", "Business controlling in Excel with local bank import", "Unternehmenscontrolling Excel, offene Posten Excel, Kontoauszug CAMT Excel, bank reconciliation Excel"),
+    "ultimate": ("Unternehmenscontrolling mit Projekten, Lager und Prognose", "Business controlling with projects, stock and outlook", "Controlling Excel Vorlage, Liquiditätsplanung Excel, cash flow forecast Excel"),
 }
 
 # ------------------------------------------------------------------ support
 CANNED = [
     ("Begrüßung / Greeting", "Hallo [Name], danke für Ihre Nachricht zu Business Control Pro. Welche Edition und welche Datei (Dateiname) nutzen Sie, und mit welchem Programm und welcher Version öffnen Sie sie?\n\nHello [name], thank you for your message about Business Control Pro. Which edition and file (file name) are you using, and which application and version do you open it with?"),
-    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft. Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web). For Excel on Windows and Mac: [status from seller_config.json]."),
+    ("Excel-Test-Status / Excel test status", "Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft (Version laut Produktseite). Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].\n\nThe files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web; version see product page). For Excel on Windows and Mac: [status from seller_config.json]."),
     ("Keine Steuerberatung / No tax advice", "Business Control Pro ist ein Controlling-Werkzeug und gibt keine Steuer- oder Rechtsberatung. Bitte klären Sie steuerliche Fragen mit Ihrer Steuerberatung.\n\nBusiness Control Pro is a controlling tool and gives no tax or legal advice. Please clarify tax questions with your tax advisor."),
     ("Fehlerbericht anfordern / Request bug details", "Bitte senden Sie: Dateiname, Programm und Version, Betriebssystem, Blattname, Zelladresse, was Sie erwartet haben und was angezeigt wird. Bitte keine echten Kundendaten.\n\nPlease send: file name, application and version, operating system, sheet name, cell address, what you expected and what is shown. Please no real customer data."),
     ("Import-Limit / Import limit", "Empfohlen sind bis 100.000 Bankumsätze je Arbeitsmappe über den Import-Assistenten. Der Schnellimport im Blatt Bankimport ist für etwa 1.000 Zeilen gedacht. Bei solchen Mengen nur mit LibreOffice gemessen.\n\nWe recommend up to 100,000 bank rows per workbook with the Import Assistant. The quick import on the Bank Import sheet is meant for about 1,000 rows. Such volumes were measured with LibreOffice only."),
@@ -233,27 +247,27 @@ def legal(out):
       "2. **Einzelplatz-Lizenz.** Der Erwerb berechtigt [eine natürliche Person bzw. ein Unternehmen – vom Verkäufer festzulegen] zur Nutzung für eigene geschäftliche oder private Zwecke auf [Anzahl] Geräten.\n"
       "3. **Nicht gestattet.** Weitergabe, Weiterverkauf, Verleih, Veröffentlichung oder Bereitstellung der Dateien (auch geändert) an Dritte; Entfernen von Urheber- oder Markenhinweisen. [Ausnahmen vom Verkäufer festzulegen]\n"
       "4. **Eigene Daten.** Die vom Nutzer erfassten Daten gehören dem Nutzer. Die Dateien übertragen keine Daten an den Anbieter.\n"
-      "5. **Anpassungen.** Eigene Anpassungen für den lizenzierten Gebrauch sind erlaubt; für geänderte Dateien besteht kein Support.\n"
+      "5. **Anpassungen.** Eigene Anpassungen für den lizenzierten Gebrauch sind erlaubt. Der freiwillige Support umfasst keine Fehler, die durch solche Anpassungen entstanden sind; gesetzliche Rechte bleiben unberührt.\n"
       "6. **Keine Beratung.** Die Dateien sind Controlling- und Planungswerkzeuge und stellen keine Steuer-, Rechts- oder Anlageberatung dar.\n"
       "7. **Haftung.** [Haftungsregelung nach rechtlicher Prüfung einsetzen]\n"
       "8. **Updates und Support.** [Regelung festlegen]\n"
       "9. **Anwendbares Recht, Gerichtsstand.** [festlegen]\n")
-    w(os.path.join(d, "license_terms_draft_en.md"), f"# Licence terms (draft)\n\n{LEGAL_BANNER}\n"
+    w(os.path.join(d, "license_terms_draft_en.md"), f"# Licence terms (draft)\n\n{EX.BANNER_EN}\n"
       f"**Provider:** {PR.seller('name', 'en')}, {PR.seller('legal_form', 'en')}, {PR.seller('address', 'en')}, {PR.seller('email', 'en')}\n\n"
       "1. **Subject.** Business Control Pro is a set of Excel workbooks (.xlsx), offline pages for the browser (.html, including the Import Assistant from Professional) and documents in the purchased edition (Lite, Basic, Professional or Ultimate).\n"
       "2. **Single licence.** The purchase entitles [one natural person / one company – seller to define] to use the files for their own business or private purposes on [number] devices.\n"
       "3. **Not permitted.** Passing on, reselling, lending, publishing or making the files (also modified) available to third parties; removing copyright or trademark notices. [exceptions to be defined by the seller]\n"
       "4. **Own data.** Data entered by the user belongs to the user. The files do not transmit data to the provider.\n"
-      "5. **Adaptations.** Own adaptations for licensed use are allowed; no support for modified files.\n"
+      "5. **Adaptations.** Own adaptations for licensed use are allowed. Voluntary support does not cover faults caused by such adaptations; statutory rights remain unaffected.\n"
       "6. **No advice.** The files are controlling and planning tools and are not tax, legal or investment advice.\n"
       "7. **Liability.** [insert after legal review]\n8. **Updates and support.** [define]\n9. **Governing law, jurisdiction.** [define]\n")
     w(os.path.join(d, "business_team_license_draft.md"), f"# Business-Team-Lizenz für Ultimate (Entwurf) / Business team licence for Ultimate (draft)\n\n{LEGAL_BANNER}\n"
-      "Optionale Lizenz für mehrere Nutzer innerhalb **eines** Unternehmens.\n\n- Berechtigte: [maximal X Mitarbeitende eines Unternehmens – festlegen]\n- Nutzung: interne Nutzung; keine Weitergabe an Kunden oder Dritte; kein Einsatz als Dienstleistung für Dritte [prüfen]\n- Preis: [vom Verkäufer festzulegen]\n- Support/Updates: [festlegen]\n- Rechtliche Prüfung vor Veröffentlichung zwingend (offener Punkt).\n\n"
+      "Optionale Lizenz für mehrere Nutzer innerhalb **eines** Unternehmens.\n\n- Berechtigte: [maximal X Mitarbeitende eines Unternehmens – festlegen]\n- Ablauf: Eine Mappe bearbeitet immer nur eine Person zur gleichen Zeit; jede Person arbeitet mit einer eigenen Kopie oder nacheinander.\n- Nutzung: interne Nutzung; keine Weitergabe an Kunden oder Dritte; kein Einsatz als Dienstleistung für Dritte [prüfen]\n- Preis: [vom Verkäufer festzulegen; Vorschlag mit Rechenweg in 11_MARKET_RESEARCH]\n- Support/Updates: [festlegen]\n- Rechtliche Prüfung vor Veröffentlichung zwingend (offener Punkt).\n\n"
       "Optional licence for several users within **one** company.\n\n- Eligible: [maximum X employees of one company – define]\n- Use: internal use; no passing on to customers or third parties; no use as a service for third parties [review]\n- Price: [seller to define]\n- Support/updates: [define]\n- Legal review is mandatory before publication (open item).\n")
     w(os.path.join(d, "disclaimer_and_privacy_notes_draft.md"), f"# Haftungsausschluss und Datenschutzhinweise (Entwurf)\n\n{LEGAL_BANNER}\n"
       "## Hinweis zur Nutzung\nKein Ersatz für Buchhaltung, Steuer- oder Rechtsberatung. Ergebnisse beruhen auf Nutzereingaben. Gebühren, Zinsen, Steuersätze und Kurse sind vom Nutzer zu prüfen.\n\n"
-      "## Datenschutz (Produkt)\nDie Arbeitsmappen enthalten keine Makros, Netzwerkverbindungen oder Tracker und übertragen keine Daten. Datenschutzerklärung für Shop, Zahlungsabwicklung und Support-Kontakt: [vom Verkäufer bzw. der Plattform bereitzustellen].\n\n"
-      "## Widerruf bei digitalen Inhalten\n[Regelung und Belehrung nach geltendem Recht und Plattformvorgaben vom Verkäufer prüfen lassen und einsetzen]\n")
+      "## Datenschutz (Produkt)\nDie Arbeitsmappen enthalten keine Makros, Netzwerkverbindungen oder Tracker und übertragen keine Daten. Der Import-Assistent und die Seite für Umzug und Sicherung arbeiten nur im Browser des Nutzers: Sie öffnen keine Verbindung und speichern keine Bankdaten. Nur wenn der Nutzer das Kästchen zum Merken setzt, speichert der Browser auf seinem Gerät Dateiformate, Kategorieregeln (deren Stichwörter Namen enthalten können) und eine Liste eingelesener Dateien (Datum, Dateiname mit gekürzten Ziffern, Anzahl). Eine Schaltfläche löscht alles wieder. Der Diagnosebericht wird nur auf Klick als Datei erzeugt und enthält keine Namen, Beträge oder Kontonummern. Datenschutzerklärung für Shop, Zahlungsabwicklung und Support-Kontakt: [vom Verkäufer bzw. der Plattform bereitzustellen].\n\n"
+      "## Widerruf bei digitalen Inhalten\nSiehe `consumer_information_and_withdrawal.md`. [Geprüften Text einsetzen]\n")
     w(os.path.join(d, "seller_required_data.md"), "# Vom Verkäufer einzutragende Angaben\n\n"
       "- Vollständiger Anbietername, Rechtsform, ladungsfähige Anschrift, Kontakt (E-Mail), ggf. Handelsregister, USt-IdNr./Steuernummer\n- Support-E-Mail und Antwortzeiten\n- Marken-/Namensrecherche für „Optivance Digital“ und „Business Control Pro“ (keine Prüfung durchgeführt)\n"
       "- Lizenzbedingungen, Business-Team-Lizenz, Widerrufs-/Erstattungsregelung, Datenschutzerklärung, Impressum nach rechtlicher Prüfung\n- Preisfestlegung inkl. Business-Team-Preis; Steuerbehandlung der Verkäufe\n"
@@ -288,7 +302,7 @@ Start erst nach der Verkaufsfreigabe (Excel-Test, Rechtstexte, Anbieterdaten). N
 | Kanal | Material |
 |---|---|
 | Payhip-Seiten | `02_PAYHIP_UPLOAD_READY/payhip_ready/` |
-| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer 20 s je Edition |
+| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer mit 18 bis 20 s je Edition |
 | Pinterest | 20 Pins in `pinterest/`, Texte in `pinterest_pin_texts.md` |
 | Beiträge | `social_posts_30.md` |
 
@@ -347,10 +361,14 @@ def pins(imgdir, out):
             if not src:
                 missing.append(f"{lg}:{key}")
                 continue
-            im = Image.open(src).convert("RGB").crop((88, 206, 1512, 822))
+            im = Image.open(src).convert("RGB").crop((68, 172, 1532, 840))
+            navy = ImageChops.difference(im, Image.new("RGB", im.size, NAVY)).getbbox()          # without the blue area around a flat picture
+            im = im.crop((8, navy[1] + 14, im.width - 8, navy[3] - 14)) if navy[3] - navy[1] < im.height - 8 else im
             pin = Image.new("RGB", (1000, 1500), NAVY)
             dr = ImageDraw.Draw(pin)
             fh, fs = ImageFont.truetype(FB, 62), ImageFont.truetype(FR, 34)
+            while max(dr.textlength(x, font=fh) for x in head[lg].split()) > 880:
+                fh = ImageFont.truetype(FB, fh.size - 2)
             words, lines, cur = head[lg].split(), [], ""
             for wd in words:
                 t = (cur + " " + wd).strip()
@@ -375,6 +393,7 @@ def pins(imgdir, out):
                 dr.text((104, yb), b, font=fs, fill=(220, 232, 245))
                 yb += 62
             dr.text((60, 1390), "OPTIVANCE DIGITAL · Business Control Pro", font=ImageFont.truetype(FB, 30), fill=(255, 255, 255))
+            dr.text((60, fy + sh.height + 22), "Bild mit erfundenen Demodaten" if lg == "de" else "Image with invented demo data", font=ImageFont.truetype(FR, 24), fill=(160, 180, 205))
             dr.text((60, 1436), "Smart Tools. Better Business.", font=fs, fill=EMERALD)
             fn = f"pin_{lg}_{key}.png"
             pin.save(os.path.join(d, fn))
@@ -400,7 +419,7 @@ Status: **{"bereit zur Entscheidung" if not PR.missing_seller_data() else "RELEA
 |---|---|---|
 | Automatische Tests und Sicherheitsprüfungen | `10_QUALITY_ASSURANCE/v6/build_summary.json` | bei jedem Build geprüft |
 | Pakete entpackt und gegen Prüfsummen verglichen | `22_RELEASE_MANIFEST/RELEASE_MANIFEST.json` | bei jedem Build geprüft |
-| Excel-Engine von Microsoft 365 (Web): Öffnen und Berechnen | `17_EXCEL_COMPATIBILITY_TESTS/MICROSOFT_EXCEL_TEST_REPORT.md` | geprüft |
+| Excel-Engine von Microsoft 365 (Web): Öffnen und Berechnen | `17_EXCEL_COMPATIBILITY_TESTS/MICROSOFT_EXCEL_TEST_REPORT.md` | geprüft mit Version {PR.excel_result()["version"]} |
 | Test in Excel für Windows oder Mac | `17_EXCEL_COMPATIBILITY_TESTS` | {excel or "**offen**"} |
 | Anbieterdaten | `seller_config.json` | {"**offen:** " + gaps if gaps else "ausgefüllt"} |
 | Rechtstexte, Widerrufsfunktion | `09_LEGAL_DRAFTS` | **offen**, Entwürfe |
@@ -475,7 +494,7 @@ def excel_tests(xlsx_dir, out):
     w(os.path.join(d, "README_EXCEL_TESTS.md"), """
 # Excel-Testpaket für den Verkäufer
 
-Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft, siehe `MICROSOFT_EXCEL_TEST_REPORT.md`. **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
+Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 im Web geprüft (Version und Ergebnis: `MICROSOFT_EXCEL_TEST_REPORT.md`). **Das ersetzt keinen Test im Excel-Programm:** Eingabe, Druck, Blattschutz und Diagrammdarstellung wurden dort nicht geprüft. Bitte alle Zeilen in `excel_test_protocol.csv` auf diesen Plattformen ausführen und das Ergebnis eintragen:
 
 - Microsoft Excel 365 (Windows) – Status: NICHT GETESTET
 - Microsoft Excel 365 (macOS) – Status: NICHT GETESTET

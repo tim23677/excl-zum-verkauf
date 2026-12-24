@@ -9,7 +9,7 @@ Start erst nach der Verkaufsfreigabe (Excel-Test, Rechtstexte, Anbieterdaten). N
 | Kanal | Material |
 |---|---|
 | Payhip-Seiten | `02_PAYHIP_UPLOAD_READY/payhip_ready/` |
-| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer 20 s je Edition |
+| Kurzvideos | `04_PRODUCT_VIDEOS/`, Trailer mit 18 bis 20 s je Edition |
 | Pinterest | 20 Pins in `pinterest/`, Texte in `pinterest_pin_texts.md` |
 | Beiträge | `social_posts_30.md` |
 

@@ -110,23 +110,36 @@ def round_half_up(value: Fraction) -> int:
 
 # ------------------------------------------------------------ 2 decoding
 
-def decode(data: bytes) -> str:
-    # SPEC: after a BOM, undecodable bytes become U+FFFD (as in a browser).
+def decode(data: bytes) -> tuple[str, str, bool]:
+    """(text, encoding, unsure); refuses files with undecodable or missing bytes."""
+    unsure = False
     if data.startswith(b"\xef\xbb\xbf"):
-        text = data[3:].decode("utf-8", "replace")
+        name, body = "utf-8", data[3:]
     elif data.startswith(b"\xff\xfe"):
-        text = data[2:].decode("utf-16-le", "replace")
+        name, body = "utf-16le", data[2:]
     elif data.startswith(b"\xfe\xff"):
-        text = data[2:].decode("utf-16-be", "replace")
+        name, body = "utf-16be", data[2:]
+    elif b"\0" in data:
+        sides = {position % 2 for position, byte in enumerate(data) if byte == 0}
+        if len(sides) == 2 or Fraction(data.count(0), len(data)) < Fraction(15, 100):
+            raise ImportFailure("encoding_invalid")
+        name, body = ("utf-16le" if sides == {1} else "utf-16be"), data
     else:
+        name, body = "utf-8", data
         try:
-            text = data.decode("utf-8")
+            data.decode("utf-8")
         except UnicodeDecodeError:
-            text = decode_windows_1252(data)
-    text = text.replace("\0", "")
+            name = "windows-1252"
+            unsure = re.search(rb"\xc3[\x80-\xbf]|\xe2[\x80-\xbf]{2}|[\x81\x8d\x8f\x90\x9d]", data) is not None
+    try:
+        text = decode_windows_1252(body) if name == "windows-1252" else body.decode(name)
+    except UnicodeDecodeError:
+        raise ImportFailure("encoding_invalid") from None
+    if "\0" in text:
+        raise ImportFailure("encoding_invalid")
     if re.search(r"\r(?!\n)", text):  # any lone CR: one line end for the whole file
         text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return text
+    return text, name, unsure
 
 
 def decode_windows_1252(data: bytes) -> str:
@@ -142,7 +155,7 @@ def detect_format(text: str) -> str:
     if start.startswith("<") and ("BkToCstmrStmt" in text
                                   or "BkToCstmrAcctRpt" in text):
         return "camt"
-    if re.search(r"<OFX>", text, re.IGNORECASE):
+    if re.match(r"<|OFXHEADER", start, re.IGNORECASE) and re.search(f"<OFX[>{re.escape(WS)}]", text, re.IGNORECASE):
         return "ofx"
     if re.search(r"(^|\n):20:", text) and re.search(r"(^|\n):6[01]", text):
         return "mt940"
@@ -354,19 +367,57 @@ COMPACT_DATE = re.compile(r"([0-9]{4})([0-9]{2})([0-9]{2})")
 
 
 def cut_date(cell: str) -> str:
-    return re.split("[ T]", trim(cell), maxsplit=1)[0]
+    """The date without a time; "" when something else than a time follows."""
+    day, *rest = re.split("[ T]", trim(cell), maxsplit=1)
+    if not rest or re.match(f"[{re.escape(WS)}]*[0-9]{{1,2}}[:.][0-9]{{2}}", rest[0]):
+        return day
+    return day if COMPACT_DATE.fullmatch(day) and re.fullmatch(r"([0-9]{4}|[0-9]{6})([^0-9].*)?", rest[0], re.DOTALL) else ""
 
 
-def detect_date_order(cells: list[str]) -> tuple[str, bool]:
-    """(order, ambiguous)"""
-    hits = [m for m in map(SHORT_DATE.fullmatch, map(cut_date, cells)) if m]
-    if not hits:
-        return "YMD", False
-    if any(int(m[1]) > 12 for m in hits):
-        return "DMY", False
-    if any(int(m[3]) > 12 for m in hits):
-        return "MDY", False
-    return "DMY", hits[0][2] != "."
+def readings(m: re.Match) -> set[str]:
+    """Orders in which the value is a real date."""
+    first, second, last = int(m[1]), int(m[3]), int(m[4])
+    year = last if len(m[4]) == 4 else 2000 + last
+    # SPEC: only day and month (and leap years) decide, not the range of years
+    found = {order for order, day, month in (("DMY", first, second), ("MDY", second, first)) if iso_date(2000 + year % 100, month, day)}
+    if len(m[1]) == len(m[4]) == 2 and 15 <= first <= 40 and iso_date(2000 + first, second, last):
+        found.add("YMD")
+    return found
+
+
+def detect_date_order(cells: list[str]) -> tuple[str, bool, bool, list[str]]:
+    """(order, ambiguous, mixed, choices)"""
+    values = [(m, readings(m)) for m in map(SHORT_DATE.fullmatch, map(cut_date, cells)) if m]
+    values = [(m, orders) for m, orders in values if orders]
+    points = [orders for m, orders in values if m[2] == "."]
+    bars = [(m, orders) for m, orders in values if m[2] != "."]
+    if not values:
+        return "YMD", False, False, []
+    if bars and all("YMD" in orders for _, orders in bars):
+        def steady(part: int) -> bool:
+            numbers = [int(m[part]) for m, _ in bars]
+            return max(numbers) - min(numbers) <= 2
+        low = {part: min(int(m[part]) for m, _ in bars) for part in (1, 4)}
+        high = {part: max(int(m[part]) for m, _ in bars) for part in (1, 4)}
+        match steady(1) and (steady(4) or high[1] >= low[4]), steady(4):
+            case True, False:
+                return ("DMY", True, True, ["DMY", "YMD"]) if points else ("YMD", False, False, [])
+            case False, True if high[4] >= low[1] and not (low[4] >= 28 and low[4] > high[1]):
+                pass
+            case _:
+                return "DMY", True, bool(points), ["DMY", "YMD"]
+
+    def proven(group: list[set[str]]) -> set[str]:
+        return {next(iter(o)) for o in (orders & {"DMY", "MDY"} for orders in group) if len(o) == 1}
+
+    by_points, by_bars = proven(points), proven([orders for _, orders in bars])
+    both = by_points | by_bars
+    if len(both) == 2 or (both == {"MDY"} and points and not by_points):
+        return "DMY", True, True, ["DMY", "MDY"]
+    order = "MDY" if both == {"MDY"} else "DMY"
+    if bars and not by_bars:
+        return order, True, False, ["DMY", "MDY"]
+    return order, False, False, []
 
 
 def iso_date(year: int, month: int, day: int) -> str | None:
@@ -385,8 +436,10 @@ def parse_date(cell: str, order: str) -> str | None:
     if m := YEAR_FIRST.fullmatch(value):
         return iso_date(int(m[1]), int(m[3]), int(m[4]))
     m = SHORT_DATE.fullmatch(value)
-    if m is None or order not in ("DMY", "MDY"):
+    if m is None or order not in ("DMY", "MDY", "YMD"):
         return None
+    if order == "YMD":
+        return iso_date(2000 + int(m[1]), int(m[3]), int(m[4])) if len(m[1]) == len(m[4]) == 2 else None
     first, second, year = int(m[1]), int(m[3]), int(m[4])
     if len(m[4]) == 2:
         year += 2000
@@ -865,6 +918,9 @@ class RowBuilder:
         codes += self.categorise(row, haystack)
         if row["inj"]:
             codes.append("formula_char")
+        used = (m.payer if payer_wins else m.text, m.purpose, m.id, m.e2e, m.ref, m.account, m.iban)
+        if any(CONTROL.search(value) for value in used):
+            codes.append("control_char")
         if self.date_ambiguous:  # SPEC: the file-wide doubt marks every row
             codes.append("date_ambiguous")
         row["codes"] = codes
@@ -951,6 +1007,7 @@ def make_result(builder: RowBuilder, format_name: str, convention: str,
                 **details) -> dict:
     result = {"format": format_name, "delimiter": "", "dateOrder": "",
               "decimal": "", "decimalMixed": False, "dateAmbiguous": False,
+              "dateMixed": False, "dateChoices": [], "encoding": "", "warnings": [],
               "signConvention": convention, "headerRow": -1, "preamble": 0,
               "skippedEmpty": 0, "lines": 0, "lineCheck": True,
               "currencyAssumed": builder.assumed, "pending": 0, "balances": [],
@@ -1007,9 +1064,9 @@ def import_csv(text: str, options: dict, settings: Settings) -> dict:
     # SPEC: rows with a wrong width give no evidence for date order or decimal.
     faults = [fault_of(record) for record in data]
     sound = [r for r, fault in zip(data, faults, strict=False) if not fault]
-    date_order, date_ambiguous = options.get("dateOrder"), False
+    date_order, date_ambiguous, date_mixed, date_choices = options.get("dateOrder"), False, False, []
     if date_order not in ("DMY", "MDY", "YMD"):
-        date_order, date_ambiguous = detect_date_order(
+        date_order, date_ambiguous, date_mixed, date_choices = detect_date_order(
             [cell(r, "date") for r in sound])
     # SPEC: decimalMixed is reported even when the decimal character is given.
     decimal, decimal_mixed = detect_decimal(
@@ -1053,6 +1110,7 @@ def import_csv(text: str, options: dict, settings: Settings) -> dict:
     return make_result(
         builder, "csv", convention, delimiter=delimiter, dateOrder=date_order,
         decimal=decimal, decimalMixed=decimal_mixed, dateAmbiguous=date_ambiguous,
+        dateMixed=date_mixed, dateChoices=date_choices,
         headerRow=header_row, preamble=len(preamble), skippedEmpty=len(empty),
         lines=len(lines), lineCheck=covered == len(lines))
 
@@ -1078,8 +1136,8 @@ class Statement:
 
 
 def plain_amount(text: str, decimal: str) -> int | None:
-    """Unsigned amount without grouping, tokens or blanks inside."""
-    number = trim(text)
+    """Unsigned amount without grouping, tokens or blanks inside. A third to fifth decimal may only be zero."""
+    number = re.sub(rf"({re.escape(decimal)}[0-9]{{2}})0{{1,3}}$", r"\1", trim(text))
     if not re.fullmatch(rf"[0-9]*(?:{re.escape(decimal)}[0-9]*)?", number):
         return None
     return parse_number(number, decimal)
@@ -1121,14 +1179,21 @@ def camt_direction(element: ET.Element) -> int | None:
 
 
 def camt_balance(statement: ET.Element, *codes: str) -> int | None:
+    """The first opening balance (OPBD before PRCD) or the last closing one."""
     for code in codes:
-        for balance in nodes(statement, "Bal"):
+        for balance in nodes(statement, "Bal")[::-1 if code == "CLBD" else 1]:
             if trim(node_text(balance, "Tp/CdOrPrtry/Cd")) == code:
                 size = plain_amount(node_text(balance, "Amt"), ".")
                 direction = camt_direction(balance)
                 if size is not None and direction is not None:
                     return size * direction
     return None
+
+
+def camt_unreadable(statement: ET.Element) -> bool:
+    """One of the balances that the check needs has no usable amount or direction."""
+    return any(trim(node_text(b, "Tp/CdOrPrtry/Cd")) in ("OPBD", "PRCD", "CLBD") and None in (plain_amount(node_text(b, "Amt"), "."), camt_direction(b))
+               for b in nodes(statement, "Bal"))
 
 
 def camt_purpose(detail: ET.Element | None) -> str:
@@ -1140,6 +1205,11 @@ def camt_purpose(detail: ET.Element | None) -> str:
             if number and number not in re.split(r"\s+", purpose):
                 purpose = trim(purpose + " " + number)
     return purpose
+
+
+def xml_date(value: str) -> str | None:
+    m = re.fullmatch(r"([0-9]{4})-([0-9]{2})-([0-9]{2})(T[0-9]{2}:[0-9]{2}.*|Z|[+-][0-9]{2}:[0-9]{2})?", trim(value))
+    return iso_date(int(m[1]), int(m[2]), int(m[3])) if m else None
 
 
 def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
@@ -1166,8 +1236,8 @@ def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
         ref = (node_text(detail, "Refs/AcctSvcrRef")
                or node_text(entry, "AcctSvcrRef"))
         return Movement(
-            line=0, date=parse_date(raw_date, "YMD"), raw_date=raw_date,
-            value_date=parse_date(value_date, "YMD") or "",
+            line=0, date=xml_date(raw_date), raw_date=raw_date,
+            value_date=xml_date(value_date) or "",
             amount=amount, raw_amount=raw, currency=currency,
             text=node_text(detail, f"RltdPties/{party}/Nm",
                            f"RltdPties/{party}/Pty/Nm"),
@@ -1178,7 +1248,7 @@ def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
             account=account, batch=len(details), reversal=flag)
 
     parts = [first_node(d, "Amt", "AmtDtls/TxAmt/Amt") for d in details]
-    if len(parts) > 1 and size is not None and all(
+    if len(parts) > 1 and None not in (size, direction) and all(
             p is not None and p.get("Ccy", "") == currency for p in parts):
         sizes = [plain_amount(p.text or "", ".") for p in parts]
         if None not in sizes and sum(sizes) == size:
@@ -1190,6 +1260,8 @@ def camt_movements(entry: ET.Element, account: str) -> list[Movement]:
 def import_camt(text: str, options: dict, settings: Settings) -> dict:
     if re.search(r"<!\s*(DOCTYPE|ENTITY)", text, re.IGNORECASE):
         raise ImportFailure("xml_forbidden")
+    if re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", text):
+        raise ImportFailure("xml_invalid")
     try:
         root = ET.fromstring(text.lstrip(WS))  # noqa: S314 - test oracle only; DOCTYPE and ENTITY are refused three lines above
     except (ET.ParseError, ValueError):
@@ -1198,10 +1270,12 @@ def import_camt(text: str, options: dict, settings: Settings) -> dict:
     builder = RowBuilder(settings, options.get("known") or [])
     balances = []
     pending = 0
+    unreadable = False
     for statement in root.iter():
         if local_name(statement) not in ("Stmt", "Rpt"):
             continue
         account = node_text(statement, "Acct/Id/IBAN", "Acct/Id/Othr/Id")
+        unreadable |= camt_unreadable(statement)
         check = Statement(account, camt_balance(statement, "OPBD", "PRCD"))
         for entry in nodes(statement, "Ntry"):
             status = trim(node_text(entry, "Sts", "Sts/Cd", "Sts/Prtry"))
@@ -1217,7 +1291,7 @@ def import_camt(text: str, options: dict, settings: Settings) -> dict:
         closing = camt_balance(statement, "CLBD")
         if check.opening is not None and closing is not None:
             balances.append(check.close(closing, settings))
-    return make_result(builder, "camt", "camt", pending=pending, balances=balances)
+    return make_result(builder, "camt", "camt", pending=pending, balances=balances, warnings=["balance_unreadable"] * unreadable)
 
 
 # -------------------------------------------------------------------- MT940
@@ -1227,7 +1301,7 @@ def mt940_fields(text: str):
     tag, content = "", []
     for line, _ in split_lines(text):
         m = re.match(r":([0-9]{2}[A-Z]?):", line)
-        if m or line == "-" or line.startswith("-}"):
+        if m or trim(line) == "-" or line.startswith("-}"):
             if tag:
                 yield tag, content
             tag, content = (m[1], [line[m.end():]]) if m else ("", [])
@@ -1262,11 +1336,11 @@ def mt940_entry_date(value_date: str, month: int, day: int) -> str | None:
 
 def mt940_movement(content: list[str], account: str, currency: str) -> Movement:
     line = trim(content[0])
-    m = re.match(r"([0-9]{6})([0-9]{4})?(RC|RD|C|D)?([A-Z])?([0-9.,]*)(.*)", line)
+    m = re.match(r"([0-9]{6})([0-9]{4})?(RC|RD|C|D)([A-Z])?([0-9.,]*)(.*)", line)
     result = Movement(line=0, account=account, currency=currency,
                       raw_date=line[:6], raw_amount=line,
                       amount=Amount(code="amount_invalid"))
-    if m is None:
+    if m is None:  # SPEC: a line of another form is an error row, nothing is read from it
         return result
     value_date = iso_date(2000 + int(m[1][:2]), int(m[1][2:4]), int(m[1][4:]))
     result.value_date = value_date or ""
@@ -1335,9 +1409,12 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
     """Add the :86: field to a movement."""
     joined = "".join(content)
     parts = re.split(r"\?([0-9]{2})", joined)
-    if len(parts) == 1 and mt940_slash_details(movement, content):
+    known_front = re.fullmatch(r"[A-Za-z0-9]{0,4}", trim(parts[0])) is not None
+    structured = len(parts) > 3 or len(parts) == 3 and known_front
+    front = "" if known_front or not structured else trim(parts[0])
+    if not structured and mt940_slash_details(movement, content):
         return
-    if len(parts) > 1:
+    if structured:
         subfields: dict[str, str] = defaultdict(str)
         for number, value in zip(parts[1::2], parts[2::2], strict=False):
             subfields[number] += value
@@ -1345,14 +1422,22 @@ def mt940_details(movement: Movement, content: list[str]) -> None:
                           if "20" <= number <= "29" or "60" <= number <= "63")
         movement.text = subfields["32"] + subfields["33"]
         movement.iban = subfields["31"]
+    elif "SVWZ+" in joined:
+        purpose = joined
     else:
-        purpose = "\n".join(content)
-    tagged = re.split(r"(EREF|KREF|MREF|SVWZ)\+", purpose)
+        movement.purpose = "\n".join(content)
+        return
+    head, svwz, last = purpose.partition("SVWZ+")
+    tagged = [purpose]
+    if re.search(r"(EREF|KREF|MREF|CRED|DEBT|SVWZ)\+", purpose):         # otherwise "IBAN+BIC" is part of a sentence
+        tagged = re.split(r"(EREF|KREF|MREF|CRED|DEBT|ABWA|ABWE|IBAN|BIC|COAM|OAMT)\+", head)
+        if svwz:
+            tagged += ["SVWZ", *re.split(r"(ABWA|ABWE)\+", last)]
     values: dict[str, str] = {}
     for name, value in zip(tagged[1::2], tagged[2::2], strict=False):
         values.setdefault(name, value)
     movement.e2e = values.get("EREF", "")
-    movement.purpose = values.get("SVWZ", tagged[0])
+    movement.purpose = " ".join(x for x in (front, trim(tagged[0]), trim(values.get("SVWZ", ""))) if x)
 
 
 def import_mt940(text: str, options: dict, settings: Settings) -> dict:
@@ -1361,13 +1446,23 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
     account = currency = ""
     current: Movement | None = None
     check = Statement()
+    page_open = unreadable = begun = False
     for tag, content in mt940_fields(text):
+        if tag[:2] not in {*map(str, range(20, 30)), "13", "34"}:
+            begun = False
         if tag == "20":
+            if page_open:
+                raise ImportFailure("file_incomplete")
+            begun = True
             account = currency = ""
         elif tag == "25":
             account = content[0]
         elif tag in ("60F", "60M"):
+            if page_open:
+                raise ImportFailure("file_incomplete")
+            page_open = True
             opening, currency = mt940_balance(content[0])
+            unreadable |= opening is None
             check = Statement(account, opening)  # SPEC: every page (:60M: to :62M:) is checked on its own
         elif tag == "61":
             current = mt940_movement(content, account, currency)
@@ -1376,68 +1471,211 @@ def import_mt940(text: str, options: dict, settings: Settings) -> dict:
         elif tag == "86" and current is not None:
             mt940_details(current, content)
         elif tag in ("62F", "62M"):
+            page_open = False
             closing, _ = mt940_balance(content[0])
+            rest = trim(content[0])
+            cut = any(re.fullmatch(form, rest) for form in ("", "[CD][0-9]{0,6}", "[CD][0-9]{6}[A-Z]{1,3}", "[CD][0-9]{6}[A-Z]{3}[0-9]+"))
+            if closing is None and cut and trim(text).endswith(trim(":" + content[0])):
+                raise ImportFailure("file_incomplete")
+            unreadable |= closing is None
             if check.opening is not None and closing is not None:
                 balances.append(check.close(closing, settings))
             check = Statement()
         if tag != "61":
             current = None  # :86: belongs to the :61: directly before it
-    return import_movements(movements, "mt940", balances, options, settings)
+    if page_open or begun:
+        raise ImportFailure("file_incomplete")
+    return import_movements(movements, "mt940", balances, options, settings, warnings=["balance_unreadable"] * unreadable)
 
 
 # ---------------------------------------------------------------------- OFX
 
+OFX_GROUPS = frozenset(["OFX", "SIGNONMSGSRSV1", "SONRS", "STATUS", "FI", "BANKMSGSRSV1", "CREDITCARDMSGSRSV1", "STMTTRNRS", "CCSTMTTRNRS", "STMTRS", "CCSTMTRS", "BANKACCTFROM", "CCACCTFROM", "BANKTRANLIST", "STMTTRN", "BANKTRANLISTP", "STMTTRNP", "PAYEE", "BANKACCTTO", "CCACCTTO", "CURRENCY", "ORIGCURRENCY", "LEDGERBAL", "AVAILBAL"])
+OFX_DEPTH = 59  # open elements
+
+
 def unescape(value: str) -> str:
-    for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'),
-                         ("&apos;", "'"), ("&amp;", "&")):
-        value = value.replace(entity, char)
-    return value
+    """The entities of XML, &nbsp; and numbers; a bare "&" stays."""
+    names = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'", "nbsp": " "}
+
+    def replace(m: re.Match) -> str:
+        if m[1] in names:
+            return names[m[1]]
+        code = int(m[1][2:], 16) if m[1][1] == "x" else int(m[1][1:])
+        allowed = code in (9, 10, 13) or 32 <= code < 0xD800 or 0xE000 <= code < 0xFFFE or 0xFFFF < code <= 0x10FFFF
+        return chr(code) if allowed else m[0]
+
+    return re.sub(r"&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);", replace, value)
 
 
-def ofx_movement(values: dict[str, str], account: str, currency: str) -> Movement:
-    raw_date, raw_amount = values.get("DTPOSTED", ""), values.get("TRNAMT", "")
-    m = re.fullmatch(r"([+-]?)([0-9]*(?:[.,][0-9]*)?)", trim(raw_amount))
+@dataclass
+class Element:
+    """Element of an OFX file, whatever its notation."""
+    name: str
+    text: str = ""
+    children: list["Element"] = field(default_factory=list)
+
+    def all(self, *path: str) -> list["Element"]:
+        found = [self]
+        for step in path:
+            found = [c for e in found for c in e.children if c.name in step.split("|")]
+        return found
+
+    def value(self, *path: str) -> str:
+        hits = self.all(*path)
+        return hits[0].text if hits else ""
+
+    def anywhere(self, *names: str):
+        for child in self.children:
+            if child.name in names:
+                yield child
+            else:
+                yield from child.anywhere(*names)
+
+
+class SgmlReader:
+    """Recursive descent: every call reads the elements up to an end tag that belongs to it or to an element around it."""
+
+    def __init__(self, text: str):
+        pieces = re.split(r"<(/?)([A-Za-z][A-Za-z0-9_.:-]*)[" + re.escape(WS) + r"]*(/?)>", text)
+        self.tokens = []
+        for closing, name, empty, raw in zip(pieces[1::4], pieces[2::4], pieces[3::4], pieces[4::4], strict=True):
+            value = trim(raw)
+            if value.startswith("<![CDATA[") and value.endswith("]]>"):
+                value = value[9:-3]
+            elif "<" in value:
+                raise ImportFailure("ofx_invalid")
+            else:
+                value = unescape(value)
+            if (closing or empty) and value or closing and empty:
+                raise ImportFailure("ofx_invalid")
+            self.tokens.append((bool(closing), name.upper(), value))
+            if empty:
+                self.tokens.append((True, name.upper(), ""))
+        self.position = 0
+
+    def read(self) -> Element:
+        root = self.elements(0)
+        if self.position != len(self.tokens) or len(root) != 1:
+            raise ImportFailure("ofx_invalid")
+        return root[0]
+
+    def elements(self, depth: int) -> list[Element]:
+        if depth > OFX_DEPTH:
+            raise ImportFailure("ofx_invalid")
+        found: list[Element] = []
+        while self.position < len(self.tokens):
+            closing, name, value = self.tokens[self.position]
+            if closing:
+                break
+            self.position += 1
+            element = Element(name, value)
+            found.append(element)
+            if value:
+                if name in OFX_GROUPS:
+                    raise ImportFailure("ofx_invalid")
+                if self.tokens[self.position:self.position + 1] == [(True, name, "")]:
+                    self.position += 1
+                continue
+            inner = self.elements(depth + 1)
+            if self.tokens[self.position:self.position + 1] == [(True, name, "")]:
+                self.position += 1
+                element.children = inner
+            elif name in OFX_GROUPS:
+                raise ImportFailure("ofx_invalid")
+            else:
+                found += inner  # an empty value without end tag
+        return found
+
+
+def without_comments(text: str) -> str:
+    """Without comments. One that contains elements could hide transactions: the file is refused."""
+    def keep(m: re.Match) -> str:
+        if not m[0].startswith("<!--"):
+            return m[0]
+        if re.search("</?[A-Za-z]", m[0][4:-3]):
+            raise ImportFailure("ofx_invalid")
+        return ""
+
+    return re.sub(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->", keep, text, flags=re.DOTALL)
+
+
+def ofx_tree(text: str) -> Element:
+    text = without_comments(text.rstrip(WS + "\x1a"))
+    if not re.search(f"</OFX[{re.escape(WS)}]*>[{re.escape(WS)}]*$", text, re.IGNORECASE):
+        raise ImportFailure("file_incomplete")
+    if not trim(text).startswith("<?"):
+        start = re.search(f"<OFX([{re.escape(WS)}][^<>]*)?>", text, re.IGNORECASE)
+        if start is None:
+            raise ImportFailure("ofx_invalid")
+        return SgmlReader("<OFX>" + text[start.end():]).read()
+
+    def convert(node: ET.Element) -> Element:
+        return Element(local_name(node).upper() if "}" in node.tag else node.tag.rpartition(":")[2].upper(), trim(node.text or ""), [convert(c) for c in node])
+
+    try:
+        return convert(ET.fromstring(trim(text)))  # noqa: S314 - test oracle only; DOCTYPE and ENTITY are refused before
+    except (ET.ParseError, ValueError):
+        raise ImportFailure("ofx_invalid") from None
+
+
+def ofx_amount(raw: str) -> int | None:
+    m = re.fullmatch(r"([+-]?)([0-9]*(?:[.,][0-9]*)?)", trim(raw))
     size = plain_amount(m[2].replace(",", "."), ".") if m else None
-    amount = (Amount(code="amount_invalid") if size is None
-              else Amount(-size if m[1] == "-" else size))
-    return Movement(line=0, date=parse_date(trim(raw_date)[:8], "YMD"),
-                    raw_date=raw_date, amount=amount, raw_amount=raw_amount,
-                    currency=values.get("CURSYM", "") if "CURRENCY" in values and "CURSYM" in values else currency, account=account, id=values.get("FITID", ""),
-                    text=values.get("NAME", ""), purpose=values.get("MEMO", ""))
+    return -size if size is not None and m[1] == "-" else size
+
+
+def text_count(element: "Element") -> int:
+    """Number of STMTTRN anywhere, also inside of one another."""
+    return (element.name == "STMTTRN") + sum(map(text_count, element.children))
 
 
 def import_ofx(text: str, options: dict, settings: Settings) -> dict:
-    movements = []
-    account = currency = ""
-    values: dict[str, str] | None = None  # inside a STMTTRN block
-    for m in re.finditer(r"<(/?)([A-Za-z0-9._]+)>([^<]*)", text):
-        closing, name = m[1] == "/", m[2].upper()
-        if name == "STMTTRN" or (closing and name in ("BANKTRANLIST", "OFX")):
-            if values is not None:
-                movements.append(ofx_movement(values, account, currency))
-            values = {} if name == "STMTTRN" and not closing else None
-        elif closing:
-            continue
-        elif values is not None:
-            values.setdefault(name, unescape(trim(m[3])))
-        elif name in ("STMTRS", "CCSTMTRS"):
-            account = currency = ""
-        elif name == "CURDEF":
-            currency = unescape(trim(m[3]))
-        elif name == "ACCTID":
-            account = unescape(trim(m[3]))
-    if values is not None:
-        movements.append(ofx_movement(values, account, currency))
-    return import_movements(movements, "ofx", [], options, settings)
+    if re.search(r"<!(DOCTYPE|ENTITY)", text, re.IGNORECASE):
+        raise ImportFailure("xml_forbidden")
+    root = ofx_tree(text)
+    statements = list(root.anywhere("STMTRS", "CCSTMTRS")) if root.name == "OFX" else []
+    if not statements:
+        raise ImportFailure("ofx_no_statement")
+    movements, balances, warnings, pending = [], [], [], 0
+    for statement in statements:
+        account = (statement.value("BANKACCTFROM", "ACCTID") if statement.all("BANKACCTFROM") else statement.value("CCACCTFROM", "ACCTID"))
+        if not account:
+            warnings.append("account_missing")
+        pending += len(list(statement.anywhere("STMTTRNP")))
+        check = Statement(account)
+        entries = statement.all("STMTTRN") + statement.all("BANKTRANLIST", "STMTTRN")
+        for entry in entries:
+            if any(len(entry.all(name)) > 1 for name in ("TRNAMT", "DTPOSTED", "FITID", "TRNTYPE", "NAME", "MEMO")):
+                raise ImportFailure("ofx_invalid")
+            raw_date, raw_amount = entry.value("DTPOSTED"), entry.value("TRNAMT")
+            cents = ofx_amount(raw_amount)
+            check.book(cents)
+            movements.append(Movement(
+                line=0, date=parse_date(raw_date[:8], "YMD"), raw_date=raw_date,
+                value_date=parse_date(entry.value("DTUSER")[:8], "YMD") or "",
+                amount=Amount(code="amount_invalid") if cents is None else Amount(cents), raw_amount=raw_amount,
+                currency=entry.value("CURRENCY", "CURSYM") or statement.value("CURDEF"), account=account,
+                id=entry.value("FITID"), text=entry.value("NAME") or entry.value("PAYEE", "NAME"), purpose=entry.value("MEMO"),
+                iban=entry.value("BANKACCTTO", "ACCTID") if entry.all("BANKACCTTO") else entry.value("CCACCTTO", "ACCTID")))
+        if statement.all("LEDGERBAL"):
+            closing = ofx_amount(statement.value("LEDGERBAL", "BALAMT"))
+            if closing is None:
+                warnings.append("balance_unreadable")
+            else:
+                balances.append({"account": clean(account) or settings.account, "open": None, "close": closing, "sum": check.total, "ok": None})
+    if text_count(root) != len(movements):
+        raise ImportFailure("ofx_invalid")
+    return import_movements(movements, "ofx", balances, options, settings, pending=pending, warnings=list(dict.fromkeys(warnings)))
 
 
 def import_movements(movements: list[Movement], name: str, balances: list[dict],
-                     options: dict, settings: Settings) -> dict:
+                     options: dict, settings: Settings, **details) -> dict:
     builder = RowBuilder(settings, options.get("known") or [])
     for number, movement in enumerate(movements, 1):
         movement.line = number
         builder.add(movement)
-    return make_result(builder, name, name, balances=balances)
+    return make_result(builder, name, name, balances=balances, **details)
 
 
 # --------------------------------------------------------------------- API
@@ -1445,11 +1683,14 @@ def import_movements(movements: list[Movement], name: str, balances: list[dict],
 def run(data: bytes, options: dict | None = None) -> dict:
     options = options or {}
     settings = Settings.read(options)
-    text = decode(data)
     importers = {"csv": import_csv, "camt": import_camt,
                  "mt940": import_mt940, "ofx": import_ofx}
     try:
-        return importers[detect_format(text)](text, options, settings)
+        text, encoding, unsure = decode(data)
+        result = importers[detect_format(text)](text, options, settings)
+        result["encoding"] = encoding
+        result["warnings"] = ["encoding_unsure"] * unsure + result["warnings"]
+        return result
     except ImportFailure as failure:
         return {"error": failure.args[0]}
 

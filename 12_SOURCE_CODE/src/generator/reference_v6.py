@@ -11,7 +11,7 @@ KINDS = {"pay": ("Rechnungszahlung", "Invoice payment"), "inc": ("Einnahme", "In
 def compute(ds):
     v4 = ds.get("v4", {})
     rows = v4.get("bdata", [])
-    y = ds["year"]
+    y = reference.report_year(ds)
     fy0, fy1 = reference.fiscal_year(y, ds.get("fym", 1))
     out = {"brep_year": y}
     year = [r for r in rows if fy0 <= r["date"] <= fy1]

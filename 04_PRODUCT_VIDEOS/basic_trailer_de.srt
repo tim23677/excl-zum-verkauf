@@ -8,13 +8,13 @@ Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
 00:00:07,200 --> 00:00:10,800
-Einnahmen erfassen, Kategorien per Auswahlliste.
+Diagramme zeigen Verlauf und Vergleich.
 
 4
 00:00:10,800 --> 00:00:14,400
-Jahresvergleich: Berichtsjahr gegen Vorjahr.
+Einnahmen erfassen, Kategorien per Auswahlliste.
 
 5
 00:00:14,400 --> 00:00:18,000
-Budget je Kategorie planen.
+Jahresvergleich: Berichtsjahr gegen Vorjahr.
 

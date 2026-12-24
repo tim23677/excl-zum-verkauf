@@ -1,16 +1,20 @@
 1
-00:00:00,000 --> 00:00:04,500
+00:00:00,000 --> 00:00:03,600
 Business Control Pro: Controlling in Excel, makrofrei und lokal.
 
 2
-00:00:04,500 --> 00:00:09,000
+00:00:03,600 --> 00:00:07,200
 Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.
 
 3
-00:00:09,000 --> 00:00:13,500
-Einnahmen erfassen, Kategorien per Auswahlliste.
+00:00:07,200 --> 00:00:10,800
+Diagramme zeigen Verlauf und Vergleich.
 
 4
-00:00:13,500 --> 00:00:18,000
+00:00:10,800 --> 00:00:14,400
+Einnahmen erfassen, Kategorien per Auswahlliste.
+
+5
+00:00:14,400 --> 00:00:18,000
 Ausgaben erfassen, mit Steuersatz und Referenz.
 

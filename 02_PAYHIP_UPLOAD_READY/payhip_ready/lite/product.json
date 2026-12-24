@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Lite",
- "version": "6.1.0",
+ "version": "6.2.0",
  "price_proposal_eur": 0,
  "file": "OPTIVANCE_LITE_FINAL.zip",
- "sha256": "9c961709041cd680fc89ae56469d4cd3ea82baa5148a14c9bdc1dbd0731c62a4",
- "bytes": 519009,
+ "sha256": "eeb18591e8f863101af6130b745bb08f699737a1712ca65a0c18fd25289783cf",
+ "bytes": 556819,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -13,12 +13,17 @@
   {
    "file": "images/lite_de_00_hero.png",
    "lang": "de",
-   "alt": "Business Control Pro Lite von Optivance Digital: Excel-Vorlage mit Dashboard."
+   "alt": "Business Control Pro Lite von Optivance Digital: Controlling-System in Excel, mit Dashboard."
   },
   {
    "file": "images/lite_de_01_dashboard.png",
    "lang": "de",
    "alt": "Business Control Pro Lite: Dashboard – Einnahmen und Ausgaben auf einen Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/lite_de_01_dashcharts.png",
+   "lang": "de",
+   "alt": "Business Control Pro Lite: Diagramme im Dashboard – Verlauf und Vergleich aus denselben Zahlen. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/lite_de_02_income.png",
@@ -48,12 +53,17 @@
   {
    "file": "images/lite_en_00_hero.png",
    "lang": "en",
-   "alt": "Business Control Pro Lite by Optivance Digital: Excel template with dashboard."
+   "alt": "Business Control Pro Lite by Optivance Digital: controlling system in Excel, with dashboard."
   },
   {
    "file": "images/lite_en_01_dashboard.png",
    "lang": "en",
    "alt": "Business Control Pro Lite: Dashboard – Income and expenses at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/lite_en_01_dashcharts.png",
+   "lang": "en",
+   "alt": "Business Control Pro Lite: Dashboard charts – Trend and comparison from the same figures. Screenshot with fictional demo data."
   },
   {
    "file": "images/lite_en_02_income.png",
@@ -114,7 +124,7 @@
   "Auswertung nach Monat, Jahr und Kategorie",
   "Arbeitsmappen Deutsch und Englisch, leer und mit erfundenen Demodaten",
   "Schnellstart (PDF, Deutsch und Englisch)",
-  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+  "Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen"
  ],
  "features_en": [
   "Income and expenses with categories and tax rates",
@@ -125,6 +135,6 @@
   "Analysis by month, year and category",
   "Workbooks in German and English, blank and with invented demo data",
   "Quick start (PDF, German and English)",
-  "Data move from V5 and smaller editions, backup check"
+  "Data move from version 5 or 6 or from a smaller edition, backup check"
  ]
 }

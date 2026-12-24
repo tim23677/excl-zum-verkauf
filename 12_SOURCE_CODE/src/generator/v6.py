@@ -329,12 +329,12 @@ def build_start(b):
                                      "DEMO DATA: invented sample data – open the empty version (“blank”) for your own figures."), F["demo"])
         r += 1
     r += 1
-    ws.merge_range(r, 1, r, 5, L("Ihre ersten fünf Minuten", "Your first five minutes"), F["sec"])
+    ws.merge_range(r, 1, r, 5, L("Ihre ersten Schritte", "Your first steps"), F["sec"])
     done, todo = L("✔ erledigt", "✔ done"), L("○ offen", "○ to do")
     inc, exp = b.TT["tblInc"], b.TT["tblExp"]
     entries = f'COUNT({inc.c("date")})+COUNT({exp.c("date")})' + (f'+COUNT({b.TT["tblInv"].c("date")})' if b.pro else "")
     steps = [
-        ("set", L("Firmenname, Berichtsjahr, Anfangsbestand eintragen (gelbe Felder)", "Enter company, reporting year, opening balance (yellow fields)"), 'BC_Company<>""', L("Pflicht", "required")),
+        ("set", L("Firmenname und Anfangsbestand eintragen (gelbe Felder), Berichtsjahr nur bei Bedarf", "Enter company and opening balance (yellow fields), reporting year only if needed"), 'BC_Company<>""', L("Pflicht", "required")),
         ("exp", L("Erste Einnahme oder Ausgabe direkt unter der Tabelle erfassen", "Record the first income or expense right below the table"), f"{entries}>0", L("Pflicht", "required")),
     ]
     if b.pro:
@@ -361,7 +361,7 @@ def build_start(b):
     r += 2
     groups = []
     for title, items in GROUPS:
-        found = [(k, (de, en)[ix]) for k, de, en in items if k in b.ws]
+        found = [(k, L("Alle Einnahmen", "All income") if k == "inc" and not b.pro else (de, en)[ix]) for k, de, en in items if k in b.ws]
         if found:
             groups.append((title[ix], found))
     desc = b.f(font_color=C.INK)
@@ -377,13 +377,16 @@ def build_start(b):
         ends[side] = y + len(items) + 2
     r = max(ends)
     ws.merge_range(r, 1, r, 5, L("Gut zu wissen", "Good to know"), F["sec"])
+    engine = C.excel_checked()                                    # names the checked version when it is not this one
+    of = "" if engine == C.VERSION else f" (Version {engine})"
+    checked = ("LibreOffice", "LibreOffice") if engine is None else (f"LibreOffice und der Excel-Engine von Microsoft 365{of}", f"LibreOffice and the Excel engine of Microsoft 365{of.lower()}")
     notes = [
         L("Keine Buchhaltungssoftware, keine Steuer- oder Rechtsberatung. Steuersätze sind Ihre Eingaben. Die Währung ist eine Anzeige, umgerechnet wird nichts.",
           "Not accounting software, no tax or legal advice. Tax rates are your inputs. The currency is display only, nothing is converted."),
-        L("Vor jedem Import und vor dem Jahreswechsel eine Kopie der Datei mit Datum im Namen speichern. Der Blattschutz (ohne Passwort) verhindert versehentliches Überschreiben und ist keine Verschlüsselung.",
-          "Save a copy of the file with the date in its name before every import and at year-end. Sheet protection (no password) prevents accidental overwriting; it is not encryption."),
-        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, Berechnung geprüft mit LibreOffice und der Excel-Engine von Microsoft 365. Hilfe: " + ("Schnellstart (PDF) im Paket." if b.tier == "lite" else "Handbuch mit häufigen Fragen (PDF) im Paket."),
-          f"Macro-free, local, no internet connection. Version {C.VERSION}, calculation checked with LibreOffice and the Excel engine of Microsoft 365. Help: " + ("quick start (PDF) in the package." if b.tier == "lite" else "manual with frequent questions (PDF) in the package.")),
+        L(("Vor jedem Import und vor dem Jahreswechsel" if b.pro else "Regelmäßig und vor dem Jahreswechsel") + " eine Kopie der Datei mit Datum im Namen speichern. Der Blattschutz (ohne Passwort) verhindert versehentliches Überschreiben und ist keine Verschlüsselung.",
+          "Save a copy of the file with the date in its name " + ("before every import and at year-end" if b.pro else "regularly and at year-end") + ". Sheet protection (no password) prevents accidental overwriting; it is not encryption."),
+        L(f"Makrofrei, lokal, ohne Internetverbindung. Version {C.VERSION}, Berechnung geprüft mit {checked[0]}. Hilfe: " + ("Schnellstart (PDF) im Paket." if b.tier == "lite" else "Handbuch mit häufigen Fragen (PDF) im Paket."),
+          f"Macro-free, local, no internet connection. Version {C.VERSION}, calculation checked with {checked[1]}. Help: " + ("quick start (PDF) in the package." if b.tier == "lite" else "manual with frequent questions (PDF) in the package.")),
     ]
     for s in notes:
         r += 1

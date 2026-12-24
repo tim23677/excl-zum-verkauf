@@ -285,7 +285,7 @@ test("candidates, unclear suppliers and reserved items", () => {
   const b = book(), part = M.propose(row(5000, "RE-2026-0001"), b);
   M.reserve(part, b);
   assert.deepEqual(post(row(6900, "Muster Handel"), b).slice(0, 2), ["pay", 2], "the rest is found by its amount");
-  assert.deepEqual((b.byAmount.get(11900) || []).map((i) => i.id), ["RE-2026-0005"]);
+  assert.deepEqual((b.byAmount.get(11900) || { list: [] }).list.map((i) => i.id), ["RE-2026-0005"]);
   M.reserve({ parts: [{ inv: "GIBTESNICHT", amt: 1, type: "pay" }], exp: 0 }, b);
 });
 

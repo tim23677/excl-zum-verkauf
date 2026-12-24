@@ -5,8 +5,9 @@ ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lasse
 Optionale Lizenz für mehrere Nutzer innerhalb **eines** Unternehmens.
 
 - Berechtigte: [maximal X Mitarbeitende eines Unternehmens – festlegen]
+- Ablauf: Eine Mappe bearbeitet immer nur eine Person zur gleichen Zeit; jede Person arbeitet mit einer eigenen Kopie oder nacheinander.
 - Nutzung: interne Nutzung; keine Weitergabe an Kunden oder Dritte; kein Einsatz als Dienstleistung für Dritte [prüfen]
-- Preis: [vom Verkäufer festzulegen]
+- Preis: [vom Verkäufer festzulegen; Vorschlag mit Rechenweg in 11_MARKET_RESEARCH]
 - Support/Updates: [festlegen]
 - Rechtliche Prüfung vor Veröffentlichung zwingend (offener Punkt).
 

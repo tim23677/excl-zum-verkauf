@@ -7,7 +7,7 @@ Betreff: Ihr Start mit Business Control Pro
 Danke. Öffnen Sie zuerst den Schnellstart. Legen Sie eine Kopie der leeren Datei an. Fragen an: [Support-E-Mail].
 
 ## E-Mail 2 (Tag 3): Einrichten
-Betreff: In fünf Minuten eingerichtet
+Betreff: So richten Sie die Mappe ein
 Einstellungen ausfüllen, erste Buchungen erfassen, Blatt Datenqualität prüfen.
 
 ## E-Mail 3 (Tag 8): Lesen Sie Ihr Dashboard

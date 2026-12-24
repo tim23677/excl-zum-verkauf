@@ -20,7 +20,7 @@ HEAD = "Datum;Betrag;Name;Verwendungszweck\n"
 ID_HEAD = "Datum;Betrag;Name;Verwendungszweck;Transaktions-ID;Bankreferenz\n"
 RESULT_KEYS = {
     "format", "delimiter", "dateOrder", "decimal", "decimalMixed", "dateAmbiguous",
-    "signConvention", "headerRow", "preamble", "skippedEmpty", "lines", "lineCheck",
+    "dateMixed", "dateChoices", "encoding", "warnings", "signConvention", "headerRow", "preamble", "skippedEmpty", "lines", "lineCheck",
     "currencyAssumed", "pending", "balances", "rows", "totals"}
 ROW_KEYS = {
     "line", "date", "valueDate", "cents", "cur", "orig", "text", "purpose", "cat",
@@ -71,7 +71,8 @@ def test_encodings(encoding):
 
 def test_utf16_big_endian_and_nul():
     data = b"\xfe\xff" + (HEAD + "02.01.2024;5,00;A\0B;c\n").encode("utf-16-be")
-    assert run(data)["rows"][0]["text"] == "AB"
+    assert run(data) == {"error": "encoding_invalid"}, "a NUL character is damage and is never dropped"
+    assert run(data.replace(b"\0A\0\0\0B", b"\0A\0B"))["rows"][0]["text"] == "AB"
 
 
 def test_lone_cr_normalises_all_line_ends():

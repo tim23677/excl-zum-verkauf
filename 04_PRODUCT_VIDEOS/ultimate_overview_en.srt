@@ -1,88 +1,100 @@
 1
-00:00:00,000 --> 00:00:04,091
+00:00:00,000 --> 00:00:03,600
 Business Control Pro: controlling in Excel, macro-free and local.
 
 2
-00:00:04,091 --> 00:00:08,182
+00:00:03,600 --> 00:00:07,200
 The dashboard: KPIs and charts from your data.
 
 3
-00:00:08,182 --> 00:00:12,273
-Check statements offline: invoices, discounts, duplicates.
+00:00:07,200 --> 00:00:10,800
+Charts show trend and comparison.
 
 4
-00:00:12,273 --> 00:00:16,364
-Bank and entries reconciled.
+00:00:10,800 --> 00:00:14,400
+Check statements offline: invoices, discounts, duplicates.
 
 5
-00:00:16,364 --> 00:00:20,455
-First the preview, then the takeover.
+00:00:14,400 --> 00:00:18,000
+Bank and entries reconciled.
 
 6
-00:00:20,455 --> 00:00:24,545
-Company health on one page
+00:00:18,000 --> 00:00:21,600
+First the preview, then the takeover.
 
 7
-00:00:24,545 --> 00:00:28,636
-Receivables with aging and per customer.
+00:00:21,600 --> 00:00:25,200
+Company health on one page
 
 8
-00:00:28,636 --> 00:00:32,727
-Dunning overview with text drafts.
+00:00:25,200 --> 00:00:28,800
+Receivables with aging.
 
 9
-00:00:32,727 --> 00:00:36,818
-Plan budgets per category.
+00:00:28,800 --> 00:00:32,400
+Dunning overview with text drafts.
 
 10
-00:00:36,818 --> 00:00:40,909
-Print-ready management report.
+00:00:32,400 --> 00:00:36,000
+Plan budgets per category.
 
 11
-00:00:40,909 --> 00:00:45,000
-Quote and invoice template to fill in.
+00:00:36,000 --> 00:00:39,600
+Print-ready management report.
 
 12
-00:00:45,000 --> 00:00:49,091
-Project controlling: budget, actual and margin.
+00:00:39,600 --> 00:00:43,200
+Quote and invoice template to fill in.
 
 13
-00:00:49,091 --> 00:00:53,182
-Break-even from your assumptions.
+00:00:43,200 --> 00:00:46,800
+Project controlling: actual, result and margin.
 
 14
-00:00:53,182 --> 00:00:57,273
-Compare scenarios: worst, base, best case.
+00:00:46,800 --> 00:00:50,400
+Break-even from your assumptions.
 
 15
-00:00:57,273 --> 00:01:01,364
-12-month liquidity outlook.
+00:00:50,400 --> 00:00:54,000
+Compare scenarios: worst, base, best case.
 
 16
-00:01:01,364 --> 00:01:05,455
-KPIs with their period stated.
+00:00:54,000 --> 00:00:57,600
+12-month liquidity outlook.
 
 17
-00:01:05,455 --> 00:01:09,545
-Loan calculator with a constant payment.
+00:00:57,600 --> 00:01:01,200
+KPIs with their period stated.
 
 18
-00:01:09,545 --> 00:01:13,636
-Investment appraisal: NPV, IRR, payback.
+00:01:01,200 --> 00:01:04,800
+Loan calculator with a constant payment.
 
 19
-00:01:13,636 --> 00:01:17,727
-Liquidity stress test over 12 months.
+00:01:04,800 --> 00:01:08,400
+Investment appraisal: NPV, IRR, payback.
 
 20
-00:01:17,727 --> 00:01:21,818
-Subscription manager as a reminder.
+00:01:08,400 --> 00:01:12,000
+Liquidity stress test over 12 months.
 
 21
-00:01:21,818 --> 00:01:25,909
-Data quality: permanent checks.
+00:01:12,000 --> 00:01:15,600
+Subscription manager as a reminder.
 
 22
-00:01:25,909 --> 00:01:30,000
+00:01:15,600 --> 00:01:19,200
+Data quality: permanent checks.
+
+23
+00:01:19,200 --> 00:01:22,800
 Record income, categories via drop-down.
+
+24
+00:01:22,800 --> 00:01:26,400
+Invoices and credit notes in one table.
+
+25
+00:01:26,400 --> 00:01:30,000
+Customers with revenue and open items.
 

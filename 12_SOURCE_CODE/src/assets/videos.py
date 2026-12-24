@@ -34,6 +34,7 @@ CAP = {
              "en": ["Business Control Pro: controlling in Excel, macro-free and local.", "Smart Tools. Better Business."]},
     "dashboard": {"de": ["Das Dashboard: Kennzahlen und Diagramme aus Ihren Daten.", "Alle Werte sind Formeln und rechnen automatisch."],
                   "en": ["The dashboard: KPIs and charts from your data.", "All values are formulas and calculate automatically."]},
+    "dashcharts": {"de": ["Diagramme zeigen Verlauf und Vergleich.", "Sie folgen denselben Zahlen wie die Karten."], "en": ["Charts show trend and comparison.", "They follow the same figures as the cards."]},
     "income": {"de": ["Einnahmen erfassen, Kategorien per Auswahlliste.", "Graue Spalten rechnen automatisch."],
                "en": ["Record income, categories via drop-down.", "Grey columns calculate automatically."]},
     "expenses": {"de": ["Ausgaben erfassen, mit Steuersatz und Referenz.", "Das Blatt Datenqualität zeigt Auffälligkeiten."],
@@ -46,16 +47,16 @@ CAP = {
               "en": ["Record fixed costs per interval.", "Converted to monthly and annual values."]},
     "goals": {"de": ["Spar- und Unternehmensziele verfolgen.", "Fehlbetrag und benötigter Beitrag werden berechnet."],
               "en": ["Track savings and company goals.", "Shortfall and required contribution are calculated."]},
-    "receivables": {"de": ["Forderungen mit Altersstruktur und je Kunde.", "Stichtag aus den Einstellungen."],
-                    "en": ["Receivables with aging and per customer.", "As-of date from the settings."]},
+    "receivables": {"de": ["Forderungen mit Altersstruktur.", "Stichtag aus den Einstellungen."],
+                    "en": ["Receivables with aging.", "As-of date from the settings."]},
     "dunning": {"de": ["Mahnübersicht mit Textentwürfen.", "Es wird nichts automatisch versendet."],
                 "en": ["Dunning overview with text drafts.", "Nothing is sent automatically."]},
     "report": {"de": ["Druckfertiger Managementbericht.", "Aus Ihren Daten, ohne Handarbeit."],
                "en": ["Print-ready management report.", "From your data, no manual work."]},
     "quote": {"de": ["Angebots- und Rechnungsvorlage zum Ausfüllen.", "Pflichtangaben tragen Sie selbst ein."],
               "en": ["Quote and invoice template to fill in.", "You enter the mandatory details yourself."]},
-    "projects": {"de": ["Projektcontrolling: Budget, Ist und Marge.", "Zuordnung über die Spalte Projekt."],
-                 "en": ["Project controlling: budget, actual and margin.", "Assigned through the Project column."]},
+    "projects": {"de": ["Projektcontrolling: Ist, Ergebnis und Marge.", "Zuordnung über die Spalte Projekt."],
+                 "en": ["Project controlling: actual, result and margin.", "Assigned through the Project column."]},
     "breakeven": {"de": ["Break-even aus Ihren Annahmen.", "Ohne positiven Deckungsbeitrag gibt es keinen Break-even."],
                   "en": ["Break-even from your assumptions.", "Without a positive contribution margin there is none."]},
     "scenarios": {"de": ["Szenarien vergleichen: Worst, Basis, Best Case.", "Annahmen, keine Prognose."],
@@ -72,6 +73,8 @@ CAP = {
                "en": ["Liquidity stress test over 12 months.", "Revenue drop, late payments, higher fixed costs."]},
     "subs": {"de": ["Abo-Verwaltung als Erinnerung.", "Es wird nichts gekündigt oder gebucht."],
              "en": ["Subscription manager as a reminder.", "Nothing is cancelled or posted."]},
+    "invoices": {"de": ["Rechnungen und Gutschriften in einer Tabelle.", "Der Status folgt aus den Zahlungen."], "en": ["Invoices and credit notes in one table.", "The status follows from the payments."]},
+    "customers": {"de": ["Kunden mit Umsatz und offenen Posten.", "Der Name steht in Rechnungen zur Auswahl."], "en": ["Customers with revenue and open items.", "The name is offered as a choice in invoices."]},
     "quality": {"de": ["Datenqualität: dauerhafte Prüfungen.", "Alle Daten im Video sind fiktiv."],
                 "en": ["Data quality: permanent checks.", "All data in this video is fictional."]},
     "liquidity": {"de": ["Liquiditätsübersicht zum Stichtag.", "Keine Prognose, sondern der aktuelle Stand."],
@@ -150,8 +153,8 @@ def capture(xlsx_dir, assistant_dir, lang, tmp):
     from playwright.sync_api import sync_playwright
     pics = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1280, "height": 612}, device_scale_factor=1.5, accept_downloads=True, locale="de-DE" if lang == "de" else "en-US")
+        browser, locale = SH.browser_for(p, lang)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 612}, device_scale_factor=1.5, accept_downloads=True, locale=locale)
         page = ctx.new_page()
         page.on("dialog", lambda d: d.accept())
 
@@ -190,8 +193,8 @@ def capture(xlsx_dir, assistant_dir, lang, tmp):
         page.click("#tab-move")
         page.evaluate("scrollTo(0, 0)")
         snap("move")
-        page.set_input_files("#fileOld", os.path.join(xlsx_dir, f"bcp_pro_{lang}_demo.xlsx"))
-        page.set_input_files("#fileNew", os.path.join(xlsx_dir, f"bcp_ultimate_{lang}_blank.xlsx"))
+        page.set_input_files("#fileOld", os.path.join(xlsx_dir, f"bcp_basic_{lang}_demo.xlsx"))
+        page.set_input_files("#fileNew", os.path.join(xlsx_dir, f"bcp_pro_{lang}_blank.xlsx"))
         page.wait_for_selector("#migrate:not([disabled])")
         snap("move_ready")
         with page.expect_download():
@@ -215,15 +218,20 @@ def sheet_pictures(xlsx_dir, lang, tmp):
     for key, de, en in (("start", "Business Control Pro", "Business Control Pro"), ("settings", "Einstellungen", "Settings"), ("income", "Einnahmen", "Income"), ("quality", "Datenqualität", "Data Quality"), ("dashboard", "Dashboard", "Dashboard"), ("recon", "Bankauswertung", "Bank Analysis")):
         page = SH.find_page(titles, de if lang == "de" else en)
         out[key] = os.path.join(tmp, f"{lang}_sheet_{key}.png")
-        SH.crop_content(SH.raster(pdf, page, 150), 0.62).save(out[key])
+        sheet = SH.raster(pdf, page)
+        SH.crop_content(SH.picked(sheet, "bankanalysis" if key == "recon" else key)).save(out[key])
+    lite = SH.render_pdf(os.path.join(xlsx_dir, f"bcp_lite_{lang}_demo.xlsx"), tmp)          # its table ends on the first page
+    page = SH.body_of(SH.raster(lite, SH.find_page(SH.page_titles(lite), "Einnahmen" if lang == "de" else "Income")))
+    out["income_end"] = os.path.join(tmp, f"{lang}_sheet_income_end.png")
+    page.crop((0, page.height - round(page.width * 0.42), page.width, page.height)).save(out["income_end"])
     return out
 
 
 TUTORIALS = {
     "setup_tutorial": [("start", "Die Startseite zeigt die nächsten Schritte und was erledigt ist.", "The start page shows the next steps and what is already done."),
-                       ("settings", "Schritt 1: Firma, Berichtsjahr und Anfangsbestand in die gelben Felder.", "Step 1: company, reporting year and opening balance in the yellow cells."),
+                       ("settings", "Schritt 1: Firma und Anfangsbestand in die gelben Felder. Das Jahr darf leer bleiben.", "Step 1: company and opening balance in the yellow cells. The year may stay empty."),
                        ("settings", "Beginnt Ihr Geschäftsjahr nicht im Januar? Ersten Monat eintragen.", "Fiscal year does not start in January? Enter the first month."),
-                       ("income", "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.", "Step 2: record entries directly below the last row."),
+                       ("income_end", "Schritt 2: Buchungen direkt unter der letzten Zeile erfassen.", "Step 2: record entries directly below the last row."),
                        ("income", "Graue Spalten rechnen selbst. Bitte nicht überschreiben.", "Grey columns calculate themselves. Please do not overwrite them."),
                        ("quality", "Schritt 3: Datenqualität ansehen und Hinweise abarbeiten.", "Step 3: open Data Quality and work through the hints."),
                        ("dashboard", "Fertig: Das Dashboard zeigt Ergebnis, Kasse und offene Posten.", "Done: the dashboard shows result, cash and open items."),

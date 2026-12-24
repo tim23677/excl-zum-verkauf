@@ -150,6 +150,42 @@
   /* Banks write the same name in different lengths: equal, or the shorter one (6 letters or more) is the beginning of the longer one */
   const sameName = (a, b) => a === b || (Math.min(a.length, b.length) >= 6 && (a.startsWith(b) || b.startsWith(a)));
 
+  const NOTHING = Object.freeze([]);
+  /* Finds the smallest number whose name matches in the sense of sameName. list: ascending numbers, names: their names.
+   * Sorted names: everything that begins with a text stands side by side (range), and the shorter names a text begins with form a chain (parent). */
+  function nameIndex(list, names) {
+    const order = list.map((_, i) => i).sort((a, b) => (names[a] < names[b] ? -1 : names[a] > names[b] ? 1 : a - b));
+    const name = [], first = [];                                               // different names and the smallest number of each
+    for (const i of order) if (!name.length || name[name.length - 1] !== names[i]) { name.push(names[i]); first.push(list[i]); }
+    const n = name.length, parent = new Int32Array(n), upward = new Array(n), tree = new Array(2 * n);
+    for (let i = 0; i < n; i++) {
+      let p = i - 1;
+      while (p >= 0 && !name[i].startsWith(name[p])) p = parent[p];
+      parent[i] = p;
+      const own = name[i].length >= 6 ? first[i] : Infinity;
+      upward[i] = p < 0 ? own : Math.min(own, upward[p]);
+      tree[n + i] = first[i];
+    }
+    for (let i = n - 1; i > 0; i--) tree[i] = Math.min(tree[2 * i], tree[2 * i + 1]);
+    const smallest = (a, b) => { let v = Infinity; for (a += n, b += n; a < b; a >>= 1, b >>= 1) { if (a & 1) v = Math.min(v, tree[a++]); if (b & 1) v = Math.min(v, tree[--b]); } return v; };
+    const place = (test) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (test(name[m])) a = m + 1; else b = m; } return a; };
+    const answers = new Map();                                                 // files repeat names
+    return (t) => {
+      let best = answers.get(t);
+      if (best !== undefined) return best;
+      const from = place((x) => x < t), exact = from < n && name[from] === t;
+      best = exact ? first[from] : Infinity;
+      if (t.length >= 6) {
+        best = Math.min(best, smallest(from, place((x) => x < t || x.startsWith(t))));
+        let p = exact ? from : from - 1;
+        while (p >= 0 && !t.startsWith(name[p])) p = parent[p];
+        if (p >= 0) best = Math.min(best, upward[p]);
+      }
+      if (answers.size < 100000) answers.set(t, best);
+      return best;
+    };
+  }
+
   /* The mark "· " in front of a formula character belongs to this program, not to the bank: workbooks are read without it */
   const bare = (t) => (t.charCodeAt(0) === 183 && t[1] === " " && INJ.test(t.slice(2)) ? t.slice(2) : t);
 
@@ -200,14 +236,46 @@
     /* First known entry of the same day and amount with a matching name; an account that one side does not name fits every account.
      * Two transactions with different ids are different transactions. The same id next to a missing account is a question, whatever the name says. */
     const similarKnown = (r, ut, id) => {
-      const acc = up(r.account);
-      for (const i of knownDay.get(keyOf(r.date, r.cents)) || []) {
+      const acc = up(r.account), day = knownDay.get(keyOf(r.date, r.cents)) || NOTHING;
+      if (day.length > 16) return dayIndex(day)(acc, ut, id);
+      for (const i of day) {
         const k = known[i], other = up(k.account);
         if (acc && other && acc !== other) continue;
         const kid = id ? normId(k.id || "") : "";
         if (kid ? kid === id : sameName(ut, up(bare(k.text || "")))) return i;
       }
       return -1;
+    };
+    /* The same answer for days with very many equal amounts (fees, wages, instalments) without reading the whole list for every row */
+    const dayIndexes = new Map();
+    const dayIndex = (day) => {
+      let find = dayIndexes.get(day);
+      if (find) return find;
+      const groups = new Map(), byId = new Map(), indexes = new Map();
+      for (const i of day) {
+        const other = up(known[i].account), kid = normId(known[i].id || "");
+        for (const a of new Set([other, null])) {                            // null: all accounts
+          put(groups, a, i);
+          if (kid) { const key = keyOf(a === null ? 0 : 1, a, kid); if (!byId.has(key)) byId.set(key, i); }
+        }
+      }
+      /* names of one account, on request only of entries without an id */
+      const names = (a, noId, ut) => {
+        const key = keyOf(a === null ? 0 : 1, a, noId);
+        let x = indexes.get(key);
+        if (!x) { const list = (groups.get(a) || NOTHING).filter((i) => !noId || !normId(known[i].id || "")); indexes.set(key, x = nameIndex(list, list.map((i) => up(bare(known[i].text || ""))))); }
+        return x(ut);
+      };
+      find = (acc, ut, id) => {
+        let best = Infinity;
+        for (const a of acc ? [acc, ""] : [null]) {
+          best = Math.min(best, names(a, !!id, ut));
+          if (id) { const i = byId.get(keyOf(a === null ? 0 : 1, a, id)); if (i !== undefined) best = Math.min(best, i); }
+        }
+        return best === Infinity ? -1 : best;
+      };
+      dayIndexes.set(day, find);
+      return find;
     };
     /* first unused known entry of a list; heads are remembered, so the total work stays linear */
     const heads = new Map();
@@ -262,7 +330,7 @@
       const id = r.id === "" ? "" : normId(r.id), codes = [];
       const idKey = id ? keyOf(up(r.account), id) : "";
       const e2e = r.e2e === "" ? "" : normId(r.e2e);
-      const fpHash = hashText(nt + " " + np) ^ Math.imul(cents | 0, 0x9e3779b1) ^ hashText(r.date);
+      const fpHash = hashText(nt + " " + np + " " + e2e + " " + up(r.account)) ^ Math.imul(cents | 0, 0x9e3779b1) ^ hashText(r.date);
       let certain = "", dup = 0, dupOf = null;
       if (id) {
         const first = idSeen.get(idKey);
@@ -296,7 +364,7 @@
       if (!certain) {
         accepted++;
         if (id) { if (!idSeen.has(idKey)) idSeen.set(idKey, { date: r.date, cents, of: { line: r.line } }); }
-        if (dup === 0 || dupOf.line === undefined) seen.add(fpHash, i);
+        if (id ? sameFingerprint(fpHash, r, nt, np, e2e) < 0 : dup === 0 || dupOf.line === undefined) seen.add(fpHash, i);          // only the first row of each fingerprint
         if (reversal) {
           const other = partnerOf(ut, cents, i);
           if (other) { other.pairLine = r.line; row.pairLine = other.line; }
@@ -308,6 +376,7 @@
       if (!row.cat) codes.push("no_rule");
       if (badRate) codes.push("rate_invalid");
       if (inj) codes.push("formula_char");
+      if (r.control) codes.push("control_char");
       if (dateAmbiguous) codes.push("date_ambiguous");
       if (certain) {
         codes.unshift(certain);
@@ -371,9 +440,12 @@
     const base = (o.baseCurrency || "EUR").toUpperCase();
     const progress = o.onProgress || null;
     if (progress) progress("decode", 0, 1);
-    const s = P.decode(bytes);
-    const format = F.detectFormat(s);
-    return format === "csv" ? runCsv(s, o, base, progress) : runRecords(s, format, o, base, progress);
+    const file = P.decode(bytes);
+    if (file.error) return { error: file.error };
+    const s = file.text, format = F.detectFormat(s);
+    const res = format === "csv" ? runCsv(s, o, base, progress) : runRecords(s, format, o, base, progress);
+    if (!res.error) { res.encoding = file.encoding; if (file.unsure) res.warnings.unshift("encoding_unsure"); }
+    return res;
   }
 
   function runCsv(s, o, base, progress) {
@@ -399,12 +471,22 @@
     const moneyCols = (useAmount ? ["amount"] : ["debit", "credit"]).map((f) => mapping[f]).filter((x) => x !== undefined);
     const signIx = useAmount && mapping.sign === undefined && headCells && !o.mapping && mapping.amount + 1 < headCells.length &&
       headCells[mapping.amount + 1].trim() === "" ? mapping.amount + 1 : -1;
+    if (signIx >= 0) {                                       // decided before the rows are judged, because their width depends on it
+      let k = -1, seen = 0, ok = true;
+      P.parseCSV(s, delimiter, (cells, line, span, fault) => {
+        if (++k <= headerRow || fault) return true;
+        const v = (cells[signIx] || "").trim().toUpperCase();
+        if (v === "S" || v === "H") seen++; else if (v !== "") ok = false;
+        return ok;
+      });
+      if (ok && seen) mapping.sign = signIx;
+    }
     const dates = P.dateOrderDetector(), decimals = P.decimalDetector();
     const width = headCells ? headCells.length : Infinity;
     let need = 0;
     for (const f of ["date", "amount", "debit", "credit", "sign"]) if (mapping[f] !== undefined) need = Math.max(need, mapping[f] + 1);
     const data = [], lineOf = [], faults = new Map();
-    let index = -1, skippedEmpty = 0, preamble = 0, spanSum = 0, signSeen = 0, signOk = true;
+    let index = -1, skippedEmpty = 0, preamble = 0, spanSum = 0;
     const lines = P.parseCSV(s, delimiter, (cells, line, span, fault, raw) => {
       index++;
       spanSum += span;
@@ -426,17 +508,12 @@
           if (p.body !== "") decimals.add(p.body);
         }
       }
-      if (signIx >= 0 && signOk && !fault) {
-        const v = (cells[signIx] || "").trim().toUpperCase();
-        if (v === "S" || v === "H") signSeen++; else if (v !== "") signOk = false;
-      }
       data.push(cells);
       lineOf.push(line);
       if (progress && data.length % 50000 === 0) progress("read", data.length, 0);
       return true;
     });
-    if (signIx >= 0 && signOk && signSeen) mapping.sign = signIx;
-    const order = o.dateOrder ? { order: o.dateOrder, ambiguous: false } : dates.result();
+    const order = o.dateOrder ? { order: o.dateOrder, ambiguous: false, mixed: false, choices: [] } : dates.result();
     const dec = decimals.result();
     const decimal = o.decimal || dec.decimal;
     const useSign = useAmount && mapping.sign !== undefined;
@@ -453,7 +530,7 @@
       if (d === undefined) { d = P.parseDate(raw, order.order); if (dateCache.size < 20000) dateCache.set(raw, d); }
       return d;
     };
-    const fileAccount = o.account || "", total = data.length;
+    const fileAccount = o.account || "", total = data.length, hasControl = CONTROL.test(s);
 
     /* pass 2: every record becomes exactly one row */
     for (let i = 0; i < total; i++) {
@@ -479,9 +556,9 @@
       if (cv.cents === 0) errors.push("amount_zero");
       if (cv.code) errors.push(cv.code);
       if (d.assumed) fin.assume();
-      const payer = cv.cents > 0 ? at(cells, cPayer) : "";
+      const payer = cv.cents > 0 ? at(cells, cPayer) : "", name = payer.trim() !== "" ? payer : at(cells, cText);
       const row = fin.add({ line: lineOf[i], date, valueDate: cVal < 0 ? "" : dateOf(at(cells, cVal)) || "", cents: cv.cents, cur: d.cur, orig: cv.orig,
-        rt: payer.trim() !== "" ? payer : at(cells, cText), rp: at(cells, cPur), id: clean(at(cells, cId)), e2e: clean(at(cells, cE2e)), ref: clean(at(cells, cRef)),
+        rt: name, control: hasControl && [name, at(cells, cPur), at(cells, cId), at(cells, cE2e), at(cells, cRef), at(cells, cAcc), at(cells, cIban)].some((v) => CONTROL.test(v)), rp: at(cells, cPur), id: clean(at(cells, cId)), e2e: clean(at(cells, cE2e)), ref: clean(at(cells, cRef)),
         account: clean(at(cells, cAcc)) || fileAccount, iban: clean(at(cells, cIban)), batch: 0 }, errors, cv.converted, false);
       if (d.amb) row.amb = d.amb;
       if (date === null) row.rawDate = rawDate;
@@ -489,7 +566,7 @@
     }
     if (progress) progress("check", total, total);
     const f = fin.done();
-    return { format: "csv", delimiter, dateOrder: order.order, decimal, decimalMixed: dec.mixed, dateAmbiguous: order.ambiguous,
+    return { format: "csv", delimiter, dateOrder: order.order, decimal, decimalMixed: dec.mixed, dateAmbiguous: order.ambiguous, dateMixed: order.mixed, dateChoices: order.choices, warnings: [],
       signConvention: !useAmount ? "debit_credit" : useSign ? "marker" : "signed", headerRow, preamble, skippedEmpty, lines, lineCheck: spanSum === lines,
       currencyAssumed: f.currencyAssumed, pending: 0, balances: [], rows: f.rows, totals: f.totals, mapping };
   }
@@ -497,25 +574,25 @@
   function runRecords(s, format, o, base, progress) {
     const res = (format === "camt" ? F.readCamt : format === "ofx" ? F.readOfx : F.readMt940)(s);
     if (res.error) return { error: res.error };
-    const fin = finisher(o, false), total = res.records.length;
+    const fin = finisher(o, false), total = res.records.length, hasControl = CONTROL.test(s);
     res.records.forEach((r, i) => {
       if (progress && i % 20000 === 0) progress("check", i, total);
       const errors = [];
       if (r.date === null) errors.push("date_invalid");
-      if (r.amount === null) errors.push("amount_invalid");
+      if (r.amount === null) errors.push(r.noSign ? "sign_invalid" : "amount_invalid");
       const d = decideCurrency(r.cur, NO_CELL, "", o, base);
       const cv = applyCurrency(r.amount, d, base, o);
       if (cv.cents === 0) errors.push("amount_zero");
       if (cv.code) errors.push(cv.code);
       if (d.assumed) fin.assume();
-      const row = fin.add({ line: i + 1, date: r.date, valueDate: r.valueDate, cents: cv.cents, cur: d.cur, orig: cv.orig, rt: r.text, rp: r.purpose, id: r.id, e2e: r.e2e, ref: r.ref,
-        account: r.account || o.account || "", iban: r.iban, batch: r.batch }, errors, cv.converted, r.reversal);
+      const row = fin.add({ line: i + 1, date: r.date, valueDate: r.valueDate, cents: cv.cents, cur: d.cur, orig: cv.orig, rt: r.text, rp: r.purpose, id: clean(r.id), e2e: clean(r.e2e), ref: clean(r.ref),
+        control: hasControl && [r.text, r.purpose, r.id, r.e2e, r.ref, r.account, r.iban].some((v) => CONTROL.test(v)), account: clean(r.account) || o.account || "", iban: clean(r.iban), batch: r.batch }, errors, cv.converted, r.reversal);
       if (r.date === null) row.rawDate = r.rawDate;
       if (cv.cents === null) row.rawAmount = r.rawAmount;
     });
     const f = fin.done();
-    return { format, delimiter: "", dateOrder: "", decimal: "", decimalMixed: false, dateAmbiguous: false, signConvention: format, headerRow: -1, preamble: 0, skippedEmpty: 0,
-      lines: 0, lineCheck: true, currencyAssumed: f.currencyAssumed, pending: res.pending, balances: res.balances, rows: f.rows, totals: f.totals, mapping: {} };
+    return { format, delimiter: "", dateOrder: "", decimal: "", decimalMixed: false, dateAmbiguous: false, dateMixed: false, dateChoices: [], warnings: res.warnings, signConvention: format, headerRow: -1, preamble: 0, skippedEmpty: 0,
+      lines: 0, lineCheck: true, currencyAssumed: f.currencyAssumed, pending: res.pending, balances: res.balances.map((b) => ({ ...b, account: clean(b.account) || o.account || "" })), rows: f.rows, totals: f.totals, mapping: {} };
   }
 
   const E = { run, prepareRules, applyRule, netOf: P.netOf, mapHeader, normHeader, clean, decode: P.decode, parseCSV: P.parseCSV, detectDelimiter: P.detectDelimiter, detectFormat: F.detectFormat, MAX_ROWS, MAX_SUM, keyOf, FIELDS };

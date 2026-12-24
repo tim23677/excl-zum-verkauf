@@ -88,12 +88,6 @@ def compose(w, h, bg, inner):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="{bg}"/>{inner}</svg>'
 
 
-def centered_text(text, cx, y, size, color, bold=True, spacing=0.0, opacity=1.0):
-    d, w = text_path(text, 0, y, size, bold, spacing)
-    d, w = text_path(text, cx - w / 2, y, size, bold, spacing)
-    return f'<path d="{d}" fill="{color}" opacity="{opacity}"/>'
-
-
 def left_text(text, x, y, size, color, bold=True, spacing=0.0, opacity=1.0):
     d, _ = text_path(text, x, y, size, bold, spacing)
     return f'<path d="{d}" fill="{color}" opacity="{opacity}"/>'
@@ -130,7 +124,7 @@ def cover_svg(key, lang, w=1600, h=1200):
     inner += f'<rect x="110" y="610" width="{40 + text_width(name, 70) + 40}" height="110" rx="20" fill="{EMERALD}"/>' + left_text(name, 150, 690, 70, WHITE, True)
     for i, ln in enumerate(wrap(sub[lang], 46, 1020, False)):
         inner += left_text(ln, 110, 810 + i * 62, 46, WHITE, False, 0, 0.9)
-    tag = ("Excel-Vorlage · ohne Makros · Deutsch + Englisch" if lang == "de" else "Excel template · macro-free · German + English")
+    tag = ("Controlling-System für Excel · ohne Makros · Deutsch + Englisch" if lang == "de" else "Controlling system for Excel · macro-free · German + English")
     inner += left_text(tag, 110, 1000, 34, "#BFD3E6", False)
     inner += left_text(price, 110, 1100, 60, WHITE, True)
     inner += left_text(C.SLOGAN, w - 110 - text_width(C.SLOGAN, 32, False), 1100, 32, EMERALD, False)

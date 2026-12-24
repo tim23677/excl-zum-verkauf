@@ -38,6 +38,7 @@ ST = {
     "h1": ParagraphStyle("h1", fontName="LSB", fontSize=17, leading=21, textColor=NAVY, spaceBefore=6, spaceAfter=8, keepWithNext=1),
     "h2": ParagraphStyle("h2", fontName="LSB", fontSize=12, leading=15, textColor=EMERALD, spaceBefore=10, spaceAfter=4, keepWithNext=1),
     "p": ParagraphStyle("p", fontName="LS", fontSize=9.6, leading=13.2, textColor=colors.HexColor("#1A2433"), spaceAfter=4, alignment=TA_LEFT),
+    "q": ParagraphStyle("q", fontName="LS", fontSize=9.6, leading=13.2, textColor=colors.HexColor("#1A2433"), spaceBefore=4, spaceAfter=1, keepWithNext=1),
     "b": ParagraphStyle("b", fontName="LS", fontSize=9.6, leading=13, leftIndent=12, bulletIndent=2, spaceAfter=2),
     "c": ParagraphStyle("c", fontName="LS", fontSize=8.4, leading=10.6),
     "cb": ParagraphStyle("cb", fontName="LSB", fontSize=8.4, leading=10.6, textColor=colors.white),
@@ -69,13 +70,14 @@ def table(rows, widths, head=True):
         style += [("BACKGROUND", (0, 0), (-1, 0), NAVY)]
     style += [("BACKGROUND", (0, i), (-1, i), LIGHT) for i in range(2, len(rows), 2)]
     t.setStyle(TableStyle(style))
+    t.spaceAfter = 8
     return t
 
 
 class Doc(BaseDocTemplate):
-    def __init__(self, path, title, foot, logo):
+    def __init__(self, path, title, foot, logo, lang="de-DE"):
         super().__init__(path, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=22 * mm, bottomMargin=18 * mm,
-                         title=title, author=PR.BRAND, subject=title, invariant=1)
+                         title=title, author=PR.BRAND, subject=title, invariant=1, lang=lang)
         self.foot, self.logo = foot, logo
         fr = Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="f")
         self.addPageTemplates([PageTemplate(id="cover", frames=[fr], onPage=self._cover), PageTemplate(id="body", frames=[fr], onPage=self._body)])
@@ -114,11 +116,15 @@ def cover(story, title, sub, extra):
     story += [Spacer(1, 70 * mm), Paragraph(title, ST["t"]), Spacer(1, 6 * mm), Paragraph(sub, ST["s"]), Spacer(1, 40 * mm), Paragraph(extra, ST["s"]), PageBreak()]
 
 
+def yellow(cell):
+    return cell.fill.fill_type == "solid" and str(cell.fill.fgColor.rgb).endswith("FEF3C7")
+
+
 def input_fields(xlsx, ed, lg):
-    """Read the demo workbook: per sheet the table input/formula columns and the labelled yellow input cells."""
+    """Read the blank workbook (the demo contents are no input fields): per sheet the table input/formula columns and the labelled yellow input cells."""
     import openpyxl
     from openpyxl.utils import range_boundaries
-    wb = openpyxl.load_workbook(os.path.join(xlsx, f"bcp_{ed}_{lg}_demo.xlsx"))
+    wb = openpyxl.load_workbook(os.path.join(xlsx, f"bcp_{ed}_{lg}_blank.xlsx"))
     out = []
     for ws in wb:
         entry, calc, single, in_table = [], [], [], set()
@@ -133,12 +139,15 @@ def input_fields(xlsx, ed, lg):
                 in_table.update((r, c) for r in range(r0, r1 + 1))
         for row in ws.iter_rows():
             for cell in row:
-                if (cell.row, cell.column) in in_table or cell.column == 1:
+                if (cell.row, cell.column) in in_table or not yellow(cell):
                     continue
-                if cell.fill.fill_type == "solid" and str(cell.fill.fgColor.rgb).endswith("FEF3C7"):
-                    label = ws.cell(cell.row, cell.column - 1).value
-                    if isinstance(label, str) and not label.startswith("=") and label not in single:
-                        single.append(label)
+                left = (ws.cell(cell.row, c) for c in range(cell.column - 1, 0, -1))
+                above = (ws.cell(r, cell.column) for r in range(cell.row - 1, 0, -1))
+                label = next((c.value for c in left if c.value is not None and not yellow(c)), None)
+                if not isinstance(label, str):                       # a column of input cells: its heading
+                    label = next((c.value for c in above if not yellow(c)), None)
+                if isinstance(label, str) and not label.startswith("=") and label not in single:
+                    single.append(label)
         if entry or single:
             out.append((ws.title, list(dict.fromkeys(entry)), single, list(dict.fromkeys(calc))))
     return out
@@ -167,7 +176,7 @@ class Manual:
 
     def compat(self):
         excel = PR.SELLER["excel_test"]["value"] or self.t("NICHT GETESTET – Test durch den Anbieter steht aus", "NOT TESTED – test by the seller pending")
-        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not")],
+        rows = [[self.t("Programm", "Application"), "Status"], ["Microsoft Excel 365, 2021, 2019 (Windows, macOS)", excel], [self.t("Excel im Web (Microsoft 365)", "Excel for the web (Microsoft 365)"), self.t("Öffnen und Berechnen geprüft, Bedienung nicht", "Opening and calculation checked, working with it not") + ("" if PR.excel_result()["version"] == PR.VERSION else f" ({PR.excel_result()['version']})")],
                 ["LibreOffice Calc 24.2", self.t("Alle Formelergebnisse damit berechnet und geprüft", "All formula results calculated and verified with it")],
                 [self.t("Offline-Seite im Browser", "Offline page in the browser"), self.t("Automatisch getestet mit Chromium, Firefox und WebKit. Safari und Edge selbst: nicht getestet", "Tested automatically with Chromium, Firefox and WebKit. Safari and Edge themselves: not tested")],
                 ["Google Sheets, Apple Numbers", self.t("Nicht unterstützt", "Not supported")]]
@@ -208,7 +217,7 @@ class Manual:
     def faq(self):
         out = []
         for q, a in self.rows(T.FAQ, 2):
-            out += [P(f"<b>{html.escape(q)}</b>"), P(html.escape(a))]
+            out += [P(f"<b>{html.escape(q)}</b>", "q"), P(html.escape(a))]
         return out
 
     def shot(self, key):
@@ -259,6 +268,9 @@ def measured():
     return [(n, mid("browser", "import_s", n), mid("browser", "takeover_s", n), mid("workbook", "load_s", n), mid("workbook", "save_s", n)) for n in (10_000, 100_000, 250_000, 500_000)], data[-1]["env"]
 
 
+LANG = {"de": "de-DE", "en": "en-GB"}
+
+
 def contents(lang):
     toc = TableOfContents()
     toc.levelStyles = [ParagraphStyle("toc", fontName="LS", fontSize=10.5, leading=18, textColor=NAVY)]
@@ -273,15 +285,15 @@ def manual(edition, lang, sheets, logo, out, xlsx, images):
     cover(s, f"{PR.PRODUCT}<br/>{name}", ("Handbuch · Version " if de else "Manual · version ") + PR.VERSION, f"{PR.SLOGAN}<br/>{PR.BRAND}")
     s += contents(lang) + Manual(edition, lang, sheets, xlsx, images).story()
     s.append(P("Support: " + PR.seller("email", lang), "note"))
-    Doc(path, foot, foot, logo).multiBuild(s)
+    Doc(path, foot, foot, logo, LANG[lang]).multiBuild(s)
     return path
 
 
 QUICK = {
-    "de": ("Schnellstart", "In fünf Minuten startklar", "Dateien im Paket", [["Datei", "Bedeutung"], ["…_blank.xlsx", "leer, für Ihre Zahlen"], ["…_demo.xlsx", "erfundene Beispieldaten zum Ausprobieren"], ["…_industry_….xlsx", "Branchen-Beispiel (ab Basic)"],
+    "de": ("Schnellstart", "Die ersten Schritte", "Dateien im Paket", [["Datei", "Bedeutung"], ["…_blank.xlsx", "leer, für Ihre Zahlen"], ["…_demo.xlsx", "erfundene Beispieldaten zum Ausprobieren"], ["…_industry_….xlsx", "Branchen-Beispiel (ab Basic)"],
            [PR.ASSISTANT["de"], "Bankimport, Umzug und Sicherungsprüfung (Professional, Ultimate)"], ["Optivance_Umzug_und_Sicherung.html", "Umzug und Sicherungsprüfung (Lite, Basic)"], ["_de_ / _en_", "Deutsch / Englisch"]],
            "Kein Internet und keine Makros nötig. Bitte zuerst die Demo-Datei öffnen. Was in Excel geprüft ist, steht in README_LIESMICH.md."),
-    "en": ("Quick start", "Ready in five minutes", "Files in the package", [["File", "Meaning"], ["…_blank.xlsx", "empty, for your figures"], ["…_demo.xlsx", "invented sample data to try things out"], ["…_industry_….xlsx", "industry sample (from Basic)"],
+    "en": ("Quick start", "First steps", "Files in the package", [["File", "Meaning"], ["…_blank.xlsx", "empty, for your figures"], ["…_demo.xlsx", "invented sample data to try things out"], ["…_industry_….xlsx", "industry sample (from Basic)"],
            [PR.ASSISTANT["en"], "bank import, move and backup check (Professional, Ultimate)"], ["Optivance_Move_and_Backup.html", "move and backup check (Lite, Basic)"], ["_de_ / _en_", "German / English"]],
            "No internet and no macros needed. Please open the demo file first. README_LIESMICH.md states what was checked in Excel."),
 }
@@ -298,7 +310,7 @@ def quickstart(lang, logo, out):
         only = "" if low == "lite" else " <b>(Professional, Ultimate)</b>"
         s.append(Paragraph(html.escape(de if lang == "de" else en) + only, ST["b"], bulletText=f"{i}."))
     s += [P(files, "h2"), table(rows, [72 * mm, 98 * mm]), P(note, "note"), P("Support: " + PR.seller("email", lang), "note")]
-    Doc(path, f"{PR.PRODUCT} · {title}", f"{PR.PRODUCT} · {title}", logo).build(s)
+    Doc(path, f"{PR.PRODUCT} · {title}", f"{PR.PRODUCT} · {title}", logo, LANG[lang]).build(s)
     return path
 
 

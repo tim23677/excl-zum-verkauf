@@ -87,9 +87,6 @@ def build_schema(b):
     def dv_amt(bb, T):
         return bb.dv_dec(-1e9, 1e9)
 
-    def dv_amt_pos(bb, T):
-        return bb.dv_dec(0, 1e9)
-
     # ---------------- settings lists
     TT["tblCatInc"] = Table(b, "tblCatInc", "set", [Col("cat", "Einnahmekategorie", "Income category", "text", 30)], left=0, top=15)
     TT["tblCatExp"] = Table(b, "tblCatExp", "set", [Col("cat", "Ausgabekategorie", "Expense category", "text", 30)], left=2, top=15)
@@ -240,11 +237,11 @@ def build_settings(b, sheet_order):
     rows = [
         ("company", b.L("Firmenname", "Company name"), ds["company"], inp),
         ("currency", b.L("Währungscode (nur Anzeige – keine Umrechnung)", "Currency code (display only – no conversion)"), ds["currency"], inp),
-        ("year", b.L("Berichtsjahr (Jahr, in dem das Geschäftsjahr beginnt)", "Reporting year (year in which the fiscal year starts)"), ds["year"], inp_i),
+        ("year", b.L("Berichtsjahr (leer = Geschäftsjahr des Stichtags)", "Reporting year (empty = fiscal year of the as-of date)"), ds["year"], inp_i),
         ("asof", b.L("Stichtag (leer = heutiges Datum)", "As-of date (empty = today)"), ds.get("asof"), inp_d),
         ("terms", b.L("Standard-Zahlungsziel (Tage)", "Default payment terms (days)"), ds["terms"], inp_i),
         ("open", b.L("Kassen-/Bankbestand zum Anfangsdatum", "Cash/bank balance at opening date"), ds["open_cash"], inp_m),
-        ("opendate", b.L("Anfangsdatum des Bestands (Beginn der Aufzeichnung)", "Opening date of the balance (start of records)"), ds["open_date"], inp_d),
+        ("opendate", b.L("Anfangsdatum des Bestands (leer = alle Buchungen zählen)", "Opening date of the balance (empty = all entries count)"), ds["open_date"], inp_d),
     ]
     for k, label, val, fmt in rows:
         r = SET_ROWS[k]
@@ -261,20 +258,22 @@ def build_settings(b, sheet_order):
                        {"validate": "list", "source": C.CURRENCY_CODES, "error_title": b.L("Währung", "Currency"),
                         "error_message": b.L("Bitte einen Code aus der Liste wählen.", "Please choose a code from the list.")})
     ws.data_validation(SET_ROWS["year"], 1, SET_ROWS["year"], 1,
-                       {"validate": "integer", "criteria": "between", "minimum": 2000, "maximum": 2100})
+                       {"validate": "integer", "criteria": "between", "minimum": 2000, "maximum": 2100, "ignore_blank": True})
     ws.data_validation(SET_ROWS["asof"], 1, SET_ROWS["asof"], 1, {**b.dv_date(), "ignore_blank": True})
     ws.data_validation(SET_ROWS["terms"], 1, SET_ROWS["terms"], 1,
                        {"validate": "integer", "criteria": "between", "minimum": 0, "maximum": 365})
-    ws.data_validation(SET_ROWS["opendate"], 1, SET_ROWS["opendate"], 1, b.dv_date())
+    ws.data_validation(SET_ROWS["opendate"], 1, SET_ROWS["opendate"], 1, {**b.dv_date(), "ignore_blank": True})
     # defined names
     sn = b.sref("set")
     b.define_name("BC_Company", f"={sn}!$B$5")
     b.define_name("BC_Cur", f"={sn}!$B$6")
-    b.define_name("BC_Year", f"={sn}!$B$7")
+    # the fiscal year of a date is named after the calendar year in which it starts
+    fy_of_asof = "YEAR(EDATE(BC_AsOf,1-BC_FYM))"
+    b.define_name("BC_Year", f'=IF({sn}!$B$7="",{fy_of_asof},{sn}!$B$7)')
     b.define_name("BC_AsOf", f'=IF({sn}!$B$8="",TODAY(),{sn}!$B$8)')
     b.define_name("BC_Terms", f"={sn}!$B$9")
     b.define_name("BC_Open", f"={sn}!$B$10")
-    b.define_name("BC_OpenDate", f"={sn}!$B$11")
+    b.define_name("BC_OpenDate", f'=IF({sn}!$B$11="",0,{sn}!$B$11)')
     b.define_name("BC_FYStart", "=DATE(BC_Year,BC_FYM,1)")
     b.define_name("BC_FYEnd", "=EDATE(BC_FYStart,12)-1")
     b.define_name("BC_YTD", "=IF(BC_AsOf<BC_FYStart,BC_FYStart-1,MIN(BC_AsOf,BC_FYEnd))")
@@ -291,6 +290,10 @@ def build_settings(b, sheet_order):
     ws.data_validation(5, 4, 5, 4, b.dv_pct())
     b.define_name("BC_FYM", f"=IF(AND(ISNUMBER({sn}!$E$5),{sn}!$E$5>=1,{sn}!$E$5<=12),INT({sn}!$E$5),1)")
     b.define_name("BC_MaxRate", f"=IF(AND(ISNUMBER({sn}!$E$6),{sn}!$E$6>=0,{sn}!$E$6<=1),{sn}!$E$6,{C.MAX_TAX_RATE})")
+
+    # what the empty fields mean at the moment, and years that do not fit the as-of date
+    b.wf(ws, "C7", f'=IF(B7="","{b.L("automatisch", "automatic")}: "&BC_Year,IF(B7={fy_of_asof},"","{b.L("Stichtag liegt im Geschäftsjahr", "as-of date lies in fiscal year")} "&{fy_of_asof}))', b.F["help"], reg="set_year_note")
+    b.wf(ws, "C11", f'=IF(B11<>"","",IF(B10<>0,"{b.L("Bitte Datum zum Bestand eintragen", "Please enter the date of the balance")}",""))', b.F["help"], reg="set_open_note")
 
     # computed info
     ws.write(11, 0, b.L("Hinweis", "Note"), b.F["lab"])

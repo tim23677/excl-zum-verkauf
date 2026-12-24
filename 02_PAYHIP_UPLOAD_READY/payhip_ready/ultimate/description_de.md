@@ -1,6 +1,6 @@
 # Business Control Pro Ultimate
 
-**Professionelles Unternehmenscontrolling mit lokalem Bankimport und ohne verpflichtendes monatliches Software-Abonnement.**
+**Professionelles Unternehmenscontrolling-System auf Excel-Basis mit lokalem Bankimport, ohne Abonnement.**
 
 Alles aus Professional, dazu Projekte, Lager, Preiskalkulation, Prognose, Szenarien und Rechner für größere Entscheidungen.
 
@@ -16,7 +16,7 @@ Alles aus Professional, dazu Projekte, Lager, Preiskalkulation, Prognose, Szenar
 
 Dateien im Format .xlsx, ohne Makros und externe Verknüpfungen. Alle Ergebnisse wurden mit LibreOffice berechnet und geprüft. Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. Excel für Windows und Mac: noch nicht getestet. Google Sheets und Apple Numbers werden nicht unterstützt.
 
-Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit.
+Der Import-Assistent läuft in einem aktuellen Browser am Computer, ohne Internet. Automatisch getestet mit Chromium, Firefox und WebKit. Der Bankimport wurde mit erfundenen Dateien getestet, nicht mit echten Auszügen jeder Bank; prüfen Sie den ersten Import gegen Ihren Kontoauszug.
 
 ## Gut zu wissen
 

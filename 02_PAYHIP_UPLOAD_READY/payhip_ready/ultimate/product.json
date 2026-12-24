@@ -1,10 +1,10 @@
 {
  "product": "Business Control Pro Ultimate",
- "version": "6.1.0",
+ "version": "6.2.0",
  "price_proposal_eur": 79.99,
  "file": "OPTIVANCE_ULTIMATE_FINAL.zip",
- "sha256": "3c947d4e7cda5eea477ca2dcaff32a3cd466ad60e77be5104c28a528e2582cb2",
- "bytes": 5752955,
+ "sha256": "8aa1ff1c50313936398c83c5773e9e0044f807534b5e5d7de6ad1504a3649a41",
+ "bytes": 5970133,
  "cover": {
   "de": "cover.png",
   "en": "cover_en.png"
@@ -13,12 +13,17 @@
   {
    "file": "images/ultimate_de_00_hero.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate von Optivance Digital: Excel-Vorlage mit Dashboard."
+   "alt": "Business Control Pro Ultimate von Optivance Digital: Controlling-System in Excel, mit Dashboard."
   },
   {
    "file": "images/ultimate_de_01_dashboard.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Management-Dashboard – 20 Kennzahlen, Diagramme und Prognose auf einen Blick. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Management-Dashboard – Ergebnis, offene Posten und Liquidität auf einen Blick. Screenshot mit fiktiven Demodaten."
+  },
+  {
+   "file": "images/ultimate_de_01_dashcharts.png",
+   "lang": "de",
+   "alt": "Business Control Pro Ultimate: Diagramme im Dashboard – Verlauf und Vergleich aus denselben Zahlen. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_02_assistant.png",
@@ -43,7 +48,7 @@
   {
    "file": "images/ultimate_de_04_receivables.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig, je Kunde. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Forderungen und Altersstruktur – Offene Posten nach Tagen überfällig. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_05_dunning.png",
@@ -53,7 +58,7 @@
   {
    "file": "images/ultimate_de_06_budget.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Budget und Abweichungen – Plan gegen Ist je Kategorie und Monat. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Budget und Abweichungen – Plan gegen Ist je Kategorie. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_07_report.png",
@@ -68,7 +73,7 @@
   {
    "file": "images/ultimate_de_09_projects.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Projektcontrolling – Budget, Ist und Marge je Projekt. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Projektcontrolling – Ist, Ergebnis und Marge je Projekt. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_10_breakeven.png",
@@ -93,7 +98,7 @@
   {
    "file": "images/ultimate_de_14_loan.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Darlehens- und Tilgungsrechner – Tilgungsplan je Monat, ohne Sondertilgungen. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Darlehens- und Tilgungsrechner – Rate, Zinsen und Restschuld, ohne Sondertilgungen. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_15_invest.png",
@@ -118,17 +123,17 @@
   {
    "file": "images/ultimate_de_19_income.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Einnahmen und Ausgaben – Erfassung in Tabellen mit Auswahllisten. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Einnahmen erfassen – Erfassung in Tabellen mit Auswahllisten. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_20_invoices.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Rechnungsverwaltung – Rechnungen und Gutschriften mit Status. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Rechnungsverwaltung – Rechnungen und Gutschriften in einer Tabelle. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_21_customers.png",
    "lang": "de",
-   "alt": "Business Control Pro Ultimate: Kunden und Lieferanten – Stammdaten mit Umsatz und offenen Posten. Screenshot mit fiktiven Demodaten."
+   "alt": "Business Control Pro Ultimate: Kunden – Stammdaten mit Umsatz und offenen Posten. Screenshot mit fiktiven Demodaten."
   },
   {
    "file": "images/ultimate_de_90_laptop.png",
@@ -148,12 +153,17 @@
   {
    "file": "images/ultimate_en_00_hero.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate by Optivance Digital: Excel template with dashboard."
+   "alt": "Business Control Pro Ultimate by Optivance Digital: controlling system in Excel, with dashboard."
   },
   {
    "file": "images/ultimate_en_01_dashboard.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Management dashboard – 20 KPIs, charts and outlook at a glance. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Management dashboard – Results, open items and liquidity at a glance. Screenshot with fictional demo data."
+  },
+  {
+   "file": "images/ultimate_en_01_dashcharts.png",
+   "lang": "en",
+   "alt": "Business Control Pro Ultimate: Dashboard charts – Trend and comparison from the same figures. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_02_assistant.png",
@@ -178,7 +188,7 @@
   {
    "file": "images/ultimate_en_04_receivables.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Receivables and aging – Open items by days overdue, per customer. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Receivables and aging – Open items by days overdue. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_05_dunning.png",
@@ -188,7 +198,7 @@
   {
    "file": "images/ultimate_en_06_budget.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Budget and variances – Plan versus actual per category and month. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Budget and variances – Plan versus actual per category. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_07_report.png",
@@ -203,7 +213,7 @@
   {
    "file": "images/ultimate_en_09_projects.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Project controlling – Budget, actual and margin per project. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Project controlling – Actual, result and margin per project. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_10_breakeven.png",
@@ -228,7 +238,7 @@
   {
    "file": "images/ultimate_en_14_loan.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Loan and repayment calculator – Monthly repayment schedule, without extra payments. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Loan and repayment calculator – Payment, interest and balance, without extra payments. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_15_invest.png",
@@ -253,17 +263,17 @@
   {
    "file": "images/ultimate_en_19_income.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Income and expenses – Entry in tables with dropdown lists. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Record income – Entry in tables with dropdown lists. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_20_invoices.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Invoice management – Invoices and credit notes with status. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Invoice management – Invoices and credit notes in one table. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_21_customers.png",
    "lang": "en",
-   "alt": "Business Control Pro Ultimate: Customers and suppliers – Master data with revenue and open items. Screenshot with fictional demo data."
+   "alt": "Business Control Pro Ultimate: Customers – Master data with revenue and open items. Screenshot with fictional demo data."
   },
   {
    "file": "images/ultimate_en_90_laptop.png",
@@ -296,8 +306,8 @@
   "../../../04_PRODUCT_VIDEOS/bank_import_tutorial_en.mp4"
  ],
  "seo": {
-  "title_de": "Controlling mit Projekten, Lager und Prognose – Excel",
-  "title_en": "Controlling with projects, stock and outlook – Excel",
+  "title_de": "Unternehmenscontrolling mit Projekten, Lager und Prognose",
+  "title_en": "Business controlling with projects, stock and outlook",
   "keywords": [
    "Controlling Excel Vorlage",
    "Liquiditätsplanung Excel",
@@ -342,7 +352,7 @@
   "Schnellstart (PDF, Deutsch und Englisch)",
   "Handbuch (PDF, Deutsch und Englisch)",
   "Fünf Branchen-Demos je Sprache",
-  "Datenumzug aus V5 und kleineren Editionen, Prüfung von Sicherungen"
+  "Datenumzug aus Version 5 oder 6 oder aus einer kleineren Edition, Prüfung von Sicherungen"
  ],
  "features_en": [
   "Income and expenses with categories and tax rates",
@@ -376,6 +386,6 @@
   "Quick start (PDF, German and English)",
   "Manual (PDF, German and English)",
   "Five industry demos per language",
-  "Data move from V5 and smaller editions, backup check"
+  "Data move from version 5 or 6 or from a smaller edition, backup check"
  ]
 }

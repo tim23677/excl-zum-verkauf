@@ -28,7 +28,7 @@ Tag 1 beginnt erst, wenn Excel-Test, Rechtstexte und Anbieterdaten fertig sind (
 - Tag 16: Pin 4–10
 - Tag 17: Beitrag 4–12
 - Tag 18: Video 2–4
-- Tag 19: E-Mail 1 an Einwilligende
+- Tag 19: Willkommensserie für Einwilligende einschalten
 - Tag 20: Rückfragen beantworten
 - Tag 21: Woche auswerten
 

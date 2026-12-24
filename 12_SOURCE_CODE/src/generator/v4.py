@@ -44,17 +44,6 @@ def reg_rows(b, T, prefix, keys, n):
             b.out[f"{prefix}_{k}{i}"] = (sheet, T.a1(k, i))
 
 
-def kpi_line(b, ws, row, label, formula, fmt, reg, lab_fmt=None, col=0):
-    ws.write(row, col, label, lab_fmt or b.F["lab"])
-    cell = f"{fw.xl_col_to_name(col + 1)}{row + 1}"
-    b.wf(ws, cell, formula, fmt, reg=reg)
-    return cell
-
-
-def add_nav_name(b, key, de, en):
-    b.v4_nav.append((key, de, en))
-
-
 # =============================================================== schema
 def extend_schema(b):
     TT, L = b.TT, b.L
@@ -129,7 +118,7 @@ def extend_schema(b):
         Col("first", "Erste Fälligkeit", "First due date", "date", 13, dv=dvd),
         Col("last", "Letzte Fälligkeit (optional)", "Last due date (optional)", "date", 15, dv={**dvd, "ignore_blank": True}),
         Col("mi", "Monate je Intervall", "Months per interval", "c_int", 10, f=lambda T: "=" + iv_months(b, T.r("iv"))),
-        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 12,
+        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 18,
             f=lambda T: (f'=IF(OR(NOT(ISNUMBER({T.r("first")})),{T.r("mi")}=0,{T.r("first")}>=BC_AsOf),0,'
                          f'ROUNDUP(((YEAR(BC_AsOf)-YEAR({T.r("first")}))*12+MONTH(BC_AsOf)-MONTH({T.r("first")}))/{T.r("mi")},0))')),
         Col("next", "Nächste Fälligkeit ab Stichtag", "Next due date from as-of", "c_date", 15, f=nxt),

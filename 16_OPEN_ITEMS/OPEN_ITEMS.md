@@ -1,4 +1,4 @@
-# Offene Punkte und bekannte Einschränkungen (6.1)
+# Offene Punkte und bekannte Einschränkungen (6.2)
 
 ## Vor dem Verkauf nötig (nur durch den Anbieter)
 
@@ -24,9 +24,12 @@
 17. Steuerquartale folgen dem eingestellten Geschäftsjahr. Beginnt es nicht im Januar, April, Juli oder Oktober, passen sie nicht zu Kalenderquartalen.
 18. Videos haben keinen Ton. Sprecherskripte liegen bei.
 19. Das Ziel „Mappen 25 % kleiner“ ist nicht erreicht (4 % ab 10.000 Umsätzen). Die Umsätze selbst machen den größten Teil der Datei aus.
-20. „Marge“ und „Umsatzrendite“ im Ultimate-Dashboard zeigen im laufenden Jahr denselben Wert.
+20. Im Diagramm „Ausgaben nach Kategorie“ zeigt LibreOffice nur jede zweite Beschriftung; in Excel nicht geprüft.
 21. Pillow-Meldung CVE-2026-137940 ist offen, siehe `19_SECURITY_AUDIT`.
+22. Bei 20.000 gleich hohen Rechnungen mit häufigen Namenswörtern in allen Kombinationen dauert die Zuordnung etwa 20 Sekunden. Üblich große Dateien sind nicht betroffen.
+23. PDF-Dateien haben Sprache und Lesezeichen, aber keine Struktur für Bildschirmleser.
+24. Umsätze ohne Transaktionsnummer aus OFX und MT940, die mit 6.1.0 übernommen wurden, können beim erneuten Einlesen derselben Datei als neu erscheinen, wenn 6.2.0 mehr Text liest.
 
-# Open items and known limitations (6.1, summary)
+# Open items and known limitations (6.2, summary)
 
 Opening and calculation are checked with the Excel engine of Microsoft 365 on the web; Excel for Windows and Mac are not tested. Seller data, legal texts, prices and trademark research are open. Tested automatically with Chromium, Firefox and WebKit; no real bank statements and no real users. Workbooks created by the assistant need one recalculation. No QIF, no move from versions before 5, no foreign-currency bookkeeping. Videos are silent. One Pillow advisory is open; it affects the build only, not customers.

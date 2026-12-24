@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import product as PR  # noqa: E402 - needs the path above
 
 SELLER = PR.seller("email")
+BANNER_EN = "DRAFT – NOT LEGAL ADVICE. Have it reviewed by a professional before publication. Details in [ ] are still missing.\n"
 BANNER = "ENTWURF – KEINE RECHTSBERATUNG. Vor Veröffentlichung fachkundig prüfen lassen. Angaben in [ ] fehlen noch.\n"
 
 
@@ -30,6 +31,39 @@ TOPICS = [
     ("Stresstest: Kunden zahlen später", "Ultimate"), ("Darlehen und Tilgungsplan", "Ultimate"), ("Investition durchrechnen", "Ultimate"),
     ("Abos und Kündigungsfristen", "Ultimate"), ("Lokal in Excel, ohne Abo", "alle"), ("Welche Edition passt?", "alle"),
 ]
+# one concrete sentence per topic, in the same order
+POINTS = [
+    "Jede Buchung landet in einer Tabelle mit Kategorie und Steuersatz, das Dashboard rechnet sofort mit.",
+    "Umsatz minus Ausgaben, netto. Er ist kein steuerlicher Gewinn, und genau das steht auch dabei.",
+    "Alle Kennzahlen zählen bis zu einem Tag, den Sie festlegen. Leer heißt heute.",
+    "Ein eigenes Blatt zählt fehlende Kategorien, doppelte Nummern und überschriebene Formeln.",
+    "Zwei volle Geschäftsjahre nebeneinander, Monat für Monat, mit Veränderung in Euro und Prozent.",
+    "Jahresplan eintragen, der Plan bis zum Stichtag wird anteilig gerechnet und mit dem Ist verglichen.",
+    "Zielbetrag und Monatsbeitrag eintragen. Die Mappe nennt Fehlbetrag und voraussichtliches Datum.",
+    "Miete im Monat, Versicherung im Jahr, Beitrag im Halbjahr: alles auf den Monat umgerechnet.",
+    "Sie sehen, in welchem Monat welche Zahlung ansteht.",
+    "Offen, teilbezahlt, überfällig: Der Status folgt aus den Zahlungen, nicht aus einem Häkchen.",
+    "1–30, 31–60, 61–90 und über 90 Tage überfällig, je Kunde.",
+    "Der Text enthält Rechnungsnummer, Betrag und Fälligkeit. Senden bleibt Ihre Entscheidung.",
+    "Der Import-Assistent läuft offline im Browser, liest CSV, CAMT.053, MT940 und OFX und zeigt zu jedem Vorschlag den Grund.",
+    "„Miete“ im Verwendungszweck gleich Kategorie Miete: einmal festlegen, beim nächsten Import gilt es.",
+    "Gleicher Tag, gleicher Betrag, ähnlicher Name: Der Assistent fragt nach, statt still zu löschen.",
+    "Die Übersicht stellt Steuer auf Einnahmen und Ausgaben gegenüber. Planungshilfe, keine Steuerberatung.",
+    "Zahlen des Monats, Vorjahresmonat und eine Liste, die Sie abhaken.",
+    "Positionen eintragen, Summe und Steuer rechnet die Vorlage. Pflichtangaben ergänzen Sie selbst.",
+    "Umsatz und Kosten über die Spalte „Projekt“ zuordnen, Ergebnis und Marge erscheinen je Projekt.",
+    "Zugänge und Abgänge buchen, Artikel unter dem Meldebestand werden markiert.",
+    "Material, Zeit, Gemeinkosten, Gewinn: Jeder Schritt der Kalkulation steht in einer eigenen Zeile.",
+    "Fixkosten, Preis und variable Kosten eintragen, die Menge zur Gewinnschwelle steht darunter.",
+    "Worst, Basis, Best Case mit Ihren eigenen Faktoren. Annahmen, keine Vorhersage.",
+    "Die Prognose schreibt Ihren Durchschnitt mit Ihren Faktoren fort und zeigt den tiefsten Kassenstand.",
+    "60 Tage Zahlungsverzug eintragen und sehen, in welchem Monat das Geld knapp wird.",
+    "Betrag, Zins und Laufzeit ergeben Rate, Zinsen gesamt und Restschuld je Monat.",
+    "Kapitalwert, interner Zins und Amortisation aus Ihren Zahlungsströmen.",
+    "Nächste Verlängerung und letzter Kündigungstag je Vertrag. Gekündigt wird nichts automatisch.",
+    "Keine Cloud, kein Konto, kein Makro. Die Datei liegt auf Ihrem Rechner und gehört Ihnen.",
+    "Nur erfassen: Lite. Planen: Basic. Rechnungen und Bank: Professional. Projekte, Lager, Prognose: Ultimate.",
+]
 SCRIPTS = [
     ("Überblick in 20 Sekunden", "Dashboard zeigen", "Einnahmen, Ausgaben und Liquidität auf einem Blatt."),
     ("Offene Rechnungen", "Blatt Forderungen", "Wer schuldet noch wie viel, und seit wann?"),
@@ -48,7 +82,7 @@ def marketing(root):
     d = "07_MARKETING_AND_SEO/"
     weeks = [("Woche 1: Vorbereitung", ["Payhip-Entwürfe anlegen", "Lite als kostenloses Produkt vorbereiten", "Testkauf durchführen", "Support-Postfach prüfen", "Shoptexte und Anbieterdaten gegenlesen", "Dateien im Shop herunterladen und öffnen", "Bilder und Videos hochladen"]),
              ("Woche 2: Sanfter Start", ["Lite veröffentlichen", "Pin 1–3", "Beitrag 1–3", "Video 1 (Überblick)", "Rückfragen sammeln", "FAQ ergänzen", "Woche auswerten"]),
-             ("Woche 3: Bezahleditionen", ["Basic und Professional veröffentlichen", "Pin 4–10", "Beitrag 4–12", "Video 2–4", "E-Mail 1 an Einwilligende", "Rückfragen beantworten", "Woche auswerten"]),
+             ("Woche 3: Bezahleditionen", ["Basic und Professional veröffentlichen", "Pin 4–10", "Beitrag 4–12", "Video 2–4", "Willkommensserie für Einwilligende einschalten", "Rückfragen beantworten", "Woche auswerten"]),
              ("Woche 4: Ultimate", ["Ultimate veröffentlichen", "Pin 11–20", "Beitrag 13–24", "Video 5–8", "Upgrade-Hinweis an Einwilligende", "Preise nicht ohne Daten ändern", "Woche auswerten"])]
     lines = ["# 30-Tage-Launchplan (Entwurf)", "", "Tag 1 beginnt erst, wenn Excel-Test, Rechtstexte und Anbieterdaten fertig sind (`15_RELEASE_CHECKLIST`)."]
     day = 1
@@ -60,9 +94,9 @@ def marketing(root):
     lines += ["- Tag 29: Verkäufe, Rückfragen und Rückgaben zusammenfassen", "- Tag 30: Nächste Schritte entscheiden"]
     w(root, d + "launch_plan_30_days.md", "\n".join(lines))
     posts = ["# 30 Social-Media-Beiträge (Entwurf)", "", "Zu jedem Beitrag ein passendes echtes Produktbild verwenden. Keine Bewertungen oder Rabatte behaupten."]
-    for i, (t, ed) in enumerate(TOPICS, 1):
+    for i, ((t, ed), point) in enumerate(zip(TOPICS, POINTS, strict=True), 1):
         tail = "Alle Editionen im Shop." if ed == "alle" else f"Enthalten ab {ed}." if ed != "Ultimate" else "Enthalten in Ultimate."
-        posts += ["", f"## Beitrag {i}: {t}", "", f"{t if t.endswith('?') else t + '.'} In Business Control Pro arbeiten Sie dafür lokal in einer Excel-Datei, ohne Makros und ohne Abo. {tail}", "#Excel #Selbstständig #Controlling"]
+        posts += ["", f"## Beitrag {i}: {t}", "", f"{t if t.endswith('?') else t + '.'} {point} {tail}", "#Excel #Selbstständig #Controlling"]
     w(root, d + "social_posts_30.md", "\n".join(posts))
     v = ["# 10 Kurzvideo-Skripte (Entwurf)", "", "Je 15–20 Sekunden, mit Untertiteln, nur echte Aufnahmen mit fiktiven Daten."]
     for i, (t, scene, line) in enumerate(SCRIPTS, 1):
@@ -78,7 +112,7 @@ Betreff: Ihr Start mit Business Control Pro
 Danke. Öffnen Sie zuerst den Schnellstart. Legen Sie eine Kopie der leeren Datei an. Fragen an: [Support-E-Mail].
 
 ## E-Mail 2 (Tag 3): Einrichten
-Betreff: In fünf Minuten eingerichtet
+Betreff: So richten Sie die Mappe ein
 Einstellungen ausfüllen, erste Buchungen erfassen, Blatt Datenqualität prüfen.
 
 ## E-Mail 3 (Tag 8): Lesen Sie Ihr Dashboard
@@ -137,10 +171,10 @@ Es liegen noch keine Werte vor; Zielwerte erst nach den ersten Wochen festlegen.
 # Shopbeschreibung (Entwurf)
 
 ## Deutsch
-Optivance Digital – Smart Tools. Better Business. Controlling-Vorlagen für Selbstständige, Freelancer und kleine Unternehmen: lokal in Excel-Dateien, ohne Makros, ohne Abo. Support: {SELLER}.
+Optivance Digital – Smart Tools. Better Business. Controlling-Systeme auf Excel-Basis für Selbstständige, Freelancer und kleine Unternehmen: lokal in Excel-Dateien, ohne Makros, ohne Abo. Support: {SELLER}.
 
 ## English
-Optivance Digital – Smart Tools. Better Business. Controlling workbooks for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: {PR.seller('email', 'en')}.
+Optivance Digital – Smart Tools. Better Business. Excel-based controlling systems for freelancers, the self-employed and small businesses: local Excel files, no macros, no subscription. Support: {PR.seller('email', 'en')}.
 """)
     w(root, d + "meta_descriptions.md", """
 # Meta-Beschreibungen (Entwurf)
@@ -149,7 +183,7 @@ Optivance Digital – Smart Tools. Better Business. Controlling workbooks for fr
 |---|---|---|
 | Lite | Kostenlose Excel-Vorlage für Einnahmen und Ausgaben mit Dashboard. Ohne Makros. | Free Excel workbook for income and expenses with a dashboard. No macros. |
 | Basic | Budget, Fixkosten, Sparziele und Jahresvergleich in Excel, lokal und ohne Abo. | Budget, fixed costs, goals and year comparison in Excel, local, no subscription. |
-| Professional | Rechnungen, Forderungen, Mahnentwürfe und Bankabgleich in einer Excel-Datei. | Invoices, receivables, reminder drafts and bank reconciliation in one Excel file. |
+| Professional | Rechnungen, Mahnentwürfe und Bankabgleich in Excel, dazu ein Import-Assistent, der offline im Browser läuft. | Invoices, reminder drafts and bank reconciliation in Excel, plus an Import Assistant that runs offline in the browser. |
 | Ultimate | Controlling mit Projekten, Lager, Szenarien, Liquiditätsprognose und Stresstest. | Controlling with projects, stock, scenarios, liquidity outlook and stress test. |
 
 Die Keyword-Liste in `seo_keywords_and_titles.md` ist eine Hypothese ohne gemessene Suchvolumina.
@@ -162,7 +196,7 @@ def support(root):
     w(root, d + "excel_compatibility_help.md", """
 # Excel-Kompatibilitätshilfe
 
-1. Status: Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft, Excel für Windows und Mac noch nicht. Sagen Sie Kunden nichts anderes zu.
+1. Status: siehe `17_EXCEL_COMPATIBILITY_TESTS/MICROSOFT_EXCEL_TEST_REPORT.md`. Geprüft sind Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web), Excel für Windows und Mac noch nicht. Sagen Sie Kunden nichts anderes zu.
 2. Abfragen: Excel-Version, Betriebssystem, Dateiname, Blatt, Zelle, angezeigter und erwarteter Wert.
 3. Reparaturmeldung beim Öffnen: Datei neu herunterladen, ZIP vollständig entpacken; bleibt die Meldung, als Fehler Klasse A erfassen.
 4. Formeln rechnen nicht: Berechnung auf „Automatisch“, Bearbeitung aktivieren (geschützte Ansicht).
@@ -220,8 +254,43 @@ USt-IdNr. bzw. Wirtschafts-ID: {PR.seller("vat_id")}
 - Gesamtpreis inklusive Steuern bzw. Hinweis auf § 19 UStG.
 - Bereitstellung: Download unmittelbar nach Zahlung.
 - Widerrufsbelehrung mit Muster-Widerrufsformular.
-- Vorzeitiges Erlöschen des Widerrufsrechts bei digitalen Inhalten nur mit ausdrücklicher Zustimmung zum Beginn, Kenntnisbestätigung und Vertragsbestätigung (§ 356 BGB, aktuelle Fassung prüfen).
-- Seit 19.06.2026 gilt die elektronische Widerrufsfunktion (§ 356a BGB) bei Verbraucherverträgen über eine Online-Oberfläche, sofern ein Widerrufsrecht besteht. Vor Verkaufsstart klären, wie Payhip dies umsetzt und was der Verkäufer selbst bereitstellen muss. Falls nicht gelöst: nicht an Verbraucher verkaufen.
+- Informationen zu Funktionsweise, Interoperabilität und technischen Schutzmaßnahmen: .xlsx ohne Makros, Blattschutz ohne Passwort.
+
+## Widerrufsrecht: Was vor dem Verkauf an Verbraucher stehen muss
+
+Quellen, abgerufen am 23.12.2026: § 356 und § 356a BGB (gesetze-im-internet.de), Hilfeseite von Payhip „EU Right Of Withdrawal“.
+
+**Weg A: Das Widerrufsrecht erlischt mit dem Download (§ 356 Abs. 5 BGB).** Alle Bedingungen müssen vor dem Download erfüllt und nachweisbar sein:
+
+1. Der Käufer stimmt ausdrücklich zu, dass die Lieferung vor Ende der Widerrufsfrist beginnt (Kästchen, nicht vorausgewählt).
+2. Er bestätigt, dass er weiß, dass er dadurch sein Widerrufsrecht verliert.
+3. Er erhält die Vertragsbestätigung nach § 312f BGB, in der beides steht.
+
+Payhip empfiehlt dafür eine Pflichtfrage im Bezahlvorgang; die Antwort steht dann in der Kaufbestätigung.
+
+**Weg B: Widerrufsfunktion (§ 356a BGB, seit 19.06.2026).** Soweit ein Widerrufsrecht besteht:
+
+1. Gut sichtbare Schaltfläche „Vertrag widerrufen“ oder gleichbedeutend, während der ganzen Frist erreichbar.
+2. Abfrage von Name, Vertrag und elektronischem Weg für die Bestätigung.
+3. Zweite Schaltfläche „Widerruf bestätigen“ oder gleichbedeutend.
+4. Unverzügliche Eingangsbestätigung mit Inhalt, Datum und Uhrzeit auf einem dauerhaften Datenträger, zum Beispiel per E-Mail.
+
+Payhip bot laut Hilfeseite am 23.12.2026 noch keine eingebaute Widerrufsfunktion an, sondern verwies auf ein selbst verlinktes Formular. Ob ein solches Formular alle vier Punkte erfüllt und ob Weg A die Funktion entbehrlich macht, muss eine Rechtsberatung entscheiden. **Bis dahin nicht an Verbraucher verkaufen.**
+
+**Weg A im Ablauf der Widerrufsbelehrung:** Besteht ein Widerrufsrecht, muss die Belehrung auch auf die Widerrufsfunktion und ihren Ort hinweisen (Artikel 246a § 1 EGBGB, prüfen lassen).
+
+## Lite (kostenlos)
+
+Auch ein Vertrag ohne Preis kann ein Verbrauchervertrag über digitale Produkte sein, zum Beispiel wenn der Kunde personenbezogene Daten bereitstellt, die nicht nur für die Lieferung nötig sind (§§ 312 Abs. 1a, 327 Abs. 3 BGB). Für Lite deshalb nur die E-Mail-Adresse zur Lieferung verlangen und Werbung getrennt anfragen.
+
+## Bestellablauf und Shop
+
+- Schaltfläche, die eine Zahlungspflicht auslöst: „zahlungspflichtig bestellen“ oder ebenso eindeutig (§ 312j Abs. 3 BGB). Im Testkauf prüfen, wie Payhip sie auf Deutsch beschriftet.
+- Seit 27.09.2026 gelten neue Informationspflichten zur Gewährleistung. Das farbige EU-Etikett ist laut IHK Osnabrück und IHK Aschaffenburg für Waren vorgeschrieben; bei digitalen Inhalten bleibt es beim Hinweis, dass ein gesetzliches Gewährleistungsrecht besteht (Suchauszüge vom 23.12.2026, ihk.de/osnabrueck Dokument 7140628, ihk.de/aschaffenburg Dokument 7061084). Diesen Hinweis auf die Produktseite setzen.
+- Barrierefreiheitsstärkungsgesetz: Ausgenommen sind Kleinstunternehmen, die Dienstleistungen erbringen (unter 10 Beschäftigte und höchstens 2 Mio. EUR Jahresumsatz oder Bilanzsumme; IHK Aschaffenburg, Dokument 6445858, Suchauszug vom 23.12.2026). Ob die Ausnahme für Sie gilt, prüfen lassen.
+
+## Weitere Informationspflichten
+
 - Informationen zum gesetzlichen Gewährleistungsrecht für digitale Produkte (§§ 327 ff. BGB), inklusive Aktualisierungen.
 """)
     w(root, d + "warranty_and_liability_notes.md", BANNER + """

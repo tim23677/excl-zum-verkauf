@@ -3,7 +3,7 @@ import datetime as dt
 import os
 from pathlib import Path
 
-VERSION = "6.1.0"
+VERSION = "6.2.0"
 RELEASED = dt.datetime(2026, 12, 23)   # fixed creation date inside all files, so that the same sources give the same bytes
 MAX_TAX_RATE = 0.30          # default of the editable upper limit for tax rates (highest standard VAT rate in the EU: 27 %)
 PRODUCT = "Business Control Pro"
@@ -59,3 +59,14 @@ TIERS = ("basic", "pro", "ultimate")
 TIER_NAME = {"basic": "Basic", "pro": "Professional", "ultimate": "Ultimate", "lite": "Lite"}
 LANGS = ("de", "en")
 MODES = ("blank", "demo")
+
+
+def excel_checked():
+    """Version whose workbooks were checked with the Excel engine of Microsoft 365, or None when the result file is not at hand."""
+    import json
+    from pathlib import Path
+    for folder in Path(__file__).resolve().parents:
+        found = folder / "17_EXCEL_COMPATIBILITY_TESTS" / "excel_engine_results.json"
+        if found.exists():
+            return json.loads(found.read_text(encoding="utf-8"))["version"]
+    return None

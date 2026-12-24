@@ -1,6 +1,6 @@
 # Business Control Pro Basic
 
-**Unternehmenszahlen in Excel im Griff, ohne verpflichtendes monatliches Software-Abonnement.**
+**Ihre Unternehmenszahlen in Excel im Griff, ohne Abonnement.**
 
 Für alle, die nicht nur erfassen, sondern planen: Budget, Fixkosten, Ziele und der Vergleich mit dem Vorjahr.
 
@@ -20,6 +20,6 @@ Die Seite für Umzug und Sicherungsprüfung läuft in einem aktuellen Browser am
 
 ## Gut zu wissen
 
-Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Prognosen und Szenarien schreiben Ihre Annahmen fort. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
+Werkzeug für Planung und Controlling, keine Buchhaltungssoftware und keine Steuer-, Rechts- oder Anlageberatung. Es wird nichts versendet und nichts ohne Ihre Bestätigung übernommen. Bilder zeigen erfundene Demodaten.
 
 Support: [Support-E-Mail: vom Anbieter einzutragen]

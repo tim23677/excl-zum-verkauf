@@ -3,6 +3,7 @@
 (function (root) {
   "use strict";
   const node = typeof module !== "undefined" && module.exports;
+  const P = node ? require("./parse.js") : root.OptiParse;
   const E = node ? require("./engine.js") : root.OptivanceEngine;
   const M = node ? require("./match.js") : root.OptiMatch;
   const Z = node ? require("./xlsx.js") : root.OptiXlsx;
@@ -42,7 +43,10 @@
       const known = this.knownRows(), used = this.rows.filter((r) => r.status === "ok" || r.status === "review");
       const o = { ...this.settings, ...(opts || {}), known, maxRows: E.MAX_ROWS - (this.book ? this.book.bankRows : 0) - used.length, maxSum: Math.max(0, E.MAX_SUM - volumeOf(used) - (this.book ? volumeOf(this.book.known) : 0)), onProgress };
       const res = E.run(bytes, o);
-      if (res.error) return { error: res.error, header: res.error === "no_header" ? this.header(bytes, opts) : null };
+      if (res.error) {
+        const header = res.error === "no_header" ? this.header(bytes, opts) : null;
+        return header && !/[^\s;,\t"\ufeff]/.test(P.decode(bytes).text) ? { error: "file_empty", header: null } : { error: res.error, header };
+      }
       const index = this.files.length, base = this.rows.length;
       const rows = res.rows;
       res.rows = null;
@@ -58,7 +62,7 @@
     }
     /* Columns of the first records, for the manual mapping */
     header(bytes, opts, found) {
-      const s = E.decode(bytes.subarray(0, 262144)), d = (opts && opts.delimiter) || E.detectDelimiter(s), recs = [];
+      const s = E.decode(bytes.subarray(0, 262144), true).text || "", d = (opts && opts.delimiter) || E.detectDelimiter(s), recs = [];
       E.parseCSV(s, d, (cells) => { recs.push(cells); return recs.length < 30; });
       let row = recs.findIndex((c) => c.filter((x) => x.trim() !== "").length > 1);
       if (row < 0) row = 0;
@@ -286,10 +290,10 @@
       const words = S.words[lang], num = (v) => (typeof v === "number" ? v : 0), iso = (v) => (typeof v === "number" && v > 0 ? Z.isoOf(v) : null);
       const [inv, pay, exp, cust, supp, rules, catInc, catExp, rates, methods, income, cash] = await Promise.all(
         ["tblInv", "tblPay", "tblExp", "tblCust", "tblSupp", "tblRule", "tblCatInc", "tblCatExp", "tblRate", "tblMethod", "tblInc", "tblCash"].map((t) => this.readTable(wb, t)));
-      const typeOf = { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" };
+      const typeOf = Object.assign(Object.create(null), { [words.p_pay]: "pay", [words.p_ref]: "ref", [words.p_disc]: "disc" });
       const set = await wb.cells(S.sheets.set[lang]), cell = (a) => { const c = set.get(a); if (c && c.f && c.v === null) throw problem("not_calculated", S.sheets.set[lang] + "!" + a); return c ? c.v : null; };
       const data = {
-        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || !i.date })),
+        invoices: inv.map((i) => ({ id: String(i.id === undefined ? "" : i.id), raw: i.id, type: i.type === words.t_cn ? "cn" : "inv", date: iso(i.date) || "", cust: String(i.cust || ""), net: cents(i.net), rate: num(i.rate), canc: i.canc === words.yes || iso(i.date) === null })),
         payments: pay.map((p) => ({ inv: String(p.inv === undefined ? "" : p.inv), type: typeOf[p.type] || "disc", amt: typeOf[p.type] ? cents(p.amt) : 0, bank: String(p.bank || "") })),
         expenses: exp.map((e) => { const net = cents(e.net); return { row: e.row, id: String(e.id === undefined ? "" : e.id), supp: String(e.supp || ""), desc: String(e.desc || ""), ref: String(e.ref === undefined ? "" : e.ref), bank: String(e.bank || ""), paid: typeof e.paid === "number", gross: typeof e.gin === "number" ? cents(e.gin) : net + M.taxOf(net, num(e.rate)) }; }),
         customers: cust.map((x) => String(x.name || "")).filter(Boolean), suppliers: supp.map((x) => String(x.name || "")).filter(Boolean),
@@ -328,8 +332,8 @@
         rates: rates.map((x) => x.rate).filter((x) => typeof x === "number"), method: methods.length ? String(methods[0].m || "") : "" };
       this.settings.baseCurrency = this.book.currency;
       this.settings.maxRate = this.book.maxRate;
-      const scope = { [words.income]: "in", [words.expense]: "out" };
-      const bookRules = rules.filter((r) => r.kw).map((r) => ({ kw: String(r.kw), scope: scope[r.scope] || "both", cat: String(r.cat || ""), rate: typeof r.rate === "number" ? r.rate : null }));
+      const scope = new Map([[words.income, "in"], [words.expense, "out"]]);
+      const bookRules = rules.filter((r) => r.kw).map((r) => ({ kw: String(r.kw), scope: scope.get(r.scope) || "both", cat: String(r.cat || ""), rate: typeof r.rate === "number" ? r.rate : null }));
       const opts = this.files.map((f) => ({ name: f.name, bytes: f.bytes, opts: f.opts }));
       if (bookRules.length) this.settings.rules = bookRules;
       this.reset();

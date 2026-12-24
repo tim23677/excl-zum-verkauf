@@ -10,9 +10,9 @@ Hello [name], thank you for your message about Business Control Pro. Which editi
 
 ## Excel-Test-Status / Excel test status
 
-Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft. Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].
+Die Dateien sind für Microsoft Excel (.xlsx) vorgesehen. Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 (Web) geprüft (Version laut Produktseite). Für Excel unter Windows und Mac gilt: [Status aus seller_config.json].
 
-The files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web). For Excel on Windows and Mac: [status from seller_config.json].
+The files are intended for Microsoft Excel (.xlsx). Opening and calculation were checked with the Excel engine of Microsoft 365 (web; version see product page). For Excel on Windows and Mac: [status from seller_config.json].
 
 ## Keine Steuerberatung / No tax advice
 

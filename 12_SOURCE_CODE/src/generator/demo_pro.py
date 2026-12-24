@@ -68,7 +68,7 @@ def extend(ds, lang, tier, seed=7, supplier_of=SUPPLIER_OF):
     base = invs[3]["id"]
     invs.append({"id": f"{pre}2026-9002", "type": t_cn, "date": D(2026, 5, 12), "due": None, "cust": invs[3]["cust"], "desc": "Gutschrift Retoure" if de else "Credit note return", "net": 250.0, "rate": top, "ref": base, "canc": ""})
     pid += 1
-    pays.append({"id": f"Z{pid:04d}" if de else f"P{pid:04d}", "date": D(2026, 5, 20), "inv": f"{pre}2026-9002", "type": p_ref, "amt": round(250 * (1 + top), 2), "method": ds["methods"][0], "bank": ""})
+    pays.append({"id": f"Z{pid:04d}" if de else f"P{pid:04d}", "date": D(2026, 5, 20), "inv": f"{pre}2026-9002", "type": p_ref, "amt": int(25000 * (1 + top) + 0.5) / 100, "method": ds["methods"][0], "bank": ""})
     invs.append({"id": f"{pre}2026-9003", "type": t_inv, "date": D(2026, 6, 2), "due": None, "cust": names_c[2], "desc": "Überzahlung-Beispiel" if de else "Overpayment example", "net": 500.0, "rate": top, "ref": "", "canc": ""})
     pid += 1
     pays.append({"id": f"Z{pid:04d}" if de else f"P{pid:04d}", "date": D(2026, 6, 20), "inv": f"{pre}2026-9003", "type": p_pay, "amt": round(500 * (1 + top), 2) + 50.0, "method": ds["methods"][0], "bank": ""})

@@ -1,4 +1,5 @@
 """Single source of product facts for documents, images, packages and tests: version, editions, feature matrix, seller data."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -41,13 +42,31 @@ def seller(key, lang="de"):
     return entry["value"] or f"[{entry['label_' + lang]}: " + ("vom Anbieter einzutragen]" if lang == "de" else "to be entered by the seller]")
 
 
+def excel_result():
+    """Result file of the check with the Excel engine."""
+    name = Path("17_EXCEL_COMPATIBILITY_TESTS") / "excel_engine_results.json"
+    return json.loads(next(p / name for p in HERE.parents if (p / name).exists()).read_text(encoding="utf-8"))
+
+
+def generator_hash():
+    """Hash of everything that decides about the workbooks; stored with the result of the Excel check."""
+    h = hashlib.sha256()
+    for p in sorted((HERE / "generator").glob("*.py")):
+        h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def excel_status(lang="de"):
     """What is proven about Microsoft Excel. The automatic check uses the calculation engine of Excel for the web; it is not a test of the
     desktop programs. A result of the desktop test entered by the seller replaces the second sentence."""
     desktop = SELLER["excel_test"]["value"]
+    result = excel_result()
+    if not result["files"] or any(f["verdict"] != "PASS" for f in result["files"]):
+        raise SystemExit("excel_engine_results.json contains a failed check: no text may claim that Excel was checked")
+    current = result["version"] == VERSION                       # never claim the check of an older version for this one
     if lang == "de":
-        return "Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft. " + (f"Excel für Windows und Mac: {desktop}" if desktop else "Excel für Windows und Mac: noch nicht getestet")
-    return "Opening and calculation checked with the Excel engine of Microsoft 365 (web). " + (f"Excel for Windows and Mac: {desktop}" if desktop else "Excel for Windows and Mac: not tested yet")
+        return f"Öffnen und Berechnen mit der Excel-Engine von Microsoft 365 (Web) geprüft{'' if current else ' (Version ' + result['version'] + ')'}. " + (f"Excel für Windows und Mac: {desktop}" if desktop else "Excel für Windows und Mac: noch nicht getestet")
+    return f"Opening and calculation checked with the Excel engine of Microsoft 365 (web){'' if current else ' (version ' + result['version'] + ')'}. " + (f"Excel for Windows and Mac: {desktop}" if desktop else "Excel for Windows and Mac: not tested yet")
 
 
 def missing_seller_data():

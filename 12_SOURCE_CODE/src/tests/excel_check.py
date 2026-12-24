@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 GEN = Path(__file__).resolve().parent.parent / "generator"
-sys.path.insert(0, str(GEN))
+sys.path[:0] = [str(GEN), str(GEN.parent)]
 import excel_rules  # noqa: E402
 import openpyxl  # noqa: E402 - needs the path above
 import reference_v4  # noqa: E402
@@ -167,6 +167,8 @@ def main():
         return 0
     wanted = [k for k in cases if any(x in k for x in a.only.split(","))] if a.only else SELECTED
     Path(a.out).mkdir(parents=True, exist_ok=True)
+    import product
+    print("generator", product.generator_hash(), "-> field \"generator\" of excel_engine_results.json")
     failed = 0
     for cid in wanted:
         path, result = make(cid, cases[cid], a.out)

@@ -208,6 +208,7 @@
   const colNo = (s) => { let n = 0; for (let i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n; };
   const colName = (n) => { let s = ""; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = (n - 1 - r) / 26; } return s; };
   const parseRef = (r) => { const m = /^\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/.exec(r); return m ? { c1: colNo(m[1]), r1: +m[2], c2: colNo(m[3] || m[1]), r2: +(m[4] || m[2]) } : null; };
+  const MAX_COL = 16384;
   const makeRef = (x) => colName(x.c1) + x.r1 + ":" + colName(x.c2) + x.r2;
   const serial = (iso) => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000;
   const isoOf = (n) => new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000).toISOString().slice(0, 10);
@@ -501,15 +502,17 @@
       const path = this.sheets.get(sheet);
       if (!path) return { headers: [], last: headerRow };
       let headers = [], last = headerRow;
+      const place = (ref) => { const a = parseRef(ref || ""); if (!a || a.c1 > MAX_COL) throw new FileProblem("zip_damaged", sheet); return a.c1; };          // no such column exists
       const reader = rowReader((r, tag, inner) => {
         if (r < headerRow) return;
         const vals = [];
         for (const m of elements(inner, "c")) {
           const quick = PLAIN_CELL.exec(m[0]);                    // the form this program writes; every other form goes through the full reader
+          if (quick && quick[1].length > 3) throw new FileProblem("zip_damaged", sheet);
           if (quick && quick[3] !== undefined) { vals[colNo(quick[1]) - 1] = quick[2] === undefined ? +quick[3] : this.shared[+quick[3]]; continue; }
           if (quick) { const t = unescText(quick[4]); if (t !== "") vals[colNo(quick[1]) - 1] = t; continue; }
           const c = readCell(m[1], m[2], this.shared);
-          if (c.v !== null && c.v !== "") vals[parseRef(c.ref).c1 - 1] = c.v;
+          if (c.v !== null && c.v !== "") vals[place(c.ref) - 1] = c.v;
         }
         if (r === headerRow) { headers = Array.from(vals, (v) => (v === undefined ? "" : String(v))); if (onHeaders) onHeaders(headers); return; }
         if (vals.length) { last = r; onRecord(vals, r); }

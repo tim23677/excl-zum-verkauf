@@ -14,7 +14,7 @@ No. Workbook and offline page open no connection.
 
 **4. Does the workbook run in Excel for the web, Google Sheets or Numbers?**
 
-In Excel for the web, opening and calculation were checked, working with it was not. Google Sheets and Numbers are not supported.
+In Excel for the web, opening and calculation were checked (version: see README_LIESMICH.md), working with it was not. Google Sheets and Numbers are not supported.
 
 **5. How do I change categories and tax rates?**
 
@@ -36,46 +36,50 @@ No. It is a controlling tool without any assurance of compliant bookkeeping.
 
 With the offline page, tab “Move to V6”. The log lists everything that was transferred.
 
-**10. Can I manage several businesses?**
+**10. What do I have to do at year-end?**
+
+Nothing if reporting year and as-of date are empty. Create an archive copy all the same.
+
+**11. Can I manage several businesses?**
 
 Yes, with a separate workbook each. The licence defines how many users are allowed.
 
-**11. Why does the English file show USD?**
+**12. Why does the English file show USD?**
 
 That is the default display. Change the currency code in the settings; nothing is converted.
 
-**12. Does the program connect to my bank?** (from Professional)
+**13. Does the program connect to my bank?** (from Professional)
 
 No. You download the statement from your bank and open it in the assistant.
 
-**13. Which bank formats are read?** (from Professional)
+**14. Which bank formats are read?** (from Professional)
 
-CSV, CAMT.053 (XML), MT940 and OFX. Not QIF, because that format does not define date and number unambiguously.
+CSV, CAMT.053 (XML), MT940 and OFX. Not QIF, because that format does not define date and number unambiguously. Tests used invented files, not real statements of every bank. Compare your first import with your bank statement.
 
-**14. What happens if I import the same file twice?** (from Professional)
+**15. What happens if I import the same file twice?** (from Professional)
 
 The transactions are recognised as already present and not posted again.
 
-**15. Is anything posted automatically?** (from Professional)
+**16. Is anything posted automatically?** (from Professional)
 
 No. You see a preview and confirm. The result is a new file.
 
-**16. Which browsers work?** (from Professional)
+**17. Which browsers work?** (from Professional)
 
 Tested automatically with Chromium, Firefox and WebKit. Not tested in Safari or Edge themselves.
 
-**17. Are reminders sent?** (from Professional)
+**18. Are reminders sent?** (from Professional)
 
 No. There are only text drafts. You check fees and interest yourself.
 
-**18. Does the program use artificial intelligence?** (from Professional)
+**19. Does the program use artificial intelligence?** (from Professional)
 
 No. Proposals follow fixed rules, and each states its reason.
 
-**19. How reliable is the 12-month outlook?** (from Ultimate)
+**20. How reliable is the 12-month outlook?** (from Ultimate)
 
 It extends your past averages with your assumptions. That is not a prediction.
 
-**20. Does the currency calculator use current rates?** (from Ultimate)
+**21. Does the currency calculator use current rates?** (from Ultimate)
 
 No. You enter rate and date yourself.

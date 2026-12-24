@@ -433,11 +433,6 @@ class Builder:
                 "error_message": self.L("Zulässig sind 0 % bis zum Höchstsatz im Blatt „Einstellungen“ (Beispiel: 19 %).",
                                         "Allowed: 0% up to the maximum rate on the Settings sheet (example: 19%).")}
 
-    def dv_unique(self, name, first_cell):
-        return {"validate": "custom", "value": f"=COUNTIF({name},{first_cell})=1",
-                "error_title": self.L("Doppelte ID", "Duplicate ID"),
-                "error_message": self.L("Diese ID gibt es schon. Bitte eine eindeutige ID vergeben.", "This ID already exists. Please use a unique ID.")}
-
     # ------------------------------------------------------------ chart helpers
     def _static_title(self, title_ref):
         # Chart titles linked to cells have no cached text in the file (shown as 0 by LibreOffice); use the literal part as static text.

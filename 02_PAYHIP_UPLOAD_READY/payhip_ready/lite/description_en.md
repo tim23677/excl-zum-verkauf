@@ -1,6 +1,6 @@
 # Business Control Pro Lite
 
-**Your business figures under control in Excel, without a mandatory monthly software subscription.**
+**Your business figures under control in Excel, without a subscription.**
 
 Income, expenses and surplus at a glance. Free and without a time limit.
 
@@ -14,7 +14,7 @@ Income, expenses and surplus at a glance. Free and without a time limit.
 - Analysis by month, year and category
 - Workbooks in German and English, blank and with invented demo data
 - Quick start (PDF, German and English)
-- Data move from V5 and smaller editions, backup check
+- Data move from version 5 or 6 or from a smaller edition, backup check
 
 ## Technical
 
@@ -24,6 +24,6 @@ The page for moving data and checking backups runs in a current desktop browser,
 
 ## Good to know
 
-A planning and controlling tool, not accounting software and not tax, legal or investment advice. Outlook and scenarios extend your assumptions. Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.
+A planning and controlling tool, not accounting software and not tax, legal or investment advice. Nothing is sent, and nothing is taken over without your confirmation. Images show invented demo data.
 
 Support: [Support e-mail: to be entered by the seller]

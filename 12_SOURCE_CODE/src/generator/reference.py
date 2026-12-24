@@ -39,6 +39,14 @@ def fiscal_year(y, fym):
     return start, shift(start, 12) - dt.timedelta(days=1)
 
 
+def report_year(ds, today=None):
+    """The year entered in the settings; empty: the year in which the fiscal year around the as-of date starts."""
+    if ds["year"] is not None:
+        return ds["year"]
+    asof = ds.get("asof") or today or D.today()
+    return asof.year if asof.month >= ds.get("fym", 1) else asof.year - 1
+
+
 def ledger_row(r):
     """Tax and gross of an income/expense row. A receipt gross amount wins over net x rate."""
     net = float(r.get("net") or 0)
@@ -48,13 +56,13 @@ def ledger_row(r):
 
 def compute(ds, tier, today=None):
     pro, ult = tier in ("pro", "ultimate"), tier == "ultimate"
-    y = ds["year"]
+    y = report_year(ds, today)
     asof = ds.get("asof") or today or D.today()
     fym = ds.get("fym", 1)
     fy0, fy1 = fiscal_year(y, fym)
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
     months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - fy0.year) * 12 + asof.month - fy0.month + 1)
-    open_cash, open_date = ds["open_cash"], ds["open_date"]
+    open_cash, open_date = ds["open_cash"], ds["open_date"] or D(1900, 1, 1)          # empty: all entries count
     terms_default = ds["terms"]
     out = {}
     inc = [ledger_row(r) for r in ds["income"]]

@@ -55,7 +55,7 @@ def extend_schema(b):
         Col("iv", "Intervall", "Interval", "text", 15, dv=lambda bb, T: lst_dv(ivn)),
         Col("start", "Beginn", "Start", "date", 12, dv=dvd),
         Col("cancel", "Gekündigt zum (optional)", "Cancelled effective (optional)", "date", 14, dv={**dvd, "ignore_blank": True}),
-        Col("notice", "Kündigungsfrist (Tage)", "Notice period (days)", "int", 11,
+        Col("notice", "Kündigungsfrist (Tage)", "Notice period (days)", "int", 17,
             dv={"validate": "integer", "criteria": "between", "minimum": 0, "maximum": 730, "ignore_blank": True,
                 "error_message": L("Ganze Tage von 0 bis 730.", "Whole days from 0 to 730.")}),
         Col("mi", "Monate je Intervall", "Months per interval", "c_int", 10, f=lambda T: "=" + iv_months(b, T.r("iv"))),
@@ -65,7 +65,7 @@ def extend_schema(b):
         Col("mon", "Monatsäquivalent netto", "Monthly equivalent net", "c_money", 15,
             f=lambda T: f'=IF(AND({T.r("act")}="{yes}",{T.r("mi")}>0),N({T.r("net")})/{T.r("mi")},0)'),
         Col("yr", "Jahresäquivalent netto", "Annual equivalent net", "c_money", 15, f=lambda T: f'={T.r("mon")}*12'),
-        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 12,
+        Col("k", "Perioden seit Beginn (Hilfsspalte)", "Periods since start (helper)", "c_int", 18,
             f=lambda T: (f'=IF(OR(NOT(ISNUMBER({T.r("start")})),{T.r("mi")}=0,{T.r("start")}>=BC_AsOf),0,'
                          f'ROUNDUP(((YEAR(BC_AsOf)-YEAR({T.r("start")}))*12+MONTH(BC_AsOf)-MONTH({T.r("start")}))/{T.r("mi")},0))')),
         Col("next", "Nächste Verlängerung", "Next renewal", "c_date", 14, f=sub_next),

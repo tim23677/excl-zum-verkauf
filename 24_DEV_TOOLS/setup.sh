@@ -10,6 +10,7 @@ python3 -m venv .venv
 npm ci --ignore-scripts --no-audit --no-fund
 if ! dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then
   curl -fsSL https://dot.net/v1/dotnet-install.sh -o .venv/dotnet-install.sh
+  echo "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e  .venv/dotnet-install.sh" | sha256sum -c --quiet      # changed by Microsoft: read the new version, then enter its sum
   bash .venv/dotnet-install.sh --channel 10.0 --install-dir "$PWD/.venv/dotnet"
   export PATH="$PWD/.venv/dotnet:$PATH"
 fi

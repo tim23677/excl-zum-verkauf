@@ -93,7 +93,7 @@ test("bank files: a balance needs both ends, the value date is kept", () => {
   const mt = (close) => enc(":20:S\r\n:25:10020030/123\r\n:28C:1/1\r\n:60F:C260401EUR100,00\r\n:61:2604030402C10,00NTRFNONREF\r\n:86:166?00GUTSCHRIFT?20Test?32Kunde\r\n" + close + "-\r\n");
   assert.deepEqual(E.run(mt(":62F:C260402EUR110,00\r\n"), {}).balances.map((b) => [b.open, b.close, b.sum, b.ok]), [[10000, 11000, 1000, true]]);
   assert.equal(E.run(mt(":62F:C260402EUR110,00\r\n"), {}).rows[0].valueDate, "2026-04-03");
-  assert.equal(E.run(mt(""), {}).balances.filter((b) => b.ok).length, 0);
+  assert.deepEqual(E.run(mt(""), {}), { error: "file_incomplete" }, "without a closing balance the end of the file is missing");
   const ofx = (more) => E.run(enc(`<OFX><CURDEF>EUR<STMTRS><CURDEF>EUR<ACCTID>K1<STMTTRN><DTPOSTED>20260402${more}<TRNAMT>1.00<FITID>A<NAME>x</STMTTRN></STMTRS></OFX>`), {}).rows[0].valueDate;
   assert.deepEqual([ofx("<DTUSER>20260403"), ofx("")], ["2026-04-03", ""]);
 });
@@ -132,5 +132,5 @@ test("MT940: every page is checked against its own balances, unreadable balances
   assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2.00", ":62F:C261102EUR1,00")), [[100, 0, 100, false]], "an unreadable amount never counts as agreed");
   assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":62F:?")), []);
   assert.deepEqual(ok(page(":60F:?", "2,00", ":62F:C261102EUR3,00")), []);
-  assert.deepEqual(ok(page(":60F:C261101EUR1,00", "2,00", ":64:C261102EUR3,00")), [], "the available balance is not the closing balance");
+  assert.equal(E.run(enc(page(":60F:C261101EUR1,00", "2,00", ":64:C261102EUR3,00")), { rules: [] }).error, "file_incomplete", "the available balance is not the closing balance");
 });

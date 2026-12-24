@@ -6,12 +6,18 @@ import datetime as dt
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import openpyxl  # noqa: E402 - needs the path above
 from lo_recalc import recalc  # noqa: E402
 
+import build as B  # noqa: E402
+import config as C  # noqa: E402
+import demo  # noqa: E402
+
 DATES = (dt.datetime, dt.date)
+BUILDING = Lock()
 
 
 def same(fresh, cached):
@@ -30,11 +36,23 @@ def check(args):
     fresh = openpyxl.load_workbook(recalc(str(path), str(work)), data_only=True)
     cells = errors = 0
     diffs = []
+    skip = ()
+    if path.stem.endswith("_blank"):
+        # empty workbooks depend on today's date: errors are searched in the file itself, values are compared on the release day
+        errors += sum(isinstance(c.value, str) and c.value.startswith(("#", "Err:")) for ws in fresh for row in ws.iter_rows() for c in row)
+        _, tier, lang, _ = path.stem.split("_")
+        source = work / "source"                    # LibreOffice cannot write its result over the file it reads
+        source.mkdir(exist_ok=True)
+        twin, ds = source / "twin.xlsx", demo.make(lang, tier, "blank")
+        ds["asof"] = C.RELEASED.date()
+        with BUILDING:
+            b = B.build(str(twin), tier, lang, "blank", ds=ds)
+        fresh, skip = openpyxl.load_workbook(recalc(str(twin), str(work)), data_only=True), (b.sname("set"), "B8")
     for ws in fresh:
         old = cached[ws.title]
         for row in ws.iter_rows():
             for c in row:
-                if c.value is None:
+                if c.value is None or (ws.title, c.coordinate) == skip:
                     continue
                 cells += 1
                 if isinstance(c.value, str) and c.value.startswith(("#", "Err:")):

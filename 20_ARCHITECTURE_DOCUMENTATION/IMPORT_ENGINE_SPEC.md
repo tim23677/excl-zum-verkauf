@@ -18,12 +18,18 @@ Principle: nothing is guessed silently. Whatever cannot be read with certainty b
 - `known`: list of earlier transactions {account, date, cents, text, purpose, id, e2e, ref} for duplicate detection across imports
 
 ## 2 Decoding
-BOM decides (UTF-8, UTF-16LE, UTF-16BE). Otherwise strict UTF-8, on failure Windows-1252. NUL characters are removed. If the file contains lone CR line ends, all CRLF and CR become LF.
+A BOM decides (UTF-8, UTF-16LE, UTF-16BE). Without a BOM:
+- the file contains zero bytes: it is UTF-16 if they stand only at odd offsets (LE) or only at even offsets (BE) and make up at least 15 % of all bytes; otherwise it is damaged
+- no zero bytes: UTF-8, and if that fails Windows-1252
+Decoding is strict except for Windows-1252, which knows every byte. Undecodable bytes, a cut UTF-16 character or a NUL character in the decoded text: {"error":"encoding_invalid"}. Nothing is dropped or replaced in silence.
+Read as Windows-1252, but with signs of another encoding (byte C3 followed by 80–BF; E2 followed by two of 80–BF; one of the bytes 81 8D 8F 90 9D): warning `encoding_unsure`.
+If the file contains lone CR line ends, all CRLF and CR become LF. The result names the `encoding`: "utf-8", "utf-16le", "utf-16be", "windows-1252".
+Other control characters (section 9) are removed from texts and references, but the row gets the review code `control_char`; in amounts and dates they are errors; in XML files they are not permitted: `xml_invalid`.
 
 ## 3 Format detection
 On the decoded text without leading whitespace:
 - starts with "<" and contains "BkToCstmrStmt" or "BkToCstmrAcctRpt": `camt`
-- contains "<OFX>" (any case) : `ofx`
+- starts with "<" or "OFXHEADER" (any case) and contains "<OFX" followed by ">" or white space (any case): `ofx`
 - matches /(^|\n):20:/ and /(^|\n):6[01]/ : `mt940`
 - otherwise `csv`
 
@@ -73,10 +79,20 @@ Row width: more cells than the header with a non-blank extra cell, or fewer cell
 Without header record (headerRow -1) only the "fewer" check applies.
 
 ## 6 Dates
-Trim; cut at the first space or "T". Forms: 8 digits YYYYMMDD, or a sep b sep c with equal separators out of . - /
-First part 4 digits: Y-M-D (day 1–2 digits). Otherwise first part at most 2 digits, last part 2 digits (20yy) or 4 digits; order DMY or MDY.
-Calendar check, years 1990–2100. Detection: any first part > 12: DMY; else any second part > 12: MDY; else DMY and, unless the separator of the first such value is ".",
-`dateAmbiguous`. No such value: YMD. (A given dateOrder is never ambiguous.) Detection uses fault-free data rows only.
+Trim; at the first space or "T" a time may follow (one or two digits, ":" or ".", two digits, then anything; behind an 8-digit date also hhmm or hhmmss without a sign); anything else there makes the date invalid ("31.12.2026 - 02.01.2027").
+Forms: 8 digits YYYYMMDD, or a sep b sep c with equal separators out of . - /
+First part 4 digits: Y-M-D (month and day 1–2 digits). Otherwise first part at most 2 digits, last part 2 digits (20yy) or 4 digits; order DMY or MDY; with order YMD only yy-m-d with a first and last part of 2 digits.
+Calendar check, years 1990–2100.
+Detection looks at the values with a first part of at most 2 digits in fault-free data rows. For each: possible as DMY, as MDY, as YMD (first and last part 2 digits, first part 15–40). A value possible in no order proves nothing.
+Values with "." (points) and values with "-" or "/" (bars) are judged apart. A value possible as DMY but not as MDY proves DMY and the other way round.
+1. No value: YMD, certain.
+2. There are bars and every bar is possible as YMD: the part that hardly changes (largest − smallest <= 2) is the year.
+   Only the first part hardly changes: YMD; certain without points, with points `mixed`; but ambiguous when its largest value is smaller than the smallest last part (15-01-23 … 16-03-25). Only the last part: continue with 3, unless the largest last part is smaller than the smallest first part, as in 23-01-15 … 26-12-15, or the smallest last part is at least 28 and larger than every first part, as in 23-01-31 … 26-12-31 (then ambiguous like the next case). Both or neither: ambiguous, order DMY; `mixed` if there are points.
+   Choices for the user: DMY, YMD.
+3. Both DMY and MDY are proven, or MDY is proven but not by the points that exist: ambiguous and `mixed`, order DMY. Choices DMY, MDY.
+4. Bars prove nothing: ambiguous, order MDY if proven, else DMY. Choices DMY, MDY.
+5. Otherwise the proven order, without proof DMY.
+Result: `dateOrder`, `dateAmbiguous`, `dateMixed`, `dateChoices`. A given dateOrder is never ambiguous; values that do not fit it become error rows. While `dateAmbiguous` is true, every accepted row carries `date_ambiguous` and is not taken over without a decision.
 "date form" in section 4 = /^\d{1,4}([.\-\/])\d{1,2}\1\d{1,4}/ or /^\d{8}(?!\d)/.
 
 ## 7 Amounts and currencies
@@ -131,7 +147,7 @@ The mark "· " that this program puts in front of a formula character (= + - @ t
 2. else, row without id but with ref: an unused `known` entry has the same account+ref+date+cents -> `dup_ref` (certain). Never applied inside one file: banks may repeat a reference.
 3. else, row without id: an unused `known` entry has the same fingerprint: `dup_repeat` (certain: repeated import, counted). Rules 2 and 3 use up a known entry; each absorbs at most one row, first unused in list order.
    The known entry may have an id. Rows with an id are never dropped because of their content; rule 5 only asks.
-4. else, row without id: the same fingerprint was seen before in this file: `dup_possible` (review).
+4. else, row without id: the same fingerprint was seen before in this file, on a row with or without id: `dup_possible` (review), first such row.
 5. else: the known list contains an entry with the same date and cents and a matching account and name: `dup_possible` (review), first in list.
    Account matches when equal or when one side names none. Name matches when upper(text) is equal or the shorter one (at least 6 UTF-16 units) is the beginning of the longer one.
    A row with an id is compared by name only with entries without an id. An entry with the same id and a matching account (one side names none) is a question whatever its name is; an entry with another id is another transaction. This finds the same payment in another format of the bank (CSV and CAMT) and a further identical payment after rule 3 has used up its entries.
@@ -148,26 +164,37 @@ For rule 1 the first occurrence of an id (known first, then file order) is the r
 - net = |cents| / (1 + rate) rounded half up, exact; rate with 6 decimals.
 
 ## 12 Status and totals
-A row with errors carries only error codes. Review codes in this order: id_conflict, dup_possible, converted, reversal, no_rule (no rule matched or category empty), rate_invalid, formula_char, date_ambiguous.
+A row with errors carries only error codes. Review codes in this order: id_conflict, dup_possible, converted, reversal, no_rule (no rule matched or category empty), rate_invalid, formula_char, control_char (one of text, purpose, id, e2e, ref, account, iban contained control characters, which were removed), date_ambiguous.
 status: "error" if any error; else "dup" if certain duplicate (codes: dup_id | dup_ref | dup_repeat first); else "review" if any review code; else "ok".
 totals: read, ok, review, error, dup (status dup), possible (dup 1), income, expense (positive), net sums over status ok and review; dupSum = signed sum of status dup.
 Checks: read = ok + review + error + dup; `lines` = physical lines of the file (CSV; a line end at the end of file adds none);
 `lineCheck` = header lines + preamble lines + empty lines + data lines = lines.
 
 ## 13 Other formats
+Amounts of these formats are digits with one decimal character and one or two decimals, without grouping, blanks or currency; a third to fifth decimal may only be zero. CAMT: point, no sign. OFX: point or comma, optional sign. MT940: a comma is mandatory, the decimals behind it may be missing. Everything else is an error row, in balances an unreadable balance.
 CAMT.053/052: entries `Ntry` with `Sts` missing or BOOK (code or text); others counted in `pending`. Several `TxDtls` with own amounts whose sum equals the entry amount and equal currency -> one row per TxDtls, otherwise one row per entry
-(text and purpose of the first TxDtls; `batch` = number of TxDtls). Fields: Amt/@Ccy, CdtDbtInd, RvslInd (a reversal keeps the direction of CdtDbtInd of the entry), BookgDt/Dt|DtTm, ValDt, counterparty = Dbtr/Nm for credits, Cdtr/Nm for debits (also below Pty),
+(text and purpose of the first TxDtls; `batch` = number of TxDtls). Fields: Amt/@Ccy, CdtDbtInd, RvslInd (a reversal keeps the direction of CdtDbtInd of the entry), BookgDt/Dt|DtTm, ValDt (YYYY-MM-DD, optional time, or time zone Z, +hh:mm), counterparty = Dbtr/Nm for credits, Cdtr/Nm for debits (also below Pty),
 purpose = Ustrd joined with a blank, then per Strd every RfrdDocInf/Nb and CdtrRefInf/Ref that is not yet a word of it (nothing at all: AddtlNtryInf of the entry), EndToEndId, AcctSvcrRef (of TxDtls, else entry), counterparty IBAN, account = Acct/Id/IBAN or Othr/Id. id empty; ref = AcctSvcrRef; when an entry is split into several rows ref gets "/n".
-DOCTYPE or ENTITY declarations are refused: {"error":"xml_forbidden"}; not well formed: {"error":"xml_invalid"}.
-MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma, `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN, SEPA tags EREF+ KREF+ MREF+ SVWZ+;
+Of several balances the first opening one (OPBD before PRCD) and the last closing one count. OPBD, PRCD or CLBD without usable amount or direction: warning `balance_unreadable`.
+DOCTYPE or ENTITY declarations are refused: {"error":"xml_forbidden"}; not well formed or with control characters: {"error":"xml_invalid"}.
+MT940: `:25:` account, `:60F:`/`:60M:` currency and opening balance, `:61:` value date YYMMDD, optional entry date MMDD, mark (C D RC RD), optional third currency letter, amount with comma (a line of another form is an error row with date_invalid and amount_invalid, nothing else is read from it), directly behind it `:86:` with ?20-?29,?60-?63 purpose, ?32 ?33 name, ?31 IBAN (a "?" that is not followed by two digits is text), SEPA tags EREF+ KREF+ MREF+ CRED+ DEBT+ SVWZ+ ABWA+ ABWE+ IBAN+ BIC+ COAM+ OAMT+, only when one of the first six occurs; behind SVWZ+ only ABWA+ and ABWE+ separate. Used: EREF as e2e; purpose = text before the first tag and SVWZ, joined with a blank. In front of the first ?nn stands a transaction code (up to four letters or digits, dropped). Other text there: with one single ?nn the whole field is text, with more it is put before the purpose; a text field with SVWZ+ is split by the tags as well;
   or `:86:` beginning with a slash code (`/TRTP/…/IBAN/…/NAME/…/REMI/USTD//…/EREF/…`, `/CNTP/account/BIC/name/town//`): the lines are joined without a blank, each known code separates once (a repeated code is text), closing slashes are dropped,
-  text = NAME or the name in CNTP, purpose = REMI without USTD/STRD (none: the whole field), e2e = EREF, IBAN = IBAN or CNTP; `:62F:`/`:62M:` closing balance; every page of a statement is checked on its own.
-OFX: STMTTRN blocks: DTPOSTED, TRNAMT, FITID (id), NAME, MEMO, CURDEF, ACCTID. A CURRENCY block in a transaction means TRNAMT is in CURSYM (ORIGCURRENCY is information only).
+  text = NAME or the name in CNTP, purpose = REMI without USTD/STRD (none: the whole field), e2e = EREF, IBAN = IBAN or CNTP; `:62F:`/`:62M:` closing balance; every page of a statement is checked on its own. A page with an opening balance but without a closing one before the next `:20:` or `:60x:` or the end of the file is cut off: {"error":"file_incomplete"}, and so is a last message that consists of its head only (fields 13, 20 to 29, 34), and a file whose very end is the beginning of a closing balance without its comma. An opening or closing balance that cannot be read: warning `balance_unreadable`, no entry in `balances`. A line "-" or "-}…" ends a message.
+OFX: DOCTYPE or ENTITY: `xml_forbidden`. Comments are left out (not inside CDATA); a comment that contains a tag could hide transactions: ofx_invalid. Then, blanks and Ctrl-Z at the end of the file are ignored. The text must then end with `</OFX>`, else {"error":"file_incomplete"}. If it starts with "<?" it is XML (OFX 2.x) and must be well formed, otherwise SGML (OFX 1.x), read from `<OFX>` (attributes of this element are ignored):
+  - an element with text is a value; its end tag may be missing. An element without text holds the following elements up to its end tag. If the end tag of an outer element comes first, it was an empty value and what followed stands beside it.
+  - a reference to a character that XML does not allow stays as it is written
+  - `<NAME/>` is an empty value
+  - never without end tag and never with text: OFX SIGNONMSGSRSV1 SONRS STATUS FI BANKMSGSRSV1 CREDITCARDMSGSRSV1 STMTTRNRS CCSTMTTRNRS STMTRS CCSTMTRS BANKACCTFROM CCACCTFROM BANKTRANLIST STMTTRN BANKTRANLISTP STMTTRNP PAYEE BANKACCTTO CCACCTTO CURRENCY ORIGCURRENCY LEDGERBAL AVAILBAL
+  - text behind an end tag, an unknown end tag, "<" that begins no tag (except one CDATA section as the whole value) or 60 open elements: damaged
+  Damaged, or TRNAMT, DTPOSTED, FITID, TRNTYPE, NAME or MEMO twice in one transaction (two transactions melted into one), or a STMTTRN anywhere else than directly in STMTRS, CCSTMTRS or their BANKTRANLIST: {"error":"ofx_invalid"}. No STMTRS or CCSTMTRS: {"error":"ofx_no_statement"}. A damaged file is refused as a whole, because nobody can tell what is missing.
+  Per statement: CURDEF, ACCTID of BANKACCTFROM or CCACCTFROM (missing: warning `account_missing`), STMTTRN directly or in BANKTRANLIST; STMTTRNP counts as `pending`.
+  Per transaction: DTPOSTED (first 8 digits; missing or invalid: error row), DTUSER as value date, TRNAMT (missing or invalid: error row), FITID (id), NAME, else PAYEE/NAME, MEMO, ACCTID of BANKACCTTO or CCACCTTO as iban. A CURRENCY block means TRNAMT is in CURSYM (ORIGCURRENCY is information only).
+  LEDGERBAL/BALAMT is the closing balance: `balances` entry with open null and ok null, because OFX names no opening balance; unreadable: warning `balance_unreadable`.
 Balance check: when the file has opening and closing balances: `balances` [{account, open, close, sum, ok}] in minor units.
 QIF is not supported: it has no account currency, no transaction id and an ambiguous date format; a reliable import is not possible.
 
 ## 14 Result
-{format, delimiter, dateOrder, decimal, decimalMixed, dateAmbiguous, signConvention, headerRow, preamble, skippedEmpty, lines, lineCheck, currencyAssumed, pending, balances, rows, totals}
+{format, encoding, warnings, delimiter, dateOrder, decimal, decimalMixed, dateAmbiguous, dateMixed, dateChoices, signConvention, headerRow, preamble, skippedEmpty, lines, lineCheck, currencyAssumed, pending, balances, rows, totals}
 row: {line, date, valueDate, cents, cur, orig, text, purpose, cat, rate, net, status, dup, dupOf, inj, codes, pairLine, id, e2e, ref, account, iban, ruleNo, batch} plus rawDate, rawAmount, raw where applicable.
 `cur` = named or assumed currency ("" for structure faults, unknown, conflicting or ambiguous currency); `orig` null unless converted; `batch` 0 except camt.
 

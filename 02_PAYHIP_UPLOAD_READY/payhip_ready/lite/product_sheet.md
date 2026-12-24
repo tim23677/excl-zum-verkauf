@@ -1,12 +1,12 @@
-# Business Control Pro Lite 6.1.0
+# Business Control Pro Lite 6.2.0
 
 - **Produktname:** Business Control Pro Lite – Einnahmen und Ausgaben in Excel – kostenlose Vorlage
 - **Product name:** Business Control Pro Lite – Income and expenses in Excel – free template
 - **Preisvorschlag:** kostenlos
-- **Kundendatei:** `OPTIVANCE_LITE_FINAL.zip`, 0.5 MB
-- **SHA-256:** `9c961709041cd680fc89ae56469d4cd3ea82baa5148a14c9bdc1dbd0731c62a4`
+- **Kundendatei:** `OPTIVANCE_LITE_FINAL.zip`, 0.6 MB
+- **SHA-256:** `eeb18591e8f863101af6130b745bb08f699737a1712ca65a0c18fd25289783cf`
 - **Titelbild:** `cover.png` (Englisch: `cover_en.png`)
-- **Bilder:** 14 in `images/`, Alt-Texte in `alt_texts.csv`
+- **Bilder:** 16 in `images/`, Alt-Texte in `alt_texts.csv`
 - **Beschreibung:** `description_de.md`, `description_en.md`
 - **Videos (Ordner `04_PRODUCT_VIDEOS`):** `lite_trailer`, `setup_tutorial`
 - **Suchbegriffe:** Excel Vorlage Einnahmen Ausgaben, income expense tracker Excel

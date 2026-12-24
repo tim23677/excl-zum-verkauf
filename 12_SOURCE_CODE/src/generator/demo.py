@@ -11,11 +11,11 @@ def base(lang, mode):
     return {
         "company": ("Muster GmbH (Demo)" if mode == "demo" else "") if de else ("Sample Co. (Demo)" if mode == "demo" else ""),
         "currency": "EUR" if de else "USD",
-        "year": 2026,
+        "year": 2026 if mode == "demo" else None,              # empty: the fiscal year of the as-of date, so a workbook bought in 2027 starts with 2027
         "asof": D(2026, 9, 30) if mode == "demo" else None,
         "terms": 14,
         "open_cash": 15000.0 if mode == "demo" else 0.0,
-        "open_date": D(2025, 1, 1) if mode == "demo" else D(2026, 1, 1),
+        "open_date": D(2025, 1, 1) if mode == "demo" else None,
         "cat_inc": (["Produktverkauf", "Dienstleistungen", "Beratung", "Sonstige Einnahmen"] if de
                     else ["Product sales", "Services", "Consulting", "Other income"]),
         "cat_exp": (["Wareneinkauf", "Material", "Miete", "Personal", "Marketing", "Software", "Versicherungen", "Fahrzeug", "Büro", "Gebühren", "Sonstiges"] if de
@@ -46,6 +46,8 @@ def demo_basic(ds, lang, seed=7):
                 d = D(y, m, rnd.randint(1, month_days(y, m)))
                 ds["income"].append({"id": f"E{iid:04d}", "date": d, "cat": rnd.choice(ci), "desc": ("Verkauf" if de else "Sale") + f" {iid}",
                                      "net": round(rnd.uniform(300, 4200), 2), "rate": top if rnd.random() > .2 else rates[1], "ref": ""})
+                if ds["income"][-1]["cat"] != ci[0]:                       # the reduced rate only for product sales
+                    ds["income"][-1]["rate"] = top
             for cat, base_amt in zip(ce, (1800, 400, 1200, 2500, 350, 120, 90, 160, 70, 40, 100), strict=False):
                 eid += 1
                 d = D(y, m, rnd.randint(1, min(28, month_days(y, m))))
@@ -67,12 +69,12 @@ def make(lang, tier, mode, seed=7, scale=1.0, supplier_of=None):
             import demo_pro
             demo_pro.extend(ds, lang, tier, seed, supplier_of or demo_pro.SUPPLIER_OF)
         if tier == "lite":
-            # V3: Lite-Demo bewusst klein (3 Monate), damit sie sich klar von Basic unterscheidet
+            # one year only (Basic compares two), complete from January so that the first months are not empty
             def keep(r):
-                return r["date"] >= D(2026, 7, 1)
+                return r["date"] >= D(2026, 1, 1)
             ds["income"] = [r for r in ds["income"] if keep(r)]
             ds["expense"] = [r for r in ds["expense"] if keep(r)]
-            ds["open_date"] = D(2026, 7, 1)
+            ds["open_date"] = D(2026, 1, 1)
         if tier != "lite":
             import demo_v4
             demo_v4.extend(ds, lang, tier)

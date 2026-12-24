@@ -35,7 +35,7 @@ def compute(ds, tier, today=None, base=None):
         return {}
     out = {}
     asof = ds.get("asof") or today or D.today()
-    y = ds["year"]
+    y = reference.report_year(ds, today)
     fy0, fy1 = reference.fiscal_year(y, ds.get("fym", 1))
     ytd = fy0 - dt.timedelta(days=1) if asof < fy0 else min(asof, fy1)
     months = 0 if asof < fy0 else (12 if asof > fy1 else (asof.year - fy0.year) * 12 + asof.month - fy0.month + 1)
@@ -270,7 +270,7 @@ def compute_pro(ds, v, base, asof):
                 out[f"dun_s{k}_{suf}"] = None
     # ---- tax reserve
     ytd, months = base["_ytd"], base["_months"]
-    fy0 = reference.fiscal_year(ds["year"], ds.get("fym", 1))[0]
+    fy0 = reference.fiscal_year(reference.report_year(ds, asof), ds.get("fym", 1))[0]
     sur = base["_rev"](fy0, ytd) - base["_exp"](fy0, ytd)
     cfg = v["res_cfg"]
     reserve = max(sur, 0) * cfg["rate"]
@@ -278,7 +278,7 @@ def compute_pro(ds, v, base, asof):
     left = max(1, 12 - months)
     out.update(res_surplus=sur, res_reserve=reserve, res_short=short, res_months=float(left), res_monthly=short / left, res_vat=base["taxbal_fy"])
     # ---- month-end close
-    y, m = ds["year"], v["close_cfg"]["month"]
+    y, m = reference.report_year(ds, asof), v["close_cfg"]["month"]
     y += m < ds.get("fym", 1)              # months before the start month belong to the next calendar year
     s, e = D(y, m, 1), D(y, m, calendar.monthrange(y, m)[1])
     sp, ep = D(y - 1, m, 1), D(y - 1, m, calendar.monthrange(y - 1, m)[1])
