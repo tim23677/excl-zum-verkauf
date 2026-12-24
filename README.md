@@ -2,7 +2,7 @@
 
 Controlling für Selbstständige und kleine Unternehmen: Excel-Arbeitsmappen in vier Editionen (Deutsch und Englisch) mit einem Offline-Assistenten, der Kontoauszüge prüft, zuordnet und nach Bestätigung in die Mappe übernimmt.
 
-**Stand: 6.1.0, Release Candidate.** Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 geprüft. Excel für Windows und Mac ist nicht getestet, Rechtstexte sind Entwürfe, Anbieterdaten fehlen.
+**Stand: 6.2.0, Release Candidate.** Öffnen und Berechnen sind mit der Excel-Engine von Microsoft 365 geprüft. Excel für Windows und Mac ist nicht getestet, Rechtstexte sind Entwürfe, Anbieterdaten fehlen.
 
 > **6.0.0 nicht verkaufen.** Excel meldet dort alle Ultimate-Dateien als beschädigt. Die alten Pakete liegen nur zum Nachvollziehen im Archiv.
 

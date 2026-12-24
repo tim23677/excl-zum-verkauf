@@ -1,45 +1,39 @@
-# Unabhängige Prüfung
+# Unabhängige Prüfung 6.2.0
 
-23.12.2026. Fünf Prüfläufe durch getrennte KI-Agenten, die den Code nicht geschrieben hatten und jeden Befund durch eine ausgeführte Nachstellung belegen mussten. Drei deckten die Bereiche Finanzlogik und Import, Sicherheit und Freigabe sowie Bedienung, Barrierefreiheit, Dokumentation und Verkaufstexte ab. Zwei weitere griffen die Korrekturen an. **Das ersetzt keine Prüfung durch Menschen, keine Wirtschaftsprüfung und keine Rechtsberatung.** Der Auftrag sah neun Gruppen vor; sie wurden auf diese Läufe zusammengelegt.
+23.12.2026. Drei Runden mit sieben Prüfläufen durch getrennte KI-Agenten, die den Code nicht geschrieben hatten. Jeder Befund musste durch eine ausgeführte Nachstellung belegt sein. **Das ersetzt keine Prüfung durch Menschen, keine Wirtschaftsprüfung und keine Rechtsberatung.** Runden zu 6.1.0: `V6_archiv/6.1.0`.
 
-## Erste Runde
+## Runde 1: drei Fachprüfer
 
-| Nr. | Schwere | Befund | Stand |
-|---|---|---|---|
-| 1 | kritisch | Name beginnt mit `+ - = @`: zweiter Import derselben Datei bucht noch einmal | behoben, Test |
-| 2 | kritisch | Neue Paketnamen passten nicht zur Prüfung der Verkaufsordner, das Packen wäre abgebrochen | behoben |
-| 3 | schwer | Gleiche Transaktions-ID mit und ohne Konto: zweimal gebucht | behoben, Test |
-| 4 | schwer | Ausgelassener und wieder aufgenommener Umsatz begleicht dieselbe Rechnung doppelt | behoben, Test |
-| 5 | schwer | Umzug verliert selbst eingetragene Formeln ohne Hinweis | behoben, Test |
-| 6 | schwer | Fehlgeschlagene oder veraltete Prüfungen konnten zu Paketen führen | behoben, nachgestellt |
-| 7 | schwer | Tastaturfokus sprang nach jeder Entscheidung an den Seitenanfang | behoben, Test |
-| 8 | schwer | Veraltete Aussagen zu Browsern und Excel, Preisvorschlag im Shoptext, Browser-Voraussetzung fehlte | behoben |
-| 9 | gering | 18 weitere Punkte (Regeln mit Leerzeichen, `_x0041_`, CSV-Trennzeichen, Laufzeit, Speichertexte, Kontrast, Telefonansicht, Meldungen, Lizenztext, …) | 16 behoben, 2 offen |
+| Bereich | kritisch | schwer | mittel und gering | Stand |
+|---|---:|---:|---:|---|
+| Finanzlogik und Import | 0 | 1 | 10 | 9 behoben, 1 teilweise, 1 bleibt (siehe unten) |
+| Sicherheit und Release | 0 | 0 | 15 | behoben |
+| Bedienung, Bilder, Texte | 0 | 5 | 30 | behoben bis auf die Punkte unten |
 
-Offen: „Marge“ und „Umsatzrendite“ zeigen im Ultimate-Dashboard denselben Wert. Im Diagramm „Ausgaben nach Kategorie“ zeigt LibreOffice nur jede zweite Beschriftung; in Excel ist das nicht geprüft.
+Schwere Funde: unlesbarer MT940-Saldo ohne Hinweis; Excel-Prüfung für die falsche Version behauptet; Tastaturfokus auf Dateifeldern unsichtbar; Handbuch zu Steuerzeichen falsch; Bilder zeigten nicht, was der Titel versprach; kein Hinweis auf fehlende Tests mit echten Bankdateien.
 
-## Zweite Runde: Angriff auf die Korrekturen
+## Runde 2: Gegenprüfung der Korrekturen
 
-| Nr. | Schwere | Befund | Stand |
-|---|---|---|---|
-| 1 | schwer | Die Korrektur zu Nr. 4 lehnte bestätigte Überzahlungen und Erstattungen in umgekehrter Reihenfolge ab | behoben, Test |
-| 2 | schwer | Umzug verschob Einzelkorrekturen der Prognose in andere Monate (Fehler schon in 6.0.0) | behoben, Test |
-| 3 | schwer | Fehlermeldung einer Datei verschwand, sobald die nächste gelesen wurde | behoben, Test |
-| 4 | gering | Veröffentlichen war nach fehlgeschlagenem Packen möglich | behoben |
-| 5 | gering | Geleerte Vorgaben kehren beim Umzug zurück, ohne genannt zu werden | wird jetzt im Protokoll genannt |
+| Bereich | schwer | mittel | gering | Stand |
+|---|---:|---:|---:|---|
+| Finanzlogik und Import | 0 | 4 | 8 | behoben |
+| Sicherheit und Release | 0 | 3 | 3 | behoben |
+| Bedienung, Bilder, Texte | 1 | 6 | 9 | behoben bis auf die Punkte unten |
 
-## Dritte Runde: Angriff auf die letzten Korrekturen
+Vier dieser Funde waren erst durch Korrekturen der ersten Runde entstanden, zum Beispiel ein Kommentar in OFX, der Umsätze verdecken konnte. Schwer war die Excel-Aussage auf dem Startblatt aller Mappen.
 
-| Nr. | Schwere | Befund | Stand |
-|---|---|---|---|
-| 1 | schwer | Eine bestätigte kleine Überzahlung erlaubte wieder eine zweite Begleichung derselben Rechnung | behoben: Jetzt zählt der Endsaldo je Beleg, Test |
-| 2 | mittel | Rückbuchung und neue Zahlung am selben Tag wurden je nach Reihenfolge nicht zugeordnet | behoben, Test |
-| 3 | gering | Bei zwei Dateien ohne Kopfzeile erschien nur eine Rückfrage | behoben, Test |
+## Runde 3: abschließende Abnahme
 
-Ohne Befund: Umzug aller Eingabefelder (Lite 9, Basic 9, Professional 109, Ultimate 243) in beiden Sprachen, sechs Wege in größere Editionen, andere Stichtage.
+Urteil des Abnehmers: **kein kritischer und kein schwerer Befund, Freigabe als Release Candidate möglich.** Drei mittlere und vier geringe Befunde (doppelter Zwecktext, Laufzeit bei präparierten MT940-Dateien, unnötiger Abbruch im Build, zwei Sonderfälle bei Datum und Zwischenauszug) wurden danach behoben und mit Tests belegt. **Diese letzten Korrekturen hat kein weiterer Agent geprüft**, nur die automatischen Tests.
 
-## Stand
+Geprüft wurden unter anderem über 600.000 Zufallsdateien JavaScript gegen Python, jede Kürzung zweier Auszüge und der ganze Weg im Browser: verbinden, prüfen, übernehmen, noch einmal einlesen, umziehen, Sicherung vergleichen.
 
-Kein bekannter kritischer oder schwerer Fund ist offen. Die drei Korrekturen der dritten Runde wurden mit den Prüfprogrammen der Prüfer und neuen Tests nachgestellt, aber von keinem weiteren Agenten untersucht. Da jede Runde etwas fand, sind weitere Fehler nicht ausgeschlossen.
+## Bleibt offen
 
-Nicht geprüft: Screenreader, echtes Telefon, Excel als Programm, echte Bankdateien, Videos.
+- Rechnungsabgleich mit 20.000 gleich hohen Rechnungen und zwölf häufigen Namenswörtern in allen Kombinationen oder mit ebenso vielen Teilzahlungen dauert etwa 20 Sekunden. Konstruierter Fall, schneller als 6.1.0.
+- Im Diagramm „Ausgaben nach Kategorie“ zeigt LibreOffice nur jede zweite Beschriftung. In Excel nicht geprüft.
+- PDF-Dateien haben Sprache und Lesezeichen, aber keine Struktur für Bildschirmleser.
+
+## Nicht geprüft
+
+Excel als Programm, Screenreader, echtes Telefon, echte Bankdateien, Safari und Edge selbst.

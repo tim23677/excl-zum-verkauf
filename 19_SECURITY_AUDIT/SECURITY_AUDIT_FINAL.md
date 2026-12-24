@@ -1,4 +1,4 @@
-# Sicherheitsbericht 6.1.0 (2026-12-23)
+# Sicherheitsbericht 6.2.0 (2026-12-23)
 
 Selbstprüfung mit freien Werkzeugen, kein externes Audit und kein Penetrationstest. Rohausgaben: `10_QUALITY_ASSURANCE/v6`. Stückliste: `sbom.cdx.json`.
 
@@ -32,10 +32,10 @@ Kein Virenscanner war verfügbar.
 | XML-Angriffe | DOCTYPE und ENTITY werden abgelehnt, keine externen Auflösungen | Tests mit CAMT-Datei und Arbeitsmappe |
 | ZIP-Bomben, unsichere Pfade, Makros | Grenzen für Anzahl, Größe und Packverhältnis; Pfade mit `..`, absolute Pfade und Makros werden abgelehnt | `test_hostile_workbooks_are_refused` |
 | Beschädigte Dateien | Prüfsumme jedes gelesenen und jedes unverändert kopierten ZIP-Teils, Meldung statt Teilergebnis | derselbe Test |
-| Ressourcenerschöpfung | 200 MB je Datei, Hintergrundverarbeitung, Abbrechen; präparierte CSV- und XML-Dateien brechen sofort ab statt quadratisch zu rechnen | `engine.test.js`, Lasttest mit 400.000 Zeilen, Messungen bis 1.000.000 |
+| Ressourcenerschöpfung | 200 MB je Datei, Hintergrundverarbeitung, Abbrechen; präparierte CSV- und XML-Dateien brechen sofort ab statt quadratisch zu rechnen | `engine.test.js`, `robust.test.js`, Lasttest mit 400.000 Zeilen, Messungen bis 1.000.000 |
 | Datenverlust | Originale werden nie verändert; Übernahme erst nach Kontrollsumme und Kontrolllesen; Zellen unter einer Tabelle werden nie überschrieben | `test_takeover.py` |
 | Gespeicherte Daten im Browser | nur nach Zustimmung; nie Umsätze, aber Regeln (Stichwörter können Namen enthalten), Formatprofile und Dateinamen. Lange Ziffernfolgen in Dateinamen werden ausgeblendet | Browsertest |
-| Lieferkette | GitHub-Aktionen auf Commit festgelegt, Python-Pakete mit Prüfsummen, Gitleaks und OSV-Scanner mit Prüfsumme, Workflow nur mit Leserecht. Ausnahme: Semgrep wird mit fester Version, aber ohne Prüfsummen in einer eigenen Umgebung installiert und lädt seine Regeln aus dem Netz | `.github/workflows` |
+| Lieferkette | GitHub-Aktionen auf Commit festgelegt, Python-Pakete mit Prüfsummen, Gitleaks und OSV-Scanner mit Prüfsumme, Workflow nur mit Leserecht. Semgrep wird mit Prüfsummen in einer eigenen Umgebung installiert (`24_DEV_TOOLS/semgrep.lock`), lädt aber seine Regeln aus dem Netz | `.github/workflows` |
 
 ## Unabhängige Durchsicht am 2026-12-22
 
@@ -58,6 +58,19 @@ Kein kritischer Fund. Behoben und mit Tests belegt:
 - Tabellen mit Namen wie `constructor` führten zu einer unverständlichen Meldung.
 
 Ohne Ergebnis angegriffen: Skripteinschleusung, Netzwerkzugriff, falsche ZIP-Größenangaben, zwölf präparierte Bankdateien, Rechte der Workflows.
+
+## Unabhängige Durchsicht zu 6.2.0 (2026-12-23, zwei Runden)
+
+Kein kritischer und kein schwerer Fund. Behoben und mit Tests belegt:
+
+- **Versteckte Umsätze:** Ein Kommentar in einer OFX-Datei hätte Umsätze ohne Meldung verdecken können (in der Entwicklung von 6.2.0 entstanden). Solche Dateien werden abgelehnt.
+- **Laufzeit:** Präparierte MT940-, CAMT- und Arbeitsmappen-Dateien rechneten quadratisch (Schrägstriche, viele Referenzen, leere Salden, wiederholte Marken, sehr lange Belegnummern). Jetzt linear; Zeichen und Spalten sind begrenzt.
+- **CSV-Export:** Eine Formel hinter Trennzeichen und Anführungszeichen ist entschärft (956.022 Felder nachgeprüft).
+- **Release:** Ergebnisse, die nach den Tests in `build/` verändert werden, stoppen das Packen. Der Fingerabdruck umfasst jede kopierte Datei. Verknüpfungen (Symlinks) und Dateien außerhalb von Git gelangen nicht ins Paket.
+- **Lieferkette:** Semgrep und das Installationsskript von .NET mit Prüfsumme, Versionseingabe des Release-Workflows geprüft, GitHub-Aktionen auf aktuelle Versionen festgelegt.
+- **Diagnosebericht:** enthält nur bekannte Währungscodes, keinen freien Text aus der Mappe.
+
+Ohne Ergebnis angegriffen: elf Wege für Netzwerkzugriffe aus der Seite, Skripteinschleusung über Namen und Dateinamen, 400.000 Zufallstexte gegen die Kommentarbehandlung.
 
 ## Restrisiken
 
